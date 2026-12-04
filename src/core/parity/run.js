@@ -19,6 +19,47 @@ export const LOSS_KINDS = new Set([
   'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
   'client_script', 'policy_script', 'always_hidden',
 ]);
+// Flags whose loss the scenarios cannot see at all; no converter change can clear them.
+export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden']);
+
+const PORTAL = new Set(['1', '10']);
+const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim();
+
+// What a person still has to look at: every loss flag, the agent's own flags, and every
+// script that was neither carried over as a rule nor named in a flag.
+export function lossesOf(item, plan) {
+  const flags = plan.flags || [];
+  const losses = flags.filter((f) => LOSS_KINDS.has(f.kind) || f.by === 'agent');
+  const ported = new Set((plan.rules || []).map((r) => r.source));
+  const named = new Set(flags.filter((f) => f.script).map((f) => f.script));
+  for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
+    if (!ported.has(cs.name) && !named.has(cs.name)) losses.push({ kind: 'client_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not carried over.` });
+  }
+  for (const p of item.policies.filter((x) => x.runScripts && (!emptyPolicyScript(x.scriptTrue) || !emptyPolicyScript(x.scriptFalse)))) {
+    const key = `policy:${p.name}`;
+    if (!ported.has(key) && !named.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
+  }
+  return losses.filter((f) => !f.acceptedBy);
+}
+
+// Item status from the scenario counts and the losses. "held_for_person" means every
+// difference is named in a flag a person must accept before the item can be published.
+export function statusOf(item, plan, counts, diffs, unproven, problems) {
+  if (problems && problems.length) return { status: 'differs', losses: lossesOf(item, plan), unexplained: problems.map((p) => p.error) };
+  let parity = 'same';
+  if (counts.differs) parity = 'differs';
+  else if (counts.unproven) parity = 'unproven';
+  else if (counts.same_on_submit) parity = 'same_on_submit';
+  const losses = lossesOf(item, plan);
+  if (parity === 'same' || parity === 'same_on_submit') return { status: losses.length ? 'same_except_flagged' : parity, losses, unexplained: [] };
+  const coveredVars = new Set(losses.flatMap((f) => f.variables || []));
+  const coveredScripts = new Set(losses.filter((f) => f.script).map((f) => f.script));
+  const unexplained = [
+    ...new Set(diffs.filter((d) => !coveredVars.has(d.var)).map((d) => `${d.var} (${d.dim})`)),
+    ...unproven.filter((u) => !coveredScripts.has(String(u.in).replace(/^script:/, '')) && !coveredVars.has(u.in)).map((u) => `unproven: ${u.what} in ${u.in}`),
+  ];
+  return { status: unexplained.length ? parity : 'held_for_person', losses, unexplained };
+}
 
 import { createSnowForm } from '../sim/snow.js';
 import { createJsmForm } from '../sim/jsm.js';
@@ -115,13 +156,9 @@ export function parityForItem(item, plan, opts = {}) {
     if (diffs.length && examples.length < 3) examples.push({ scenario: sc.values, grade, diffs: diffs.slice(0, 6) });
   }
   const total = scenarios.length;
-  let status = 'same';
-  if (counts.differs) status = 'differs';
-  else if (counts.unproven) status = 'unproven';
-  else if (counts.same_on_submit) status = 'same_on_submit';
-  const losses = (plan.flags || []).filter((f) => LOSS_KINDS.has(f.kind) && !f.acceptedBy);
-  if ((status === 'same' || status === 'same_on_submit') && losses.length) status = 'same_except_flagged';
-  if (built.problems.length && status !== 'differs') status = 'differs';
+  const diffList = [...diffIndex.values()].sort((a, b) => b.scenarios - a.scenarios);
+  const unprovenList = [...unprovenWhy.values()];
+  const { status, losses, unexplained } = statusOf(item, plan, counts, diffList, unprovenList, built.problems);
   return {
     item: { sysId: item.sysId, name: item.name },
     by: plan.by,
@@ -131,11 +168,12 @@ export function parityForItem(item, plan, opts = {}) {
     space,
     triggerVariables: vars,
     counts,
-    diffs: [...diffIndex.values()].sort((a, b) => b.scenarios - a.scenarios),
-    unproven: [...unprovenWhy.values()],
+    diffs: diffList,
+    unproven: unprovenList,
+    unexplained,
+    losses,
     examples,
     flags: plan.flags,
-    openLosses: losses.length,
     publishProblems: built.problems,
     rules: plan.rules || [],
     questions: plan.questions.length,

@@ -1,0 +1,71 @@
+// The agent loop for one catalog item. The model decides, per parity difference, whether to
+// rework the form, carry a script over as a creation-time rule, or flag it for a person; the
+// loop runs its tool calls and stops when the model ends its turn. Whether the item may be
+// published is decided afterwards, in code, from the parity result (see statusOf).
+
+import { baselinePlan } from '../core/convert/baseline.js';
+import { STRUCTURAL_KINDS } from '../core/parity/run.js';
+import { SYSTEM_PROMPT, itemBrief } from './brief.js';
+import { TOOLS, createSession, runTool, paritySummary } from './tools.js';
+import { stopReasonOf } from './model.js';
+
+export async function rebuildItem(item, transport, { maxTurns = 40, log = () => {} } = {}) {
+  const plan = baselinePlan(item);
+  plan.by = 'agent';
+  // Losses the scenarios cannot see stay on the plan; the rest the agent must settle itself.
+  plan.notes = plan.flags.filter((f) => !STRUCTURAL_KINDS.has(f.kind));
+  plan.flags = plan.flags.filter((f) => STRUCTURAL_KINDS.has(f.kind));
+  const session = createSession(item, plan);
+  const start = paritySummary(session.parity, 12);
+  const messages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: itemBrief(item, { ...plan, flags: [...plan.flags, ...plan.notes] }, start) },
+  ];
+  const trace = [];
+  const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+  let outcome = 'end_turn';
+  let summary = '';
+  const t0 = Date.now();
+  for (let turn = 1; ; turn++) {
+    if (turn > maxTurns) { outcome = 'turn_cap'; break; } // safety net only
+    let res;
+    try {
+      res = await transport.chat({ messages, tools: TOOLS });
+    } catch (e) {
+      outcome = 'model_error';
+      trace.push({ turn, error: String(e.message || e).slice(0, 300) });
+      break;
+    }
+    for (const k of Object.keys(usage)) usage[k] += res.usage?.[k] || 0;
+    const msg = res.choices[0].message;
+    messages.push(msg);
+    const stop = stopReasonOf(res);
+    if (stop === 'tool_use') {
+      for (const call of msg.tool_calls || []) {
+        const name = call.function.name;
+        let args = call.function.arguments;
+        if (typeof args === 'string') { try { args = JSON.parse(args); } catch { args = null; } }
+        const result = args ? runTool(session, name, args) : { isError: true, errorCategory: 'validation', isRetryable: true, description: 'Arguments were not valid JSON.' };
+        trace.push({ turn, tool: name, ok: !result.isError, ms: Date.now() - t0, status: session.parity.status });
+        log(`  turn ${turn} ${name}${result.isError ? ` ERROR ${result.description}` : ''} -> ${session.parity.status}`);
+        messages.push({ role: 'tool', tool_call_id: call.id, name, content: JSON.stringify(result), is_error: !!result.isError });
+      }
+      continue;
+    }
+    summary = typeof msg.content === 'string' ? msg.content : '';
+    outcome = stop; // end_turn is done; max_tokens and refusal are recorded as not done
+    break;
+  }
+  const final = session.rerun();
+  return {
+    plan: session.plan,
+    parity: final,
+    decisions: session.decisions,
+    trace,
+    usage,
+    outcome,
+    summary,
+    model: transport.name,
+    ms: Date.now() - t0,
+  };
+}

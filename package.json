@@ -10,6 +10,8 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@forge/llm": "^1.1.0",
     "fast-xml-parser": "^4.5.7"
   }
 }
