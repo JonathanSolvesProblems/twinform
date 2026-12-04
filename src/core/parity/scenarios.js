@@ -1,0 +1,143 @@
+// Requester scenarios for one catalog item: which values to try in which variables.
+//
+// The variables that change behaviour are the ones a UI policy condition reads, the ones an
+// onChange client script watches, and the ones a script reads with g_form.getValue. Each
+// gets a small domain: every choice, plus the values the conditions compare against, plus
+// empty. When the full product of domains is small it is used whole; otherwise every pair of
+// values across variables is covered (all-pairs), plus each value of each variable alone.
+// Deterministic: the same item always yields the same scenarios.
+
+import { termsOf } from '../snow/query.js';
+import { INPUT_TYPES } from '../snow/catalog.js';
+import { choicesOf } from '../sim/snow.js';
+
+const TEXTUAL = new Set(['single_line', 'wide_single_line', 'multi_line', 'html', 'email', 'url', 'ip_address', 'duration', 'masked']);
+const NUMBER_HINT = /amount|value|price|cost|number|qty|quantity|count|payment|salary|income|total|rate/i;
+
+export function triggerVariables(item) {
+  const names = new Set();
+  for (const p of item.policies) for (const t of termsOf(p.condition)) names.add(t.variable);
+  for (const cs of item.clientScripts) {
+    if (cs.type === 'onChange' && cs.variable) names.add(cs.variable);
+    for (const m of cs.script.matchAll(/g_form\.get(?:Value|IntValue|DecimalValue|BooleanValue|DisplayValue)\(\s*['"]([A-Za-z0-9_]+)['"]/g)) names.add(m[1]);
+  }
+  const byName = new Map(item.variables.map((v) => [v.name, v]));
+  return [...names].map((n) => byName.get(n)).filter((v) => v && INPUT_TYPES.has(v.type));
+}
+
+export function domainOf(v, item) {
+  const vals = new Set();
+  const choices = choicesOf(v);
+  if (choices.length) {
+    for (const c of choices) vals.add(c.value);
+    if (v.type !== 'checkbox' && (v.includeNone || !v.mandatory)) vals.add('');
+  } else {
+    vals.add('');
+    for (const p of item.policies) {
+      for (const t of termsOf(p.condition)) {
+        if (t.variable !== v.name) continue;
+        if (t.op === '=' || t.op === '!=') vals.add(t.value);
+        else if (t.op === 'LIKE' || t.op === 'NOT LIKE') vals.add(`x ${t.value} x`);
+        else if (t.op === 'STARTSWITH') vals.add(`${t.value} x`);
+        else if (t.op === 'ENDSWITH') vals.add(`x ${t.value}`);
+        else if (['>', '>=', '<', '<='].includes(t.op) && t.value !== '' && !Number.isNaN(Number(t.value))) {
+          const n = Number(t.value);
+          vals.add(String(n - 1)); vals.add(String(n)); vals.add(String(n + 1));
+        } else if (t.op === 'IN') for (const x of t.value.split(',')) vals.add(x);
+      }
+    }
+    if (v.type === 'date') vals.add('2027-01-15');
+    else if (v.type === 'date_time') vals.add('2027-01-15 09:30:00');
+    else if (v.type === 'reference' || v.type === 'requested_for') vals.add('ref-1');
+    else if (TEXTUAL.has(v.type) && NUMBER_HINT.test(`${v.name} ${v.label}`)) { vals.add('250000'); vals.add('40000'); }
+    else vals.add('sample text');
+  }
+  return [...vals].slice(0, 16);
+}
+
+// The value used to answer a mandatory question the scenario does not vary.
+export function fillerFor(v) {
+  const choices = choicesOf(v);
+  if (v.type === 'checkbox') return 'true';
+  if (choices.length) return choices[0].value;
+  if (v.type === 'date') return '2027-01-15';
+  if (v.type === 'date_time') return '2027-01-15 09:30:00';
+  if (v.type === 'email') return 'requester@example.com';
+  if (v.type === 'url') return 'https://example.com';
+  if (v.type === 'reference' || v.type === 'requested_for') return 'ref-1';
+  if (NUMBER_HINT.test(`${v.name} ${v.label}`)) return '1000';
+  return 'filled';
+}
+
+function allPairs(domains, maxRows) {
+  // Greedy all-pairs: keep adding the row that covers the most uncovered pairs.
+  const n = domains.length;
+  const uncovered = new Set();
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    for (let a = 0; a < domains[i].length; a++) for (let b = 0; b < domains[j].length; b++) uncovered.add(`${i}:${a}|${j}:${b}`);
+  }
+  const rows = [];
+  while (uncovered.size && rows.length < maxRows) {
+    const row = new Array(n).fill(0);
+    // Seed with the first uncovered pair, then pick each remaining value greedily.
+    const [first] = uncovered;
+    const [[i0, a0], [j0, b0]] = first.split('|').map((s) => s.split(':').map(Number));
+    row[i0] = a0; row[j0] = b0;
+    for (let k = 0; k < n; k++) {
+      if (k === i0 || k === j0) continue;
+      let best = 0;
+      let bestScore = -1;
+      for (let a = 0; a < domains[k].length; a++) {
+        let score = 0;
+        for (let m = 0; m < n; m++) {
+          if (m === k) continue;
+          const key = m < k ? `${m}:${row[m]}|${k}:${a}` : `${k}:${a}|${m}:${row[m]}`;
+          if (uncovered.has(key)) score++;
+        }
+        if (score > bestScore) { bestScore = score; best = a; }
+      }
+      row[k] = best;
+    }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) uncovered.delete(`${i}:${row[i]}|${j}:${row[j]}`);
+    rows.push(row);
+  }
+  return rows;
+}
+
+export function scenariosFor(item, { maxFull = 1024, maxPairs = 600 } = {}) {
+  const vars = triggerVariables(item);
+  const domains = vars.map((v) => domainOf(v, item));
+  const out = [{ name: 'as loaded', values: {} }];
+  if (!vars.length) return { vars: [], scenarios: out, method: 'none' };
+  const size = domains.reduce((a, d) => a * d.length, 1);
+  let rows;
+  let method;
+  if (size <= maxFull) {
+    rows = [[]];
+    for (const d of domains) {
+      const next = [];
+      for (const r of rows) for (let a = 0; a < d.length; a++) next.push([...r, a]);
+      rows = next;
+    }
+    method = 'exhaustive';
+  } else {
+    rows = allPairs(domains, maxPairs);
+    // Each value of each variable alone, the rest left as loaded.
+    method = 'all-pairs';
+  }
+  const seen = new Set();
+  for (const r of rows) {
+    const values = {};
+    vars.forEach((v, i) => { values[v.name] = domains[i][r[i]]; });
+    const key = JSON.stringify(values);
+    if (!seen.has(key)) { seen.add(key); out.push({ name: `#${out.length}`, values }); }
+  }
+  if (method === 'all-pairs') {
+    vars.forEach((v, i) => domains[i].forEach((val) => {
+      const values = { [v.name]: val };
+      const key = JSON.stringify(values);
+      if (!seen.has(key)) { seen.add(key); out.push({ name: `${v.name}=${val}`, values }); }
+    }));
+  }
+  return { vars: vars.map((v) => v.name), domains: Object.fromEntries(vars.map((v, i) => [v.name, domains[i]])), scenarios: out, method, space: size };
+}

@@ -1,0 +1,161 @@
+// Turn a Twinform plan into a Jira Service Management form design (Forms REST API shape:
+// FormDesign { conditions, layout, questions, sections, settings }) plus the map back to
+// ServiceNow variable names and choice values, which the parity engine needs.
+//
+// Plan:
+//   questions: [{ var, label, type, choices: [{value,label}], required, description,
+//                 defaultValue, cond: key|null, header: string|null }]   (form order)
+//   conditions: { [key]: { t: 'sh'|'hide', dnf: [[ { var, op, values } ]] } }
+//
+// Check ops: in, notin (choice values); eq, neq, contains, notcontains, empty, notempty,
+// gt, gte, lt, lte, between (text or number). Anything else cannot be published.
+
+export const JSM_QUESTION_TYPES = new Set(['at', 'cc', 'cd', 'cl', 'cm', 'cs', 'ob', 'da', 'dt', 'no', 'rt', 'te', 'tl', 'pg', 'ts', 'tu', 'ti', 'um', 'us']);
+export const CHOICE_TYPES = new Set(['cd', 'cl', 'cm', 'cs']);
+export const CHECK_OPS = new Set(['in', 'notin', 'eq', 'neq', 'contains', 'notcontains', 'empty', 'notempty', 'gt', 'gte', 'lt', 'lte', 'between']);
+
+const FIELD_CHECK = {
+  in: 'SOME_OF', notin: 'NONE_OF', eq: 'EQUAL_TO', neq: 'DOES_NOT_EQUAL', contains: 'CONTAINS',
+  notcontains: 'DOES_NOT_CONTAIN', empty: 'EMPTY', notempty: 'NOT_EMPTY', gt: 'GREATER_THAN',
+  gte: 'GREATER_THAN_OR_EQUAL_TO', lt: 'LESS_THAN', lte: 'LESS_THAN_OR_EQUAL_TO', between: 'BETWEEN',
+};
+export const FROM_FIELD_CHECK = Object.fromEntries(Object.entries(FIELD_CHECK).map(([k, v]) => [v, k]));
+
+const condKeyOf = (q) => q.cond || '';
+
+// Sections: a new one starts at each header, and wherever the governing condition changes.
+export function sectionsOf(plan) {
+  const out = [];
+  let cur = null;
+  for (const q of plan.questions) {
+    const key = condKeyOf(q);
+    if (!cur || q.header || cur.cond !== key) {
+      cur = { cond: key, header: q.header || null, questions: [] };
+      out.push(cur);
+    }
+    cur.questions.push(q);
+  }
+  return out;
+}
+
+function adfText(text) {
+  return { type: 'paragraph', content: [{ type: 'text', text }] };
+}
+
+// Layout: one ADF document per section, each question placed with a ProForma extension node.
+// The exact node shape is confirmed against a form read back from a live site (see
+// tools/live/forms-roundtrip.js); it is kept in this one function so a correction lands once.
+function layoutDoc(section, qidOf) {
+  const content = [];
+  if (section.header) content.push({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: section.header }] });
+  for (const q of section.questions) {
+    content.push({
+      type: 'extension',
+      attrs: { extensionType: 'com.thinktilt.proforma', extensionKey: 'question', parameters: { id: Number(qidOf(q)) } },
+    });
+  }
+  if (!content.length) content.push(adfText(''));
+  return { version: 1, type: 'doc', content };
+}
+
+export function buildFormDesign(plan) {
+  const questions = {};
+  const map = { vars: {}, sections: [] };
+  let qn = 0;
+  for (const q of plan.questions) {
+    const id = String(++qn);
+    const choiceIds = {};
+    const choices = (q.choices || []).map((c, i) => {
+      const cid = String(i + 1);
+      choiceIds[c.value] = cid;
+      return { id: cid, label: c.label || c.value };
+    });
+    const fq = { type: q.type, label: q.label || q.var, questionKey: q.var.slice(0, 50) };
+    if (q.description) fq.description = q.description;
+    if (CHOICE_TYPES.has(q.type)) fq.choices = choices;
+    const validation = {};
+    if (q.required) validation.rq = true;
+    if (q.regex) validation.rgx = { m: q.regex.message || 'Invalid value', p: q.regex.pattern };
+    fq.validation = validation;
+    if (q.defaultValue != null && q.defaultValue !== '') {
+      if (CHOICE_TYPES.has(q.type)) {
+        const vals = String(q.defaultValue).split(',');
+        const cids = vals.map((v) => choiceIds[v]).filter(Boolean);
+        if (cids.length) fq.defaultAnswer = { choices: cids };
+      } else if (q.type === 'da') fq.defaultAnswer = { date: q.defaultValue };
+      else fq.defaultAnswer = { text: String(q.defaultValue) };
+    }
+    questions[id] = fq;
+    map.vars[q.var] = { qid: id, type: q.type, choices: choiceIds, checkbox: !!q.checkbox };
+  }
+  const qidOf = (q) => map.vars[q.var].qid;
+
+  const secs = sectionsOf(plan);
+  const sections = {};
+  const conditions = {};
+  const layout = [];
+  let cn = 0;
+  const problems = [];
+  secs.forEach((s, i) => {
+    const sid = String(i);
+    layout.push(layoutDoc(s, qidOf));
+    const sec = { sectionType: 'b', name: s.header || `Section ${i + 1}` };
+    if (s.cond) {
+      const c = plan.conditions[s.cond];
+      const built = c ? conditionInput(c, map) : { error: `unknown condition ${s.cond}` };
+      if (built.error) {
+        problems.push({ section: sid, error: built.error });
+      } else {
+        const cid = String(++cn);
+        conditions[cid] = { i: built.input, o: { sIds: [sid], t: c.t } };
+        sec.conditions = [cid];
+      }
+    }
+    sections[sid] = sec;
+    map.sections.push({ sid, vars: s.questions.map((q) => q.var), cond: s.cond || null });
+  });
+
+  const design = {
+    conditions,
+    layout,
+    questions,
+    sections,
+    settings: { name: (plan.requestType?.name || plan.item?.name || 'Form').slice(0, 255), submit: { lock: false, pdf: false }, language: 'en' },
+  };
+  return { design, map, problems };
+}
+
+// A condition with one check on one choice question uses the plain choice input (co);
+// anything else uses groups of field checks: OR across groups, AND inside a group.
+function conditionInput(c, map) {
+  const dnf = c.dnf || [];
+  if (!dnf.length) return { error: 'empty condition' };
+  for (const group of dnf) {
+    for (const ch of group) {
+      if (!CHECK_OPS.has(ch.op)) return { error: `operator ${ch.op} has no JSM form equivalent` };
+      if (!map.vars[ch.var]) return { error: `condition reads ${ch.var}, which is not a question on this form` };
+    }
+  }
+  const only = dnf.length === 1 && dnf[0].length === 1 ? dnf[0][0] : null;
+  if (only && only.op === 'in' && CHOICE_TYPES.has(map.vars[only.var].type)) {
+    const m = map.vars[only.var];
+    const cids = only.values.map((v) => m.choices[v]).filter(Boolean);
+    if (cids.length !== only.values.length) return { error: `a value in ${only.values.join(', ')} is not a choice of ${only.var}` };
+    return { input: { co: { cIds: { [m.qid]: cids } } } };
+  }
+  const groups = [];
+  for (const g of dnf) {
+    const checks = [];
+    for (const ch of g) {
+      const m = map.vars[ch.var];
+      let constraint = (ch.values || []).map(String);
+      if (CHOICE_TYPES.has(m.type) && (ch.op === 'in' || ch.op === 'notin' || ch.op === 'eq' || ch.op === 'neq')) {
+        constraint = constraint.map((v) => m.choices[v]);
+        if (constraint.some((x) => !x)) return { error: `a value in ${ch.values.join(', ')} is not a choice of ${ch.var}` };
+      }
+      checks.push({ fieldId: m.qid, type: FIELD_CHECK[ch.op], constraint });
+    }
+    groups.push({ operator: 'AND', checks });
+  }
+  return { input: { co: { cIds: {} }, groups, operator: 'OR' } };
+}

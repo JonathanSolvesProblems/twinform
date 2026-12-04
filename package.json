@@ -1,0 +1,15 @@
+{
+  "name": "twinform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rebuilds a ServiceNow service catalog in Jira Service Management and proves each item behaves the same.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "parity": "node tools/parity.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "fast-xml-parser": "^4.5.7"
+  }
+}
