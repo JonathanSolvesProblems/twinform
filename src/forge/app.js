@@ -52,22 +52,48 @@ function summaryOf(item, r) {
 // What the form is made of, without the read time: two reads of an unchanged item match.
 const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets })).digest('hex').slice(0, 16);
 
+// Run fn over list, n at a time, keeping the results in list order.
+async function eachLimit(list, n, fn) {
+  const out = new Array(list.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => {
+    while (next < list.length) { const i = next++; out[i] = await fn(list[i], i); }
+  }));
+  return out;
+}
+
 // Read the catalog (live instance or the bundled sample) and check the literal translation.
 export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
-  const index = [];
-  for (const item of catalog.items) {
-    if (!item.variables.length) continue;
+  const index = await eachLimit(catalog.items.filter((i) => i.variables.length), 8, async (item) => {
     await putJson(`item:${item.sysId}`, item);
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
     const sum = { ...summaryOf(item, r), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
-    index.push(sum);
-  }
+    return sum;
+  });
   await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
-  return { items: index.length, source };
+  const counts = {};
+  for (const s of index) counts[s.status] = (counts[s.status] || 0) + 1;
+  return { items: index.length, read: catalog.items.length, counts, source };
+}
+
+// A live catalog can be a hundred items or more: the read and the storage writes run in the
+// queue consumer (up to 900 s), not in the 25 s resolver. The page follows job:import.
+export async function requestImport(itemQuery) {
+  await setValue('job:import', { state: 'queued', at: new Date().toISOString(), itemQuery: itemQuery || 'active=true' });
+  await queue.push({ body: { kind: 'import', itemQuery } });
+  return { queued: true };
+}
+
+export async function runImport(itemQuery) {
+  const started = Date.now();
+  await setValue('job:import', { state: 'running', at: new Date().toISOString(), itemQuery });
+  const r = await importCatalog({ source: 'servicenow', itemQuery });
+  await setValue('job:import', { state: 'done', at: new Date().toISOString(), itemQuery, ms: Date.now() - started, ...r });
+  return r;
 }
 
 // Nightly: read ServiceNow again. An item whose form changed since the last rebuild is

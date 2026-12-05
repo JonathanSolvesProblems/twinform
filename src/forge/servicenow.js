@@ -24,11 +24,12 @@ export async function connection() {
   return c;
 }
 
-async function getRows(conn, table, query, fields) {
+async function getRows(conn, table, query, fields, limit = Infinity) {
   const fetch = conn.fetch || forgeFetch;
   const rows = [];
-  for (let offset = 0; ; offset += PAGE) {
-    const url = `https://${conn.instance}/api/now/table/${table}?sysparm_query=${encodeURIComponent(query)}&sysparm_display_value=all&sysparm_exclude_reference_link=true&sysparm_limit=${PAGE}&sysparm_offset=${offset}${fields ? `&sysparm_fields=${fields.join(',')}` : ''}`;
+  const size = Math.min(PAGE, limit);
+  for (let offset = 0; rows.length < limit; offset += size) {
+    const url = `https://${conn.instance}/api/now/table/${table}?sysparm_query=${encodeURIComponent(query)}&sysparm_display_value=all&sysparm_exclude_reference_link=true&sysparm_limit=${size}&sysparm_offset=${offset}${fields ? `&sysparm_fields=${fields.join(',')}` : ''}`;
     const res = await fetch(url, {
       headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${conn.user}:${conn.password}`).toString('base64')}` },
     });
@@ -38,19 +39,17 @@ async function getRows(conn, table, query, fields) {
     const body = await res.json();
     const page = body.result || [];
     rows.push(...page);
-    if (page.length < PAGE) break;
+    if (page.length < size) break;
   }
-  return rows;
+  return rows.slice(0, limit);
 }
 
+// The chunks of one IN query are independent: ask for them together.
 async function inChunks(conn, table, field, ids, extra = '') {
-  const out = [];
   const list = [...new Set(ids)].filter(Boolean);
-  for (let i = 0; i < list.length; i += IN_CHUNK) {
-    const q = `${field}IN${list.slice(i, i + IN_CHUNK).join(',')}${extra ? `^${extra}` : ''}`;
-    out.push(...(await getRows(conn, table, q)));
-  }
-  return out;
+  const qs = [];
+  for (let i = 0; i < list.length; i += IN_CHUNK) qs.push(`${field}IN${list.slice(i, i + IN_CHUNK).join(',')}${extra ? `^${extra}` : ''}`);
+  return (await Promise.all(qs.map((q) => getRows(conn, table, q)))).flat();
 }
 
 const val = (row, f) => (row[f] && typeof row[f] === 'object' ? row[f].value : row[f]) || '';
@@ -61,23 +60,27 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
   const conn = { ...(given || (await connection())), ...(fetchFn ? { fetch: fetchFn } : {}) };
   const items = (await getRows(conn, 'sc_cat_item', `${itemQuery}^sys_class_nameINsc_cat_item,sc_cat_item_producer^ORDERBYname`)).slice(0, maxItems);
   const itemIds = items.map((r) => val(r, 'sys_id'));
-  const links = await inChunks(conn, 'io_set_item', 'sc_cat_item', itemIds);
+  // What hangs off the items directly, and the variable-set links, in one round.
+  const [links, itemVars, itemPolicies, itemScripts] = await Promise.all([
+    inChunks(conn, 'io_set_item', 'sc_cat_item', itemIds),
+    inChunks(conn, 'item_option_new', 'cat_item', itemIds, 'active=true'),
+    inChunks(conn, 'catalog_ui_policy', 'catalog_item', itemIds, 'active=true'),
+    inChunks(conn, 'catalog_script_client', 'cat_item', itemIds, 'active=true'),
+  ]);
   const setIds = links.map((r) => val(r, 'variable_set'));
-  const sets = await inChunks(conn, 'item_option_new_set', 'sys_id', setIds);
-  const vars = [
-    ...(await inChunks(conn, 'item_option_new', 'cat_item', itemIds, 'active=true')),
-    ...(await inChunks(conn, 'item_option_new', 'variable_set', setIds, 'active=true')),
-  ];
-  const choices = await inChunks(conn, 'question_choice', 'question', vars.map((r) => val(r, 'sys_id')));
-  const policies = [
-    ...(await inChunks(conn, 'catalog_ui_policy', 'catalog_item', itemIds, 'active=true')),
-    ...(await inChunks(conn, 'catalog_ui_policy', 'variable_set', setIds, 'active=true')),
-  ];
-  const actions = await inChunks(conn, 'catalog_ui_policy_action', 'ui_policy', policies.map((r) => val(r, 'sys_id')));
-  const scripts = [
-    ...(await inChunks(conn, 'catalog_script_client', 'cat_item', itemIds, 'active=true')),
-    ...(await inChunks(conn, 'catalog_script_client', 'variable_set', setIds, 'active=true')),
-  ];
+  const [sets, setVars, setPolicies, setScripts] = await Promise.all([
+    inChunks(conn, 'item_option_new_set', 'sys_id', setIds),
+    inChunks(conn, 'item_option_new', 'variable_set', setIds, 'active=true'),
+    inChunks(conn, 'catalog_ui_policy', 'variable_set', setIds, 'active=true'),
+    inChunks(conn, 'catalog_script_client', 'variable_set', setIds, 'active=true'),
+  ]);
+  const vars = [...itemVars, ...setVars];
+  const policies = [...itemPolicies, ...setPolicies];
+  const scripts = [...itemScripts, ...setScripts];
+  const [choices, actions] = await Promise.all([
+    inChunks(conn, 'question_choice', 'question', vars.map((r) => val(r, 'sys_id'))),
+    inChunks(conn, 'catalog_ui_policy_action', 'ui_policy', policies.map((r) => val(r, 'sys_id'))),
+  ]);
 
   const records = [
     ...items.map((r) => recordFromTableApi(val(r, 'sys_class_name') || 'sc_cat_item', r)),
@@ -91,21 +94,32 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
   ];
   const catalog = buildCatalog(records, { instance: conn.instance, readAt: new Date().toISOString() });
 
-  // Choices that live in a table: copy the current rows as fixed choices, and say so.
+  // Choices that live in a table: copy the current rows as fixed choices, and say so. Each
+  // distinct source is read once, all of them together, and a lookup reads only its two fields.
+  const reads = new Map();
+  const once = (key, f) => { if (!reads.has(key)) reads.set(key, f()); return reads.get(key); };
+  const fills = [];
   for (const item of catalog.items) {
     for (const v of item.variables) {
       if (v.choices.length) continue;
       if (v.choiceTable && v.choiceField) {
-        const rows = await getRows(conn, 'sys_choice', `name=${v.choiceTable}^element=${v.choiceField}^inactive=false^language=en^ORDERBYsequence`);
-        v.choices = rows.map((r, i) => ({ value: val(r, 'value'), label: val(r, 'label') || val(r, 'value'), order: i }));
-        v.choicesCopiedFrom = `${v.choiceTable}.${v.choiceField}`;
+        fills.push(once(`choice:${v.choiceTable}.${v.choiceField}`, () => getRows(conn, 'sys_choice', `name=${v.choiceTable}^element=${v.choiceField}^inactive=false^language=en^ORDERBYsequence`, ['value', 'label']))
+          .then((rows) => {
+            v.choices = rows.map((r, i) => ({ value: val(r, 'value'), label: val(r, 'label') || val(r, 'value'), order: i }));
+            v.choicesCopiedFrom = `${v.choiceTable}.${v.choiceField}`;
+          }));
       } else if (v.type === 'lookup_select' && v.lookupTable && v.lookupValue) {
-        const rows = (await getRows(conn, v.lookupTable, v.referenceQual && !v.referenceQual.startsWith('javascript:') ? v.referenceQual : 'ORDERBYsys_id')).slice(0, 200);
-        v.choices = rows.map((r, i) => ({ value: val(r, v.lookupValue), label: val(r, v.lookupLabel || v.lookupValue), order: i }));
-        v.choicesCopiedFrom = v.lookupTable;
+        const q = v.referenceQual && !v.referenceQual.startsWith('javascript:') ? v.referenceQual : 'ORDERBYsys_id';
+        const fields = [...new Set([v.lookupValue, v.lookupLabel || v.lookupValue])];
+        fills.push(once(`lookup:${v.lookupTable}:${q}:${fields}`, () => getRows(conn, v.lookupTable, q, fields, 200))
+          .then((rows) => {
+            v.choices = rows.map((r, i) => ({ value: val(r, v.lookupValue), label: val(r, v.lookupLabel || v.lookupValue), order: i }));
+            v.choicesCopiedFrom = v.lookupTable;
+          }));
       }
     }
   }
+  await Promise.all(fills);
   return catalog;
 }
 

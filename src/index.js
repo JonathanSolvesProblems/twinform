@@ -25,7 +25,7 @@ ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalo
 ui.define('serviceDesks', safe(() => serviceDesks()));
 ui.define('saveSettings', safe(({ projectKey, dailyRuns }) => app.saveSettings({ projectKey, ...(dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(dailyRuns))) } : {}) })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
-ui.define('import', safe(({ source, itemQuery }) => app.importCatalog({ source, itemQuery })));
+ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
 ui.define('rebuild', safe(({ sysId }, ctx) => app.requestRebuild(sysId, accountOf(ctx))));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
@@ -33,8 +33,19 @@ ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();
 
-// Queue consumer (@forge/events v2+): one agent run per event; the data is event.body.
+// Queue consumer (@forge/events v2+): one agent run, or one live catalog import, per event;
+// the data is event.body.
 export async function rebuildWorker(event) {
+  if (event?.body?.kind === 'import') {
+    const itemQuery = event.body.itemQuery || undefined;
+    try {
+      await app.runImport(itemQuery);
+    } catch (e) {
+      console.error(`import: ${e.name} ${e.message}`);
+      await setValue('job:import', { state: 'failed', at: new Date().toISOString(), itemQuery, error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', retryable: !!e.isRetryable });
+    }
+    return;
+  }
   const sysId = event?.body?.sysId;
   if (!sysId) return;
   try {

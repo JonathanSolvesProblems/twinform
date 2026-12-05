@@ -5,7 +5,8 @@
 //                                           Table API refuses, through a server script)
 //                                           compared field by field with the bundled copy
 //   node tools/snow-read.js "<encoded query on sc_cat_item>"
-// Writes results/live-read.json (no credentials in it).
+// Writes results/live-read.json for --sample, results/live-read-catalog.json otherwise
+// (no credentials in either).
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { readCatalog } from '../src/forge/servicenow.js';
@@ -53,4 +54,6 @@ const results = live.items.filter((i) => i.variables.length).map((item) => {
 });
 for (const r of results) console.log(`  ${r.status.padEnd(20)} ${String(r.scenarios).padStart(4)} scenarios  ${r.name}`);
 mkdirSync('results', { recursive: true });
-writeFileSync('results/live-read.json', JSON.stringify({ instance: conn.instance, readAt: new Date().toISOString(), itemQuery, matchesBundled: arg === '--sample' ? mismatches === 0 : null, results }, null, 2));
+const out = arg === '--sample' ? 'results/live-read.json' : 'results/live-read-catalog.json';
+writeFileSync(out, JSON.stringify({ instance: conn.instance, readAt: new Date().toISOString(), readMs: Date.now() - t0, itemQuery, items: live.items.length, matchesBundled: arg === '--sample' ? mismatches === 0 : null, results }, null, 2));
+console.log(`wrote ${out}`);

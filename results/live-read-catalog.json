@@ -1,0 +1,1089 @@
+{
+  "instance": "dev12345.service-now.com",
+  "readAt": "2026-12-05T03:05:06.910Z",
+  "readMs": 4346,
+  "itemQuery": "active=true",
+  "items": 98,
+  "matchesBundled": null,
+  "results": [
+    {
+      "name": "Add/Remove users from group",
+      "sysId": "f0caa23e97c2019021983d1e6253af9a",
+      "status": "differs",
+      "scenarios": 1,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 0
+      },
+      "differences": 2
+    },
+    {
+      "name": "Apple iPhone 13",
+      "sysId": "ec80c13297968d1021983d1e6253af32",
+      "status": "same",
+      "scenarios": 3,
+      "counts": {
+        "same": 3,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Apple iPhone 13 pro",
+      "sysId": "73b1bafa9752cd1021983d1e6253afb5",
+      "status": "same",
+      "scenarios": 3,
+      "counts": {
+        "same": 3,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Apple USB-C charge cable",
+      "sysId": "50113326979e4d1021983d1e6253af5e",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Application Server (Large)",
+      "sysId": "a9d7f3790a0a0aa700f68277bf62a054",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Application Server (Standard)",
+      "sysId": "a9a3ae4f0a0a0aa700a24a296c2ceac4",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Assign Office Space",
+      "sysId": "d625b9ffc0a80165010725b451ef7e4e",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "AWS account request",
+      "sysId": "5a1efa5947520510f53d37d2846d439b",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Azure account request",
+      "sysId": "c3044f5147920510f53d37d2846d43d8",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "BeyondTrust",
+      "sysId": "6a2cba5547520510f53d37d2846d4310",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Big Data Analysis",
+      "sysId": "da073a1e4fff0200086eeed18110c72b",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Building Access Badge",
+      "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
+      "status": "differs",
+      "scenarios": 9,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 9,
+        "unproven": 0
+      },
+      "differences": 5
+    },
+    {
+      "name": "Camtasia",
+      "sysId": "6d53a69147dec110f53d37d2846d4314",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Catalog UI Policy Actions",
+      "sysId": "40c80b00ff9832102909ffffffffff48",
+      "status": "differs",
+      "scenarios": 19,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 19,
+        "unproven": 0
+      },
+      "differences": 8
+    },
+    {
+      "name": "Cisco jabber softphone",
+      "sysId": "03e7c02c471e0950f53d37d2846d433c",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Clone group membership",
+      "sysId": "c7eb778f97d2415021983d1e6253af7b",
+      "status": "differs",
+      "scenarios": 1,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 0
+      },
+      "differences": 2
+    },
+    {
+      "name": "Corporate Mobile Devices - Bulk Orders",
+      "sysId": "e56a7ffe41011300964ff05369414ebd",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Create a new Export Set",
+      "sysId": "c568d679471102003db6d7527c9a7129",
+      "status": "differs",
+      "scenarios": 9,
+      "counts": {
+        "same": 2,
+        "same_on_submit": 0,
+        "differs": 4,
+        "unproven": 3
+      },
+      "differences": 10
+    },
+    {
+      "name": "Create a Standalone Schema",
+      "sysId": "346f077643140210cf6f07dcc4b8f2df",
+      "status": "unproven",
+      "scenarios": 7,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 7
+      },
+      "differences": 5
+    },
+    {
+      "name": "Create Incident",
+      "sysId": "3f1dd0320a0a0b99000a53f7604a2ef9",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Create Incident using VA",
+      "sysId": "9531047253230010fa75ddeeff7b1262",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Database Server & Oracle License",
+      "sysId": "a9da93400a0a0aa70030fb3e7787e7a7",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Delegate roles to group member",
+      "sysId": "1bc632740a0a0b1f006acf4eae5fce32",
+      "status": "held_for_person",
+      "scenarios": 5,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 5
+      },
+      "differences": 0
+    },
+    {
+      "name": "Desk Set Up",
+      "sysId": "962967674ff38200086eeed18110c7e7",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Developer Laptop",
+      "sysId": "ab22ada479f5696007c7c62c68d01fe7",
+      "status": "differs",
+      "scenarios": 37,
+      "counts": {
+        "same": 28,
+        "same_on_submit": 0,
+        "differs": 9,
+        "unproven": 0
+      },
+      "differences": 1
+    },
+    {
+      "name": "Developer Laptop (Mac)",
+      "sysId": "774906834fbb4200086eeed18110c737",
+      "status": "differs",
+      "scenarios": 1,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 0
+      },
+      "differences": 2
+    },
+    {
+      "name": "Development Laptop (PC)",
+      "sysId": "3cecd2350a0a0a6a013a3a35a5e41c07",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Endpoint Security",
+      "sysId": "73237ada4fff0200086eeed18110c7fc",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Firewall Rule Change",
+      "sysId": "67e2f2da4fff0200086eeed18110c7dd",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Galaxy Note 20",
+      "sysId": "26c5d7b29756cd1021983d1e6253af9e",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Grant role delegation rights within a group",
+      "sysId": "01205b180a0a0b3000b6efd641d24b75",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Group Modifications",
+      "sysId": "5c637ada4fff0200086eeed18110c7fd",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Import Schema from Confluent Registry",
+      "sysId": "aaa36fab432f31108df207dcc4b8f29c",
+      "status": "held_for_person",
+      "scenarios": 3,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 3
+      },
+      "differences": 0
+    },
+    {
+      "name": "Install Software",
+      "sysId": "10d69689c611227600ffeba41c664824",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "IntelliJ IDEA",
+      "sysId": "bea4087297c2cd5021983d1e6253af6b",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "iPad mini",
+      "sysId": "e8d5f2f29792cd1021983d1e6253af31",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "iPad pro",
+      "sysId": "c3b9cbf29716cd1021983d1e6253afad",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Item Designer Category Request",
+      "sysId": "48bcec40eb0311003623666cd206fe24",
+      "status": "unproven",
+      "scenarios": 9,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 9
+      },
+      "differences": 0
+    },
+    {
+      "name": "Loaner Laptop",
+      "sysId": "10f110aec611227601fbe1841e7e417c",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Manage Knowledge Ownership Group",
+      "sysId": "00766c3c67271300dbfdbb2d07415ae8",
+      "status": "differs",
+      "scenarios": 13,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 5,
+        "unproven": 4
+      },
+      "differences": 10
+    },
+    {
+      "name": "Miro",
+      "sysId": "6c626eb297c2019021983d1e6253af48",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Modify a Standard Change Template",
+      "sysId": "32b19f3b9fb002002920bde8132e7024",
+      "status": "same_except_flagged",
+      "scenarios": 3,
+      "counts": {
+        "same": 3,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Multiport AV adapter",
+      "sysId": "b2aed29847d20950f53d37d2846d43d3",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "New Email Account",
+      "sysId": "186d917a6fab7980575967ddbb3ee4f2",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "New LDAP Server",
+      "sysId": "51b5d9170a0a0b0c00b519afdeb51697",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "New Starter Kit",
+      "sysId": "9aee93249142de32d5ce2543e0a72bda",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "New virtual pc request",
+      "sysId": "6d3f4ed79792815021983d1e6253af67",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Non-standard software request",
+      "sysId": "8fd1ee7297c2019021983d1e6253af28",
+      "status": "same",
+      "scenarios": 5,
+      "counts": {
+        "same": 5,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Packaging and Shipping",
+      "sysId": "10b44eb6c6112276005acf13b5c13274",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Paper and Supplies",
+      "sysId": "10a2f5dfc6112276018db58138c7a1e0",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Parking Sticker Request",
+      "sysId": "575274511d830010f8776f77b927f284",
+      "status": "same",
+      "scenarios": 3,
+      "counts": {
+        "same": 3,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Password Reset",
+      "sysId": "29a39e830a0a0b27007d1e200ad52253",
+      "status": "unproven",
+      "scenarios": 1,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 1
+      },
+      "differences": 0
+    },
+    {
+      "name": "Password Reset Extension Script",
+      "sysId": "f3544017bf220100710071a7bf0739f8",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Pixel 4a",
+      "sysId": "07d8173e9756cd1021983d1e6253af1d",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Propose a new Standard Change Template",
+      "sysId": "cb2a927f935002003b7a7a75e57ffb4c",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Provision a Database",
+      "sysId": "c0c5b2db4fbf4200086eeed18110c718",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Register a Business Application",
+      "sysId": "125ce63ce4001410f877ce457cda6b55",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Renew Certificate",
+      "sysId": "7ee6f61e4fff0200086eeed18110c784",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Report Outage",
+      "sysId": "38c1fc840a0a0b2700285921c2bf5fc8",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Report Performance Problem",
+      "sysId": "382676790a0a0b27003223f15c84b1d2",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request DocuSign access",
+      "sysId": "b2168e1847520950f53d37d2846d434f",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request dropbox account",
+      "sysId": "efb4525c47920950f53d37d2846d43bc",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request email alias",
+      "sysId": "0317ba9d47120510f53d37d2846d43bb",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request for Backup",
+      "sysId": "10d156ecc6112276003e090fdc945083",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request Knowledge Base",
+      "sysId": "81c887819f203100d8f8700c267fcfb5",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Request zoom webinar",
+      "sysId": "54c9ead947dec110f53d37d2846d43ea",
+      "status": "differs",
+      "scenarios": 3,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 3,
+        "unproven": 0
+      },
+      "differences": 2
+    },
+    {
+      "name": "Retire a Standard Change Template",
+      "sysId": "011f117a9f3002002920bde8132e7020",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Sales Laptop",
+      "sysId": "e212a942c0a80165008313c59764eea1",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Server Tuning",
+      "sysId": "57d6feda4fff0200086eeed18110c731",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Set a delegate for a direct report",
+      "sysId": "c78b8ca197fa811021983d1e6253af85",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Shared Mailbox",
+      "sysId": "51b314ed874d5a21020aa7aa2245753b",
+      "status": "same",
+      "scenarios": 5,
+      "counts": {
+        "same": 5,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Sketch",
+      "sysId": "1451a27297c2019021983d1e6253af13",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Software Purchase",
+      "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
+      "status": "held_for_person",
+      "scenarios": 46,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 46,
+        "unproven": 0
+      },
+      "differences": 6
+    },
+    {
+      "name": "Standard Laptop",
+      "sysId": "04b7e94b4f7b4200086eeed18110c7fd",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Table Index",
+      "sysId": "198336da4fff0200086eeed18110c7a8",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Temporary group membership",
+      "sysId": "5846021f9752815021983d1e6253afa5",
+      "status": "differs",
+      "scenarios": 1,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 0
+      },
+      "differences": 2
+    },
+    {
+      "name": "USB-C power adapter",
+      "sysId": "5bd23ba6979e4d1021983d1e6253af96",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Vendor Account",
+      "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
+      "status": "held_for_person",
+      "scenarios": 4,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 3
+      },
+      "differences": 1
+    },
+    {
+      "name": "VM Provisioning",
+      "sysId": "f3937ada4fff0200086eeed18110c7f2",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "VPN Access",
+      "sysId": "8fe1035b5c49eba4330404a22f767fdc",
+      "status": "same",
+      "scenarios": 9,
+      "counts": {
+        "same": 9,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Whitelist IP",
+      "sysId": "e91336da4fff0200086eeed18110c7a3",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Wireless keyboard and  mouse",
+      "sysId": "729166dc47d20950f53d37d2846d434a",
+      "status": "same",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Zoom desk phone",
+      "sysId": "96cbb6c7975e015021983d1e6253afc3",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "counts": {
+        "same": 1,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    }
+  ]
+}

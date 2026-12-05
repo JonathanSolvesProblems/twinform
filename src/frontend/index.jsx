@@ -169,9 +169,20 @@ function Settings({ state, refresh }) {
   const [query, setQuery] = useState('active=true');
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState('');
-  useEffect(() => { call('serviceDesks').then((r) => r.ok && setDesks(r.data)); }, []);
+  const [importJob, setImportJob] = useState(null);
+  const followImport = useCallback(async () => { const r = await call('job', { sysId: 'import' }); if (r.ok) setImportJob(r.data); }, []);
+  useEffect(() => { call('serviceDesks').then((r) => r.ok && setDesks(r.data)); followImport(); }, [followImport]);
+  // A live import runs in the background; poll until it is done, then refresh the catalog.
+  useEffect(() => {
+    if (!importJob) return undefined;
+    if (!['queued', 'running'].includes(importJob.state)) { if (importJob.state === 'done') refresh(); return undefined; }
+    const t = setTimeout(followImport, 3000);
+    return () => clearTimeout(t);
+  }, [importJob, followImport]);
   const run = async (label, name, payload) => { setBusy(label); const r = await call(name, payload); setBusy(''); setMsg(r.ok ? { ok: true, label, data: r.data } : r); refresh(); };
+  const startImport = async () => { setBusy('Imported'); const r = await call('import', { source: 'servicenow', itemQuery: query }); setBusy(''); setMsg(r.ok ? null : r); followImport(); };
   const options = desks.map((d) => ({ label: `${d.projectName} (${d.projectKey})`, value: d.projectKey }));
+  const counts = importJob?.counts ? Object.entries(importJob.counts).map(([s, n]) => `${n} ${(STATUS[s] || [null, s])[1].toLowerCase()}`).join(', ') : '';
 
   return (
     <Stack space="space.300">
@@ -192,7 +203,10 @@ function Settings({ state, refresh }) {
         <Inline><LoadingButton isLoading={busy === 'Connected'} onClick={() => run('Connected', 'connect', conn)}>Connect and test</LoadingButton></Inline>
         <Label labelFor="q">Items to import (encoded query on sc_cat_item)</Label>
         <Textfield id="q" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <Inline><LoadingButton appearance="primary" isLoading={busy === 'Imported'} onClick={() => run('Imported', 'import', { source: 'servicenow', itemQuery: query })}>Import from ServiceNow</LoadingButton></Inline>
+        <Inline><LoadingButton appearance="primary" isLoading={busy === 'Imported' || ['queued', 'running'].includes(importJob?.state)} onClick={startImport}>Import from ServiceNow</LoadingButton></Inline>
+        {importJob && ['queued', 'running'].includes(importJob.state) ? <SectionMessage appearance="information" title="Reading the catalog from ServiceNow"><Text>{`The import is ${importJob.state}. This page follows it.`}</Text></SectionMessage> : null}
+        {importJob?.state === 'done' ? <SectionMessage appearance="success" title={`Imported ${importJob.items} item(s) with variables, of ${importJob.read} read`}><Text>{`${counts}. Query: ${importJob.itemQuery}. Took ${Math.round((importJob.ms || 0) / 1000)} s.`}</Text></SectionMessage> : null}
+        {importJob?.state === 'failed' ? <SectionMessage appearance="error" title="The import did not finish"><Text>{importJob.error}</Text></SectionMessage> : null}
       </Stack>
       <Problem r={msg} />
       {msg && msg.ok ? <SectionMessage appearance="success" title={msg.label}><Text>{JSON.stringify(msg.data)}</Text></SectionMessage> : null}
