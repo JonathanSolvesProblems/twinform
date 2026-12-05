@@ -5,7 +5,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
+import { SAMPLE, SAMPLE_CATALOG } from '../src/sample/catalog.js';
+import { toUnloadXml } from '../src/sample/unload.js';
+import { recordsFromXml } from '../src/core/snow/records.js';
+import { buildCatalog } from '../src/core/snow/catalog.js';
 import { baselinePlan } from '../src/core/convert/baseline.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../src/core/parity/run.js';
 import { agentStartPlan } from '../src/agent/rebuild.js';
@@ -25,6 +28,12 @@ function acceptAll(s) {
   while (acceptLossInPlan(s.item, s.plan, 0, stamp));
   return s.rerun();
 }
+
+test('the sample written as ServiceNow XML reads back as the same catalog', () => {
+  const back = buildCatalog(recordsFromXml(toUnloadXml(SAMPLE.records)), { sample: 'Twinform sample catalog' });
+  const shape = (c) => c.items.map((i) => ({ name: i.name, vars: i.variables.map((v) => [v.name, v.type, v.mandatory, v.choices.length]), policies: i.policies.map((p) => p.rawCondition), scripts: i.clientScripts.map((s) => s.script) }));
+  assert.deepEqual(shape(back), shape(SAMPLE_CATALOG));
+});
 
 test('the literal translation publishes 2 of the 7 sample items', () => {
   const status = Object.fromEntries(SAMPLE_CATALOG.items.map((i) => [i.name, parityForItem(i, baselinePlan(i)).status]));

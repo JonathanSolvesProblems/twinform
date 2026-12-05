@@ -1,0 +1,1347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-12-04 00:00:00">
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>ab22ada479f5696007c7c62c68d01fe7</sys_id>
+<name>Developer Laptop</name>
+<short_description>A laptop set up for software development</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>6f5b6576ba96aef669be27e250b049fd</sys_id>
+<name>employment</name>
+<question_text>Are you an employee or a contractor?</question_text>
+<type>5</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>0d4a083b0061340ebb69cb508af20d5c</sys_id>
+<question>6f5b6576ba96aef669be27e250b049fd</question>
+<value>employee</value>
+<text>Employee</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>25e8350580da8942269f909313d6c80b</sys_id>
+<question>6f5b6576ba96aef669be27e250b049fd</question>
+<value>contractor</value>
+<text>Contractor</text>
+<order>200</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>8768d6315b7dbd5dd67e13d246e22f23</sys_id>
+<name>operating_system</name>
+<question_text>Operating system</question_text>
+<type>5</type>
+<order>300</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>7d364ed51cfd42f4d9b727f2622fdaf6</sys_id>
+<question>8768d6315b7dbd5dd67e13d246e22f23</question>
+<value>macos</value>
+<text>macOS</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>287ac3210d8e9af242c9a273e545e8eb</sys_id>
+<question>8768d6315b7dbd5dd67e13d246e22f23</question>
+<value>windows</value>
+<text>Windows</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>72a7dea8c018fa7e060c420450fc6ac4</sys_id>
+<question>8768d6315b7dbd5dd67e13d246e22f23</question>
+<value>linux</value>
+<text>Linux</text>
+<order>300</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>0b1b91ceed57cf79325ea2959ac22300</sys_id>
+<name>docking_station</name>
+<question_text>Include a docking station</question_text>
+<type>7</type>
+<order>400</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>751cc8ac4b92dadd3820effcc4ddc63e</sys_id>
+<name>admin_rights</name>
+<question_text>Do you need local administrator rights?</question_text>
+<type>1</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>a43b43222ce88bd925ea4e3153a38db5</sys_id>
+<name>admin_reason</name>
+<question_text>Why do you need administrator rights?</question_text>
+<type>2</type>
+<order>600</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>a766c79f009421dfc9bda6d16fec0c23</sys_id>
+<name>contract_end</name>
+<question_text>Contract end date (the laptop comes back then)</question_text>
+<type>9</type>
+<order>700</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>5b499242475dabe8e1ef51eb723888e9</sys_id>
+<short_description>Admin rights need a reason</short_description>
+<catalog_item>ab22ada479f5696007c7c62c68d01fe7</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:751cc8ac4b92dadd3820effcc4ddc63e=Yes^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>1d3c90cf0b680103b0e1e2a80ff31a47</sys_id>
+<ui_policy>5b499242475dabe8e1ef51eb723888e9</ui_policy>
+<catalog_item>ab22ada479f5696007c7c62c68d01fe7</catalog_item>
+<variable>admin_reason</variable>
+<catalog_variable>IO:a43b43222ce88bd925ea4e3153a38db5</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>9805a3a860b78efe301d48796716ab45</sys_id>
+<short_description>Contractors give an end date, no admin rights</short_description>
+<catalog_item>ab22ada479f5696007c7c62c68d01fe7</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:6f5b6576ba96aef669be27e250b049fd=contractor^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>200</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>ac1fff9eb2e711a9daae3a9694ed3e3a</sys_id>
+<ui_policy>9805a3a860b78efe301d48796716ab45</ui_policy>
+<catalog_item>ab22ada479f5696007c7c62c68d01fe7</catalog_item>
+<variable>contract_end</variable>
+<catalog_variable>IO:a766c79f009421dfc9bda6d16fec0c23</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>d0264dc72fd327da8a1d442c607764c8</sys_id>
+<ui_policy>9805a3a860b78efe301d48796716ab45</ui_policy>
+<catalog_item>ab22ada479f5696007c7c62c68d01fe7</catalog_item>
+<variable>admin_rights</variable>
+<catalog_variable>IO:751cc8ac4b92dadd3820effcc4ddc63e</catalog_variable>
+<visible>false</visible>
+<mandatory>ignore</mandatory>
+<disabled>ignore</disabled>
+<cleared>true</cleared>
+<order>200</order>
+</catalog_ui_policy_action>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>1132979a96ad77f78d51ac68607a59d1</sys_id>
+<name>Linux ships without a dock</name>
+<type>onChange</type>
+<cat_item>ab22ada479f5696007c7c62c68d01fe7</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable>IO:8768d6315b7dbd5dd67e13d246e22f23</cat_variable>
+<ui_type>10</ui_type>
+<script>function onChange(control, oldValue, newValue, isLoading) {
+  if (newValue == 'linux') {
+    g_form.setValue('docking_station', 'false');
+    g_form.setDisplay('docking_station', false);
+  } else {
+    g_form.setDisplay('docking_station', true);
+  }
+}</script>
+<order>100</order>
+</catalog_script_client>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>57bb97802b6cc1a0a69dcd57bf5eaecf</sys_id>
+<name>Building Access Badge</name>
+<short_description>Badge access to an office floor or a lab</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>e4689d4e1e804f70f02322690cb23633</sys_id>
+<name>access_level</name>
+<question_text>What access do you need?</question_text>
+<type>5</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>ca5d488a7dae6250c5e5284d3c019b46</sys_id>
+<question>e4689d4e1e804f70f02322690cb23633</question>
+<value>standard</value>
+<text>Office floors, business hours</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>a0a22d95129c5f1ef04fe2d03e97bd32</sys_id>
+<question>e4689d4e1e804f70f02322690cb23633</question>
+<value>after_hours</value>
+<text>Office floors, after hours</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>7dd5c23e9eb205d67f8b478749c9226d</sys_id>
+<question>e4689d4e1e804f70f02322690cb23633</question>
+<value>lab</value>
+<text>Hardware lab</text>
+<order>300</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>514d0416fba02cb7432ca9fd14a5662c</sys_id>
+<name>restricted_area</name>
+<question_text>Restricted area (set by the form)</question_text>
+<type>7</type>
+<order>300</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>288ba362d1acde99dc234b4058bdbce7</sys_id>
+<name>start_date</name>
+<question_text>First day you need the badge</question_text>
+<type>9</type>
+<order>400</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>61883288b56f1023a72373465feb38a8</sys_id>
+<name>after_hours_reason</name>
+<question_text>Why do you need access outside business hours?</question_text>
+<type>2</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>77eddc006a4c6ced795497dbfd6ed1ab</sys_id>
+<name>safety_training</name>
+<question_text>Date you completed lab safety training</question_text>
+<type>9</type>
+<order>600</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>115ebf048b9729de5597fc6b6a9957e4</sys_id>
+<name>lab_supervisor</name>
+<question_text>Lab supervisor who approves your access</question_text>
+<type>6</type>
+<order>700</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>4acb934f2600aa184f8c1a9f2f1a4e45</sys_id>
+<short_description>Restricted areas need training and a supervisor</short_description>
+<catalog_item>57bb97802b6cc1a0a69dcd57bf5eaecf</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:514d0416fba02cb7432ca9fd14a5662c=true^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>8e1698463a1e22644aa917739e7100a2</sys_id>
+<ui_policy>4acb934f2600aa184f8c1a9f2f1a4e45</ui_policy>
+<catalog_item>57bb97802b6cc1a0a69dcd57bf5eaecf</catalog_item>
+<variable>safety_training</variable>
+<catalog_variable>IO:77eddc006a4c6ced795497dbfd6ed1ab</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>ca0911774a28509770a9e80da0233197</sys_id>
+<ui_policy>4acb934f2600aa184f8c1a9f2f1a4e45</ui_policy>
+<catalog_item>57bb97802b6cc1a0a69dcd57bf5eaecf</catalog_item>
+<variable>lab_supervisor</variable>
+<catalog_variable>IO:115ebf048b9729de5597fc6b6a9957e4</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>200</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>9897d5a870033c0625d937f763ffdfe6</sys_id>
+<short_description>After hours needs a reason</short_description>
+<catalog_item>57bb97802b6cc1a0a69dcd57bf5eaecf</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:e4689d4e1e804f70f02322690cb23633=after_hours^ORIO:e4689d4e1e804f70f02322690cb23633=lab^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>200</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>521acfeefb4e0197ccfbfc9413e93307</sys_id>
+<ui_policy>9897d5a870033c0625d937f763ffdfe6</ui_policy>
+<catalog_item>57bb97802b6cc1a0a69dcd57bf5eaecf</catalog_item>
+<variable>after_hours_reason</variable>
+<catalog_variable>IO:61883288b56f1023a72373465feb38a8</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>18df20039a07d245a6d132c3da8cd3e1</sys_id>
+<name>Hide the restricted flag</name>
+<type>onLoad</type>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable></cat_variable>
+<ui_type>10</ui_type>
+<script>function onLoad() {
+  g_form.setDisplay('restricted_area', false);
+}</script>
+<order>100</order>
+</catalog_script_client>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>a43891f55927d4c8e924c93c14fe7dee</sys_id>
+<name>Flag restricted areas</name>
+<type>onChange</type>
+<cat_item>57bb97802b6cc1a0a69dcd57bf5eaecf</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable>IO:e4689d4e1e804f70f02322690cb23633</cat_variable>
+<ui_type>10</ui_type>
+<script>function onChange(control, oldValue, newValue, isLoading) {
+  g_form.setValue('restricted_area', newValue == 'lab' ? 'true' : 'false');
+}</script>
+<order>100</order>
+</catalog_script_client>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>3c5f3227cb30cccf04de219a4c07c9ca</sys_id>
+<name>Software Purchase</name>
+<short_description>Buy seats of a paid application</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>28151cb28a61a86531b16a86b14ba950</sys_id>
+<name>product</name>
+<question_text>Which application?</question_text>
+<type>5</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>7a09beba50605400edb05994a515917a</sys_id>
+<question>28151cb28a61a86531b16a86b14ba950</question>
+<value>figma</value>
+<text>Figma Professional</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>fb51c5d9dec82d62d3fcceddcbec1fd4</sys_id>
+<question>28151cb28a61a86531b16a86b14ba950</question>
+<value>jetbrains</value>
+<text>JetBrains All Products</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>fd2227429459cdf46c6f06e3fccbe8d3</sys_id>
+<question>28151cb28a61a86531b16a86b14ba950</question>
+<value>acrobat</value>
+<text>Adobe Acrobat Pro</text>
+<order>300</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>b988d0e14fadc87b3c69bbb2aad49cbf</sys_id>
+<question>28151cb28a61a86531b16a86b14ba950</question>
+<value>other</value>
+<text>Something else</text>
+<order>400</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>de54738d40dc4e983d56edb248e3e239</sys_id>
+<name>other_product</name>
+<question_text>Name and link of the application</question_text>
+<type>6</type>
+<order>300</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>ba6a15ff7f5d4878eb9c82d291fb1ad0</sys_id>
+<name>seats</name>
+<question_text>Number of seats</question_text>
+<type>6</type>
+<order>400</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value>1</default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>141e7a1514b9461825d1d29bf331955e</sys_id>
+<name>unit_price</name>
+<question_text>Price per seat per year (USD)</question_text>
+<type>6</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>true</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>3d404dc7d0f5f068f72f1a492c8209ef</sys_id>
+<name>total_cost</name>
+<question_text>Total per year (USD)</question_text>
+<type>6</type>
+<order>600</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>true</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>e9171ce974f331af53780423df737a2f</sys_id>
+<name>cost_center</name>
+<question_text>Cost center to charge</question_text>
+<type>6</type>
+<order>700</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>108f9608287f933da7fde6665d974e56</sys_id>
+<short_description>Other software needs a name</short_description>
+<catalog_item>3c5f3227cb30cccf04de219a4c07c9ca</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:28151cb28a61a86531b16a86b14ba950=other^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>6c00032a949ba785bc53e8f049455b8e</sys_id>
+<ui_policy>108f9608287f933da7fde6665d974e56</ui_policy>
+<catalog_item>3c5f3227cb30cccf04de219a4c07c9ca</catalog_item>
+<variable>other_product</variable>
+<catalog_variable>IO:de54738d40dc4e983d56edb248e3e239</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>51dc5a96cc8eadcad7d4ef08387775d0</sys_id>
+<name>Price per seat</name>
+<type>onChange</type>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable>IO:28151cb28a61a86531b16a86b14ba950</cat_variable>
+<ui_type>10</ui_type>
+<script>function onChange(control, oldValue, newValue, isLoading) {
+  var prices = { figma: 180, jetbrains: 299, acrobat: 240 };
+  g_form.setValue('unit_price', prices[newValue] ? String(prices[newValue]) : '');
+  var seats = parseInt(g_form.getValue('seats'), 10) || 0;
+  g_form.setValue('total_cost', prices[newValue] ? String(prices[newValue] * seats) : '');
+}</script>
+<order>100</order>
+</catalog_script_client>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>4aec3ab7198424912c8c46847569531d</sys_id>
+<name>Total for the seats</name>
+<type>onChange</type>
+<cat_item>3c5f3227cb30cccf04de219a4c07c9ca</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable>IO:ba6a15ff7f5d4878eb9c82d291fb1ad0</cat_variable>
+<ui_type>10</ui_type>
+<script>function onChange(control, oldValue, newValue, isLoading) {
+  if (isLoading) return;
+  var price = parseInt(g_form.getValue('unit_price'), 10) || 0;
+  var seats = parseInt(newValue, 10) || 0;
+  g_form.setValue('total_cost', price ? String(price * seats) : '');
+}</script>
+<order>100</order>
+</catalog_script_client>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>4ae861d3cb0cc7b20c51a0963c3c98e6</sys_id>
+<name>Vendor Account</name>
+<short_description>Set up a supplier so we can pay their invoices</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>35ac6daee65da4dce1c51ec5fb066fb2</sys_id>
+<name>vendor_name</name>
+<question_text>Supplier legal name</question_text>
+<type>6</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>8571b8902b10a6e70aa3cc4c93a0df86</sys_id>
+<name>tax_number</name>
+<question_text>Supplier tax or VAT number</question_text>
+<type>6</type>
+<order>300</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>6e189f271de680382f371083ed252cc3</sys_id>
+<name>vendor_id</name>
+<question_text>Existing supplier number (filled in for you)</question_text>
+<type>6</type>
+<order>400</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>true</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>3acb93d7a39508c314b44cf4190a408c</sys_id>
+<name>payment_terms</name>
+<question_text>Payment terms</question_text>
+<type>5</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>c34c403e0600e6a9f9b4a2a370a55d0e</sys_id>
+<question>3acb93d7a39508c314b44cf4190a408c</question>
+<value>net30</value>
+<text>Net 30</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>3e2d9cec4b9476aa593c1786a03c5ecd</sys_id>
+<question>3acb93d7a39508c314b44cf4190a408c</question>
+<value>net45</value>
+<text>Net 45</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>7b2e4c5d7a7ac734c1c455fa3a6972a6</sys_id>
+<question>3acb93d7a39508c314b44cf4190a408c</question>
+<value>net60</value>
+<text>Net 60</text>
+<order>300</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>1053ed06fd8e178e802a25908b24c262</sys_id>
+<name>bank_letter</name>
+<question_text>Bank confirmation letter</question_text>
+<type>33</type>
+<order>600</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_script_client action="INSERT_OR_UPDATE">
+<sys_id>e50670dcc97030a46742be6af2db1691</sys_id>
+<name>Look up the supplier</name>
+<type>onChange</type>
+<cat_item>4ae861d3cb0cc7b20c51a0963c3c98e6</cat_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<cat_variable>IO:8571b8902b10a6e70aa3cc4c93a0df86</cat_variable>
+<ui_type>10</ui_type>
+<script>function onChange(control, oldValue, newValue, isLoading) {
+  if (isLoading || newValue == '') return;
+  var ga = new GlideAjax('VendorLookup');
+  ga.addParam('sysparm_name', 'byTaxNumber');
+  ga.addParam('sysparm_tax', newValue);
+  ga.getXMLAnswer(function(answer) {
+    g_form.setValue('vendor_id', answer || '');
+    if (answer) g_form.addInfoMessage('This supplier already exists as ' + answer + '.');
+  });
+}</script>
+<order>100</order>
+</catalog_script_client>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>9aee93249142de32d5ce2543e0a72bda</sys_id>
+<name>New Starter Kit</name>
+<short_description>Everything a new hire needs on day one</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new_set action="INSERT_OR_UPDATE">
+<sys_id>f852f61e7ee93f5b425875b7e8b9fa9c</sys_id>
+<internal_name>kit_items</internal_name>
+<title>Equipment</title>
+<type>one_to_many</type>
+<order>100</order>
+</item_option_new_set>
+<io_set_item action="INSERT_OR_UPDATE">
+<sys_id>ec468c48d159e89dfe6205c80ed45255</sys_id>
+<sc_cat_item>9aee93249142de32d5ce2543e0a72bda</sc_cat_item>
+<variable_set>f852f61e7ee93f5b425875b7e8b9fa9c</variable_set>
+<order>200</order>
+</io_set_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>2ff4192883fcefa3b2df9ca62dbc1a5e</sys_id>
+<name>starter_name</name>
+<question_text>New starter full name</question_text>
+<type>6</type>
+<order>100</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>9aee93249142de32d5ce2543e0a72bda</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>c78810439b99555c51fb59aba0764824</sys_id>
+<name>start_day</name>
+<question_text>Start date</question_text>
+<type>9</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>9aee93249142de32d5ce2543e0a72bda</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>4c9ca35b3b0535da33f4733b44eefb38</sys_id>
+<name>works_remote</name>
+<question_text>Will they work remotely?</question_text>
+<type>1</type>
+<order>300</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>9aee93249142de32d5ce2543e0a72bda</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>fcb50dab6133787c709653d8b520184d</sys_id>
+<name>shipping_address</name>
+<question_text>Where should the equipment be shipped?</question_text>
+<type>2</type>
+<order>400</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>9aee93249142de32d5ce2543e0a72bda</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>6234bed8ab838084a4ae192c0e912c5d</sys_id>
+<name>kit_item</name>
+<question_text>Item</question_text>
+<type>5</type>
+<order>300</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item></cat_item>
+<variable_set>f852f61e7ee93f5b425875b7e8b9fa9c</variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>d2ae2164324c7372d80aacd6249b2ad4</sys_id>
+<question>6234bed8ab838084a4ae192c0e912c5d</question>
+<value>monitor</value>
+<text>Monitor</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>b42b9049b2b4e95ced52b30fbcb388db</sys_id>
+<question>6234bed8ab838084a4ae192c0e912c5d</question>
+<value>headset</value>
+<text>Headset</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>8cc407207dc27b1a884c18800d1756ea</sys_id>
+<question>6234bed8ab838084a4ae192c0e912c5d</question>
+<value>keyboard</value>
+<text>Keyboard</text>
+<order>300</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>44f9b1b88662a64c023ff16e9c348052</sys_id>
+<question>6234bed8ab838084a4ae192c0e912c5d</question>
+<value>chair</value>
+<text>Desk chair</text>
+<order>400</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>f14c25c454461bfd8954336967f61ede</sys_id>
+<name>kit_quantity</name>
+<question_text>Quantity</question_text>
+<type>6</type>
+<order>400</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value>1</default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item></cat_item>
+<variable_set>f852f61e7ee93f5b425875b7e8b9fa9c</variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>55cfda58027ca37b4c00470dd17a57ad</sys_id>
+<short_description>Remote starters get it shipped</short_description>
+<catalog_item>9aee93249142de32d5ce2543e0a72bda</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:4c9ca35b3b0535da33f4733b44eefb38=Yes^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>f8416ee79f7c65668c1bdef65e3666f1</sys_id>
+<ui_policy>55cfda58027ca37b4c00470dd17a57ad</ui_policy>
+<catalog_item>9aee93249142de32d5ce2543e0a72bda</catalog_item>
+<variable>shipping_address</variable>
+<catalog_variable>IO:fcb50dab6133787c709653d8b520184d</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>51b314ed874d5a21020aa7aa2245753b</sys_id>
+<name>Shared Mailbox</name>
+<short_description>A mailbox several people can read and send from</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>2383e3f07e45b3d78f5cdf054b7437ca</sys_id>
+<name>mailbox_type</name>
+<question_text>What is it for?</question_text>
+<type>5</type>
+<order>200</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>true</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>51b314ed874d5a21020aa7aa2245753b</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>270a2fcac11d8d66c438e449a336461d</sys_id>
+<question>2383e3f07e45b3d78f5cdf054b7437ca</question>
+<value>team</value>
+<text>A team</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>671cca02984d007fed240a51c424d69f</sys_id>
+<question>2383e3f07e45b3d78f5cdf054b7437ca</question>
+<value>project</value>
+<text>A project</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>3c001879a48ef899c4d63f9ac18e276e</sys_id>
+<question>2383e3f07e45b3d78f5cdf054b7437ca</question>
+<value>external</value>
+<text>Talking to customers</text>
+<order>300</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>50655ba9f83e245140551193827efe24</sys_id>
+<name>mailbox_address</name>
+<question_text>Address you would like</question_text>
+<type>6</type>
+<order>300</order>
+<mandatory>true</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>51b314ed874d5a21020aa7aa2245753b</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>456a243f8deabeaebcb4e38a121ca321</sys_id>
+<name>team_name</name>
+<question_text>Team that owns it</question_text>
+<type>6</type>
+<order>400</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>51b314ed874d5a21020aa7aa2245753b</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>10b14574bb2dca19a4e3d94061cb1871</sys_id>
+<name>project_end</name>
+<question_text>When does the project end?</question_text>
+<type>9</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>51b314ed874d5a21020aa7aa2245753b</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>c0e78b503675353ce0e8217ab14edf34</sys_id>
+<name>customer_signature</name>
+<question_text>Signature customers will see</question_text>
+<type>2</type>
+<order>600</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>51b314ed874d5a21020aa7aa2245753b</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>63f758c390663ff5bf5755592884a640</sys_id>
+<short_description>Team mailboxes name the team</short_description>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:2383e3f07e45b3d78f5cdf054b7437ca=team^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>fe5a8c1849db972c2edff50899166484</sys_id>
+<ui_policy>63f758c390663ff5bf5755592884a640</ui_policy>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<variable>team_name</variable>
+<catalog_variable>IO:456a243f8deabeaebcb4e38a121ca321</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>339a69e3b18b441767b06795bf87cdb1</sys_id>
+<short_description>Project mailboxes end</short_description>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:2383e3f07e45b3d78f5cdf054b7437ca=project^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>200</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>69afa5f6bf2e28b1e1499281b61aac5b</sys_id>
+<ui_policy>339a69e3b18b441767b06795bf87cdb1</ui_policy>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<variable>project_end</variable>
+<catalog_variable>IO:10b14574bb2dca19a4e3d94061cb1871</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>ba93eea7a65dfbac72bd06248ce71fc6</sys_id>
+<short_description>External mailboxes need a signature</short_description>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:2383e3f07e45b3d78f5cdf054b7437ca=external^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>300</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>e26204ace61a4cfb2946af4739849246</sys_id>
+<ui_policy>ba93eea7a65dfbac72bd06248ce71fc6</ui_policy>
+<catalog_item>51b314ed874d5a21020aa7aa2245753b</catalog_item>
+<variable>customer_signature</variable>
+<catalog_variable>IO:c0e78b503675353ce0e8217ab14edf34</catalog_variable>
+<visible>true</visible>
+<mandatory>ignore</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<sc_cat_item action="INSERT_OR_UPDATE">
+<sys_id>8fe1035b5c49eba4330404a22f767fdc</sys_id>
+<name>VPN Access</name>
+<short_description>Connect to internal systems from outside the office</short_description>
+<description></description>
+<active>true</active>
+<category></category>
+<sc_catalogs>e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+<sys_class_name>sc_cat_item</sys_class_name>
+</sc_cat_item>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>f07f241ec0bbc6087ae31697e506efd9</sys_id>
+<name>vpn_profile</name>
+<question_text>Which network?</question_text>
+<type>3</type>
+<order>200</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>8fe1035b5c49eba4330404a22f767fdc</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>bdb14648a0bf57f113b5affa5b76ebd4</sys_id>
+<question>f07f241ec0bbc6087ae31697e506efd9</question>
+<value>corporate</value>
+<text>Corporate</text>
+<order>100</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>69bfa2a0d0decbe7287de5701346bdf3</sys_id>
+<question>f07f241ec0bbc6087ae31697e506efd9</question>
+<value>engineering</value>
+<text>Engineering</text>
+<order>200</order>
+</question_choice>
+<question_choice action="INSERT_OR_UPDATE">
+<sys_id>3e4291cf910247e2b2d749b877110c75</sys_id>
+<question>f07f241ec0bbc6087ae31697e506efd9</question>
+<value>finance</value>
+<text>Finance systems</text>
+<order>300</order>
+</question_choice>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>1e062d64b17879aa5c3df464a736f23b</sys_id>
+<name>temporary</name>
+<question_text>Only for a limited time</question_text>
+<type>7</type>
+<order>300</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>8fe1035b5c49eba4330404a22f767fdc</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>7eabbbdb52b15f22179165aba03b24d5</sys_id>
+<name>access_until</name>
+<question_text>Access ends on</question_text>
+<type>9</type>
+<order>400</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>8fe1035b5c49eba4330404a22f767fdc</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<item_option_new action="INSERT_OR_UPDATE">
+<sys_id>957aa23d5e4e4ca463be49c8e8185723</sys_id>
+<name>finance_approver</name>
+<question_text>Finance manager who approves</question_text>
+<type>6</type>
+<order>500</order>
+<mandatory>false</mandatory>
+<active>true</active>
+<read_only>false</read_only>
+<default_value></default_value>
+<include_none>false</include_none>
+<do_not_select_first>false</do_not_select_first>
+<help_text></help_text>
+<reference></reference>
+<cat_item>8fe1035b5c49eba4330404a22f767fdc</cat_item>
+<variable_set></variable_set>
+</item_option_new>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>bfe3469688d8268a191217f338410a52</sys_id>
+<short_description>Temporary access ends</short_description>
+<catalog_item>8fe1035b5c49eba4330404a22f767fdc</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:1e062d64b17879aa5c3df464a736f23b=true^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>100</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>f9107ddaa2e7630f5b437dfdeb632428</sys_id>
+<ui_policy>bfe3469688d8268a191217f338410a52</ui_policy>
+<catalog_item>8fe1035b5c49eba4330404a22f767fdc</catalog_item>
+<variable>access_until</variable>
+<catalog_variable>IO:7eabbbdb52b15f22179165aba03b24d5</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+<catalog_ui_policy action="INSERT_OR_UPDATE">
+<sys_id>d938deb7087756dd8e0e993cfd0684e6</sys_id>
+<short_description>Finance needs an approver</short_description>
+<catalog_item>8fe1035b5c49eba4330404a22f767fdc</catalog_item>
+<applies_to>item</applies_to>
+<active>true</active>
+<applies_catalog>true</applies_catalog>
+<catalog_conditions>IO:f07f241ec0bbc6087ae31697e506efd9=finance^EQ</catalog_conditions>
+<on_load>true</on_load>
+<reverse_if_false>true</reverse_if_false>
+<order>200</order>
+<run_scripts>false</run_scripts>
+<script_true></script_true>
+<script_false></script_false>
+<ui_type>10</ui_type>
+</catalog_ui_policy>
+<catalog_ui_policy_action action="INSERT_OR_UPDATE">
+<sys_id>6d76cb51d2c113c8f5b1ea6465313883</sys_id>
+<ui_policy>d938deb7087756dd8e0e993cfd0684e6</ui_policy>
+<catalog_item>8fe1035b5c49eba4330404a22f767fdc</catalog_item>
+<variable>finance_approver</variable>
+<catalog_variable>IO:957aa23d5e4e4ca463be49c8e8185723</catalog_variable>
+<visible>true</visible>
+<mandatory>true</mandatory>
+<disabled>ignore</disabled>
+<cleared>false</cleared>
+<order>100</order>
+</catalog_ui_policy_action>
+</unload>
