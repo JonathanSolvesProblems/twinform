@@ -1,0 +1,166 @@
+// Drive a separate Chrome window step by step, for the setup pages that need a person to
+// sign in (Atlassian, ServiceNow). The person signs in by hand; every other click is a
+// command here. The profile and screenshots live outside the project (and outside OneDrive),
+// because they hold session cookies.
+//
+//   node tools/browser.js open <url>          open (or reuse) the window and go to url
+//   node tools/browser.js shot                screenshot + what can be clicked
+//   node tools/browser.js click "<name>" [last|n]   click a button/link/tab by its visible name
+//   node tools/browser.js check "<name>"      tick a checkbox by its label
+//   node tools/browser.js fill "<label>" "<value>"
+//   node tools/browser.js press <key>
+//   node tools/browser.js wait-url <regex> [seconds]   wait until the address matches (sign-in)
+//   node tools/browser.js text                the page's visible text
+//   node tools/browser.js forge-login         read the API token shown on the page and run
+//                                             forge login with it; the token is never printed
+
+import { chromium } from 'playwright-core';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const HOME = join(process.env.LOCALAPPDATA || process.env.HOME, 'twinform-browser');
+const PROFILE = join(HOME, 'profile');
+const SHOTS = join(HOME, 'shots');
+const PORT = 9333;
+const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+
+async function connect({ launch = false } = {}) {
+  try {
+    return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 2000 });
+  } catch {
+    if (!launch) throw new Error('No browser window open; run: node tools/browser.js open <url>');
+    mkdirSync(PROFILE, { recursive: true });
+    spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      try { return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 2000 }); } catch { /* starting */ }
+    }
+    throw new Error('Chrome did not start');
+  }
+}
+
+async function page(browser) {
+  const ctx = browser.contexts()[0];
+  const pages = ctx.pages().filter((p) => !p.url().startsWith('devtools:'));
+  return pages[pages.length - 1] || ctx.newPage();
+}
+
+async function report(p) {
+  await p.waitForLoadState('domcontentloaded').catch(() => {});
+  await p.waitForTimeout(800);
+  mkdirSync(SHOTS, { recursive: true });
+  const file = join(SHOTS, 'latest.png');
+  await p.screenshot({ path: file }).catch(() => {});
+  const items = await p.evaluate(() => {
+    const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+    // Never an input's value: it can be a secret (a token shown once, a password).
+    const name = (e) => (e.getAttribute('aria-label') || (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' ? '' : e.innerText) || (e.type === 'submit' || e.type === 'button' ? e.value : '') || e.placeholder || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const out = [];
+    for (const e of document.querySelectorAll('button, a[href], [role=button], [role=tab], [role=menuitem], input, select, textarea, [role=checkbox]')) {
+      if (!vis(e)) continue;
+      const tag = e.tagName.toLowerCase();
+      const kind = tag === 'input' ? `input:${e.type}` : e.getAttribute('role') || tag;
+      const n = name(e) || (e.labels && e.labels[0] ? e.labels[0].innerText.trim() : '');
+      if (n || tag === 'input') out.push(`${kind}: ${tag === 'input' && e.type === 'password' ? '(password field)' : n}`);
+    }
+    return [...new Set(out)].slice(0, 60);
+  }).catch(() => []);
+  console.log(`url: ${p.url()}\ntitle: ${await p.title().catch(() => '')}\nscreenshot: ${file}`);
+  console.log(items.map((x) => `  ${x}`).join('\n'));
+}
+
+function target(p, name, which) {
+  const re = new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
+  const loc = p.getByRole('button', { name: re })
+    .or(p.getByRole('link', { name: re }))
+    .or(p.getByRole('tab', { name: re }))
+    .or(p.getByRole('menuitem', { name: re }));
+  return which === 'last' ? loc.last() : /^\d+$/.test(which || '') ? loc.nth(Number(which)) : loc.first();
+}
+
+const [cmd, a, b] = process.argv.slice(2);
+const browser = await connect({ launch: cmd === 'open' });
+const p = await page(browser);
+try {
+  switch (cmd) {
+    case 'open':
+      if (a) await p.goto(a, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await p.bringToFront();
+      await report(p);
+      break;
+    case 'shot':
+      await report(p);
+      break;
+    case 'click': {
+      let t = target(p, a, b);
+      if (!(await t.count())) t = p.getByText(a, { exact: false }).first();
+      await t.click({ timeout: 10000 });
+      await report(p);
+      break;
+    }
+    case 'check':
+      await p.getByLabel(a).first().check({ timeout: 10000 });
+      await report(p);
+      break;
+    case 'fill':
+      await p.getByLabel(a).or(p.getByPlaceholder(a)).first().fill(b ?? '', { timeout: 10000 });
+      await report(p);
+      break;
+    case 'press':
+      await p.keyboard.press(a);
+      await report(p);
+      break;
+    case 'wait-url': {
+      const re = new RegExp(a);
+      const until = Date.now() + Number(b || 600) * 1000;
+      while (!re.test(p.url()) && Date.now() < until) await p.waitForTimeout(1000);
+      console.log(re.test(p.url()) ? 'matched' : 'timed out');
+      await report(p);
+      break;
+    }
+    case 'text':
+      console.log((await p.innerText('body')).slice(0, 6000));
+      break;
+    case 'click-blind': {
+      // Click, then report only the address: for a click that reveals a secret on screen.
+      let t = target(p, a, b);
+      if (!(await t.count())) t = p.getByText(a, { exact: false }).first();
+      await t.click({ timeout: 10000 });
+      await p.waitForTimeout(2500);
+      console.log(`clicked; url: ${p.url()}`);
+      break;
+    }
+    case 'forge-login': {
+      // Atlassian API tokens start with ATATT; read it from the dialog, and the account email
+      // from the signed-in session, then hand both to the Forge CLI. Nothing is printed.
+      const token = await p.evaluate(() => {
+        const vals = [...document.querySelectorAll('input, textarea')].map((e) => e.value);
+        const texts = [document.body.innerText];
+        return [...vals, ...texts].map((s) => (s.match(/ATATT[A-Za-z0-9_\-=]{40,}/) || [])[0]).find(Boolean) || null;
+      });
+      if (!token) throw new Error('No API token visible on the page.');
+      const me = await p.request.get('https://id.atlassian.com/gateway/api/me').then((r) => r.json()).catch(() => null);
+      const shownEmail = await p.evaluate(() => [...document.querySelectorAll('button')].map((b) => (b.innerText || '').trim()).find((t) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t)) || null);
+      const email = (me && (me.email || me.emailAddress)) || shownEmail;
+      if (!email) throw new Error('Could not read the account email from the session.');
+      const r = spawnSync('forge', ['login', '-u', email, '-t', token, '--non-interactive'], { encoding: 'utf8', shell: true });
+      console.log(r.status === 0 ? `forge login ok for ${email.replace(/^(.).*(@.*)$/, '$1***$2')}` : `forge login failed: ${(r.stderr || r.stdout || '').split(token).join('***').slice(0, 400)}`);
+      // On failure the dialog stays open: the token is shown only once, so a retry needs it.
+      if (r.status !== 0) { console.log('the token dialog is still open: do not take a screenshot'); break; }
+      // Close the dialog so the token is off the screen before anyone takes a screenshot.
+      for (const n of ['Done', 'Close']) {
+        const b = p.getByRole('button', { name: new RegExp(`^${n}$`, 'i') }).first();
+        if (await b.count()) { await b.click().catch(() => {}); break; }
+      }
+      await p.waitForTimeout(1000);
+      const still = await p.evaluate(() => /ATATT[A-Za-z0-9_\-=]{40,}/.test(document.body.innerText + [...document.querySelectorAll('input,textarea')].map((e) => e.value).join(' ')));
+      console.log(still ? 'the token is still on screen: do not take a screenshot' : 'token dialog closed');
+      break;
+    }
+    default:
+      console.log('commands: open shot click check fill press wait-url text forge-login');
+  }
+} finally {
+  await browser.close().catch(() => {}); // disconnects; the window stays open
+}

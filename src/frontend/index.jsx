@@ -31,6 +31,7 @@ function Problem({ r }) {
   return (
     <SectionMessage appearance={held ? 'warning' : 'error'} title={held ? 'Not published' : 'That did not work'}>
       <Text>{r.error}</Text>
+      {r.code || r.details ? <Text>{`code ${r.code ?? ''} ${r.details ? JSON.stringify(r.details) : ''}`}</Text> : null}
       {held ? <Text>Twinform publishes an item only when every scenario behaves the same, or a person has accepted each difference by name.</Text> : null}
     </SectionMessage>
   );

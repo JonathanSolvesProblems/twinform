@@ -4,7 +4,7 @@ import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks } from './forge/jsm.js';
 import { lossesOf } from './core/parity/run.js';
-import { getJson } from './forge/store.js';
+import { getJson, setValue } from './forge/store.js';
 
 // Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
 const Resolver = resolverPkg.default?.default ?? resolverPkg.default;
@@ -14,7 +14,8 @@ const safe = (fn) => async (req) => {
   try {
     return { ok: true, data: await fn(req.payload || {}, req.context || {}) };
   } catch (e) {
-    return { ok: false, error: String(e.message || e), category: e.errorCategory || 'internal', retryable: !!e.isRetryable, status: e.status, differences: e.differences, openLosses: e.openLosses };
+    if (!e.errorCategory) console.error(`resolver ${req.call?.functionKey || ''}: ${e.name} ${e.message} code=${e.code ?? ''} details=${JSON.stringify(e.details ?? null)}`);
+    return { ok: false, error: String(e.message || e), category: e.errorCategory || 'internal', retryable: !!e.isRetryable, status: e.status, code: e.code, details: e.details, differences: e.differences, openLosses: e.openLosses };
   }
 };
 const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId || payload?.context?.accountId || 'unknown';
@@ -32,17 +33,17 @@ ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();
 
-// Queue consumer: one agent run per message.
-const worker = new Resolver();
-worker.define('rebuild', async ({ payload }) => {
+// Queue consumer (@forge/events v2+): one agent run per event; the data is event.body.
+export async function rebuildWorker(event) {
+  const sysId = event?.body?.sysId;
+  if (!sysId) return;
   try {
-    await app.runRebuild(payload.sysId);
+    await app.runRebuild(sysId);
   } catch (e) {
-    const { setValue } = await import('./forge/store.js');
-    await setValue(`job:${payload.sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal' });
+    console.error(`rebuild ${sysId}: ${e.name} ${e.message}`);
+    await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal' });
   }
-});
-export const rebuildWorker = worker.getDefinitions();
+}
 
 // A new request on a rebuilt request type: apply the creation-time rules.
 export async function onRequestCreated(event) {

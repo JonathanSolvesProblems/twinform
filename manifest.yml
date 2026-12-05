@@ -1,5 +1,5 @@
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000 # replaced by `forge register`
+  id: ari:cloud:ecosystem::app/b91f5e41-25d9-40b0-8b90-a57824ddb999
   runtime:
     name: nodejs22.x
     memoryMB: 1024
@@ -22,9 +22,7 @@ modules:
   consumer:
     - key: rebuild-consumer
       queue: twinform-rebuild
-      resolver:
-        function: rebuild-worker
-        method: rebuild
+      function: rebuild-worker
 
   trigger:
     - key: request-created
@@ -40,7 +38,8 @@ modules:
   rovo:agent:
     - key: twinform-agent
       name: Twinform
-      description: Rebuilds a ServiceNow service catalog in Jira Service Management and proves each item behaves the same.
+      description: Rebuilds a ServiceNow service catalog in Jira Service Management
+        and proves each item behaves the same.
       prompt: resource:twinform-prompts;agent-prompt.md
       conversationStarters:
         - Which catalog items are held back, and why?
@@ -57,29 +56,39 @@ modules:
       name: List catalog items
       function: rovo-list
       actionVerb: GET
-      description: Lists the ServiceNow catalog items Twinform knows, with each item's parity status (same, same on submit, held for a person, differs). Use when the user asks what has been migrated, what is held back, or for an overview.
+      description: Lists the ServiceNow catalog items Twinform knows, with each item's
+        parity status (same, same on submit, held for a person, differs). Use
+        when the user asks what has been migrated, what is held back, or for an
+        overview.
       inputs:
         status:
           title: Status filter
           type: string
           required: false
-          description: Optional. One of same, same_on_submit, same_except_flagged, held_for_person, differs, unproven.
+          description: Optional. One of same, same_on_submit, same_except_flagged,
+            held_for_person, differs, unproven.
     - key: item-status
       name: Explain one item
       function: rovo-status
       actionVerb: GET
-      description: Explains one catalog item's rebuild in plain words, from its last parity run - what behaves the same, each difference with the requester inputs that cause it, and the flags waiting for a person. Use when the user names one item.
+      description: Explains one catalog item's rebuild in plain words, from its last
+        parity run - what behaves the same, each difference with the requester
+        inputs that cause it, and the flags waiting for a person. Use when the
+        user names one item.
       inputs:
         item:
           title: Item name
           type: string
           required: true
-          description: The catalog item name as it appears in ServiceNow, e.g. Developer Laptop.
+          description: The catalog item name as it appears in ServiceNow, e.g. Developer
+            Laptop.
     - key: rebuild-item
       name: Rebuild one item
       function: rovo-rebuild
       actionVerb: TRIGGER
-      description: Queues a fresh rebuild of one catalog item - read from ServiceNow, translated, reworked by the Twinform agent, and checked for parity. Use when the user asks to rebuild, retry or re-check an item.
+      description: Queues a fresh rebuild of one catalog item - read from ServiceNow,
+        translated, reworked by the Twinform agent, and checked for parity. Use
+        when the user asks to rebuild, retry or re-check an item.
       inputs:
         item:
           title: Item name
@@ -90,7 +99,9 @@ modules:
       name: Accept a difference
       function: rovo-accept
       actionVerb: UPDATE
-      description: Records that the current user accepts one flagged difference on an item, by name and date, so the item can be published. Use only when the user explicitly says they accept a named difference.
+      description: Records that the current user accepts one flagged difference on an
+        item, by name and date, so the item can be published. Use only when the
+        user explicitly says they accept a named difference.
       inputs:
         item:
           title: Item name
@@ -106,7 +117,6 @@ modules:
   function:
     - key: resolver
       handler: index.resolver
-      timeoutSeconds: 55
     - key: rebuild-worker
       handler: index.rebuildWorker
       timeoutSeconds: 900
