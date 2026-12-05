@@ -44,6 +44,7 @@ function variableFrom(rec) {
     includeNone: bool(v.include_none),
     doNotSelectFirst: bool(v.do_not_select_first),
     reference: v.reference || '',
+    listTable: v.list_table || '',
     referenceQual: v.reference_qual || '',
     lookupTable: v.lookup_table || '',
     lookupValue: v.lookup_value || '',

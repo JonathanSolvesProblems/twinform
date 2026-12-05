@@ -1,0 +1,757 @@
+{
+  "readAt": "2026-12-05T03:44:24.824Z",
+  "page": "https://<site>/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0",
+  "header": "Source: dev12345.service-now.com. Agent runs today: 40 of 40 (Forge LLM, 774k tokens read, 56k written).",
+  "items": 83,
+  "agentRuns": 20,
+  "publishable": 49,
+  "rows": [
+    {
+      "name": "Add/Remove users from group",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Apple iPhone 13",
+      "status": "same",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": true
+    },
+    {
+      "name": "Apple iPhone 13 pro",
+      "status": "same",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Apple USB-C charge cable",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Application Server (Large)",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Application Server (Standard)",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Assign Office Space",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "AWS account request",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Azure account request",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "BeyondTrust",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Big Data Analysis",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Building Access Badge",
+      "status": "same_except_flagged",
+      "scenarios": 9,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Camtasia",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Catalog UI Policy Actions",
+      "status": "unproven",
+      "scenarios": 41,
+      "differences": 1,
+      "waitingForAPerson": 4,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Cisco jabber softphone",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Clone group membership",
+      "status": "differs",
+      "scenarios": 1,
+      "differences": 2,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Corporate Mobile Devices - Bulk Orders",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 4,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Create a new Export Set",
+      "status": "differs",
+      "scenarios": 9,
+      "differences": 10,
+      "waitingForAPerson": 6,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Create a Standalone Schema",
+      "status": "unproven",
+      "scenarios": 7,
+      "differences": 2,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Create Incident",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Create Incident using VA",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Database Server & Oracle License",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Delegate roles to group member",
+      "status": "held_for_person",
+      "scenarios": 5,
+      "differences": 0,
+      "waitingForAPerson": 6,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Desk Set Up",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Developer Laptop",
+      "status": "same",
+      "scenarios": 37,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Developer Laptop (Mac)",
+      "status": "held_for_person",
+      "scenarios": 1,
+      "differences": 2,
+      "waitingForAPerson": 1,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Development Laptop (PC)",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Endpoint Security",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Firewall Rule Change",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Galaxy Note 20",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Grant role delegation rights within a group",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Group Modifications",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Import Schema from Confluent Registry",
+      "status": "held_for_person",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Install Software",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "IntelliJ IDEA",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "iPad mini",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "iPad pro",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Item Designer Category Request",
+      "status": "held_for_person",
+      "scenarios": 9,
+      "differences": 0,
+      "waitingForAPerson": 6,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Loaner Laptop",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Manage Knowledge Ownership Group",
+      "status": "differs",
+      "scenarios": 13,
+      "differences": 10,
+      "waitingForAPerson": 6,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Miro",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Modify a Standard Change Template",
+      "status": "same_except_flagged",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 5,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Multiport AV adapter",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "New Email Account",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "New LDAP Server",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "New Starter Kit",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "New virtual pc request",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Non-standard software request",
+      "status": "same",
+      "scenarios": 5,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Packaging and Shipping",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "differences": 0,
+      "waitingForAPerson": 3,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Paper and Supplies",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Parking Sticker Request",
+      "status": "same",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Password Reset",
+      "status": "held_for_person",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 3,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Password Reset Extension Script",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Pixel 4a",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Propose a new Standard Change Template",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 3,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Provision a Database",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Register a Business Application",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Renew Certificate",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Report Outage",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Report Performance Problem",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Request DocuSign access",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Request dropbox account",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Request email alias",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Request for Backup",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Request Knowledge Base",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Request zoom webinar",
+      "status": "same_except_flagged",
+      "scenarios": 3,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Retire a Standard Change Template",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 3,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Sales Laptop",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Server Tuning",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 2,
+      "checkedBy": "Agent",
+      "published": false
+    },
+    {
+      "name": "Set a delegate for a direct report",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Shared Mailbox",
+      "status": "same",
+      "scenarios": 5,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Sketch",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Software Purchase",
+      "status": "held_for_person",
+      "scenarios": 46,
+      "differences": 6,
+      "waitingForAPerson": 4,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Standard Laptop",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Table Index",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Temporary group membership",
+      "status": "differs",
+      "scenarios": 1,
+      "differences": 2,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "USB-C power adapter",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Vendor Account",
+      "status": "held_for_person",
+      "scenarios": 4,
+      "differences": 1,
+      "waitingForAPerson": 2,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "VM Provisioning",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "VPN Access",
+      "status": "same",
+      "scenarios": 9,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Whitelist IP",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Wireless keyboard and mouse",
+      "status": "same",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 0,
+      "checkedBy": "Literal",
+      "published": false
+    },
+    {
+      "name": "Zoom desk phone",
+      "status": "same_except_flagged",
+      "scenarios": 1,
+      "differences": 0,
+      "waitingForAPerson": 1,
+      "checkedBy": "Literal",
+      "published": false
+    }
+  ]
+}

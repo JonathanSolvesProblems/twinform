@@ -24,6 +24,8 @@ export function questionFor(v) {
     case 'multiple_choice': case 'yes_no': case 'numeric_scale': return { q: { ...base, type: 'cs', choices } };
     case 'checkbox': return { q: { ...base, type: 'cm', checkbox: true, choices: [{ value: 'true', label: v.label }] } };
     case 'list_collector': case 'lookup_multiple_choice':
+      // A list of people is a multi-user question on a JSM form.
+      if (v.type === 'list_collector' && (v.listTable || v.reference) === 'sys_user') return { q: { ...base, type: 'um' } };
       return { q: { ...base, type: 'cl', choices }, flag: fromTable || !choices.length ? { kind: 'table_choices', detail: `Choices come from the ${v.lookupTable || v.choiceTable || v.reference || 'source'} table.` } : null };
     case 'requested_for': return { q: { ...base, type: 'us' } };
     case 'reference':

@@ -157,8 +157,18 @@ export function statusOf(item, plan, counts, diffs, unproven, problems) {
   }
   const coveredVars = new Set(all.flatMap((f) => f.variables || []));
   const coveredScripts = new Set(all.filter((f) => f.script).map((f) => f.script));
+  // "The form would not submit" names the fields that blocked it ("blocked: a, b"), or a
+  // script. It is explained when a flag covers each of them.
+  const onSubmitScripts = item.clientScripts.filter((c) => c.type === 'onSubmit').map((c) => c.name);
+  const blockers = (d) => [d.snow, d.jsm].filter((x) => typeof x === 'string' && x.startsWith('blocked: ')).flatMap((x) => x.slice(9).split(', '));
+  const explained = (d) => {
+    if (d.var !== '(form)') return coveredVars.has(d.var);
+    const names = blockers(d);
+    if (!names.length) return false;
+    return names.every((n) => (n === 'script' ? onSubmitScripts.some((s) => coveredScripts.has(s)) : coveredVars.has(n)));
+  };
   const unexplained = [
-    ...new Set(diffs.filter((d) => !coveredVars.has(d.var)).map((d) => `${d.var} (${d.dim})`)),
+    ...new Set(diffs.filter((d) => !explained(d)).map((d) => `${d.var} (${d.dim})`)),
     ...unproven.filter((u) => !coveredScripts.has(String(u.in).replace(/^script:/, '')) && !coveredVars.has(u.in)).map((u) => `unproven: ${u.what} in ${u.in}`),
   ];
   if (unexplained.length) return { status: parity, losses: open, accepted, unexplained };

@@ -50,7 +50,11 @@ function summaryOf(item, r) {
 }
 
 // What the form is made of, without the read time: two reads of an unchanged item match.
-const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets })).digest('hex').slice(0, 16);
+// Empty and false fields are left out, so a field this reader newly records ('' on most
+// items) does not make every item look changed; compare against the stored item, not a
+// stored hash, so a change to this function cannot either.
+const dropEmpty = (k, v) => (v === '' || v === false || v == null ? undefined : v);
+const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets }, dropEmpty)).digest('hex').slice(0, 16);
 
 // Run fn over list, n at a time, keeping the results in list order.
 async function eachLimit(list, n, fn) {
@@ -67,12 +71,13 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
   let kept = 0;
   const index = await eachLimit(catalog.items.filter((i) => i.variables.length), 8, async (item) => {
-    await putJson(`item:${item.sysId}`, item);
     // An item the agent already rebuilt, whose form has not changed in ServiceNow, keeps the
     // agent's plan; parity is re-run on it, so a newer check still applies.
     const fp = fingerprint(item);
     const prev = await getValue(`sum:${item.sysId}`);
-    if (prev && prev.by === 'agent' && prev.fingerprint === fp) {
+    const prevItem = prev && prev.by === 'agent' ? await getJson(`item:${item.sysId}`) : null;
+    await putJson(`item:${item.sysId}`, item);
+    if (prevItem && fingerprint(prevItem) === fp) {
       const old = await getJson(`result:${item.sysId}`);
       if (old?.plan) {
         const r = parityForItem(item, old.plan);
@@ -125,7 +130,8 @@ export async function resync() {
     if (!item.variables.length) continue;
     const fp = fingerprint(item);
     const prev = known.get(item.sysId);
-    if (prev && prev.fingerprint === fp) continue;
+    const stored = prev ? await getJson(`item:${item.sysId}`) : null;
+    if (stored && fingerprint(stored) === fp) continue;
     await putJson(`item:${item.sysId}`, item);
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
@@ -246,6 +252,22 @@ export async function requestRebuildAll(requestedBy) {
   const lanes = Array.from({ length: Math.min(LANES, picked.length) }, (_, k) => picked.filter((_, n) => n % LANES === k));
   if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
   return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20) };
+}
+
+// A lane stops if its run is stopped from outside (a deploy can end an invocation before its
+// finally block runs). The nightly trigger queues such jobs again, in lanes, without counting
+// them a second time; it never starts runs nobody asked for.
+export async function resumeStalled() {
+  const ids = (await listJson('job:'))
+    .filter((j) => j.key !== 'job:import' && j.state === 'queued' && Date.now() - Date.parse(j.at) > 30 * 60 * 1000)
+    .map((j) => j.key.slice(4));
+  if (!ids.length) return { resumed: 0 };
+  const token = `${Date.now()}`;
+  const at = new Date().toISOString();
+  for (const sysId of ids) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy: 'resume', token });
+  const lanes = Array.from({ length: Math.min(LANES, ids.length) }, (_, k) => ids.filter((_, n) => n % LANES === k));
+  await queue.push(lanes.map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
+  return { resumed: ids.length };
 }
 
 // Called by the queue consumer after each run of a lane, whatever its outcome.

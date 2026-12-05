@@ -76,6 +76,8 @@ export async function onRequestCreated(event) {
 export async function resync() {
   const r = await app.resync();
   console.log(`resync: ${JSON.stringify(r)}`);
+  const s = await app.resumeStalled();
+  if (s.resumed) console.log(`resumed ${s.resumed} stalled agent run(s)`);
 }
 
 // ---- Rovo actions ---------------------------------------------------------------------

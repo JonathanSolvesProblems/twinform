@@ -9,23 +9,23 @@
   },
   "literal": {
     "publishable": 48,
-    "clean": 66,
+    "clean": 68,
     "byStatus": {
-      "differs": 9,
+      "same_except_flagged": 20,
       "same": 48,
-      "same_except_flagged": 18,
+      "differs": 7,
       "unproven": 4,
       "held_for_person": 4
     }
   },
   "rules": {
     "publishable": 49,
-    "clean": 68,
+    "clean": 70,
     "byStatus": {
-      "differs": 5,
+      "same_except_flagged": 21,
       "same": 49,
-      "same_except_flagged": 19,
       "held_for_person": 6,
+      "differs": 3,
       "unproven": 4
     }
   },
@@ -35,18 +35,18 @@
       "name": "Add/Remove users from group",
       "scenarios": 1,
       "literal": {
-        "status": "differs",
-        "differences": 2,
-        "clean": false
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
       },
       "rules": {
-        "status": "differs",
-        "differences": 2,
-        "clean": false,
-        "tried": 1,
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 1
       }
     },
     {
@@ -255,7 +255,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1782
+        "ms": 1696
       }
     },
     {
@@ -293,7 +293,7 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 1427
+        "ms": 1160
       }
     },
     {
@@ -331,7 +331,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 1
       }
     },
     {
@@ -350,7 +350,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     },
     {
@@ -369,7 +369,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 360
+        "ms": 307
       }
     },
     {
@@ -388,7 +388,7 @@
         "tried": 72,
         "kept": 3,
         "changes": 3,
-        "ms": 898
+        "ms": 794
       }
     },
     {
@@ -464,7 +464,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 3
       }
     },
     {
@@ -502,7 +502,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 886
+        "ms": 991
       }
     },
     {
@@ -559,7 +559,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     },
     {
@@ -578,7 +578,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     },
     {
@@ -654,7 +654,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 8
+        "ms": 7
       }
     },
     {
@@ -787,7 +787,7 @@
         "tried": 651,
         "kept": 6,
         "changes": 6,
-        "ms": 6881
+        "ms": 7234
       }
     },
     {
@@ -825,7 +825,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 5
       }
     },
     {
@@ -901,7 +901,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 4
       }
     },
     {
@@ -958,7 +958,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 6
       }
     },
     {
@@ -1167,7 +1167,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 4
       }
     },
     {
@@ -1270,18 +1270,18 @@
       "name": "Request zoom webinar",
       "scenarios": 3,
       "literal": {
-        "status": "differs",
-        "differences": 2,
-        "clean": false
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
       },
       "rules": {
-        "status": "differs",
-        "differences": 2,
-        "clean": false,
-        "tried": 1,
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2
       }
     },
     {
@@ -1300,7 +1300,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     },
     {
@@ -1338,7 +1338,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 2
       }
     },
     {
@@ -1414,7 +1414,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 3149
+        "ms": 2057
       }
     },
     {
@@ -1471,7 +1471,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 2
       }
     },
     {
@@ -1509,7 +1509,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 15
+        "ms": 10
       }
     },
     {
@@ -1566,7 +1566,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
