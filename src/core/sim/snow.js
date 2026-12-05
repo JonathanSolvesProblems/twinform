@@ -9,6 +9,10 @@
 import vm from 'node:vm';
 import { evalQuery, termsOf } from '../snow/query.js';
 import { INPUT_TYPES } from '../snow/catalog.js';
+import { REQUESTER } from '../rules/engine.js';
+// "The person filling the form", the most common default in a ServiceNow catalog.
+export const isRequesterDefault = (v) => /^javascript:\s*gs\.getUserID\(\)\s*;?\s*$/i.test(v.defaultValue || '');
+
 
 export const ASSUMPTIONS = {
   A1: 'g_form.setDisplay(false) on a mandatory variable with no value does nothing (the platform keeps it visible).',
@@ -21,12 +25,14 @@ export const ASSUMPTIONS = {
   A8: 'UI policy scripts and client scripts run on the portal when their UI type is Mobile / Service Portal or All.',
   A9: 'An "Execute if false" policy script runs only when "Reverse if false" is set.',
   A10: 'A script ServiceNow hides (protected application record, code returned empty) is not run: every scenario in which it would run is unproven.',
+  A11: 'A default of gs.getUserID() is the person filling the form; both sides are compared on the same symbol for that person.',
 };
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
 
 function initialValue(v, log) {
   if (v.defaultValue) {
+    if (isRequesterDefault(v)) return REQUESTER;
     if (/^javascript:/i.test(v.defaultValue)) {
       log.unproven.push({ kind: 'dynamic_default', api: 'default value', in: v.name, detail: v.defaultValue.slice(0, 120) });
       return '';

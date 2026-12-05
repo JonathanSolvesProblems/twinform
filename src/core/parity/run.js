@@ -82,10 +82,11 @@ export function gradeScenario(diffs, unproven) {
 // Flags for behaviour the scenarios do not compare, so parity alone cannot clear them.
 export const LOSS_KINDS = new Set([
   'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
-  'client_script', 'policy_script', 'always_hidden', 'protected_script',
+  'client_script', 'policy_script', 'always_hidden', 'protected_script', 'requester_default',
 ]);
-// Flags whose loss the scenarios cannot see at all; no converter change can clear them.
-export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden']);
+// Flags no converter change can clear: losses the scenarios cannot see at all, and the one a
+// requester default leaves (JSM cannot tell a field left as is from one cleared).
+export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden', 'requester_default']);
 
 const PORTAL = new Set(['1', '10']);
 const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim();

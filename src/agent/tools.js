@@ -77,9 +77,9 @@ export const TOOL_DEFS = [
     description: [
       'Add (or replace, by name) a creation-time rule: it runs once when the JSM request is created and writes values into the request. This is how a client script that computes or clears values is carried over; the requester sees the result after submitting instead of while typing.',
       'Input: name, source (the ServiceNow client script name it replaces, exactly as given, or "policy:<policy name>"), when (DNF of checks, or omit to always run), set: [{variable, expression, only_if_empty}], reason.',
-      'Expressions: numbers, \'strings\', variable names, + - * / ( ), == != < <= > >=, && || !, and functions num, str, round(x,n), concat, if(c,a,b), empty(x), min, max, lower, upper, trim. Arithmetic and string coercion follow JavaScript, like the client script did (\'\' - 5 is -5; \'\' + 5 is \'5\').',
+      'Expressions: numbers, \'strings\', variable names, + - * / ( ), == != < <= > >=, && || !, and functions num, str, round(x,n), concat, if(c,a,b), empty(x), min, max, lower, upper, trim, and requester() (the person who raised the request, for a user question: what g_form.setValue(field, g_user.userID) did). Arithmetic and string coercion follow JavaScript, like the client script did (\'\' - 5 is -5; \'\' + 5 is \'5\').',
       'Example: {"name":"loan amount","source":"onChange Down Payment","set":[{"variable":"loan_amount","expression":"if(property_value - down_payment < 0, \'\', property_value - down_payment)","only_if_empty":false}],"reason":"Script computes the loan amount."}',
-      'Edge cases: a rule reads only answers on this form; it cannot call ServiceNow, look up a table, or read the URL. Those scripts cannot be carried over: flag them with flag_difference instead.',
+      'Edge cases: a rule reads only answers on this form and who raised the request; it cannot call ServiceNow, look up a table, or read the URL. Those scripts cannot be carried over: flag them with flag_difference instead.',
       'Use add_rule for values. Use set_visibility / set_question for showing, hiding and requiring.',
     ].join('\n'),
     input_schema: {

@@ -30,6 +30,7 @@ ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)),
 ui.define('rebuild', safe(({ sysId }, ctx) => app.requestRebuild(sysId, accountOf(ctx))));
 ui.define('rebuildAll', safe((_, ctx) => app.requestRebuildAll(accountOf(ctx))));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
+ui.define('exportResults', safe(() => app.exportResults()));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();

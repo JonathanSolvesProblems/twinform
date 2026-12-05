@@ -7,6 +7,7 @@ import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan } from '../core/parity/run.js';
 import { runRules } from '../core/rules/engine.js';
+import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
 import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
 import { readCatalog, testConnection } from './servicenow.js';
@@ -70,16 +71,20 @@ async function eachLimit(list, n, fn) {
 export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
   let kept = 0;
+  const redo = [];
   const index = await eachLimit(catalog.items.filter((i) => i.variables.length), 8, async (item) => {
     // An item the agent already rebuilt, whose form has not changed in ServiceNow, keeps the
-    // agent's plan; parity is re-run on it, so a newer check still applies.
+    // agent's plan; parity is re-run on it, so a newer check still applies. Unless Twinform has
+    // changed since in a way that touches this item: then the agent redoes it.
     const fp = fingerprint(item);
     const prev = await getValue(`sum:${item.sysId}`);
     const prevItem = prev && prev.by === 'agent' ? await getJson(`item:${item.sysId}`) : null;
     await putJson(`item:${item.sysId}`, item);
     if (prevItem && fingerprint(prevItem) === fp) {
       const old = await getJson(`result:${item.sysId}`);
-      if (old?.plan) {
+      const since = old?.plan ? changesSince(item, old.engine) : [];
+      if (since.length) redo.push({ name: item.name, why: since.map((c) => c.what).join('; ') });
+      else if (old?.plan) {
         const r = parityForItem(item, old.plan);
         await putJson(`result:${item.sysId}`, { ...old, ...r, plan: old.plan });
         const sum = { ...summaryOf(item, r), fingerprint: fp };
@@ -98,7 +103,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
   const counts = {};
   for (const s of index) counts[s.status] = (counts[s.status] || 0) + 1;
-  return { items: index.length, read: catalog.items.length, keptAgentWork: kept, counts, source };
+  return { items: index.length, read: catalog.items.length, keptAgentWork: kept, agentWorkToRedo: redo, counts, source };
 }
 
 // A live catalog can be a hundred items or more: the read and the storage writes run in the
@@ -191,6 +196,16 @@ export async function listItems() {
   return { ...idx, items: idx.items.map((i) => ({ ...i, ...(sums.get(i.sysId) || {}), key: undefined, published: pub.has(i.sysId), job: jobs.get(i.sysId) || null })) };
 }
 
+// Every item's last stored result, keyed by ServiceNow sys_id: the agent's row of the
+// measurement is read from here (tools/agent-results.js), not from the table on screen.
+export async function exportResults() {
+  const { items, source } = await listItems();
+  return {
+    source: source?.instance || 'sample', at: new Date().toISOString(),
+    items: items.map((i) => ({ sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, job: i.job?.state || null })),
+  };
+}
+
 export async function itemDetail(sysId) {
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
@@ -262,8 +277,15 @@ export async function requestRebuildAll(requestedBy) {
 // Hourly: runs a person asked for that did not fit under the cap start as soon as the day's cap
 // allows, oldest request first. Nothing is started that nobody asked for, and the cap holds.
 export async function startWaiting() {
-  const waiting = (await listJson('job:')).filter((j) => j.state === 'waiting').sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  let waiting = (await listJson('job:')).filter((j) => j.state === 'waiting').sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!waiting.length) return { started: 0, waiting: 0 };
+  // An item that can go on the portal by now, or that the agent rebuilt since, needs no run.
+  const { items } = await listItems();
+  const byId = new Map(items.map((i) => [i.sysId, i]));
+  const done = waiting.filter((j) => { const i = byId.get(j.key.slice(4)); return !i || PUBLISHABLE.has(i.status) || i.by === 'agent'; });
+  for (const j of done) await setValue(j.key, { state: 'done', at: new Date().toISOString(), outcome: 'not_needed' });
+  waiting = waiting.filter((j) => !done.includes(j));
+  if (!waiting.length) return { started: 0, waiting: 0, notNeeded: done.length };
   const s = await getSettings();
   const key = `runs:${today()}`;
   const runs = (await getValue(key)) || 0;
@@ -324,7 +346,7 @@ export async function runRebuild(sysId, token) {
   // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
   // always recorded and its lane always continues.
   const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30, budgetMs: 11 * 60 * 1000 });
-  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms };
+  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
   await putJson(`result:${sysId}`, record);
   await updateIndex(sysId, summaryOf(item, r.parity));
   await setValue(`usage:${today()}:${sysId}:${Date.now()}`, { input: r.usage.input_tokens || 0, output: r.usage.output_tokens || 0, model, outcome: r.outcome });
@@ -373,7 +395,7 @@ export async function acceptLoss(sysId, index, accountId) {
 // Creation-time rules: on a new request of a rebuilt request type, compute what the
 // ServiceNow scripts computed, write it into the form, and say so on the request.
 export async function applyRulesOnCreate(issueKey) {
-  const { requestTypeId } = await jsm.issueRequestType(issueKey);
+  const { requestTypeId, reporter } = await jsm.issueRequestType(issueKey);
   const mapping = await getJson(`rt:${requestTypeId}`);
   if (!mapping || !mapping.rules.length) return { skipped: true };
   const forms = (await jsm.formsOnIssue(issueKey)) || [];
@@ -385,15 +407,17 @@ export async function applyRulesOnCreate(issueKey) {
   for (const [v, m] of Object.entries(mapping.map.vars)) {
     const a = answers[m.qid];
     const inv = Object.fromEntries(Object.entries(m.choices || {}).map(([val, cid]) => [cid, val]));
-    values[v] = !a ? (m.checkbox ? 'false' : '') : a.choices ? (m.checkbox ? (a.choices.length ? 'true' : 'false') : a.choices.map((c) => inv[c]).join(',')) : (a.text ?? a.date ?? '');
+    values[v] = !a ? (m.checkbox ? 'false' : '') : a.choices ? (m.checkbox ? (a.choices.length ? 'true' : 'false') : a.choices.map((c) => inv[c]).join(',')) : a.users ? a.users.map((u) => u.id ?? u).join(',') : (a.text ?? a.date ?? '');
   }
-  const { values: out, log } = runRules(mapping.rules, values);
+  // requester() is the person who raised the request.
+  const { values: out, log } = runRules(mapping.rules, values, { requester: reporter });
   const changed = Object.keys(out).filter((k) => out[k] !== values[k] && mapping.map.vars[k]);
   if (!changed.length) return { changed: 0 };
   const patch = {};
   for (const k of changed) {
     const m = mapping.map.vars[k];
-    patch[m.qid] = m.choices && Object.keys(m.choices).length ? { choices: String(out[k]).split(',').map((x) => m.choices[x]).filter(Boolean) } : { text: out[k] };
+    patch[m.qid] = m.choices && Object.keys(m.choices).length ? { choices: String(out[k]).split(',').map((x) => m.choices[x]).filter(Boolean) }
+      : m.type === 'us' || m.type === 'um' ? { users: String(out[k]).split(',').filter(Boolean) } : { text: out[k] };
   }
   await jsm.saveIssueFormAnswers(issueKey, ref.id, patch, { wasSubmitted: !!ref.submitted });
   const lines = changed.map((k) => `- ${k}: ${values[k] === '' ? '(empty)' : values[k]} -> ${out[k]} (rule "${log.find((l) => l.set === k)?.rule}")`);

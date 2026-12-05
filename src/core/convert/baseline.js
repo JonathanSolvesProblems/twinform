@@ -9,7 +9,7 @@
 //   - read-only, client scripts and policy scripts are flagged, not translated.
 
 import { termsOf } from '../snow/query.js';
-import { questionFor, defaultFor, queryToDnf, dnfAnd, dnfKey, inputsWithHeaders } from './translate.js';
+import { questionFor, defaultFor, queryToDnf, dnfAnd, dnfKey, inputsWithHeaders, isRequesterDefault } from './translate.js';
 
 function ancestorsOf(item) {
   const setById = new Map(item.sets.map((s) => [s.sysId, s]));
@@ -54,6 +54,7 @@ export function baselinePlan(item) {
   const anc = ancestorsOf(item);
   const conditions = {};
   const questions = [];
+  const creationRules = [];
 
   for (const { v, header, mrvs } of inputsWithHeaders(item)) {
     if (mrvs) flags.push({ kind: 'multi_row_set', variables: [v.name], detail: `"${v.label}" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line.` });
@@ -105,6 +106,15 @@ export function baselinePlan(item) {
         flags.push({ kind: 'conditional_mandatory', variables: [v.name], detail: `${v.name} becomes mandatory or optional under a condition that does not match when it is shown.` });
       }
     }
+    // A default of "the person filling the form": a JSM question has no such default, so it starts
+    // empty and a creation rule fills it with the reporter when left empty. It cannot stay
+    // required (the requester would have to pick themselves). JSM cannot tell "left as is" from
+    // "cleared", and that one difference is named for a person.
+    if (isRequesterDefault(v)) {
+      q.required = false;
+      creationRules.push({ id: `Requester as ${v.name}`, name: `Requester as ${v.name}`, source: 'default value', when: null, set: [{ var: v.name, expr: 'requester()', onlyIfEmpty: true }] });
+      flags.push({ kind: 'requester_default', variables: [v.name], detail: `ServiceNow fills "${v.label || v.name}" with the person filling the form${v.mandatory ? ' and requires it' : ''}. On JSM it starts empty${v.mandatory ? ' and optional' : ''}, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would ${v.mandatory ? 'stop the form' : 'submit it empty'}.` });
+    }
     if (v.readOnly || item.policies.some((p) => p.actions.some((a) => a.variable === v.name && a.readOnly !== 'ignore'))) {
       flags.push({ kind: 'read_only', variables: [v.name], detail: 'JSM form questions cannot be read-only.' });
     }
@@ -128,7 +138,7 @@ export function baselinePlan(item) {
     requestType: { name: item.name, description: item.shortDescription },
     questions,
     conditions,
-    rules: [],
+    rules: creationRules,
     flags,
     by: 'baseline',
   };

@@ -10,25 +10,25 @@
   "literal": {
     "items": 121,
     "publishable": 50,
-    "clean": 78,
+    "clean": 79,
     "byStatus": {
-      "same_except_flagged": 24,
-      "unproven": 18,
+      "same_except_flagged": 25,
+      "unproven": 11,
       "same": 50,
-      "differs": 23,
-      "held_for_person": 6
+      "differs": 25,
+      "held_for_person": 10
     }
   },
   "rules": {
     "items": 121,
     "publishable": 51,
-    "clean": 88,
+    "clean": 91,
     "byStatus": {
-      "same_except_flagged": 33,
-      "unproven": 14,
+      "same_except_flagged": 36,
+      "unproven": 6,
       "same": 51,
-      "differs": 11,
-      "held_for_person": 12
+      "differs": 12,
+      "held_for_person": 16
     }
   },
   "groups": {
@@ -36,25 +36,25 @@
       "literal": {
         "items": 83,
         "publishable": 48,
-        "clean": 68,
+        "clean": 69,
         "byStatus": {
-          "same_except_flagged": 20,
+          "same_except_flagged": 21,
           "same": 48,
           "differs": 7,
-          "unproven": 4,
-          "held_for_person": 4
+          "unproven": 2,
+          "held_for_person": 5
         }
       },
       "rules": {
         "items": 83,
         "publishable": 49,
-        "clean": 70,
+        "clean": 71,
         "byStatus": {
-          "same_except_flagged": 21,
+          "same_except_flagged": 22,
           "same": 49,
-          "held_for_person": 6,
+          "held_for_person": 7,
           "differs": 3,
-          "unproven": 4
+          "unproven": 2
         }
       }
     },
@@ -64,23 +64,23 @@
         "publishable": 2,
         "clean": 10,
         "byStatus": {
-          "unproven": 14,
-          "differs": 16,
+          "unproven": 9,
+          "differs": 18,
           "same_except_flagged": 4,
           "same": 2,
-          "held_for_person": 2
+          "held_for_person": 5
         }
       },
       "rules": {
         "items": 38,
         "publishable": 2,
-        "clean": 18,
+        "clean": 20,
         "byStatus": {
-          "unproven": 10,
-          "differs": 8,
-          "same_except_flagged": 12,
+          "unproven": 4,
+          "differs": 9,
+          "same_except_flagged": 14,
           "same": 2,
-          "held_for_person": 6
+          "held_for_person": 9
         }
       }
     }
@@ -103,7 +103,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 3
       }
     },
     {
@@ -123,7 +123,7 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 45663
+        "ms": 48377
       }
     },
     {
@@ -383,7 +383,7 @@
         "tried": 5,
         "kept": 0,
         "changes": 0,
-        "ms": 304
+        "ms": 224
       }
     },
     {
@@ -403,7 +403,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1754
+        "ms": 1682
       }
     },
     {
@@ -443,7 +443,7 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 1316
+        "ms": 1252
       }
     },
     {
@@ -483,7 +483,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 18
+        "ms": 9
       }
     },
     {
@@ -503,7 +503,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 8
       }
     },
     {
@@ -523,7 +523,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       }
     },
     {
@@ -543,7 +543,7 @@
         "tried": 226,
         "kept": 2,
         "changes": 2,
-        "ms": 1028
+        "ms": 826
       }
     },
     {
@@ -603,7 +603,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 268
+        "ms": 265
       }
     },
     {
@@ -623,7 +623,7 @@
         "tried": 72,
         "kept": 3,
         "changes": 3,
-        "ms": 837
+        "ms": 655
       }
     },
     {
@@ -672,18 +672,18 @@
       "group": "public corpus",
       "scenarios": 7,
       "literal": {
-        "status": "unproven",
-        "differences": 14,
+        "status": "differs",
+        "differences": 15,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
-        "differences": 3,
+        "status": "held_for_person",
+        "differences": 4,
         "clean": false,
-        "tried": 3570,
+        "tried": 3148,
         "kept": 11,
         "changes": 11,
-        "ms": 20261
+        "ms": 17616
       }
     },
     {
@@ -723,7 +723,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 4
       }
     },
     {
@@ -743,7 +743,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 9
       }
     },
     {
@@ -763,7 +763,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 9
       }
     },
     {
@@ -803,7 +803,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 786
+        "ms": 740
       }
     },
     {
@@ -883,7 +883,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -903,7 +903,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2267
+        "ms": 2618
       }
     },
     {
@@ -923,7 +923,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2276
+        "ms": 2487
       }
     },
     {
@@ -943,7 +943,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 5
       }
     },
     {
@@ -1033,17 +1033,17 @@
       "scenarios": 5,
       "literal": {
         "status": "unproven",
-        "differences": 3,
+        "differences": 4,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
-        "differences": 2,
+        "status": "held_for_person",
+        "differences": 3,
         "clean": false,
-        "tried": 40,
+        "tried": 44,
         "kept": 1,
         "changes": 1,
-        "ms": 237
+        "ms": 330
       }
     },
     {
@@ -1112,18 +1112,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "same_except_flagged",
         "differences": 0,
-        "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 1
+        "clean": true,
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 3
       }
     },
     {
@@ -1192,18 +1192,18 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 9,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 5
+        "tried": 4,
+        "kept": 2,
+        "changes": 2,
+        "ms": 24
       }
     },
     {
@@ -1263,7 +1263,7 @@
         "tried": 13,
         "kept": 0,
         "changes": 0,
-        "ms": 2284
+        "ms": 2320
       }
     },
     {
@@ -1303,7 +1303,7 @@
         "tried": 651,
         "kept": 6,
         "changes": 6,
-        "ms": 6346
+        "ms": 6076
       }
     },
     {
@@ -1343,7 +1343,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 3
       }
     },
     {
@@ -1363,7 +1363,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 96
+        "ms": 78
       }
     },
     {
@@ -1383,7 +1383,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 75
+        "ms": 50
       }
     },
     {
@@ -1403,7 +1403,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 5115
+        "ms": 5060
       }
     },
     {
@@ -1423,7 +1423,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 4543
+        "ms": 5112
       }
     },
     {
@@ -1563,7 +1563,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 7
       }
     },
     {
@@ -1583,7 +1583,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 3
       }
     },
     {
@@ -1632,17 +1632,17 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
-        "clean": false
+        "status": "same_except_flagged",
+        "differences": 1,
+        "clean": true
       },
       "rules": {
-        "status": "unproven",
+        "status": "same_except_flagged",
         "differences": 0,
-        "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
+        "clean": true,
+        "tried": 1,
+        "kept": 1,
+        "changes": 1,
         "ms": 1
       }
     },
@@ -1703,7 +1703,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -1712,18 +1712,18 @@
       "group": "public corpus",
       "scenarios": 37,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 164
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 459
       }
     },
     {
@@ -1763,7 +1763,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 2
       }
     },
     {
@@ -1803,7 +1803,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -1832,18 +1832,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "same_except_flagged",
         "differences": 0,
-        "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 2
+        "clean": true,
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 4
       }
     },
     {
@@ -1852,18 +1852,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 2,
+        "status": "differs",
+        "differences": 4,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "differs",
         "differences": 2,
         "clean": false,
-        "tried": 1,
-        "kept": 0,
-        "changes": 0,
-        "ms": 2
+        "tried": 6,
+        "kept": 2,
+        "changes": 2,
+        "ms": 5
       }
     },
     {
@@ -1903,7 +1903,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 3
       }
     },
     {
@@ -1923,7 +1923,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2
       }
     },
     {
@@ -2063,7 +2063,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -2183,7 +2183,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 2133
+        "ms": 2346
       }
     },
     {
@@ -2223,7 +2223,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 15
+        "ms": 10
       }
     },
     {
@@ -2243,7 +2243,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 74
+        "ms": 61
       }
     },
     {
@@ -2263,7 +2263,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 55
+        "ms": 67
       }
     },
     {
@@ -2283,7 +2283,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 11
       }
     },
     {
@@ -2303,7 +2303,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1341
+        "ms": 1281
       }
     },
     {
@@ -2363,7 +2363,7 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 52617
+        "ms": 55310
       }
     },
     {
@@ -2403,7 +2403,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 14
+        "ms": 12
       }
     },
     {
@@ -2423,7 +2423,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -2503,7 +2503,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     }
   ]

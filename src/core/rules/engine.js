@@ -9,8 +9,12 @@
 // Rule: { id, name, source, when: [[check]] | null, set: [{ var, expr, onlyIfEmpty }] }
 // Expression language: numbers, 'strings', variable names, + - * / ( ), comparisons
 // (== != < <= > >=), && || !, and functions num, str, round, concat, if, empty, min, max,
-// lower, upper, trim. Arithmetic and string coercion follow JavaScript, as the client
-// scripts being replaced did.
+// lower, upper, trim, and requester() (the person who raised the request). Arithmetic and
+// string coercion follow JavaScript, as the client scripts being replaced did.
+
+// The stand-ins compare this symbol; on a real request the app binds requester() to the
+// reporter's Atlassian account.
+export const REQUESTER = '@requester';
 
 const FUNCS = {
   num: (x) => Number(x),
@@ -24,6 +28,7 @@ const FUNCS = {
   lower: (x) => String(x).toLowerCase(),
   upper: (x) => String(x).toUpperCase(),
   trim: (x) => String(x).trim(),
+  requester: () => REQUESTER,
 };
 
 function tokenize(src) {
@@ -104,17 +109,19 @@ export function varsOf(tree, out = new Set()) {
   return out;
 }
 
-export function evalExpr(tree, values) {
+export function evalExpr(tree, values, ctx = {}) {
   switch (tree.k) {
     case 'lit': return tree.v;
     case 'var': return values[tree.name] ?? '';
-    case 'un': { const a = evalExpr(tree.a, values); return tree.op === '-' ? -a : !a; }
-    case 'call': return FUNCS[tree.f](...tree.args.map((a) => evalExpr(a, values)));
+    case 'un': { const a = evalExpr(tree.a, values, ctx); return tree.op === '-' ? -a : !a; }
+    case 'call':
+      if (tree.f === 'requester' && ctx.requester) return ctx.requester;
+      return FUNCS[tree.f](...tree.args.map((a) => evalExpr(a, values, ctx)));
     case 'bin': {
-      if (tree.op === '&&') return evalExpr(tree.a, values) && evalExpr(tree.b, values);
-      if (tree.op === '||') return evalExpr(tree.a, values) || evalExpr(tree.b, values);
-      const a = evalExpr(tree.a, values);
-      const b = evalExpr(tree.b, values);
+      if (tree.op === '&&') return evalExpr(tree.a, values, ctx) && evalExpr(tree.b, values, ctx);
+      if (tree.op === '||') return evalExpr(tree.a, values, ctx) || evalExpr(tree.b, values, ctx);
+      const a = evalExpr(tree.a, values, ctx);
+      const b = evalExpr(tree.b, values, ctx);
       switch (tree.op) {
         /* eslint-disable eqeqeq */
         case '==': return a == b;
@@ -181,7 +188,8 @@ export function validateRule(rule, knownVars) {
 
 const toStr = (x) => (x === true ? 'true' : x === false ? 'false' : x == null ? '' : String(x));
 
-export function runRules(rules, values) {
+// ctx.requester: the reporter's account on a real request; the symbol REQUESTER otherwise.
+export function runRules(rules, values, ctx = {}) {
   const out = { ...values };
   const log = [];
   for (const r of rules || []) {
@@ -189,7 +197,7 @@ export function runRules(rules, values) {
     for (const s of r.set || []) {
       if (s.onlyIfEmpty && out[s.var] !== '' && out[s.var] != null) continue;
       try {
-        const val = toStr(evalExpr(parseExpr(s.expr), out));
+        const val = toStr(evalExpr(parseExpr(s.expr), out, ctx));
         out[s.var] = val;
         log.push({ rule: r.id, set: s.var, value: val });
       } catch (e) {

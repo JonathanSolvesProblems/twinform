@@ -98,9 +98,18 @@ export async function getIssueForm(issueKey, formId) {
   return call(route`/forms/issue/${issueKey}/form/${formId}`);
 }
 
+// The Forms API reads a user answer as {users: [{id, name}]} and documents two shapes for writing
+// one: account ids as strings (FormAnswerRequest) or as {id} objects (FormAnswer). Strings first.
+const userObjects = (answers) => Object.fromEntries(Object.entries(answers).map(([k, a]) => [k, a.users ? { users: a.users.map((id) => ({ id })) } : a]));
+
 export async function saveIssueFormAnswers(issueKey, formId, answers, { wasSubmitted }) {
   if (wasSubmitted) await call(route`/forms/issue/${issueKey}/form/${formId}/action/reopen`, { method: 'PUT' });
-  await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers } });
+  try {
+    await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers } });
+  } catch (e) {
+    if (!Object.values(answers).some((a) => a.users)) throw e;
+    await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers: userObjects(answers) } });
+  }
   if (wasSubmitted) await call(route`/forms/issue/${issueKey}/form/${formId}/action/submit`, { method: 'PUT' });
 }
 
@@ -110,5 +119,5 @@ export async function internalComment(issueKey, text) {
 
 export async function issueRequestType(issueKey) {
   const r = await call(route`/rest/servicedeskapi/request/${issueKey}?expand=requestType`);
-  return { requestTypeId: String(r.requestTypeId || r.requestType?.id || ''), serviceDeskId: String(r.serviceDeskId || '') };
+  return { requestTypeId: String(r.requestTypeId || r.requestType?.id || ''), serviceDeskId: String(r.serviceDeskId || ''), reporter: r.reporter?.accountId || '' };
 }

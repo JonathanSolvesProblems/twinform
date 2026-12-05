@@ -146,7 +146,9 @@ function Catalog({ state, onOpen, refresh }) {
   const counts = items.reduce((a, i) => ({ ...a, [i.status]: (a[i.status] || 0) + 1 }), {});
   const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
   const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
-  const asked = (i) => ['waiting', 'queued', 'running'].includes(i.job?.state);
+  // A run waiting for the cap to reset can also be started by hand once the day has room.
+  const room = state.usage.runs < state.usage.cap;
+  const asked = (i) => ['queued', 'running'].includes(i.job?.state) || (i.job?.state === 'waiting' && !room);
   const waitingCount = items.filter((i) => !PUBLISHABLE.has(i.status) && i.by !== 'agent' && !asked(i)).length;
   const tomorrow = items.filter((i) => i.job?.state === 'waiting').length;
   const [queuedMsg, setQueuedMsg] = useState(null);
@@ -181,7 +183,7 @@ function Catalog({ state, onOpen, refresh }) {
         <Inline space="space.100" alignBlock="center">
           {waitingCount ? <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton> : null}
           {active ? <Text>{`${active} agent run(s) queued or running; this table refreshes on its own.`}</Text> : null}
-          {tomorrow ? <Text>{`${tomorrow} more start on their own after midnight UTC, when this site's limit of ${state.usage.cap} runs a day resets.`}</Text> : null}
+          {tomorrow && !room ? <Text>{`${tomorrow} more start on their own after midnight UTC, when this site's limit of ${state.usage.cap} runs a day resets.`}</Text> : null}
         </Inline>
       ) : null}
       {queuedMsg ? <SectionMessage appearance="information" title={queuedMsg.queued ? `Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time` : 'No agent run can start today'}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more start on their own after midnight UTC: this site's limit is ${queuedMsg.cap} runs a day. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
@@ -206,6 +208,7 @@ function Settings({ state, refresh }) {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState('');
   const [importJob, setImportJob] = useState(null);
+  const [exported, setExported] = useState(null);
   const followImport = useCallback(async () => { const r = await call('job', { sysId: 'import' }); if (r.ok) setImportJob(r.data); }, []);
   const [desksErr, setDesksErr] = useState(null);
   useEffect(() => { call('serviceDesks').then((r) => (r.ok ? setDesks(r.data) : setDesksErr(r))); followImport(); }, [followImport]);
@@ -244,11 +247,17 @@ function Settings({ state, refresh }) {
         <Textfield id="q" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Inline><LoadingButton appearance="primary" isLoading={busy === 'Imported' || ['queued', 'running'].includes(importJob?.state)} onClick={startImport}>Import from ServiceNow</LoadingButton></Inline>
         {importJob && ['queued', 'running'].includes(importJob.state) ? <SectionMessage appearance="information" title="Reading the catalog from ServiceNow"><Text>{`The import is ${importJob.state}. This page follows it.`}</Text></SectionMessage> : null}
-        {importJob?.state === 'done' ? <SectionMessage appearance="success" title={`Imported ${importJob.items} item(s) with variables, of ${importJob.read} read`}><Text>{`${counts}. ${importJob.keptAgentWork ? `${importJob.keptAgentWork} item(s) the agent had rebuilt are unchanged in ServiceNow and kept its work, checked again. ` : ''}Query: ${importJob.itemQuery}. Took ${Math.round((importJob.ms || 0) / 1000)} s.`}</Text></SectionMessage> : null}
+        {importJob?.state === 'done' ? <SectionMessage appearance="success" title={`Imported ${importJob.items} item(s) with variables, of ${importJob.read} read`}><Text>{`${counts}. ${importJob.keptAgentWork ? `${importJob.keptAgentWork} item(s) the agent had rebuilt are unchanged in ServiceNow and kept its work, checked again. ` : ''}${(importJob.agentWorkToRedo || []).length ? `${importJob.agentWorkToRedo.length} more go back to the agent, because Twinform changed since in a way that touches them (${importJob.agentWorkToRedo.map((x) => `${x.name}: ${x.why}`).join('; ')}). ` : ''}Query: ${importJob.itemQuery}. Took ${Math.round((importJob.ms || 0) / 1000)} s.`}</Text></SectionMessage> : null}
         {importJob?.state === 'failed' ? <SectionMessage appearance="error" title="The import did not finish"><Text>{importJob.error}</Text></SectionMessage> : null}
       </Stack>
       <Problem r={msg} />
       {msg && msg.ok ? <SectionMessage appearance="success" title={msg.label}><Text>{JSON.stringify(msg.data)}</Text></SectionMessage> : null}
+      <Stack space="space.100">
+        <Heading size="small">Results</Heading>
+        <Text>Every item's last parity result as stored here, by ServiceNow sys_id, for anyone who wants to check the numbers.</Text>
+        <Inline><LoadingButton isLoading={busy === 'Exported'} onClick={async () => { setBusy('Exported'); const r = await call('exportResults'); setBusy(''); setExported(r.ok ? JSON.stringify(r.data) : null); if (!r.ok) setMsg(r); }}>Show the results as JSON</LoadingButton></Inline>
+        {exported ? <Code>{exported}</Code> : null}
+      </Stack>
     </Stack>
   );
 }

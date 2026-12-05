@@ -141,3 +141,32 @@ test('a flag on fields a structural flag names joins that flag instead of adding
   call(s, 'flag_difference', { variables: ['kit_items'], script: 'Fill kit rows', kind: 'other', what_differs: 'x', proposal: 'y' });
   assert.equal(lossesOf(item, s.plan).length, before + 1);
 });
+
+// "The person filling the form" is the most common ServiceNow default. It is compared as one
+// symbol on both sides, carried over as a creation rule, and the one difference JSM cannot avoid
+// (a cleared field gets the requester) is named for a person, never hidden.
+test('a gs.getUserID() default becomes a creation rule and one named difference', async () => {
+  const { runRules, REQUESTER } = await import('../src/core/rules/engine.js');
+  const item = structuredClone(byName('Developer Laptop'));
+  item.variables.push({ ...item.variables.find((v) => v.type !== 'label'), sysId: 'x1', name: 'requested_for', label: 'Requested for', type: 'requested_for', mandatory: true, defaultValue: 'javascript:gs.getUserID()', choices: [], order: 1 });
+  const plan = baselinePlan(item);
+  assert.ok(plan.rules.some((r) => r.set[0].var === 'requested_for' && r.set[0].expr === 'requester()'));
+  assert.equal(plan.questions.find((q) => q.var === 'requested_for').required, false);
+  const r = parityForItem(item, plan);
+  assert.ok(!r.unproven.some((u) => u.in === 'requested_for'), 'the default is no longer unproven');
+  assert.ok(r.losses.some((l) => l.kind === 'requester_default'), 'the cleared-field difference is named');
+  assert.deepEqual(runRules(plan.rules.filter((x) => x.set[0].var === 'requested_for'), { requested_for: '' }).values.requested_for, REQUESTER);
+  assert.equal(runRules(plan.rules.filter((x) => x.set[0].var === 'requested_for'), { requested_for: '' }, { requester: 'acc-42' }).values.requested_for, 'acc-42');
+  assert.equal(runRules(plan.rules.filter((x) => x.set[0].var === 'requested_for'), { requested_for: 'acc-7' }, { requester: 'acc-42' }).values.requested_for, 'acc-7');
+});
+
+// Agent work that predates an engine change touching its item is redone; other items keep it.
+test('an engine change marks only the agent plans it affects as stale', async () => {
+  const { changesSince, ENGINE } = await import('../src/core/version.js');
+  const plain = byName('Developer Laptop');
+  const withRequester = structuredClone(plain);
+  withRequester.variables.push({ ...plain.variables[0], sysId: 'x2', name: 'requested_for', type: 'requested_for', defaultValue: 'javascript: gs.getUserID();' });
+  assert.equal(changesSince(plain, 1).length, 0);
+  assert.equal(changesSince(withRequester, 1).length, 1);
+  assert.equal(changesSince(withRequester, ENGINE).length, 0);
+});

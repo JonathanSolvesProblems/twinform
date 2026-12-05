@@ -12,23 +12,23 @@
     "publishable": 2,
     "clean": 10,
     "byStatus": {
-      "held_for_person": 2,
-      "unproven": 14,
+      "held_for_person": 6,
+      "differs": 18,
       "same": 2,
-      "differs": 16,
-      "same_except_flagged": 4
+      "same_except_flagged": 4,
+      "unproven": 8
     }
   },
   "rules": {
     "items": 38,
     "publishable": 2,
-    "clean": 18,
+    "clean": 20,
     "byStatus": {
-      "held_for_person": 6,
-      "unproven": 10,
+      "held_for_person": 9,
       "same": 2,
-      "differs": 8,
-      "same_except_flagged": 12
+      "differs": 9,
+      "same_except_flagged": 14,
+      "unproven": 4
     }
   },
   "groups": {
@@ -38,23 +38,23 @@
         "publishable": 2,
         "clean": 10,
         "byStatus": {
-          "held_for_person": 2,
-          "unproven": 14,
+          "held_for_person": 6,
+          "differs": 18,
           "same": 2,
-          "differs": 16,
-          "same_except_flagged": 4
+          "same_except_flagged": 4,
+          "unproven": 8
         }
       },
       "rules": {
         "items": 38,
         "publishable": 2,
-        "clean": 18,
+        "clean": 20,
         "byStatus": {
-          "held_for_person": 6,
-          "unproven": 10,
+          "held_for_person": 9,
           "same": 2,
-          "differs": 8,
-          "same_except_flagged": 12
+          "differs": 9,
+          "same_except_flagged": 14,
+          "unproven": 4
         }
       }
     }
@@ -77,7 +77,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1414
+        "ms": 1488
       }
     },
     {
@@ -86,18 +86,18 @@
       "group": "public corpus",
       "scenarios": 7,
       "literal": {
-        "status": "unproven",
-        "differences": 14,
+        "status": "differs",
+        "differences": 15,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
-        "differences": 3,
+        "status": "held_for_person",
+        "differences": 4,
         "clean": false,
-        "tried": 3570,
+        "tried": 3148,
         "kept": 11,
         "changes": 11,
-        "ms": 21556
+        "ms": 17102
       }
     },
     {
@@ -137,7 +137,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 7
+        "ms": 6
       }
     },
     {
@@ -177,7 +177,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2431
+        "ms": 2360
       }
     },
     {
@@ -197,7 +197,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2630
+        "ms": 2439
       }
     },
     {
@@ -206,18 +206,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "same_except_flagged",
         "differences": 0,
-        "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
+        "clean": true,
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 3
       }
     },
     {
@@ -226,18 +226,18 @@
       "group": "public corpus",
       "scenarios": 37,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 162
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 475
       }
     },
     {
@@ -246,18 +246,18 @@
       "group": "public corpus",
       "scenarios": 5,
       "literal": {
-        "status": "unproven",
-        "differences": 5,
+        "status": "held_for_person",
+        "differences": 6,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
-        "differences": 4,
+        "status": "held_for_person",
+        "differences": 5,
         "clean": false,
-        "tried": 32,
+        "tried": 36,
         "kept": 1,
         "changes": 1,
-        "ms": 250
+        "ms": 181
       }
     },
     {
@@ -277,7 +277,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       }
     },
     {
@@ -317,7 +317,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 2
       }
     },
     {
@@ -357,7 +357,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
+        "ms": 3
       }
     },
     {
@@ -377,7 +377,7 @@
         "tried": 5,
         "kept": 0,
         "changes": 0,
-        "ms": 168
+        "ms": 151
       }
     },
     {
@@ -397,7 +397,7 @@
         "tried": 226,
         "kept": 2,
         "changes": 2,
-        "ms": 924
+        "ms": 817
       }
     },
     {
@@ -417,7 +417,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 3
       }
     },
     {
@@ -437,7 +437,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
+        "ms": 4
       }
     },
     {
@@ -457,7 +457,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 5
       }
     },
     {
@@ -497,7 +497,7 @@
         "tried": 13,
         "kept": 0,
         "changes": 0,
-        "ms": 2205
+        "ms": 2136
       }
     },
     {
@@ -506,18 +506,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 0,
+        "status": "held_for_person",
+        "differences": 2,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "same_except_flagged",
         "differences": 0,
-        "clean": false,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 1
+        "clean": true,
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 4
       }
     },
     {
@@ -526,18 +526,18 @@
       "group": "public corpus",
       "scenarios": 1,
       "literal": {
-        "status": "unproven",
-        "differences": 2,
+        "status": "differs",
+        "differences": 4,
         "clean": false
       },
       "rules": {
-        "status": "unproven",
+        "status": "differs",
         "differences": 2,
         "clean": false,
-        "tried": 1,
-        "kept": 0,
-        "changes": 0,
-        "ms": 2
+        "tried": 6,
+        "kept": 2,
+        "changes": 2,
+        "ms": 5
       }
     },
     {
@@ -557,7 +557,7 @@
         "tried": 14,
         "kept": 0,
         "changes": 0,
-        "ms": 3887
+        "ms": 3876
       }
     },
     {
@@ -577,7 +577,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 15
       }
     },
     {
@@ -597,7 +597,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 10
+        "ms": 12
       }
     },
     {
@@ -617,7 +617,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 15
+        "ms": 9
       }
     },
     {
@@ -637,7 +637,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 14
+        "ms": 9
       }
     },
     {
@@ -657,7 +657,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 59
+        "ms": 80
       }
     },
     {
@@ -677,7 +677,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 55
+        "ms": 68
       }
     },
     {
@@ -697,7 +697,7 @@
         "tried": 36,
         "kept": 2,
         "changes": 2,
-        "ms": 253
+        "ms": 237
       }
     },
     {
@@ -717,7 +717,7 @@
         "tried": 36,
         "kept": 2,
         "changes": 2,
-        "ms": 256
+        "ms": 208
       }
     },
     {
@@ -737,7 +737,7 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 10
       }
     },
     {
@@ -757,7 +757,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 54
+        "ms": 63
       }
     },
     {
@@ -777,7 +777,7 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 52
+        "ms": 62
       }
     },
     {
@@ -817,7 +817,7 @@
         "tried": 16,
         "kept": 0,
         "changes": 0,
-        "ms": 5989
+        "ms": 5678
       }
     }
   ]
