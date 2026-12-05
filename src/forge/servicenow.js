@@ -110,6 +110,13 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
     return chain;
   });
   const fills = [];
+  // A lookup can name a table the instance does not have (a plugin removed, an application not
+  // installed) or that the integration user cannot read. That variable gets no choices and says
+  // why; it does not stop the import. A transient failure still does, so it can be retried.
+  const unavailable = (v, table) => (e) => {
+    if (e.errorCategory !== 'validation' && e.errorCategory !== 'permission') throw e;
+    v.choicesUnavailable = { table, status: e.status, reason: e.errorCategory === 'permission' ? 'the integration user cannot read it' : 'the instance has no such table' };
+  };
   for (const item of catalog.items) {
     for (const v of item.variables) {
       if (v.choices.length) continue;
@@ -122,7 +129,7 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
         }).then(({ rows, from }) => {
             v.choices = rows.map((r, i) => ({ value: val(r, 'value'), label: val(r, 'label') || val(r, 'value'), order: i }));
             v.choicesCopiedFrom = `${from}.${v.choiceField}`;
-          }));
+          }, unavailable(v, v.choiceTable)));
       } else if (v.type === 'lookup_select' && v.lookupTable && v.lookupValue) {
         const q = v.referenceQual && !v.referenceQual.startsWith('javascript:') ? v.referenceQual : 'ORDERBYsys_id';
         const fields = [...new Set([v.lookupValue, v.lookupLabel || v.lookupValue])];
@@ -132,7 +139,7 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
             v.choicesCopiedFrom = v.lookupTable;
             // 200 rows came back: the table may hold more, and the copy would be cut short.
             if (rows.length >= 200) v.choicesTruncated = true;
-          }));
+          }, unavailable(v, v.lookupTable)));
       }
     }
   }

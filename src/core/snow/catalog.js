@@ -23,7 +23,10 @@ export const INPUT_TYPES = new Set([
 
 export const LAYOUT_TYPES = new Set(['label', 'break', 'container_start', 'container_end', 'container_split', 'rich_text_label']);
 
-const ITEM_TABLES = new Set(['sc_cat_item', 'sc_cat_item_producer', 'sc_cat_item_guide', 'sc_cat_item_content']);
+// sc_cat_item and the tables that extend it. An instance's Table API returns the extensions
+// under sc_cat_item; an exported application keeps each record under its own table, so the
+// extensions are listed here (sn_cmp_bp_cat_item: Cloud Management blueprint items).
+const ITEM_TABLES = new Set(['sc_cat_item', 'sc_cat_item_producer', 'sc_cat_item_guide', 'sc_cat_item_content', 'sc_cat_item_wizard', 'sn_cmp_bp_cat_item']);
 const bool = (s) => s === 'true' || s === '1';
 const ord = (s) => (s === '' || s == null ? 0 : Number(s) || 0);
 
@@ -188,6 +191,9 @@ export function buildCatalog(records, source = {}) {
         const kb = b.variableSet ? [setOrder.get(b.variableSet) ?? 0, b.order] : [b.order, 0];
         return ka[0] - kb[0] || ka[1] - kb[1];
       });
+      // Equal order numbers are common; break ties the same way whatever the source returned first
+      // (an export lists files by name, the Table API by its own order).
+      const byOrder = (a, b) => a.order - b.order || a.name.localeCompare(b.name) || a.sysId.localeCompare(b.sysId);
       const applies = (x) => x.active && x.appliesCatalog && (
         (x.appliesTo !== 'set' && x.catItem === r.sysId) || (x.appliesTo === 'set' && setIdSet.has(x.variableSet)));
       items.push({
@@ -200,8 +206,8 @@ export function buildCatalog(records, source = {}) {
         active: v.active !== 'false',
         sets: itemSets,
         variables,
-        policies: policies.filter(applies).sort((a, b) => a.order - b.order),
-        clientScripts: scripts.filter(applies).sort((a, b) => a.order - b.order),
+        policies: policies.filter(applies).sort(byOrder),
+        clientScripts: scripts.filter(applies).sort(byOrder),
       });
     }
   }

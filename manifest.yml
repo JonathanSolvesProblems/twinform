@@ -34,6 +34,9 @@ modules:
     - key: nightly-resync
       function: resync
       interval: day
+    - key: hourly-start-waiting
+      function: start-waiting
+      interval: hour
 
   rovo:agent:
     - key: twinform-agent
@@ -125,6 +128,8 @@ modules:
     - key: resync
       handler: index.resync
       timeoutSeconds: 900
+    - key: start-waiting
+      handler: index.startWaiting
     - key: rovo-list
       handler: index.rovoListItems
     - key: rovo-status

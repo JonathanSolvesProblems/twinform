@@ -125,3 +125,19 @@ test('a protected script is unproven, a loss for a person, and cannot be claimed
   call(s, 'flag_difference', { variables: ['docking_station'], script: item.clientScripts[0].name, kind: 'other', what_differs: 'hidden code', proposal: 'check on the instance' });
   assert.equal(s.parity.status, 'held_for_person');
 });
+
+// A loss the scenarios cannot see is already a flag (here, a multi-row set asked as text). The
+// agent explaining the same fields again must not make the person accept the same loss twice.
+test('a flag on fields a structural flag names joins that flag instead of adding a second', () => {
+  const item = byName('New Starter Kit');
+  const s = createSession(item, agentStartPlan(item));
+  const before = lossesOf(item, s.plan).length;
+  const res = call(s, 'flag_difference', { variables: ['kit_items'], kind: 'platform_gap', what_differs: 'One row per item becomes one line of text.', proposal: 'Split the lines into Assets records on creation.' });
+  assert.ok(res.merged_into, 'reported as merged');
+  assert.equal(lossesOf(item, s.plan).length, before, 'no second loss to accept');
+  const host = s.plan.flags.find((f) => f.kind === 'multi_row_set');
+  assert.equal(host.notes[0].proposal, 'Split the lines into Assets records on creation.');
+  // Naming a script makes it a different difference, filed on its own.
+  call(s, 'flag_difference', { variables: ['kit_items'], script: 'Fill kit rows', kind: 'other', what_differs: 'x', proposal: 'y' });
+  assert.equal(lossesOf(item, s.plan).length, before + 1);
+});

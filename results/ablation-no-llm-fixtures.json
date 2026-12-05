@@ -1,35 +1,70 @@
 {
   "what": "Sponsor switched off: the literal translation, and the agent's own tools driven by fixed rules instead of Forge LLM, on the same items.",
-  "source": "CBIIT_Tissue-Resource-Request, platform-experience_sample-app-loan-process",
+  "source": "CBIIT_Tissue-Resource-Request, ServiceNowDevProgram_Plants, jamesnyika_storefront, manojnarahari_HP-Prototyping, musheer3369_ricohportal, platform-experience_bsmc, platform-experience_employee-recognition-backend, platform-experience_sample-app-loan-process, platform-experience_x_pisn_mnfctops, testscopeuser_cmpblueprints",
   "readAt": null,
-  "items": 9,
+  "items": 38,
   "definitions": {
     "publishable": "status same, same_on_submit or accepted: goes on the portal with no person involved (no item is accepted here)",
     "clean": "no scenario differs and none is unproven: every scenario behaves the same, whatever waits for a person"
   },
   "literal": {
-    "publishable": 0,
-    "clean": 5,
+    "items": 38,
+    "publishable": 2,
+    "clean": 10,
     "byStatus": {
-      "held_for_person": 1,
-      "differs": 7,
-      "same_except_flagged": 1
+      "held_for_person": 2,
+      "unproven": 14,
+      "same": 2,
+      "differs": 16,
+      "same_except_flagged": 4
     }
   },
   "rules": {
-    "publishable": 0,
-    "clean": 5,
+    "items": 38,
+    "publishable": 2,
+    "clean": 18,
     "byStatus": {
-      "held_for_person": 1,
-      "differs": 7,
-      "same_except_flagged": 1
+      "held_for_person": 6,
+      "unproven": 10,
+      "same": 2,
+      "differs": 8,
+      "same_except_flagged": 12
+    }
+  },
+  "groups": {
+    "public corpus": {
+      "literal": {
+        "items": 38,
+        "publishable": 2,
+        "clean": 10,
+        "byStatus": {
+          "held_for_person": 2,
+          "unproven": 14,
+          "same": 2,
+          "differs": 16,
+          "same_except_flagged": 4
+        }
+      },
+      "rules": {
+        "items": 38,
+        "publishable": 2,
+        "clean": 18,
+        "byStatus": {
+          "held_for_person": 6,
+          "unproven": 10,
+          "same": 2,
+          "differs": 8,
+          "same_except_flagged": 12
+        }
+      }
     }
   },
   "rows": [
     {
       "sysId": "6db2ededdbbc445054d8ff621f9619d9",
       "name": "CBIIT_Tissue-Resource-Request :: Submit Tissue Request",
-      "scenarios": 162,
+      "group": "public corpus",
+      "scenarios": 159,
       "literal": {
         "status": "held_for_person",
         "differences": 12,
@@ -42,12 +77,273 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1197
+        "ms": 1414
+      }
+    },
+    {
+      "sysId": "efef412bc39912103ac9f0477d01311a",
+      "name": "ServiceNowDevProgram_Plants :: Create/Update Plant",
+      "group": "public corpus",
+      "scenarios": 7,
+      "literal": {
+        "status": "unproven",
+        "differences": 14,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 3,
+        "clean": false,
+        "tried": 3570,
+        "kept": 11,
+        "changes": 11,
+        "ms": 21556
+      }
+    },
+    {
+      "sysId": "d0842ca2834112109822fdc6feaad300",
+      "name": "ServiceNowDevProgram_Plants :: KnownPlantDisease",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "same",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 0
+      }
+    },
+    {
+      "sysId": "87ca338dc3ed921017637205e401316a",
+      "name": "ServiceNowDevProgram_Plants :: Order Your Plants",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false,
+        "tried": 1,
+        "kept": 0,
+        "changes": 0,
+        "ms": 7
+      }
+    },
+    {
+      "sysId": "68f294b1834d52102578b0d6feaad397",
+      "name": "ServiceNowDevProgram_Plants :: Record Plants",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1
+      }
+    },
+    {
+      "sysId": "752de86213fc9300f60ebccf3244b02f",
+      "name": "jamesnyika_storefront :: Enduring Enclave",
+      "group": "public corpus",
+      "scenarios": 10,
+      "literal": {
+        "status": "differs",
+        "differences": 4,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 240,
+        "kept": 5,
+        "changes": 5,
+        "ms": 2431
+      }
+    },
+    {
+      "sysId": "9ac2f2da13f49300f60ebccf3244b059",
+      "name": "jamesnyika_storefront :: Episodic Enclave",
+      "group": "public corpus",
+      "scenarios": 10,
+      "literal": {
+        "status": "differs",
+        "differences": 4,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 240,
+        "kept": 5,
+        "changes": 5,
+        "ms": 2630
+      }
+    },
+    {
+      "sysId": "b7151cdfdb94e38064cb5eea4b9619fd",
+      "name": "manojnarahari_HP-Prototyping :: Instance for Demo",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 0
+      }
+    },
+    {
+      "sysId": "695d41c0db902f4054ac89584b961903",
+      "name": "manojnarahari_HP-Prototyping :: Prototyping Request",
+      "group": "public corpus",
+      "scenarios": 37,
+      "literal": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 162
+      }
+    },
+    {
+      "sysId": "c6961174db0113006c8e5ec0cf9619c5",
+      "name": "musheer3369_ricohportal :: Help Now",
+      "group": "public corpus",
+      "scenarios": 5,
+      "literal": {
+        "status": "unproven",
+        "differences": 5,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 4,
+        "clean": false,
+        "tried": 32,
+        "kept": 1,
+        "changes": 1,
+        "ms": 250
+      }
+    },
+    {
+      "sysId": "88f94cd81b5514508a8a631d274bcbab",
+      "name": "platform-experience_bsmc :: Barcode Scanning Test",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2
+      }
+    },
+    {
+      "sysId": "539797b4dba023401beaf7b51d96197e",
+      "name": "platform-experience_employee-recognition-backend :: Create a new badge",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "same",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 0
+      }
+    },
+    {
+      "sysId": "3de213f0dba023401beaf7b51d9619bf",
+      "name": "platform-experience_employee-recognition-backend :: Recognize a co-worker",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1
+      }
+    },
+    {
+      "sysId": "7da277f8dbe023401beaf7b51d9619f6",
+      "name": "platform-experience_employee-recognition-backend :: Recognize a co-worker",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1
       }
     },
     {
       "sysId": "e8962659137f9b806628b90a6144b045",
       "name": "platform-experience_sample-app-loan-process :: Assets",
+      "group": "public corpus",
       "scenarios": 3,
       "literal": {
         "status": "differs",
@@ -61,12 +357,13 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 6
       }
     },
     {
       "sysId": "786fc299133f9b806628b90a6144b041",
       "name": "platform-experience_sample-app-loan-process :: Borrower",
+      "group": "public corpus",
       "scenarios": 17,
       "literal": {
         "status": "differs",
@@ -80,12 +377,13 @@
         "tried": 5,
         "kept": 0,
         "changes": 0,
-        "ms": 139
+        "ms": 168
       }
     },
     {
       "sysId": "2bc0ba9913046f406718721a6144b0be",
       "name": "platform-experience_sample-app-loan-process :: Co-Borrower",
+      "group": "public corpus",
       "scenarios": 5,
       "literal": {
         "status": "differs",
@@ -99,12 +397,13 @@
         "tried": 226,
         "kept": 2,
         "changes": 2,
-        "ms": 973
+        "ms": 924
       }
     },
     {
       "sysId": "a0651a9d133f9b806628b90a6144b06f",
       "name": "platform-experience_sample-app-loan-process :: Employment",
+      "group": "public corpus",
       "scenarios": 3,
       "literal": {
         "status": "same_except_flagged",
@@ -113,6 +412,26 @@
       },
       "rules": {
         "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 5
+      }
+    },
+    {
+      "sysId": "2b9ee6dd137f9b806628b90a6144b0a5",
+      "name": "platform-experience_sample-app-loan-process :: Expenses",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "differs",
         "differences": 0,
         "clean": true,
         "tried": 0,
@@ -122,8 +441,9 @@
       }
     },
     {
-      "sysId": "2b9ee6dd137f9b806628b90a6144b0a5",
-      "name": "platform-experience_sample-app-loan-process :: Expenses",
+      "sysId": "47a36e95137f9b806628b90a6144b0a5",
+      "name": "platform-experience_sample-app-loan-process :: Income",
+      "group": "public corpus",
       "scenarios": 3,
       "literal": {
         "status": "differs",
@@ -137,12 +457,13 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 7
+        "ms": 4
       }
     },
     {
-      "sysId": "47a36e95137f9b806628b90a6144b0a5",
-      "name": "platform-experience_sample-app-loan-process :: Income",
+      "sysId": "fa0de69d137f9b806628b90a6144b02a",
+      "name": "platform-experience_sample-app-loan-process :: Liabilities",
+      "group": "public corpus",
       "scenarios": 3,
       "literal": {
         "status": "differs",
@@ -160,27 +481,9 @@
       }
     },
     {
-      "sysId": "fa0de69d137f9b806628b90a6144b02a",
-      "name": "platform-experience_sample-app-loan-process :: Liabilities",
-      "scenarios": 3,
-      "literal": {
-        "status": "differs",
-        "differences": 0,
-        "clean": true
-      },
-      "rules": {
-        "status": "differs",
-        "differences": 0,
-        "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 7
-      }
-    },
-    {
       "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
       "name": "platform-experience_sample-app-loan-process :: Loan",
+      "group": "public corpus",
       "scenarios": 145,
       "literal": {
         "status": "differs",
@@ -194,7 +497,327 @@
         "tried": 13,
         "kept": 0,
         "changes": 0,
-        "ms": 2969
+        "ms": 2205
+      }
+    },
+    {
+      "sysId": "290cacdadbb6430085895845dc9619d4",
+      "name": "platform-experience_x_pisn_mnfctops :: Register New Breakdown",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 0,
+        "clean": false,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1
+      }
+    },
+    {
+      "sysId": "4ddcdc4ddbfe83005c025a6adc9619eb",
+      "name": "platform-experience_x_pisn_mnfctops :: Register New Card",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false,
+        "tried": 1,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2
+      }
+    },
+    {
+      "sysId": "455314aedb3197008574f4eb0c961981",
+      "name": "testscopeuser_cmpblueprints :: Amazon Linux v1",
+      "group": "public corpus",
+      "scenarios": 38,
+      "literal": {
+        "status": "unproven",
+        "differences": 11,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 11,
+        "clean": false,
+        "tried": 14,
+        "kept": 0,
+        "changes": 0,
+        "ms": 3887
+      }
+    },
+    {
+      "sysId": "9e6358aedb3197008574f4eb0c961936",
+      "name": "testscopeuser_cmpblueprints :: Cleanup",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      }
+    },
+    {
+      "sysId": "c046006adb719700c2dff4eb0c9619eb",
+      "name": "testscopeuser_cmpblueprints :: Cleanup",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 10
+      }
+    },
+    {
+      "sysId": "9c63d4aedb3197008574f4eb0c96196d",
+      "name": "testscopeuser_cmpblueprints :: Deprovision",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 15
+      }
+    },
+    {
+      "sysId": "af36006adb719700c2dff4eb0c961951",
+      "name": "testscopeuser_cmpblueprints :: Deprovision",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 14
+      }
+    },
+    {
+      "sysId": "4336cc2adb719700c2dff4eb0c96197e",
+      "name": "testscopeuser_cmpblueprints :: ModifyLease",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false,
+        "tried": 18,
+        "kept": 2,
+        "changes": 2,
+        "ms": 59
+      }
+    },
+    {
+      "sysId": "7463d4aedb3197008574f4eb0c9619e5",
+      "name": "testscopeuser_cmpblueprints :: ModifyLease",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false,
+        "tried": 18,
+        "kept": 2,
+        "changes": 2,
+        "ms": 55
+      }
+    },
+    {
+      "sysId": "7336006adb719700c2dff4eb0c961993",
+      "name": "testscopeuser_cmpblueprints :: ModifySchedule",
+      "group": "public corpus",
+      "scenarios": 5,
+      "literal": {
+        "status": "unproven",
+        "differences": 5,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 3,
+        "clean": false,
+        "tried": 36,
+        "kept": 2,
+        "changes": 2,
+        "ms": 253
+      }
+    },
+    {
+      "sysId": "766398aedb3197008574f4eb0c961982",
+      "name": "testscopeuser_cmpblueprints :: ModifySchedule",
+      "group": "public corpus",
+      "scenarios": 5,
+      "literal": {
+        "status": "unproven",
+        "differences": 5,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 3,
+        "clean": false,
+        "tried": 36,
+        "kept": 2,
+        "changes": 2,
+        "ms": 256
+      }
+    },
+    {
+      "sysId": "6336006adb719700c2dff4eb0c961917",
+      "name": "testscopeuser_cmpblueprints :: Start",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      }
+    },
+    {
+      "sysId": "ed6318aedb3197008574f4eb0c96198d",
+      "name": "testscopeuser_cmpblueprints :: Start",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false,
+        "tried": 18,
+        "kept": 2,
+        "changes": 2,
+        "ms": 54
+      }
+    },
+    {
+      "sysId": "135394aedb3197008574f4eb0c96192d",
+      "name": "testscopeuser_cmpblueprints :: Stop",
+      "group": "public corpus",
+      "scenarios": 3,
+      "literal": {
+        "status": "unproven",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 0,
+        "clean": false,
+        "tried": 18,
+        "kept": 2,
+        "changes": 2,
+        "ms": 52
+      }
+    },
+    {
+      "sysId": "5f36cc2adb719700c2dff4eb0c9619cf",
+      "name": "testscopeuser_cmpblueprints :: Stop",
+      "group": "public corpus",
+      "scenarios": 1,
+      "literal": {
+        "status": "differs",
+        "differences": 2,
+        "clean": false
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 12,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      }
+    },
+    {
+      "sysId": "9e368c2adb719700c2dff4eb0c96197f",
+      "name": "testscopeuser_cmpblueprints :: TesBP",
+      "group": "public corpus",
+      "scenarios": 43,
+      "literal": {
+        "status": "unproven",
+        "differences": 12,
+        "clean": false
+      },
+      "rules": {
+        "status": "unproven",
+        "differences": 12,
+        "clean": false,
+        "tried": 16,
+        "kept": 0,
+        "changes": 0,
+        "ms": 5989
       }
     }
   ]

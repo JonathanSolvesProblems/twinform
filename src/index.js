@@ -73,6 +73,12 @@ export async function onRequestCreated(event) {
   }
 }
 
+// Hourly: start agent runs a person asked for that waited for the daily cap to reset.
+export async function startWaiting() {
+  const r = await app.startWaiting();
+  if (r.started) console.log(`started ${r.started} waiting agent run(s); ${r.waiting} still waiting`);
+}
+
 export async function resync() {
   const r = await app.resync();
   console.log(`resync: ${JSON.stringify(r)}`);
@@ -104,7 +110,7 @@ export async function rovoItemStatus(payload) {
   return {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
-    flagsWaitingForAPerson: open.map((f, n) => ({ number: n + 1, kind: f.kind, variables: f.variables, what: f.detail, proposal: f.proposal })),
+    flagsWaitingForAPerson: open.map((f, n) => ({ number: n + 1, kind: f.kind, variables: f.variables, what: [f.detail, ...(f.notes || []).map((x) => x.detail)].join(' '), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.accountId, at: f.acceptedBy.at })),
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
   };

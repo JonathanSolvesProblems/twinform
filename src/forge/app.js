@@ -226,8 +226,12 @@ const LANES = 4;
 const STALE_MS = 10 * 60 * 1000;
 const isLive = (job) => job && ['queued', 'running'].includes(job.state) && Date.now() - Date.parse(job.at) < (job.state === 'running' ? 20 * 60 * 1000 : STALE_MS);
 
+const lanesOf = (ids) => Array.from({ length: Math.min(LANES, ids.length) }, (_, k) => ids.filter((_, n) => n % LANES === k));
+
 // One click for the whole catalog: queue every item that cannot go on the portal yet and is
-// not already queued or running, as far as today's cap allows. The rest are named, not dropped.
+// not already queued or running, as far as today's cap allows. The rest are kept as waiting, in
+// the requester's name, and startWaiting runs them once the cap resets (midnight UTC), so a
+// catalog larger than one day's cap needs one click, not one a day.
 // A job queued earlier whose event never started is queued again without counting twice.
 export async function requestRebuildAll(requestedBy) {
   const { items } = await listItems();
@@ -242,16 +246,36 @@ export async function requestRebuildAll(requestedBy) {
   for (const i of items.filter((x) => !PUBLISHABLE.has(x.status) && x.by !== 'agent')) {
     if (isLive(i.job)) { busy.push(i.name); continue; }
     if (i.job?.state === 'queued') requeued++;
-    else if (runs >= s.dailyRuns) { waiting.push(i.name); continue; } else runs++;
+    else if (runs >= s.dailyRuns) { waiting.push(i); continue; } else runs++;
     picked.push(i.sysId);
   }
   await setValue(key, runs);
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
   for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy, token });
-  const lanes = Array.from({ length: Math.min(LANES, picked.length) }, (_, k) => picked.filter((_, n) => n % LANES === k));
+  for (const w of waiting) if (w.job?.state !== 'waiting') await setValue(`job:${w.sysId}`, { state: 'waiting', at, requestedBy });
+  const lanes = lanesOf(picked);
   if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
-  return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20) };
+  return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20).map((w) => w.name) };
+}
+
+// Hourly: runs a person asked for that did not fit under the cap start as soon as the day's cap
+// allows, oldest request first. Nothing is started that nobody asked for, and the cap holds.
+export async function startWaiting() {
+  const waiting = (await listJson('job:')).filter((j) => j.state === 'waiting').sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  if (!waiting.length) return { started: 0, waiting: 0 };
+  const s = await getSettings();
+  const key = `runs:${today()}`;
+  const runs = (await getValue(key)) || 0;
+  const take = waiting.slice(0, Math.max(0, s.dailyRuns - runs));
+  if (!take.length) return { started: 0, waiting: waiting.length };
+  await setValue(key, runs + take.length);
+  const token = `${Date.now()}`;
+  const at = new Date().toISOString();
+  for (const j of take) await setValue(j.key, { state: 'queued', at, requestedBy: j.requestedBy, token });
+  const ids = take.map((j) => j.key.slice(4));
+  await queue.push(lanesOf(ids).map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
+  return { started: take.length, waiting: waiting.length - take.length };
 }
 
 // A lane stops if its run is stopped from outside (a deploy can end an invocation before its
@@ -265,8 +289,7 @@ export async function resumeStalled() {
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
   for (const sysId of ids) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy: 'resume', token });
-  const lanes = Array.from({ length: Math.min(LANES, ids.length) }, (_, k) => ids.filter((_, n) => n % LANES === k));
-  await queue.push(lanes.map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
+  await queue.push(lanesOf(ids).map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
   return { resumed: ids.length };
 }
 

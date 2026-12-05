@@ -30,6 +30,9 @@ if (!sample && !folders.length) {
   writeFileSync('data/raw/live-catalog.json', JSON.stringify(catalog));
 }
 const items = catalog.items.filter((i) => i.variables.length);
+// The instance holds two sets, reported apart: ServiceNow's own demo catalog, and the public
+// corpus tools/snow-load.js files under its own category (exported folders are the corpus too).
+const groupOf = (item) => (folders.length || item.category === 'Twinform public corpus' ? 'public corpus' : sample ? 'sample' : 'ServiceNow demo catalog');
 const CLEAN = (r) => r.counts.differs === 0 && r.counts.unproven === 0;
 
 const rows = [];
@@ -38,16 +41,17 @@ for (const item of items) {
   const rep = PUBLISHABLE.has(lit.status) ? null : repairItem(item);
   const r = rep ? rep.parity : lit;
   rows.push({
-    sysId: item.sysId, name: item.name, scenarios: lit.scenarios,
+    sysId: item.sysId, name: item.name, group: groupOf(item), scenarios: lit.scenarios,
     literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
     rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0 },
   });
   if (rep) console.log(`${lit.status.padEnd(20)} -> ${r.status.padEnd(20)} ${String(rep.tried).padStart(6)} tried ${String(rep.kept).padStart(3)} kept  ${item.name}`);
 }
 
-const tally = (k) => {
-  const t = { publishable: 0, clean: 0, byStatus: {} };
-  for (const row of rows) {
+const tally = (k, group) => {
+  const t = { items: 0, publishable: 0, clean: 0, byStatus: {} };
+  for (const row of rows.filter((x) => !group || x.group === group)) {
+    t.items++;
     const s = row[k].status;
     t.byStatus[s] = (t.byStatus[s] || 0) + 1;
     if (PUBLISHABLE.has(s)) t.publishable++;
@@ -66,10 +70,11 @@ const out = {
   },
   literal: tally('literal'),
   rules: tally('rules'),
+  groups: Object.fromEntries([...new Set(rows.map((x) => x.group))].map((g) => [g, { literal: tally('literal', g), rules: tally('rules', g) }])),
   rows,
 };
 mkdirSync('results', { recursive: true });
 const file = folders.length ? 'results/ablation-no-llm-fixtures.json' : sample ? 'results/ablation-no-llm-sample.json' : 'results/ablation-no-llm.json';
 writeFileSync(file, JSON.stringify(out, null, 2));
-console.log(`\n${rows.length} items. literal: ${out.literal.publishable} publishable, ${out.literal.clean} clean. rules: ${out.rules.publishable} publishable, ${out.rules.clean} clean.`);
+for (const [g, t] of Object.entries(out.groups)) console.log(`${g}, ${t.literal.items} items. literal: ${t.literal.publishable} publishable, ${t.literal.clean} clean. rules: ${t.rules.publishable} publishable, ${t.rules.clean} clean.`);
 console.log(`wrote ${file}`);

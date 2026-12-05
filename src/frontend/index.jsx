@@ -24,6 +24,7 @@ const jobText = (i) => {
   const mins = j?.at ? Math.max(0, Math.round((Date.now() - Date.parse(j.at)) / 60000)) : 0;
   if (j && j.state === 'running') return `Agent running (${mins} min)`;
   if (j && j.state === 'queued') return 'Agent queued';
+  if (j && j.state === 'waiting') return 'Agent: after midnight UTC';
   if (j && j.state === 'failed') return 'Agent run failed';
   return i.by === 'agent' ? 'Agent' : 'Literal';
 };
@@ -115,8 +116,8 @@ function ItemDetail({ sysId, onBack, onChanged }) {
         <DynamicTable
           head={{ cells: [{ key: 'k', content: 'Kind' }, { key: 'w', content: 'What changes' }, { key: 'p', content: 'Proposal' }, { key: 'a', content: '' }] }}
           rows={open.map((f, i) => ({ key: `f${i}`, cells: [
-            { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: f.detail },
-            { key: 'p', content: f.proposal || '' },
+            { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: [f.detail, ...(f.notes || []).map((n) => n.detail)].join(' ') },
+            { key: 'p', content: [f.proposal, ...(f.notes || []).map((n) => n.proposal)].filter(Boolean).join(' ') },
             { key: 'a', content: <LoadingButton isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton> },
           ] }))}
         />
@@ -145,7 +146,9 @@ function Catalog({ state, onOpen, refresh }) {
   const counts = items.reduce((a, i) => ({ ...a, [i.status]: (a[i.status] || 0) + 1 }), {});
   const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
   const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
-  const waitingCount = items.filter((i) => !PUBLISHABLE.has(i.status) && i.by !== 'agent').length;
+  const asked = (i) => ['waiting', 'queued', 'running'].includes(i.job?.state);
+  const waitingCount = items.filter((i) => !PUBLISHABLE.has(i.status) && i.by !== 'agent' && !asked(i)).length;
+  const tomorrow = items.filter((i) => i.job?.state === 'waiting').length;
   const [queuedMsg, setQueuedMsg] = useState(null);
   const rebuildAll = async () => { setBusy(true); const r = await call('rebuildAll'); setBusy(false); setMsg(r.ok ? null : r); setQueuedMsg(r.ok ? r.data : null); refresh(); };
   const active = state.activeJobs || 0;
@@ -174,13 +177,14 @@ function Catalog({ state, onOpen, refresh }) {
         {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
       </Inline>
       <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: ${state.usage.runs} of ${state.usage.cap} (Forge LLM, ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
-      {waitingCount ? (
+      {waitingCount || active || tomorrow ? (
         <Inline space="space.100" alignBlock="center">
-          <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton>
+          {waitingCount ? <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton> : null}
           {active ? <Text>{`${active} agent run(s) queued or running; this table refreshes on its own.`}</Text> : null}
+          {tomorrow ? <Text>{`${tomorrow} more start on their own after midnight UTC, when this site's limit of ${state.usage.cap} runs a day resets.`}</Text> : null}
         </Inline>
       ) : null}
-      {queuedMsg ? <SectionMessage appearance="information" title={`Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time`}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more wait for tomorrow: today's limit on this site is ${queuedMsg.cap} runs. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
+      {queuedMsg ? <SectionMessage appearance="information" title={queuedMsg.queued ? `Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time` : 'No agent run can start today'}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more start on their own after midnight UTC: this site's limit is ${queuedMsg.cap} runs a day. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
       <Problem r={msg} />
       <DynamicTable
         head={{ cells: [{ key: 'n', content: 'Catalog item' }, { key: 's', content: 'Status' }, { key: 'c', content: 'Scenarios' }, { key: 'd', content: 'Differences' }, { key: 'l', content: 'Waiting for a person' }, { key: 'b', content: 'Checked by' }, { key: 'p', content: 'Portal' }] }}

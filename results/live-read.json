@@ -1,7 +1,9 @@
 {
   "instance": "dev12345.service-now.com",
-  "readAt": "2026-12-05T03:02:06.899Z",
+  "readAt": "2026-12-05T04:00:33.713Z",
+  "readMs": 1314,
   "itemQuery": "sys_idINab22ada479f5696007c7c62c68d01fe7,57bb97802b6cc1a0a69dcd57bf5eaecf,3c5f3227cb30cccf04de219a4c07c9ca,4ae861d3cb0cc7b20c51a0963c3c98e6,9aee93249142de32d5ce2543e0a72bda,51b314ed874d5a21020aa7aa2245753b,8fe1035b5c49eba4330404a22f767fdc",
+  "items": 7,
   "matchesBundled": true,
   "results": [
     {

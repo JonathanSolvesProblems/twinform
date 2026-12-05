@@ -5,7 +5,7 @@
 import { CHECK_OPS, CHOICE_TYPES } from '../core/jsm/forms.js';
 import { dnfKey } from '../core/convert/translate.js';
 import { validateRule } from '../core/rules/engine.js';
-import { parityForItem } from '../core/parity/run.js';
+import { parityForItem, STRUCTURAL_KINDS } from '../core/parity/run.js';
 
 const checkSchema = {
   type: 'object',
@@ -292,6 +292,17 @@ export function runTool(session, name, input) {
       const known = new Set(session.item.variables.map((v) => v.name).concat(session.item.sets.map((x) => x.name)));
       const unknown = (input.variables || []).filter((v) => !known.has(v));
       if (unknown.length) return err('validation', `Not variables of this item: ${unknown.join(', ')}.`);
+      // Fields a structural flag already names (a reference asked as text, choices copied from a
+      // table) would reach the person twice, once per flag. With no script named, the explanation
+      // and proposal join that flag instead, and the person accepts one thing.
+      const structural = plan.flags.filter((f) => f.by !== 'agent' && STRUCTURAL_KINDS.has(f.kind) && !f.acceptedBy);
+      const hosts = input.script ? [] : (input.variables || []).map((v) => structural.find((f) => (f.variables || []).includes(v)));
+      if (hosts.length && hosts.every(Boolean)) {
+        const into = [...new Set(hosts)];
+        for (const f of into) (f.notes = f.notes || []).push({ by: 'agent', kind: input.kind, detail: input.what_differs, proposal: input.proposal });
+        record({ variables: input.variables, flag: input.kind, mergedInto: into.map((f) => f.kind) });
+        return { ok: true, merged_into: into.map((f) => `${f.kind}: ${f.detail}`), note: 'These fields already carry a flag for a loss the scenarios cannot see; your explanation and proposal were added to it rather than filed twice.', parity: paritySummary(session.rerun()) };
+      }
       plan.flags.push({ by: 'agent', kind: input.kind, variables: input.variables, script: input.script || undefined, detail: input.what_differs, proposal: input.proposal });
       record({ variables: input.variables, flag: input.kind, script: input.script });
       return { ok: true, parity: paritySummary(session.rerun()) };
