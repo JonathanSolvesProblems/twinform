@@ -18,6 +18,15 @@ const PUBLISHABLE = new Set(['same', 'same_on_submit', 'accepted']);
 const Status = ({ s }) => <Lozenge appearance={(STATUS[s] || ['default'])[0]} isBold>{(STATUS[s] || [null, s])[1]}</Lozenge>;
 const inputs = (sc) => Object.entries(sc || {}).map(([k, v]) => `${k} = ${v === '' ? '(empty)' : v}`).join(', ') || 'the form as it opens';
 const shown = (x) => (typeof x === 'boolean' ? (x ? 'yes' : 'no') : x === '' || x == null ? '(empty)' : String(x));
+// Who checked the item, or what the agent is doing with it now.
+const jobText = (i) => {
+  const j = i.job;
+  const mins = j?.at ? Math.max(0, Math.round((Date.now() - Date.parse(j.at)) / 60000)) : 0;
+  if (j && j.state === 'running') return `Agent running (${mins} min)`;
+  if (j && j.state === 'queued') return 'Agent queued';
+  if (j && j.state === 'failed') return 'Agent run failed';
+  return i.by === 'agent' ? 'Agent' : 'Literal';
+};
 const DIM = { visible: 'shown', mandatory: 'required', readOnly: 'read-only', value_live: 'value while typing', value_submitted: 'value submitted', submit: 'form submits' };
 
 async function call(name, payload) {
@@ -136,7 +145,7 @@ function Catalog({ state, onOpen, refresh }) {
   const counts = items.reduce((a, i) => ({ ...a, [i.status]: (a[i.status] || 0) + 1 }), {});
   const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
   const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
-  const waitingCount = items.length - ready;
+  const waitingCount = items.filter((i) => !PUBLISHABLE.has(i.status) && i.by !== 'agent').length;
   const [queuedMsg, setQueuedMsg] = useState(null);
   const rebuildAll = async () => { setBusy(true); const r = await call('rebuildAll'); setBusy(false); setMsg(r.ok ? null : r); setQueuedMsg(r.ok ? r.data : null); refresh(); };
   const active = state.activeJobs || 0;
@@ -167,18 +176,18 @@ function Catalog({ state, onOpen, refresh }) {
       <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: ${state.usage.runs} of ${state.usage.cap} (Forge LLM, ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
       {waitingCount ? (
         <Inline space="space.100" alignBlock="center">
-          <LoadingButton appearance="primary" isLoading={busy} isDisabled={active > 0} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) that cannot go on the portal yet`}</LoadingButton>
+          <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton>
           {active ? <Text>{`${active} agent run(s) queued or running; this table refreshes on its own.`}</Text> : null}
         </Inline>
       ) : null}
-      {queuedMsg ? <SectionMessage appearance="information" title={`Queued ${queuedMsg.queued} agent run(s)`}><Text>{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more wait for tomorrow: today's limit on this site is ${queuedMsg.cap} runs. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
+      {queuedMsg ? <SectionMessage appearance="information" title={`Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time`}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more wait for tomorrow: today's limit on this site is ${queuedMsg.cap} runs. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
       <Problem r={msg} />
       <DynamicTable
         head={{ cells: [{ key: 'n', content: 'Catalog item' }, { key: 's', content: 'Status' }, { key: 'c', content: 'Scenarios' }, { key: 'd', content: 'Differences' }, { key: 'l', content: 'Waiting for a person' }, { key: 'b', content: 'Checked by' }, { key: 'p', content: 'Portal' }] }}
         rows={items.map((i) => ({ key: i.sysId, cells: [
           { key: 'n', content: <Button appearance="link" onClick={() => onOpen(i.sysId)}>{i.name}</Button> },
           { key: 's', content: <Status s={i.status} /> }, { key: 'c', content: i.scenarios }, { key: 'd', content: i.differences },
-          { key: 'l', content: i.openLosses }, { key: 'b', content: i.by === 'agent' ? 'Agent' : 'Literal' }, { key: 'p', content: i.published ? 'Published' : '' },
+          { key: 'l', content: i.openLosses }, { key: 'b', content: jobText(i) }, { key: 'p', content: i.published ? 'Published' : '' },
         ] }))}
       />
       {state.catalog.kind === 'servicenow' ? null : <Inline><LoadingButton isLoading={busy} onClick={importSample}>Reload the sample catalog</LoadingButton></Inline>}

@@ -143,11 +143,12 @@ export async function jobStatus(sysId) {
   return (await getValue(`job:${sysId}`)) || null;
 }
 
-// Agent runs queued or running now (the import job is not one). A run stuck for over 20
-// minutes is past the consumer's 15-minute limit and is not counted.
+// Agent runs queued or running now (the import job is not one). A run "running" for over 20
+// minutes is past the consumer's 15-minute limit, and a job queued 6 hours ago was lost: neither
+// is counted.
 export async function activeJobs() {
-  const cutoff = Date.now() - 20 * 60 * 1000;
-  return (await listJson('job:')).filter((j) => j.key !== 'job:import' && ['queued', 'running'].includes(j.state) && Date.parse(j.at) > cutoff).length;
+  const age = (j) => Date.now() - Date.parse(j.at);
+  return (await listJson('job:')).filter((j) => j.key !== 'job:import' && ((j.state === 'running' && age(j) < 20 * 60 * 1000) || (j.state === 'queued' && age(j) < 6 * 3600 * 1000))).length;
 }
 
 export async function usageToday() {
@@ -164,7 +165,8 @@ export async function listItems() {
   // Each item's latest summary has its own key, so runs that finish together cannot
   // overwrite each other (the index is written only by import and the nightly resync).
   const sums = new Map((await listJson('sum:')).map((x) => [x.key.slice(4), x]));
-  return { ...idx, items: idx.items.map((i) => ({ ...i, ...(sums.get(i.sysId) || {}), key: undefined, published: pub.has(i.sysId) })) };
+  const jobs = new Map((await listJson('job:')).map((x) => [x.key.slice(4), { state: x.state, at: x.at, outcome: x.outcome }]));
+  return { ...idx, items: idx.items.map((i) => ({ ...i, ...(sums.get(i.sysId) || {}), key: undefined, published: pub.has(i.sysId), job: jobs.get(i.sysId) || null })) };
 }
 
 export async function itemDetail(sysId) {
@@ -187,31 +189,58 @@ export async function requestRebuild(sysId, requestedBy) {
   const runs = (await getValue(key)) || 0;
   if (runs >= s.dailyRuns) throw new AppError(`Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`, 'business');
   await setValue(key, runs + 1);
-  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy });
-  await queue.push({ body: { sysId }, concurrency: AGENT_CONCURRENCY });
+  const token = `${Date.now()}`;
+  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy, token });
+  await queue.push({ body: { sysId, token } });
   return { queued: true };
 }
 
-// At most this many agent runs at once on a site, whatever queued them.
-const AGENT_CONCURRENCY = { key: 'agent-runs', limit: 4 };
+// A batch runs in at most LANES chains: each run, when it ends, queues the next item of its
+// lane, so no more than LANES agent runs are ever in flight and none waits in a retry backoff.
+// (A queue concurrency limit retries blocked events with backoff of up to 15 minutes, which
+// left a 30-item batch crawling.) Every job carries a token; an event whose token is not the
+// job's current one was superseded and does nothing.
+const LANES = 4;
+const STALE_MS = 10 * 60 * 1000;
+const isLive = (job) => job && ['queued', 'running'].includes(job.state) && Date.now() - Date.parse(job.at) < (job.state === 'running' ? 20 * 60 * 1000 : STALE_MS);
 
 // One click for the whole catalog: queue every item that cannot go on the portal yet and is
 // not already queued or running, as far as today's cap allows. The rest are named, not dropped.
+// A job queued earlier whose event never started is queued again without counting twice.
 export async function requestRebuildAll(requestedBy) {
   const { items } = await listItems();
-  const want = items.filter((i) => !PUBLISHABLE.has(i.status));
   const s = await getSettings();
-  const queued = [];
+  const key = `runs:${today()}`;
+  let runs = (await getValue(key)) || 0;
+  const picked = [];
   const busy = [];
   const waiting = [];
-  for (const i of want) {
-    const job = await getValue(`job:${i.sysId}`);
-    if (job && ['queued', 'running'].includes(job.state)) { busy.push(i.name); continue; }
-    if (((await getValue(`runs:${today()}`)) || 0) >= s.dailyRuns) { waiting.push(i.name); continue; }
-    await requestRebuild(i.sysId, requestedBy);
-    queued.push(i.name);
+  let requeued = 0;
+  // Items the agent already worked on are left alone: a person reruns one from its page.
+  for (const i of items.filter((x) => !PUBLISHABLE.has(x.status) && x.by !== 'agent')) {
+    if (isLive(i.job)) { busy.push(i.name); continue; }
+    if (i.job?.state === 'queued') requeued++;
+    else if (runs >= s.dailyRuns) { waiting.push(i.name); continue; } else runs++;
+    picked.push(i.sysId);
   }
-  return { queued: queued.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20) };
+  await setValue(key, runs);
+  const token = `${Date.now()}`;
+  const at = new Date().toISOString();
+  for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy, token });
+  const lanes = Array.from({ length: Math.min(LANES, picked.length) }, (_, k) => picked.filter((_, n) => n % LANES === k));
+  if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
+  return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20) };
+}
+
+// Called by the queue consumer after each run of a lane, whatever its outcome.
+export async function continueLane(next, token) {
+  if (next && next.length) await queue.push({ body: { sysId: next[0], next: next.slice(1), token } });
+}
+
+// Whether this event is the job's current one (not superseded by a later request).
+export async function isCurrentJob(sysId, token) {
+  const job = await getValue(`job:${sysId}`);
+  return !job?.token || job.token === token;
 }
 
 async function pickModel(preferred) {
@@ -225,18 +254,20 @@ async function pickModel(preferred) {
   }
 }
 
-export async function runRebuild(sysId) {
+export async function runRebuild(sysId, token) {
   const item = await getJson(`item:${sysId}`);
   if (!item) throw new AppError('Unknown item.', 'validation');
-  await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString() });
+  await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString(), token });
   const settings = await getSettings();
   const model = await pickModel(settings.model);
-  const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30 });
+  // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
+  // always recorded and its lane always continues.
+  const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30, budgetMs: 11 * 60 * 1000 });
   const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms };
   await putJson(`result:${sysId}`, record);
   await updateIndex(sysId, summaryOf(item, r.parity));
   await setValue(`usage:${today()}:${sysId}:${Date.now()}`, { input: r.usage.input_tokens || 0, output: r.usage.output_tokens || 0, model, outcome: r.outcome });
-  await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status });
+  await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status, token });
   return record;
 }
 

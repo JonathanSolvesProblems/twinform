@@ -26,7 +26,7 @@ export function agentStartPlan(item) {
   return plan;
 }
 
-export async function rebuildItem(item, transport, { maxTurns = 40, log = () => {} } = {}) {
+export async function rebuildItem(item, transport, { maxTurns = 40, budgetMs = Infinity, log = () => {} } = {}) {
   const plan = agentStartPlan(item);
   const session = createSession(item, plan);
   const start = paritySummary(session.parity, 12);
@@ -40,7 +40,8 @@ export async function rebuildItem(item, transport, { maxTurns = 40, log = () => 
   let summary = '';
   const t0 = Date.now();
   for (let turn = 1; ; turn++) {
-    if (turn > maxTurns) { outcome = 'turn_cap'; break; } // safety net only
+    if (turn > maxTurns) { outcome = 'turn_cap'; break; } // safety nets only: the
+    if (Date.now() - t0 > budgetMs) { outcome = 'time_budget'; break; } // model's end_turn is the stop
     let res;
     try {
       res = await transport.chat({ messages, tools: TOOLS });

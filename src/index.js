@@ -47,13 +47,15 @@ export async function rebuildWorker(event) {
     }
     return;
   }
-  const sysId = event?.body?.sysId;
+  const { sysId, next, token } = event?.body || {};
   if (!sysId) return;
   try {
-    await app.runRebuild(sysId);
+    if (await app.isCurrentJob(sysId, token)) await app.runRebuild(sysId, token);
   } catch (e) {
     console.error(`rebuild ${sysId}: ${e.name} ${e.message}`);
-    await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal' });
+    await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', token });
+  } finally {
+    await app.continueLane(next, token);
   }
 }
 

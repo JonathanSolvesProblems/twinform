@@ -4,7 +4,7 @@ Leaving ServiceNow? Twinform rebuilds every catalog item in Jira Service Managem
 
 Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries client scripts over as creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
 
-Status: in development for Codegeist 2026. The parity engine, the agent loop and the Forge app are built and tested locally; the first deploy to a Jira site and the first live run on a real ServiceNow instance are next.
+Status: in development for Codegeist 2026. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 98 active items, 83 with variables), and publishes rebuilt items to the JSM portal.
 
 ## How to run it
 
@@ -57,7 +57,24 @@ forge install --site <your-site>.atlassian.net --product jira
 
 Then open Jira settings, Apps, Twinform. "Load the sample catalog" works without ServiceNow. To read a real catalog, add the instance on the Settings tab (read-only Table API access to the catalog tables).
 
-To load the sample items into a ServiceNow instance as well (for the live comparison): `node tools/sample-unload.js`, then in ServiceNow open any list, right-click a column header, Import XML, and choose `data/sample/twinform-sample-catalog.xml`.
+### Against a real ServiceNow instance
+
+Put the instance and an admin login in a `.env` file at the repository root (it is gitignored, and no tool prints the values):
+
+```sh
+SNOW_INSTANCE=dev12345.service-now.com
+SNOW_USER=admin
+SNOW_PASSWORD=...
+```
+
+```sh
+node tools/snow-load.js                  # load the 7 sample items, same sys_ids, and read every field back
+node tools/snow-read.js --sample         # read them through the app's own reader; must match the bundled copy
+node tools/snow-read.js "active=true"    # read the whole active catalog and check each item literally
+node tools/ablation.js                   # the model switched off: literal translation, then the agent's tools driven by fixed rules
+```
+
+The Table API accepts `catalog_ui_policy_action.ui_policy`, `catalog_variable` and `catalog_script_client.cat_variable` and silently leaves them empty, even for an admin, so `snow-load.js` sets those three fields with a server script on the instance's Background scripts page and then reads them back. `ablation.js` writes `results/ablation-no-llm.json`; `tools/agent-results.js` reads the agent's results from the app's admin page and prints the rows side by side.
 
 ## What the sample catalog shows
 
@@ -74,5 +91,7 @@ Each item is written for this project and built on a pattern found in a real pub
 | VPN Access | a checkbox makes a date mandatory | same |
 
 ## What Twinform cannot do
+
+A request type published to JSM also asks for a Summary, which the ServiceNow item never did: the issue type requires it, and the JSM REST API only reads a request type's fields (`GET .../requesttype/{id}/field`); I found no endpoint that hides one. A person hides it in the request type's settings.
 
 The ServiceNow side is a stand-in that runs the catalog's UI policies and client scripts; it cannot run server calls (GlideAjax, GlideRecord). A scenario that depends on one is graded "unproven", never "same", and the item is held back until a person accepts it or the live check settles it. The assumptions both stand-ins make about platform behaviour are listed in `src/core/sim/snow.js` (A1 to A9) and `src/core/sim/jsm.js` (J1 to J5).
