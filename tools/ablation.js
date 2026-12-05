@@ -1,0 +1,69 @@
+// The sponsor-off row. Reads the catalog from the ServiceNow instance in .env (or the bundled
+// sample), then for every item with variables runs:
+//   literal   the field-for-field translation (no repair at all)
+//   rules     the agent's tools and start plan, driven by fixed rules (src/core/convert/repair.js)
+// and writes results/ablation-no-llm.json. The agent's row comes from the app itself
+// (tools/agent-results.js reads it from the Jira site), on the same items.
+//   node tools/ablation.js                 the instance's active catalog
+//   node tools/ablation.js --sample        the bundled sample
+// The catalog read is kept in data/raw/ (gitignored: it is ServiceNow's demo content).
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { readCatalog } from '../src/forge/servicenow.js';
+import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
+import { baselinePlan } from '../src/core/convert/baseline.js';
+import { parityForItem, PUBLISHABLE } from '../src/core/parity/run.js';
+import { repairItem } from '../src/core/convert/repair.js';
+import { snowConn } from './env.js';
+
+const sample = process.argv.includes('--sample');
+const itemQuery = 'active=true';
+const catalog = sample ? SAMPLE_CATALOG : await readCatalog({ itemQuery, conn: snowConn(), fetchFn: fetch });
+if (!sample) {
+  mkdirSync('data/raw', { recursive: true });
+  writeFileSync('data/raw/live-catalog.json', JSON.stringify(catalog));
+}
+const items = catalog.items.filter((i) => i.variables.length);
+const CLEAN = (r) => r.counts.differs === 0 && r.counts.unproven === 0;
+
+const rows = [];
+for (const item of items) {
+  const lit = parityForItem(item, baselinePlan(item));
+  const rep = PUBLISHABLE.has(lit.status) ? null : repairItem(item);
+  const r = rep ? rep.parity : lit;
+  rows.push({
+    sysId: item.sysId, name: item.name, scenarios: lit.scenarios,
+    literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
+    rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0 },
+  });
+  if (rep) console.log(`${lit.status.padEnd(20)} -> ${r.status.padEnd(20)} ${String(rep.tried).padStart(6)} tried ${String(rep.kept).padStart(3)} kept  ${item.name}`);
+}
+
+const tally = (k) => {
+  const t = { publishable: 0, clean: 0, byStatus: {} };
+  for (const row of rows) {
+    const s = row[k].status;
+    t.byStatus[s] = (t.byStatus[s] || 0) + 1;
+    if (PUBLISHABLE.has(s)) t.publishable++;
+    if (row[k].clean) t.clean++;
+  }
+  return t;
+};
+const out = {
+  what: 'Sponsor switched off: the literal translation, and the agent\'s own tools driven by fixed rules instead of Forge LLM, on the same items.',
+  source: sample ? 'bundled sample' : `${snowConn().instance} (${itemQuery})`,
+  readAt: catalog.readAt || null,
+  items: rows.length,
+  definitions: {
+    publishable: 'status same, same_on_submit or accepted: goes on the portal with no person involved (no item is accepted here)',
+    clean: 'no scenario differs and none is unproven: every scenario behaves the same, whatever waits for a person',
+  },
+  literal: tally('literal'),
+  rules: tally('rules'),
+  rows,
+};
+mkdirSync('results', { recursive: true });
+const file = sample ? 'results/ablation-no-llm-sample.json' : 'results/ablation-no-llm.json';
+writeFileSync(file, JSON.stringify(out, null, 2));
+console.log(`\n${rows.length} items. literal: ${out.literal.publishable} publishable, ${out.literal.clean} clean. rules: ${out.rules.publishable} publishable, ${out.rules.clean} clean.`);
+console.log(`wrote ${file}`);

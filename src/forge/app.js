@@ -143,6 +143,13 @@ export async function jobStatus(sysId) {
   return (await getValue(`job:${sysId}`)) || null;
 }
 
+// Agent runs queued or running now (the import job is not one). A run stuck for over 20
+// minutes is past the consumer's 15-minute limit and is not counted.
+export async function activeJobs() {
+  const cutoff = Date.now() - 20 * 60 * 1000;
+  return (await listJson('job:')).filter((j) => j.key !== 'job:import' && ['queued', 'running'].includes(j.state) && Date.parse(j.at) > cutoff).length;
+}
+
 export async function usageToday() {
   const s = await getSettings();
   const runs = await listJson(`usage:${today()}:`);
@@ -181,8 +188,30 @@ export async function requestRebuild(sysId, requestedBy) {
   if (runs >= s.dailyRuns) throw new AppError(`Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`, 'business');
   await setValue(key, runs + 1);
   await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy });
-  await queue.push({ body: { sysId } });
+  await queue.push({ body: { sysId }, concurrency: AGENT_CONCURRENCY });
   return { queued: true };
+}
+
+// At most this many agent runs at once on a site, whatever queued them.
+const AGENT_CONCURRENCY = { key: 'agent-runs', limit: 4 };
+
+// One click for the whole catalog: queue every item that cannot go on the portal yet and is
+// not already queued or running, as far as today's cap allows. The rest are named, not dropped.
+export async function requestRebuildAll(requestedBy) {
+  const { items } = await listItems();
+  const want = items.filter((i) => !PUBLISHABLE.has(i.status));
+  const s = await getSettings();
+  const queued = [];
+  const busy = [];
+  const waiting = [];
+  for (const i of want) {
+    const job = await getValue(`job:${i.sysId}`);
+    if (job && ['queued', 'running'].includes(job.state)) { busy.push(i.name); continue; }
+    if (((await getValue(`runs:${today()}`)) || 0) >= s.dailyRuns) { waiting.push(i.name); continue; }
+    await requestRebuild(i.sysId, requestedBy);
+    queued.push(i.name);
+  }
+  return { queued: queued.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20) };
 }
 
 async function pickModel(preferred) {
@@ -230,7 +259,8 @@ export async function publishItem(sysId) {
   const prior = await getJson(`published:${sysId}`);
   const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
   const formId = form?.id || prior?.formId;
-  const pub = { sysId, name: item.name, requestTypeId: String(requestType.id), requestTypeCreated: created, formId, status: result.status, at: new Date().toISOString() };
+  // The portal id of a service project is its service desk id; the page builds the link with the site URL.
+  const pub = { sysId, name: item.name, projectKey: settings.projectKey, serviceDeskId: String(sd.id), requestTypeId: String(requestType.id), requestTypeCreated: created, formId, status: result.status, at: new Date().toISOString() };
   await putJson(`published:${sysId}`, pub);
   await putJson(`rt:${requestType.id}`, { sysId, formTemplateId: formId, map, rules: result.plan.rules || [] });
   return pub;

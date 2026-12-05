@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import ForgeReconciler, {
   Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable,
-  Tabs, TabList, Tab, TabPanel, Textfield, Label, Select, Spinner, Code, Strong,
+  Tabs, TabList, Tab, TabPanel, Textfield, Label, Select, Spinner, Code, Strong, Link,
 } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
 
 const STATUS = {
   same: ['success', 'Same'],
@@ -41,6 +41,8 @@ function ItemDetail({ sysId, onBack, onChanged }) {
   const [d, setD] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState('');
+  const [siteUrl, setSiteUrl] = useState('');
+  useEffect(() => { view.getContext().then((c) => setSiteUrl(c?.siteUrl || '')).catch(() => {}); }, []);
 
   const load = useCallback(async () => {
     const r = await call('item', { sysId });
@@ -73,6 +75,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
         <Heading size="medium">{item.name}</Heading>
         <Status s={result.status} />
         {published ? <Lozenge appearance="inprogress">On the portal</Lozenge> : null}
+        {published && published.serviceDeskId && siteUrl ? <Link href={`${siteUrl}/servicedesk/customer/portal/${published.serviceDeskId}/create/${published.requestTypeId}`} openNewTab>Open it on the portal</Link> : null}
       </Inline>
       <Text>{item.variables} variables, {item.policies} UI policies, {item.scripts} client scripts. Checked over <Strong>{result.scenarios}</Strong> requester scenarios ({result.method === 'exhaustive' ? 'every combination' : 'all pairs'}), by {result.by === 'agent' ? 'the Twinform agent' : 'the literal translation'}.</Text>
 
@@ -133,6 +136,18 @@ function Catalog({ state, onOpen, refresh }) {
   const counts = items.reduce((a, i) => ({ ...a, [i.status]: (a[i.status] || 0) + 1 }), {});
   const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
   const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
+  const waitingCount = items.length - ready;
+  const [queuedMsg, setQueuedMsg] = useState(null);
+  const rebuildAll = async () => { setBusy(true); const r = await call('rebuildAll'); setBusy(false); setMsg(r.ok ? null : r); setQueuedMsg(r.ok ? r.data : null); refresh(); };
+  const active = state.activeJobs || 0;
+  // While agent runs are queued or running, the table refreshes on its own.
+  useEffect(() => {
+    if (!active) return undefined;
+    const t = setTimeout(refresh, 10000);
+    return () => clearTimeout(t);
+  }, [state]);
+  const tokens = state.usage.tokens || { input: 0, output: 0 };
+  const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
   if (!items.length) {
     return (
@@ -149,7 +164,15 @@ function Catalog({ state, onOpen, refresh }) {
         <Text><Strong>{ready} of {items.length}</Strong> items can go on the portal now.</Text>
         {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
       </Inline>
-      <Text>Source: {state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: {state.usage.runs} of {state.usage.cap}.</Text>
+      <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: ${state.usage.runs} of ${state.usage.cap} (Forge LLM, ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
+      {waitingCount ? (
+        <Inline space="space.100" alignBlock="center">
+          <LoadingButton appearance="primary" isLoading={busy} isDisabled={active > 0} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) that cannot go on the portal yet`}</LoadingButton>
+          {active ? <Text>{`${active} agent run(s) queued or running; this table refreshes on its own.`}</Text> : null}
+        </Inline>
+      ) : null}
+      {queuedMsg ? <SectionMessage appearance="information" title={`Queued ${queuedMsg.queued} agent run(s)`}><Text>{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more wait for tomorrow: today's limit on this site is ${queuedMsg.cap} runs. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
+      <Problem r={msg} />
       <DynamicTable
         head={{ cells: [{ key: 'n', content: 'Catalog item' }, { key: 's', content: 'Status' }, { key: 'c', content: 'Scenarios' }, { key: 'd', content: 'Differences' }, { key: 'l', content: 'Waiting for a person' }, { key: 'b', content: 'Checked by' }, { key: 'p', content: 'Portal' }] }}
         rows={items.map((i) => ({ key: i.sysId, cells: [
@@ -158,7 +181,7 @@ function Catalog({ state, onOpen, refresh }) {
           { key: 'l', content: i.openLosses }, { key: 'b', content: i.by === 'agent' ? 'Agent' : 'Literal' }, { key: 'p', content: i.published ? 'Published' : '' },
         ] }))}
       />
-      <Inline><LoadingButton isLoading={busy} onClick={importSample}>Reload the sample catalog</LoadingButton></Inline>
+      {state.catalog.kind === 'servicenow' ? null : <Inline><LoadingButton isLoading={busy} onClick={importSample}>Reload the sample catalog</LoadingButton></Inline>}
     </Stack>
   );
 }
@@ -171,7 +194,8 @@ function Settings({ state, refresh }) {
   const [busy, setBusy] = useState('');
   const [importJob, setImportJob] = useState(null);
   const followImport = useCallback(async () => { const r = await call('job', { sysId: 'import' }); if (r.ok) setImportJob(r.data); }, []);
-  useEffect(() => { call('serviceDesks').then((r) => r.ok && setDesks(r.data)); followImport(); }, [followImport]);
+  const [desksErr, setDesksErr] = useState(null);
+  useEffect(() => { call('serviceDesks').then((r) => (r.ok ? setDesks(r.data) : setDesksErr(r))); followImport(); }, [followImport]);
   // A live import runs in the background; poll until it is done, then refresh the catalog.
   useEffect(() => {
     if (!importJob) return undefined;
@@ -190,6 +214,8 @@ function Settings({ state, refresh }) {
         <Heading size="small">Where rebuilt items are published</Heading>
         <Label labelFor="project">Service project</Label>
         <Select inputId="project" options={options} value={options.find((o) => o.value === state.settings.projectKey) || null} onChange={(o) => run('Saved', 'saveSettings', { projectKey: o.value })} />
+        {desksErr ? <Problem r={desksErr} /> : null}
+        {!desksErr && !desks.length ? <Text>No service project is visible to Twinform on this site yet. Create one (Jira Service Management), then come back to this tab.</Text> : null}
       </Stack>
       <Stack space="space.100">
         <Heading size="small">ServiceNow instance (read-only)</Heading>

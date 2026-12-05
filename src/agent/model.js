@@ -10,14 +10,25 @@
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
 
-export function forgeTransport(modelId = DEFAULT_MODEL) {
+// Several agent runs can be in flight at once. A rate limit (429) or a server error (5xx) from
+// Forge LLM is retried with backoff; anything else (a bad request, a refusal) is not.
+const RETRIES = 4;
+export const retryableLlmError = (e) => e?.status === 429 || (e?.status >= 500 && e?.status < 600);
+
+export function forgeTransport(modelId = DEFAULT_MODEL, { sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   let chatFn = null;
   return {
     name: `forge-llm:${modelId}`,
     async chat({ messages, tools, maxTokens = 8000 }) {
       if (!chatFn) ({ chat: chatFn } = await import('@forge/llm'));
-      const res = await chatFn({ model: modelId, messages: messages.map(stripPrivate), tools, max_completion_tokens: maxTokens });
-      return res;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await chatFn({ model: modelId, messages: messages.map(stripPrivate), tools, max_completion_tokens: maxTokens });
+        } catch (e) {
+          if (attempt >= RETRIES || !retryableLlmError(e)) throw e;
+          await sleep(2000 * 2 ** attempt + Math.floor(Math.random() * 1000));
+        }
+      }
     },
   };
 }

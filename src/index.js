@@ -21,13 +21,14 @@ const safe = (fn) => async (req) => {
 const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId || payload?.context?.accountId || 'unknown';
 
 const ui = new Resolver();
-ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday() })));
+ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday(), activeJobs: await app.activeJobs() })));
 ui.define('serviceDesks', safe(() => serviceDesks()));
 ui.define('saveSettings', safe(({ projectKey, dailyRuns }) => app.saveSettings({ projectKey, ...(dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(dailyRuns))) } : {}) })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
 ui.define('rebuild', safe(({ sysId }, ctx) => app.requestRebuild(sysId, accountOf(ctx))));
+ui.define('rebuildAll', safe((_, ctx) => app.requestRebuildAll(accountOf(ctx))));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));

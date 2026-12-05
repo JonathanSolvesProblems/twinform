@@ -24,7 +24,8 @@ async function call(path, { method = 'GET', body, asUser: asUserCall = false } =
   const text = await res.text();
   if (!res.ok) {
     const category = res.status === 401 || res.status === 403 ? 'permission' : res.status === 429 || res.status >= 500 ? 'transient' : 'validation';
-    throw new JsmError(`${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`, { status: res.status, retryable: category === 'transient', category });
+    const shown = typeof path === 'string' ? path : path?.value || String(path);
+    throw new JsmError(`${method} ${shown} -> ${res.status}: ${text.slice(0, 300)}`, { status: res.status, retryable: category === 'transient', category });
   }
   return text ? JSON.parse(text) : null;
 }
