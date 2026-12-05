@@ -3,6 +3,7 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks } from './forge/jsm.js';
+import { spaces } from './forge/confluence.js';
 import { lossesOf } from './core/parity/run.js';
 import { getJson, setValue } from './forge/store.js';
 
@@ -23,7 +24,15 @@ const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId 
 const ui = new Resolver();
 ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday(), activeJobs: await app.activeJobs() })));
 ui.define('serviceDesks', safe(() => serviceDesks()));
-ui.define('saveSettings', safe(({ projectKey, dailyRuns }) => app.saveSettings({ projectKey, ...(dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(dailyRuns))) } : {}) })));
+ui.define('saveSettings', safe((p) => app.saveSettings({
+  ...(p.projectKey !== undefined ? { projectKey: p.projectKey } : {}),
+  ...(p.dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(p.dailyRuns))) } : {}),
+  ...(p.reportSpaceId !== undefined ? { reportSpaceId: String(p.reportSpaceId || '') } : {}),
+  ...(p.workItemKey !== undefined ? { workItemKey: String(p.workItemKey || '').trim().toUpperCase() } : {}),
+  ...(p.siteUrl ? { siteUrl: String(p.siteUrl).replace(/\/$/, '') } : {}),
+})));
+ui.define('confluenceSpaces', safe(() => spaces()));
+ui.define('writeReport', safe(() => app.writeReport({ force: true })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
@@ -42,6 +51,7 @@ export async function rebuildWorker(event) {
     const itemQuery = event.body.itemQuery || undefined;
     try {
       await app.runImport(itemQuery);
+      await reportQuietly('after import');
     } catch (e) {
       console.error(`import: ${e.name} ${e.message}`);
       await setValue('job:import', { state: 'failed', at: new Date().toISOString(), itemQuery, error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', retryable: !!e.isRetryable });
@@ -74,10 +84,22 @@ export async function onRequestCreated(event) {
   }
 }
 
-// Hourly: start agent runs a person asked for that waited for the daily cap to reset.
+// The report is a side channel: a failure to write it is logged, never a failed import or run.
+async function reportQuietly(when) {
+  try {
+    const r = await app.writeReport();
+    if (r.written) console.log(`report written ${when}: ${r.url || 'comment only'}`);
+  } catch (e) {
+    console.error(`report ${when}: ${e.status || ''} ${e.message}`);
+  }
+}
+
+// Hourly: start agent runs a person asked for that waited for the daily cap to reset, and
+// bring the migration report up to date if results changed since it was last written.
 export async function startWaiting() {
   const r = await app.startWaiting();
   if (r.started) console.log(`started ${r.started} waiting agent run(s); ${r.waiting} still waiting`);
+  await reportQuietly('hourly');
 }
 
 export async function resync() {

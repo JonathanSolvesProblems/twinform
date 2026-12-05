@@ -3,15 +3,18 @@
 
 import { createHash } from 'node:crypto';
 import { Queue } from '@forge/events';
+import { getAppContext } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan } from '../core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
+import { reportPage, progressComment, countsOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
 import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
 import { readCatalog, testConnection } from './servicenow.js';
 import * as jsm from './jsm.js';
+import * as confluence from './confluence.js';
 import { putJson, getJson, listJson, getValue, setValue, setSecret } from './store.js';
 import { SAMPLE_CATALOG } from '../sample/catalog.js';
 
@@ -354,6 +357,58 @@ export async function runRebuild(sysId, token) {
   return record;
 }
 
+// The first thing a requester would see differently, with the inputs that show it.
+function firstDifference(result) {
+  const first = (result.diffs || [])[0];
+  return first
+    ? `${first.var}: ${first.dim === 'visible' ? (first.example.snow ? 'ServiceNow shows it, JSM would hide it' : 'ServiceNow hides it, JSM would show it') : `${first.dim} differs (ServiceNow ${JSON.stringify(first.example.snow)}, JSM ${JSON.stringify(first.example.jsm)})`} when ${Object.entries(first.example.scenario).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens'}`
+    : (result.losses || [])[0]?.detail || (result.unexplained || [])[0] || 'a difference is not yet explained';
+}
+
+// The migration report: a Confluence page for the catalog's owners, and a progress comment on
+// the work item that asked for the migration. Written after an import, by the hourly trigger
+// when results changed since the last report, and on demand. Each destination is optional.
+export async function writeReport({ force = false } = {}) {
+  const s = await getSettings();
+  if (!s.reportSpaceId && !s.workItemKey) return { skipped: 'Choose a Confluence space or a work item on the settings tab first.' };
+  const { items, source } = await listItems();
+  if (!items.length) return { skipped: 'No catalog has been imported yet.' };
+  const rows = await eachLimit(items, 8, async (i) => {
+    const item = await getJson(`item:${i.sysId}`);
+    const result = await getJson(`result:${i.sysId}`);
+    const open = item && result?.plan ? lossesOf(item, result.plan).filter((f) => !f.acceptedBy) : [];
+    const pub = i.published ? await getJson(`published:${i.sysId}`) : null;
+    const notes = (f, k) => (f.notes || []).map((n) => n[k]);
+    return {
+      sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, published: !!i.published,
+      portalPath: pub?.serviceDeskId ? `/servicedesk/customer/portal/${pub.serviceDeskId}/create/${pub.requestTypeId}` : null,
+      flags: open.map((f) => ({ kind: f.kind, what: [f.detail, ...notes(f, 'detail')].join(' '), proposal: [f.proposal, ...notes(f, 'proposal')].filter(Boolean).join(' ') })),
+      firstDifference: result && !PUBLISHABLE.has(i.status) ? firstDifference(result) : '',
+    };
+  });
+  const now = countsOf(rows);
+  const hash = createHash('sha256').update(JSON.stringify(rows.map((r) => [r.sysId, r.status, r.by, r.flags.length, r.published]))).digest('hex').slice(0, 16);
+  const last = await getValue('report:last');
+  if (!force && last?.hash === hash) return { unchanged: true, url: last.url };
+  const ctx = getAppContext();
+  const adminPath = `/jira/settings/apps/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}`;
+  // Links leave the app, so they need the site's address. The admin page saves it; the hourly
+  // trigger may run before anyone opens that page, so ask Jira when it is missing.
+  const site = s.siteUrl || (await confluence.siteUrl().catch(() => ''));
+  let url = last?.url?.startsWith('http') ? last.url : null;
+  let pageId = last?.spaceId === s.reportSpaceId ? last?.pageId : null;
+  if (s.reportSpaceId) {
+    const linked = rows.map((r) => ({ ...r, portalPath: r.portalPath ? `${site}${r.portalPath}` : null }));
+    const { title, body } = reportPage({ instance: source?.instance || 'the sample catalog', readAt: source?.readAt, rows: linked, adminPath: `${site}${adminPath}` });
+    const page = await confluence.writePage({ spaceId: s.reportSpaceId, pageId, title, body });
+    pageId = page.pageId;
+    url = site ? `${site}${page.url}` : null;
+  }
+  if (s.workItemKey) await confluence.commentOnWorkItem(s.workItemKey, progressComment({ now, before: last?.counts, reportUrl: url }), url);
+  await setValue('report:last', { hash, counts: now, at: new Date().toISOString(), pageId, spaceId: s.reportSpaceId || null, url });
+  return { written: true, url, counts: now };
+}
+
 // The gate. A refusal names what the requester would see differently, with the inputs.
 export async function publishItem(sysId) {
   const settings = await getSettings();
@@ -361,10 +416,7 @@ export async function publishItem(sysId) {
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
   if (!PUBLISHABLE.has(result.status)) {
-    const first = result.diffs[0];
-    const why = first
-      ? `${first.var}: ${first.dim === 'visible' ? (first.example.snow ? 'ServiceNow shows it, JSM would hide it' : 'ServiceNow hides it, JSM would show it') : `${first.dim} differs (ServiceNow ${JSON.stringify(first.example.snow)}, JSM ${JSON.stringify(first.example.jsm)})`} when ${Object.entries(first.example.scenario).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens'}`
-      : result.losses[0]?.detail || result.unexplained[0] || 'a difference is not yet explained';
+    const why = firstDifference(result);
     throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${why}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
   }
   const sd = await jsm.serviceDeskFor(settings.projectKey);

@@ -130,6 +130,7 @@ modules:
       timeoutSeconds: 900
     - key: start-waiting
       handler: index.startWaiting
+      timeoutSeconds: 300
     - key: rovo-list
       handler: index.rovoListItems
     - key: rovo-status
@@ -153,6 +154,9 @@ permissions:
     - manage:jira-configuration
     - read:jira-user
     - read:servicedesk-request
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
     - write:servicedesk-request
     - manage:servicedesk-customer
     - read:requesttype:jira-service-management

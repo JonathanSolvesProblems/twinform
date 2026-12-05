@@ -1,20 +1,20 @@
 {
-  "readAt": "2026-12-05T04:38:01.251Z",
+  "readAt": "2026-12-05T04:50:35.237Z",
   "page": "https://<site>/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0",
-  "header": "Source: dev12345.service-now.com. Agent runs today: 40 of 40 (Forge LLM, 774k tokens read, 56k written).",
+  "header": "Source: dev12345.service-now.com. Agent runs today: 40 of 40 (Forge LLM, 819k tokens read, 60k written).",
   "source": "dev12345.service-now.com",
   "items": 121,
-  "agentRuns": 15,
+  "agentRuns": 17,
   "rows": [
     {
       "sysId": "f0caa23e97c2019021983d1e6253af9a",
       "name": "Add/Remove users from group",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "455314aedb3197008574f4eb0c961981",
@@ -220,11 +220,11 @@
       "sysId": "c7eb778f97d2415021983d1e6253af7b",
       "name": "Clone group membership",
       "status": "differs",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 2,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "2bc0ba9913046f406718721a6144b0be",
@@ -490,11 +490,11 @@
       "sysId": "aaa36fab432f31108df207dcc4b8f29c",
       "name": "Import Schema from Confluent Registry",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "47a36e95137f9b806628b90a6144b0a5",
@@ -779,12 +779,12 @@
     {
       "sysId": "29a39e830a0a0b27007d1e200ad52253",
       "name": "Password Reset",
-      "status": "held_for_person",
-      "by": "agent",
+      "status": "same_except_flagged",
+      "by": "baseline",
       "scenarios": 1,
-      "differences": 2,
-      "openLosses": 3,
-      "job": "done"
+      "differences": 1,
+      "openLosses": 2,
+      "job": "waiting"
     },
     {
       "sysId": "f3544017bf220100710071a7bf0739f8",
