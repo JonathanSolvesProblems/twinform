@@ -1,0 +1,248 @@
+// What the admin page, the Rovo actions and the triggers call. One place for the publish
+// gate: an item reaches the JSM portal only when its parity status is publishable.
+
+import { createHash } from 'node:crypto';
+import { Queue } from '@forge/events';
+import { baselinePlan } from '../core/convert/baseline.js';
+import { buildFormDesign } from '../core/jsm/forms.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan } from '../core/parity/run.js';
+import { runRules } from '../core/rules/engine.js';
+import { rebuildItem } from '../agent/rebuild.js';
+import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
+import { readCatalog, testConnection } from './servicenow.js';
+import * as jsm from './jsm.js';
+import { putJson, getJson, listJson, getValue, setValue, setSecret } from './store.js';
+import { SAMPLE_CATALOG } from '../sample/catalog.js';
+
+const queue = new Queue({ key: 'twinform-rebuild' });
+const today = () => new Date().toISOString().slice(0, 10);
+
+export class AppError extends Error {
+  constructor(message, category = 'business', retryable = false, extra = {}) {
+    super(message);
+    Object.assign(this, { errorCategory: category, isRetryable: retryable, ...extra });
+  }
+}
+
+export async function getSettings() {
+  return (await getValue('settings')) || { projectKey: '', model: DEFAULT_MODEL, dailyRuns: 40 };
+}
+
+export async function saveSettings(patch) {
+  const s = { ...(await getSettings()), ...patch };
+  await setValue('settings', s);
+  return s;
+}
+
+export async function connectServiceNow({ instance, user, password }) {
+  const host = String(instance || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!/^[a-z0-9-]+\.(service-now|servicenow)\.com$/i.test(host)) throw new AppError('Give the instance host, e.g. dev12345.service-now.com.', 'validation');
+  await setSecret('conn:servicenow', { instance: host, user, password });
+  return testConnection();
+}
+
+function summaryOf(item, r) {
+  return {
+    sysId: item.sysId, name: item.name, status: r.status, by: r.by, scenarios: r.scenarios, counts: r.counts,
+    differences: r.diffs.length, openLosses: r.losses.length, questions: r.questions, rules: (r.rules || []).length,
+    at: new Date().toISOString(),
+  };
+}
+
+// What the form is made of, without the read time: two reads of an unchanged item match.
+const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets })).digest('hex').slice(0, 16);
+
+// Read the catalog (live instance or the bundled sample) and check the literal translation.
+export async function importCatalog({ source = 'sample', itemQuery } = {}) {
+  const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
+  const index = [];
+  for (const item of catalog.items) {
+    if (!item.variables.length) continue;
+    await putJson(`item:${item.sysId}`, item);
+    const plan = baselinePlan(item);
+    const r = parityForItem(item, plan);
+    await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    index.push({ ...summaryOf(item, r), fingerprint: fingerprint(item) });
+  }
+  await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
+  return { items: index.length, source };
+}
+
+// Nightly: read ServiceNow again. An item whose form changed since the last rebuild is
+// stored again and queued for the agent, so the JSM copy does not drift from the original
+// while both are live. The bundled sample never changes, so there is nothing to do for it.
+export async function resync() {
+  const idx = await getJson('index');
+  if (!idx || idx.kind !== 'servicenow') return { skipped: 'no ServiceNow catalog imported' };
+  const catalog = await readCatalog({ itemQuery: idx.itemQuery || undefined });
+  const known = new Map(idx.items.map((i) => [i.sysId, i]));
+  const changed = [];
+  for (const item of catalog.items) {
+    if (!item.variables.length) continue;
+    const fp = fingerprint(item);
+    const prev = known.get(item.sysId);
+    if (prev && prev.fingerprint === fp) continue;
+    await putJson(`item:${item.sysId}`, item);
+    const plan = baselinePlan(item);
+    const r = parityForItem(item, plan);
+    await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    const entry = { ...summaryOf(item, r), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
+    if (prev) Object.assign(prev, entry); else idx.items.push(entry);
+    changed.push(item);
+  }
+  await putJson('index', { ...idx, resyncedAt: new Date().toISOString() });
+  const queued = [];
+  for (const item of changed) {
+    try {
+      await requestRebuild(item.sysId, 'nightly-resync');
+      queued.push(item.name);
+    } catch (e) {
+      if (e instanceof AppError) break; // the daily cap; the rest wait for tomorrow
+      throw e;
+    }
+  }
+  return { changed: changed.map((i) => i.name), queued };
+}
+
+export async function findItem(nameOrId) {
+  const idx = (await getJson('index')) || { items: [] };
+  const want = String(nameOrId || '').trim().toLowerCase();
+  return idx.items.find((i) => i.sysId === nameOrId) || idx.items.find((i) => i.name.toLowerCase() === want) || idx.items.find((i) => i.name.toLowerCase().includes(want)) || null;
+}
+
+export async function jobStatus(sysId) {
+  return (await getValue(`job:${sysId}`)) || null;
+}
+
+export async function usageToday() {
+  const s = await getSettings();
+  return { runs: (await getValue(`runs:${today()}`)) || 0, cap: s.dailyRuns, tokens: (await getValue(`usage:${today()}`)) || null };
+}
+
+export async function listItems() {
+  const idx = (await getJson('index')) || { items: [] };
+  const published = await listJson('published:');
+  const pub = new Map(published.map((p) => [p.key.slice(10), p]));
+  return { ...idx, items: idx.items.map((i) => ({ ...i, published: pub.has(i.sysId) })) };
+}
+
+export async function itemDetail(sysId) {
+  const item = await getJson(`item:${sysId}`);
+  const result = await getJson(`result:${sysId}`);
+  if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  const published = await getJson(`published:${sysId}`);
+  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length }, result, published };
+}
+
+async function updateIndex(sysId, summary) {
+  const idx = (await getJson('index')) || { items: [] };
+  idx.items = idx.items.map((i) => (i.sysId === sysId ? { ...i, ...summary } : i));
+  await putJson('index', idx);
+}
+
+// Queue an agent run; the per-site daily cap protects the Forge LLM bill (a judge's site included).
+export async function requestRebuild(sysId, requestedBy) {
+  const s = await getSettings();
+  const key = `runs:${today()}`;
+  const runs = (await getValue(key)) || 0;
+  if (runs >= s.dailyRuns) throw new AppError(`Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`, 'business');
+  await setValue(key, runs + 1);
+  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy });
+  await queue.push({ body: { sysId } });
+  return { queued: true };
+}
+
+async function pickModel(preferred) {
+  try {
+    const { list } = await import('@forge/llm');
+    const models = (await list()).models.filter((m) => m.status === 'active').map((m) => m.model);
+    for (const want of [preferred, DEFAULT_MODEL, 'claude-sonnet-5-5']) if (models.includes(want)) return want;
+    return models.find((m) => m.includes('opus')) || models.find((m) => m.includes('sonnet')) || models[0];
+  } catch {
+    return preferred || DEFAULT_MODEL;
+  }
+}
+
+export async function runRebuild(sysId) {
+  const item = await getJson(`item:${sysId}`);
+  if (!item) throw new AppError('Unknown item.', 'validation');
+  await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString() });
+  const settings = await getSettings();
+  const model = await pickModel(settings.model);
+  const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30 });
+  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms };
+  await putJson(`result:${sysId}`, record);
+  await updateIndex(sysId, summaryOf(item, r.parity));
+  const ledger = (await getValue(`usage:${today()}`)) || { input: 0, output: 0, runs: 0 };
+  await setValue(`usage:${today()}`, { input: ledger.input + (r.usage.input_tokens || 0), output: ledger.output + (r.usage.output_tokens || 0), runs: ledger.runs + 1 });
+  await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status });
+  return record;
+}
+
+// The gate. A refusal names what the requester would see differently, with the inputs.
+export async function publishItem(sysId) {
+  const settings = await getSettings();
+  if (!settings.projectKey) throw new AppError('Choose the JSM service project on the settings tab first.', 'validation');
+  const item = await getJson(`item:${sysId}`);
+  const result = await getJson(`result:${sysId}`);
+  if (!PUBLISHABLE.has(result.status)) {
+    const first = result.diffs[0];
+    const why = first
+      ? `${first.var}: ${first.dim === 'visible' ? (first.example.snow ? 'ServiceNow shows it, JSM would hide it' : 'ServiceNow hides it, JSM would show it') : `${first.dim} differs (ServiceNow ${JSON.stringify(first.example.snow)}, JSM ${JSON.stringify(first.example.jsm)})`} when ${Object.entries(first.example.scenario).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens'}`
+      : result.losses[0]?.detail || result.unexplained[0] || 'a difference is not yet explained';
+    throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${why}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
+  }
+  const sd = await jsm.serviceDeskFor(settings.projectKey);
+  const { requestType, created } = await jsm.ensureRequestType(sd.id, { name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
+  const { design, map } = buildFormDesign(result.plan);
+  const prior = await getJson(`published:${sysId}`);
+  const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
+  const formId = form?.id || prior?.formId;
+  const pub = { sysId, name: item.name, requestTypeId: String(requestType.id), requestTypeCreated: created, formId, status: result.status, at: new Date().toISOString() };
+  await putJson(`published:${sysId}`, pub);
+  await putJson(`rt:${requestType.id}`, { sysId, formTemplateId: formId, map, rules: result.plan.rules || [] });
+  return pub;
+}
+
+// A person accepts one open loss by its number in the list; it becomes an accepted flag.
+export async function acceptLoss(sysId, index, accountId) {
+  const item = await getJson(`item:${sysId}`);
+  const result = await getJson(`result:${sysId}`);
+  const target = acceptLossInPlan(item, result.plan, index, { accountId, at: new Date().toISOString() });
+  if (!target) throw new AppError(`There is no open difference number ${index + 1}.`, 'validation');
+  const r = parityForItem(item, result.plan);
+  await putJson(`result:${sysId}`, { ...result, ...r, plan: result.plan });
+  await updateIndex(sysId, summaryOf(item, r));
+  return { status: r.status, openLosses: r.losses.length };
+}
+
+// Creation-time rules: on a new request of a rebuilt request type, compute what the
+// ServiceNow scripts computed, write it into the form, and say so on the request.
+export async function applyRulesOnCreate(issueKey) {
+  const { requestTypeId } = await jsm.issueRequestType(issueKey);
+  const mapping = await getJson(`rt:${requestTypeId}`);
+  if (!mapping || !mapping.rules.length) return { skipped: true };
+  const forms = (await jsm.formsOnIssue(issueKey)) || [];
+  const ref = forms.find((f) => String(f.formTemplate?.id) === String(mapping.formTemplateId)) || forms[0];
+  if (!ref) return { skipped: true, why: 'no form on the request' };
+  const form = await jsm.getIssueForm(issueKey, ref.id);
+  const answers = form.state?.answers || {};
+  const values = {};
+  for (const [v, m] of Object.entries(mapping.map.vars)) {
+    const a = answers[m.qid];
+    const inv = Object.fromEntries(Object.entries(m.choices || {}).map(([val, cid]) => [cid, val]));
+    values[v] = !a ? (m.checkbox ? 'false' : '') : a.choices ? (m.checkbox ? (a.choices.length ? 'true' : 'false') : a.choices.map((c) => inv[c]).join(',')) : (a.text ?? a.date ?? '');
+  }
+  const { values: out, log } = runRules(mapping.rules, values);
+  const changed = Object.keys(out).filter((k) => out[k] !== values[k] && mapping.map.vars[k]);
+  if (!changed.length) return { changed: 0 };
+  const patch = {};
+  for (const k of changed) {
+    const m = mapping.map.vars[k];
+    patch[m.qid] = m.choices && Object.keys(m.choices).length ? { choices: String(out[k]).split(',').map((x) => m.choices[x]).filter(Boolean) } : { text: out[k] };
+  }
+  await jsm.saveIssueFormAnswers(issueKey, ref.id, patch, { wasSubmitted: !!ref.submitted });
+  const lines = changed.map((k) => `- ${k}: ${values[k] === '' ? '(empty)' : values[k]} -> ${out[k]} (rule "${log.find((l) => l.set === k)?.rule}")`);
+  await jsm.internalComment(issueKey, `Twinform filled ${changed.length} answer(s) the ServiceNow form computed while the requester typed:\n${lines.join('\n')}`);
+  return { changed: changed.length };
+}

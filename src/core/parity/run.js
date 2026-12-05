@@ -14,53 +14,6 @@
 // (a table turned into text, a read-only field made editable, a script not carried over)
 // holds the item at "same_except_flagged" until a person accepts it by name.
 
-// Flags for behaviour the scenarios do not compare, so parity alone cannot clear them.
-export const LOSS_KINDS = new Set([
-  'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
-  'client_script', 'policy_script', 'always_hidden',
-]);
-// Flags whose loss the scenarios cannot see at all; no converter change can clear them.
-export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden']);
-
-const PORTAL = new Set(['1', '10']);
-const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim();
-
-// What a person still has to look at: every loss flag, the agent's own flags, and every
-// script that was neither carried over as a rule nor named in a flag.
-export function lossesOf(item, plan) {
-  const flags = plan.flags || [];
-  const losses = flags.filter((f) => LOSS_KINDS.has(f.kind) || f.by === 'agent');
-  const ported = new Set((plan.rules || []).map((r) => r.source));
-  const named = new Set(flags.filter((f) => f.script).map((f) => f.script));
-  for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
-    if (!ported.has(cs.name) && !named.has(cs.name)) losses.push({ kind: 'client_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not carried over.` });
-  }
-  for (const p of item.policies.filter((x) => x.runScripts && (!emptyPolicyScript(x.scriptTrue) || !emptyPolicyScript(x.scriptFalse)))) {
-    const key = `policy:${p.name}`;
-    if (!ported.has(key) && !named.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
-  }
-  return losses.filter((f) => !f.acceptedBy);
-}
-
-// Item status from the scenario counts and the losses. "held_for_person" means every
-// difference is named in a flag a person must accept before the item can be published.
-export function statusOf(item, plan, counts, diffs, unproven, problems) {
-  if (problems && problems.length) return { status: 'differs', losses: lossesOf(item, plan), unexplained: problems.map((p) => p.error) };
-  let parity = 'same';
-  if (counts.differs) parity = 'differs';
-  else if (counts.unproven) parity = 'unproven';
-  else if (counts.same_on_submit) parity = 'same_on_submit';
-  const losses = lossesOf(item, plan);
-  if (parity === 'same' || parity === 'same_on_submit') return { status: losses.length ? 'same_except_flagged' : parity, losses, unexplained: [] };
-  const coveredVars = new Set(losses.flatMap((f) => f.variables || []));
-  const coveredScripts = new Set(losses.filter((f) => f.script).map((f) => f.script));
-  const unexplained = [
-    ...new Set(diffs.filter((d) => !coveredVars.has(d.var)).map((d) => `${d.var} (${d.dim})`)),
-    ...unproven.filter((u) => !coveredScripts.has(String(u.in).replace(/^script:/, '')) && !coveredVars.has(u.in)).map((u) => `unproven: ${u.what} in ${u.in}`),
-  ];
-  return { status: unexplained.length ? parity : 'held_for_person', losses, unexplained };
-}
-
 import { createSnowForm } from '../sim/snow.js';
 import { createJsmForm } from '../sim/jsm.js';
 import { buildFormDesign } from '../jsm/forms.js';
@@ -126,7 +79,87 @@ export function gradeScenario(diffs, unproven) {
   return unproven ? 'unproven' : 'same';
 }
 
-// Run parity for one item against one plan. Returns a result record ready to commit.
+// Flags for behaviour the scenarios do not compare, so parity alone cannot clear them.
+export const LOSS_KINDS = new Set([
+  'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
+  'client_script', 'policy_script', 'always_hidden',
+]);
+// Flags whose loss the scenarios cannot see at all; no converter change can clear them.
+export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden']);
+
+const PORTAL = new Set(['1', '10']);
+const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim();
+
+// Everything a person has to look at, accepted or not: every loss flag, the agent's own
+// flags, every field ServiceNow stored that the JSM form no longer has, and every script
+// that was neither carried over (as a rule, or as conditions parity then checks) nor named
+// in a flag.
+export function lossesOf(item, plan) {
+  const flags = plan.flags || [];
+  const losses = flags.filter((f) => LOSS_KINDS.has(f.kind) || f.by === 'agent');
+  const ported = new Set([...(plan.rules || []).map((r) => r.source), ...(plan.carried || []).map((c) => c.source)]);
+  const named = new Set(flags.filter((f) => f.script).map((f) => f.script));
+  const onForm = new Set((plan.questions || []).map((q) => q.var));
+  const flagged = new Set(flags.flatMap((f) => f.variables || []));
+  for (const v of item.variables.filter((x) => INPUT_TYPES.has(x.type))) {
+    // An accepted one is in the flags (acceptLoss writes it there), so it is not added twice.
+    if (onForm.has(v.name) || flagged.has(v.name)) continue;
+    losses.push({ kind: 'always_hidden', variables: [v.name], detail: `${v.name} is not on the JSM form. ServiceNow kept it hidden but stored it on the request, so anything that read it later (an approval, a fulfilment step) needs another source.` });
+  }
+  for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
+    if (!ported.has(cs.name) && !named.has(cs.name)) losses.push({ kind: 'client_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not carried over.` });
+  }
+  for (const p of item.policies.filter((x) => x.runScripts && (!emptyPolicyScript(x.scriptTrue) || !emptyPolicyScript(x.scriptFalse)))) {
+    const key = `policy:${p.name}`;
+    if (!ported.has(key) && !named.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
+  }
+  return losses;
+}
+
+// A person accepts open loss number `index` (as lossesOf lists the open ones). The loss is
+// stamped on its flag, or added as a flag when it was computed (a script, a removed field).
+// Returns the accepted loss, or null when there is no such open loss.
+export function acceptLossInPlan(item, plan, index, stamp) {
+  const open = lossesOf(item, plan).filter((f) => !f.acceptedBy);
+  const target = open[index];
+  if (!target) return null;
+  const same = (f) => f === target || (f.kind === target.kind && f.script === target.script && f.detail === target.detail && JSON.stringify(f.variables) === JSON.stringify(target.variables));
+  const existing = (plan.flags || []).find(same);
+  if (existing) existing.acceptedBy = stamp;
+  else (plan.flags = plan.flags || []).push({ ...target, acceptedBy: stamp });
+  return target;
+}
+
+// Statuses, from best to worst:
+//   same, same_on_submit   parity clean and nothing lost                       -> publishable
+//   accepted               every difference and loss accepted by a named person -> publishable
+//   same_except_flagged    parity clean, but a loss the scenarios cannot see waits for a person
+//   held_for_person        every difference is named in a flag; a person must accept it
+//   differs, unproven      a difference nobody has explained
+export const PUBLISHABLE = new Set(['same', 'same_on_submit', 'accepted']);
+
+export function statusOf(item, plan, counts, diffs, unproven, problems) {
+  const all = lossesOf(item, plan);
+  const open = all.filter((f) => !f.acceptedBy);
+  if (problems && problems.length) return { status: 'differs', losses: open, accepted: all.length - open.length, unexplained: problems.map((p) => p.error) };
+  let parity = 'same';
+  if (counts.differs) parity = 'differs';
+  else if (counts.unproven) parity = 'unproven';
+  else if (counts.same_on_submit) parity = 'same_on_submit';
+  const accepted = all.length - open.length;
+  if (parity === 'same' || parity === 'same_on_submit') {
+    return { status: open.length ? 'same_except_flagged' : accepted ? 'accepted' : parity, losses: open, accepted, unexplained: [] };
+  }
+  const coveredVars = new Set(all.flatMap((f) => f.variables || []));
+  const coveredScripts = new Set(all.filter((f) => f.script).map((f) => f.script));
+  const unexplained = [
+    ...new Set(diffs.filter((d) => !coveredVars.has(d.var)).map((d) => `${d.var} (${d.dim})`)),
+    ...unproven.filter((u) => !coveredScripts.has(String(u.in).replace(/^script:/, '')) && !coveredVars.has(u.in)).map((u) => `unproven: ${u.what} in ${u.in}`),
+  ];
+  if (unexplained.length) return { status: parity, losses: open, accepted, unexplained };
+  return { status: open.length ? 'held_for_person' : 'accepted', losses: open, accepted, unexplained };
+}
+
 export function parityForItem(item, plan, opts = {}) {
   const built = buildFormDesign(plan);
   const published = { design: built.design, map: built.map, rules: plan.rules || [] };
@@ -158,7 +191,7 @@ export function parityForItem(item, plan, opts = {}) {
   const total = scenarios.length;
   const diffList = [...diffIndex.values()].sort((a, b) => b.scenarios - a.scenarios);
   const unprovenList = [...unprovenWhy.values()];
-  const { status, losses, unexplained } = statusOf(item, plan, counts, diffList, unprovenList, built.problems);
+  const { status, losses, accepted, unexplained } = statusOf(item, plan, counts, diffList, unprovenList, built.problems);
   return {
     item: { sysId: item.sysId, name: item.name },
     by: plan.by,
@@ -172,6 +205,7 @@ export function parityForItem(item, plan, opts = {}) {
     unproven: unprovenList,
     unexplained,
     losses,
+    acceptedLosses: accepted,
     examples,
     flags: plan.flags,
     publishProblems: built.problems,

@@ -1,0 +1,236 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import ForgeReconciler, {
+  Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable,
+  Tabs, TabList, Tab, TabPanel, Textfield, Label, Select, Spinner, Code, Strong,
+} from '@forge/react';
+import { invoke } from '@forge/bridge';
+
+const STATUS = {
+  same: ['success', 'Same'],
+  same_on_submit: ['success', 'Same on submit'],
+  accepted: ['success', 'Accepted by a person'],
+  same_except_flagged: ['moved', 'Waits for a person'],
+  held_for_person: ['moved', 'Held for a person'],
+  differs: ['removed', 'Differs'],
+  unproven: ['removed', 'Unproven'],
+};
+const PUBLISHABLE = new Set(['same', 'same_on_submit', 'accepted']);
+const Status = ({ s }) => <Lozenge appearance={(STATUS[s] || ['default'])[0]} isBold>{(STATUS[s] || [null, s])[1]}</Lozenge>;
+const inputs = (sc) => Object.entries(sc || {}).map(([k, v]) => `${k} = ${v === '' ? '(empty)' : v}`).join(', ') || 'the form as it opens';
+const shown = (x) => (typeof x === 'boolean' ? (x ? 'yes' : 'no') : x === '' || x == null ? '(empty)' : String(x));
+const DIM = { visible: 'shown', mandatory: 'required', readOnly: 'read-only', value_live: 'value while typing', value_submitted: 'value submitted', submit: 'form submits' };
+
+async function call(name, payload) {
+  const r = await invoke(name, payload);
+  return r || { ok: false, error: 'No answer from the app.' };
+}
+
+function Problem({ r }) {
+  if (!r || r.ok) return null;
+  const held = r.error && r.error.startsWith('Held back');
+  return (
+    <SectionMessage appearance={held ? 'warning' : 'error'} title={held ? 'Not published' : 'That did not work'}>
+      <Text>{r.error}</Text>
+      {held ? <Text>Twinform publishes an item only when every scenario behaves the same, or a person has accepted each difference by name.</Text> : null}
+    </SectionMessage>
+  );
+}
+
+function ItemDetail({ sysId, onBack, onChanged }) {
+  const [d, setD] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState('');
+
+  const load = useCallback(async () => {
+    const r = await call('item', { sysId });
+    if (r.ok) setD(r.data); else setMsg(r);
+  }, [sysId]);
+  useEffect(() => { load(); }, [load]);
+
+  // Poll while the agent runs.
+  useEffect(() => {
+    if (!d?.job || !['queued', 'running'].includes(d.job.state)) return undefined;
+    const t = setTimeout(load, 4000);
+    return () => clearTimeout(t);
+  }, [d, load]);
+
+  if (!d) return msg ? <Problem r={msg} /> : <Spinner label="Loading" />;
+  const { item, result, published, job } = d;
+  const open = (result.losses || []);
+  const act = async (name, payload, label) => {
+    setBusy(label); setMsg(null);
+    const r = await call(name, payload);
+    setBusy('');
+    setMsg(r.ok ? { ok: true, info: label } : r);
+    await load(); onChanged();
+  };
+
+  return (
+    <Stack space="space.200">
+      <Inline space="space.100" alignBlock="center">
+        <Button appearance="subtle" onClick={onBack}>All items</Button>
+        <Heading size="medium">{item.name}</Heading>
+        <Status s={result.status} />
+        {published ? <Lozenge appearance="inprogress">On the portal</Lozenge> : null}
+      </Inline>
+      <Text>{item.variables} variables, {item.policies} UI policies, {item.scripts} client scripts. Checked over <Strong>{result.scenarios}</Strong> requester scenarios ({result.method === 'exhaustive' ? 'every combination' : 'all pairs'}), by {result.by === 'agent' ? 'the Twinform agent' : 'the literal translation'}.</Text>
+
+      {job && ['queued', 'running'].includes(job.state) ? <SectionMessage appearance="information" title="The agent is working on this item"><Text>It is {job.state}. This page refreshes on its own.</Text></SectionMessage> : null}
+      {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}</Text></SectionMessage> : null}
+      {result.summary ? <SectionMessage appearance="discovery" title="What the agent says"><Text>{result.summary}</Text></SectionMessage> : null}
+      <Problem r={msg} />
+      {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live on the portal.</Text></SectionMessage> : null}
+
+      <Inline space="space.100">
+        <LoadingButton appearance="primary" isLoading={busy === 'Rebuild'} onClick={() => act('rebuild', { sysId }, 'Rebuild')}>Rebuild with the agent</LoadingButton>
+        <LoadingButton appearance={PUBLISHABLE.has(result.status) ? 'primary' : 'default'} isLoading={busy === 'Published'} onClick={() => act('publish', { sysId }, 'Published')}>Publish to the portal</LoadingButton>
+      </Inline>
+
+      <Heading size="small">Differences a requester would notice ({result.diffs.length})</Heading>
+      {result.diffs.length ? (
+        <DynamicTable
+          head={{ cells: [{ key: 'v', content: 'Question' }, { key: 'd', content: 'What differs' }, { key: 'i', content: 'When the requester enters' }, { key: 's', content: 'ServiceNow' }, { key: 'j', content: 'JSM' }, { key: 'n', content: 'Scenarios' }] }}
+          rows={result.diffs.slice(0, 25).map((x, i) => ({ key: `d${i}`, cells: [
+            { key: 'v', content: <Code>{x.var}</Code> }, { key: 'd', content: DIM[x.dim] || x.dim }, { key: 'i', content: inputs(x.example.scenario) },
+            { key: 's', content: shown(x.example.snow) }, { key: 'j', content: shown(x.example.jsm) }, { key: 'n', content: <Badge>{x.scenarios}</Badge> },
+          ] }))}
+        />
+      ) : <Text>None. Every scenario shows, requires and submits the same.</Text>}
+
+      <Heading size="small">Waiting for a person ({open.length})</Heading>
+      {open.length ? (
+        <DynamicTable
+          head={{ cells: [{ key: 'k', content: 'Kind' }, { key: 'w', content: 'What changes' }, { key: 'p', content: 'Proposal' }, { key: 'a', content: '' }] }}
+          rows={open.map((f, i) => ({ key: `f${i}`, cells: [
+            { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: f.detail },
+            { key: 'p', content: f.proposal || '' },
+            { key: 'a', content: <LoadingButton isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton> },
+          ] }))}
+        />
+      ) : <Text>Nothing.</Text>}
+      {result.unexplained && result.unexplained.length ? <SectionMessage appearance="warning" title="Not explained yet"><Text>{result.unexplained.join('; ')}</Text></SectionMessage> : null}
+
+      {(result.decisions || []).length ? (
+        <Stack space="space.100">
+          <Heading size="small">What the agent decided ({result.decisions.length})</Heading>
+          <DynamicTable
+            head={{ cells: [{ key: 't', content: 'Tool' }, { key: 'v', content: 'Questions' }, { key: 'r', content: 'Why' }] }}
+            rows={result.decisions.map((x, i) => ({ key: `x${i}`, cells: [
+              { key: 't', content: <Code>{x.tool}</Code> }, { key: 'v', content: (x.variables || []).join(', ') }, { key: 'r', content: x.reason || x.flag || x.rule || '' },
+            ] }))}
+          />
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+}
+
+function Catalog({ state, onOpen, refresh }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const items = state.catalog.items || [];
+  const counts = items.reduce((a, i) => ({ ...a, [i.status]: (a[i.status] || 0) + 1 }), {});
+  const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
+  const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
+
+  if (!items.length) {
+    return (
+      <Stack space="space.200">
+        <Text>No catalog yet. Connect a ServiceNow instance on the Settings tab, or try Twinform on a sample catalog of seven IT and facilities requests.</Text>
+        <Inline><LoadingButton appearance="primary" isLoading={busy} onClick={importSample}>Load the sample catalog</LoadingButton></Inline>
+        <Problem r={msg} />
+      </Stack>
+    );
+  }
+  return (
+    <Stack space="space.200">
+      <Inline space="space.200" alignBlock="center">
+        <Text><Strong>{ready} of {items.length}</Strong> items can go on the portal now.</Text>
+        {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
+      </Inline>
+      <Text>Source: {state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: {state.usage.runs} of {state.usage.cap}.</Text>
+      <DynamicTable
+        head={{ cells: [{ key: 'n', content: 'Catalog item' }, { key: 's', content: 'Status' }, { key: 'c', content: 'Scenarios' }, { key: 'd', content: 'Differences' }, { key: 'l', content: 'Waiting for a person' }, { key: 'b', content: 'Checked by' }, { key: 'p', content: 'Portal' }] }}
+        rows={items.map((i) => ({ key: i.sysId, cells: [
+          { key: 'n', content: <Button appearance="link" onClick={() => onOpen(i.sysId)}>{i.name}</Button> },
+          { key: 's', content: <Status s={i.status} /> }, { key: 'c', content: i.scenarios }, { key: 'd', content: i.differences },
+          { key: 'l', content: i.openLosses }, { key: 'b', content: i.by === 'agent' ? 'Agent' : 'Literal' }, { key: 'p', content: i.published ? 'Published' : '' },
+        ] }))}
+      />
+      <Inline><LoadingButton isLoading={busy} onClick={importSample}>Reload the sample catalog</LoadingButton></Inline>
+    </Stack>
+  );
+}
+
+function Settings({ state, refresh }) {
+  const [desks, setDesks] = useState([]);
+  const [conn, setConn] = useState({ instance: '', user: '', password: '' });
+  const [query, setQuery] = useState('active=true');
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState('');
+  useEffect(() => { call('serviceDesks').then((r) => r.ok && setDesks(r.data)); }, []);
+  const run = async (label, name, payload) => { setBusy(label); const r = await call(name, payload); setBusy(''); setMsg(r.ok ? { ok: true, label, data: r.data } : r); refresh(); };
+  const options = desks.map((d) => ({ label: `${d.projectName} (${d.projectKey})`, value: d.projectKey }));
+
+  return (
+    <Stack space="space.300">
+      <Stack space="space.100">
+        <Heading size="small">Where rebuilt items are published</Heading>
+        <Label labelFor="project">Service project</Label>
+        <Select inputId="project" options={options} value={options.find((o) => o.value === state.settings.projectKey) || null} onChange={(o) => run('Saved', 'saveSettings', { projectKey: o.value })} />
+      </Stack>
+      <Stack space="space.100">
+        <Heading size="small">ServiceNow instance (read-only)</Heading>
+        <Text>Twinform reads the catalog tables through the Table API and never writes to ServiceNow. The password is kept in Forge secret storage.</Text>
+        <Label labelFor="inst">Instance</Label>
+        <Textfield id="inst" placeholder="dev12345.service-now.com" value={conn.instance} onChange={(e) => setConn({ ...conn, instance: e.target.value })} />
+        <Label labelFor="user">User</Label>
+        <Textfield id="user" value={conn.user} onChange={(e) => setConn({ ...conn, user: e.target.value })} />
+        <Label labelFor="pw">Password</Label>
+        <Textfield id="pw" type="password" value={conn.password} onChange={(e) => setConn({ ...conn, password: e.target.value })} />
+        <Inline><LoadingButton isLoading={busy === 'Connected'} onClick={() => run('Connected', 'connect', conn)}>Connect and test</LoadingButton></Inline>
+        <Label labelFor="q">Items to import (encoded query on sc_cat_item)</Label>
+        <Textfield id="q" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Inline><LoadingButton appearance="primary" isLoading={busy === 'Imported'} onClick={() => run('Imported', 'import', { source: 'servicenow', itemQuery: query })}>Import from ServiceNow</LoadingButton></Inline>
+      </Stack>
+      <Problem r={msg} />
+      {msg && msg.ok ? <SectionMessage appearance="success" title={msg.label}><Text>{JSON.stringify(msg.data)}</Text></SectionMessage> : null}
+    </Stack>
+  );
+}
+
+function App() {
+  const [state, setState] = useState(null);
+  const [err, setErr] = useState(null);
+  const [open, setOpen] = useState(null);
+  const refresh = useCallback(async () => {
+    const r = await call('state');
+    if (r.ok) setState(r.data); else setErr(r);
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  if (!state) return err ? <Problem r={err} /> : <Spinner label="Loading" />;
+  return (
+    <Box padding="space.200">
+      <Stack space="space.200">
+        <Heading size="large">Twinform</Heading>
+        <Text>Rebuilds each ServiceNow catalog item as a Jira Service Management request type, then plays the same requester through both forms and shows every difference.</Text>
+        <Tabs id="twinform-tabs">
+          <TabList>
+            <Tab>Catalog</Tab>
+            <Tab>Settings</Tab>
+          </TabList>
+          <TabPanel>
+            <Box paddingBlock="space.200">
+              {open ? <ItemDetail sysId={open} onBack={() => setOpen(null)} onChanged={refresh} /> : <Catalog state={state} onOpen={setOpen} refresh={refresh} />}
+            </Box>
+          </TabPanel>
+          <TabPanel>
+            <Box paddingBlock="space.200"><Settings state={state} refresh={refresh} /></Box>
+          </TabPanel>
+        </Tabs>
+      </Stack>
+    </Box>
+  );
+}
+
+ForgeReconciler.render(<React.StrictMode><App /></React.StrictMode>);

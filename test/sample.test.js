@@ -1,0 +1,99 @@
+// The bundled sample catalog: what the literal translation gets wrong on each item, and
+// that the agent's tools can reach a publishable form for every item. The tool calls here
+// are written by hand (no model): they prove each item is fixable with the tools as they
+// stand, not that a model finds the fix.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
+import { baselinePlan } from '../src/core/convert/baseline.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../src/core/parity/run.js';
+import { agentStartPlan } from '../src/agent/rebuild.js';
+import { createSession, runTool } from '../src/agent/tools.js';
+
+const byName = (n) => SAMPLE_CATALOG.items.find((i) => i.name === n);
+const lab = [[{ variable: 'access_level', op: 'in', values: ['lab'] }]];
+
+function call(s, name, input) {
+  const r = runTool(s, name, input);
+  assert.ok(!r.isError, `${name} failed: ${r.description}`);
+  return r;
+}
+
+function acceptAll(s) {
+  const stamp = { accountId: 'test-owner', at: '2026-12-04T00:00:00Z' };
+  while (acceptLossInPlan(s.item, s.plan, 0, stamp));
+  return s.rerun();
+}
+
+test('the literal translation publishes 2 of the 7 sample items', () => {
+  const status = Object.fromEntries(SAMPLE_CATALOG.items.map((i) => [i.name, parityForItem(i, baselinePlan(i)).status]));
+  assert.deepEqual(status, {
+    'Building Access Badge': 'differs',
+    'Developer Laptop': 'differs',
+    'New Starter Kit': 'same_except_flagged',
+    'Shared Mailbox': 'same',
+    'Software Purchase': 'held_for_person',
+    'VPN Access': 'same',
+    'Vendor Account': 'held_for_person',
+  });
+});
+
+test('Developer Laptop: the dock script becomes a condition and the item is the same', () => {
+  const s = createSession(byName('Developer Laptop'), agentStartPlan(byName('Developer Laptop')));
+  assert.equal(s.parity.status, 'differs');
+  call(s, 'set_visibility', { variable: 'docking_station', mode: 'hide_when', when: [[{ variable: 'operating_system', op: 'in', values: ['linux'] }]], source: 'Linux ships without a dock', reason: 'The script hides the dock for Linux.' });
+  assert.equal(s.parity.status, 'same');
+});
+
+test('Building Access Badge: conditions move off the hidden flag; dropping the flag waits for a person', () => {
+  const item = byName('Building Access Badge');
+  const s = createSession(item, agentStartPlan(item));
+  assert.equal(s.parity.status, 'differs');
+  call(s, 'set_visibility', { variable: 'safety_training', mode: 'show_when', when: lab, source: 'Flag restricted areas', reason: 'The flag is set exactly when the lab is chosen.' });
+  call(s, 'set_visibility', { variable: 'lab_supervisor', mode: 'show_when', when: lab, source: 'Flag restricted areas', reason: 'Same.' });
+  const blocked = runTool(s, 'set_question', { variable: 'restricted_area', remove: true, source: 'Hide the restricted flag', reason: 'Never shown in ServiceNow.' });
+  assert.ok(!blocked.isError, blocked.description);
+  assert.equal(s.parity.status, 'same_except_flagged');
+  assert.deepEqual(lossesOf(item, s.plan).map((l) => l.kind), ['always_hidden']);
+  assert.equal(acceptAll(s).status, 'accepted');
+});
+
+test('Building Access Badge: removing the flag while a condition still reads it is refused', () => {
+  const item = byName('Building Access Badge');
+  const s = createSession(item, agentStartPlan(item));
+  const r = runTool(s, 'set_question', { variable: 'restricted_area', remove: true, reason: 'try' });
+  assert.ok(r.isError);
+  assert.match(r.description, /safety_training/);
+});
+
+test('Software Purchase: prices become creation-time rules; read-only is a named loss', () => {
+  const item = byName('Software Purchase');
+  const s = createSession(item, agentStartPlan(item));
+  call(s, 'add_rule', { name: 'price per seat', source: 'Price per seat', set: [{ variable: 'unit_price', expression: "if(product == 'figma', '180', if(product == 'jetbrains', '299', if(product == 'acrobat', '240', '')))" }], reason: 'Script sets the price from the product.' });
+  call(s, 'add_rule', { name: 'total', source: 'Total for the seats', set: [{ variable: 'total_cost', expression: "if(empty(unit_price), '', str(num(unit_price) * (num(seats) || 0)))" }], reason: 'Script multiplies price by seats.' });
+  // What the rules cannot fix is read-only; every price and total now matches on submit.
+  assert.deepEqual([...new Set(s.parity.diffs.map((d) => d.dim))].sort(), ['readOnly', 'value_live']);
+  call(s, 'flag_difference', { variables: ['unit_price', 'total_cost'], kind: 'read_only_lost', what_differs: 'The requester can type a price; ServiceNow did not let them.', proposal: 'Twinform overwrites both on creation, so a typed value never reaches the request.' });
+  assert.equal(s.parity.status, 'held_for_person', JSON.stringify(s.parity.unexplained));
+  assert.equal(acceptAll(s).status, 'accepted');
+});
+
+test('Vendor Account: a server lookup is held back until a person accepts it', () => {
+  const item = byName('Vendor Account');
+  const s = createSession(item, agentStartPlan(item));
+  assert.equal(s.parity.status, 'differs');
+  assert.ok(s.parity.counts.unproven > 0, 'the lookup callback leaves scenarios unproven');
+  call(s, 'flag_difference', { variables: ['vendor_id'], script: 'Look up the supplier', kind: 'server_lookup', what_differs: 'ServiceNow looks the supplier up by tax number and fills the supplier number; JSM leaves it empty.', proposal: 'The finance agent looks it up when the request arrives.' });
+  assert.equal(s.parity.status, 'held_for_person');
+  assert.ok(!PUBLISHABLE.has(s.parity.status));
+  assert.equal(acceptAll(s).status, 'accepted');
+});
+
+test('New Starter Kit: the equipment table is the only loss', () => {
+  const item = byName('New Starter Kit');
+  const s = createSession(item, agentStartPlan(item));
+  assert.equal(s.parity.status, 'same_except_flagged');
+  assert.deepEqual(lossesOf(item, s.plan).map((l) => l.kind), ['multi_row_set']);
+  assert.equal(acceptAll(s).status, 'accepted');
+});

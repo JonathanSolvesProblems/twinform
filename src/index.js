@@ -1,0 +1,118 @@
+// Forge entry points. Each one is thin: the work and the publish gate live in forge/app.js.
+
+import * as resolverPkg from '@forge/resolver';
+import * as app from './forge/app.js';
+import { serviceDesks } from './forge/jsm.js';
+import { lossesOf } from './core/parity/run.js';
+import { getJson } from './forge/store.js';
+
+// Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
+const Resolver = resolverPkg.default?.default ?? resolverPkg.default;
+
+// Errors go back to the page as data, so a refusal reads as a refusal, not a crash.
+const safe = (fn) => async (req) => {
+  try {
+    return { ok: true, data: await fn(req.payload || {}, req.context || {}) };
+  } catch (e) {
+    return { ok: false, error: String(e.message || e), category: e.errorCategory || 'internal', retryable: !!e.isRetryable, status: e.status, differences: e.differences, openLosses: e.openLosses };
+  }
+};
+const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId || payload?.context?.accountId || 'unknown';
+
+const ui = new Resolver();
+ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday() })));
+ui.define('serviceDesks', safe(() => serviceDesks()));
+ui.define('saveSettings', safe(({ projectKey, dailyRuns }) => app.saveSettings({ projectKey, ...(dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(dailyRuns))) } : {}) })));
+ui.define('connect', safe((p) => app.connectServiceNow(p)));
+ui.define('import', safe(({ source, itemQuery }) => app.importCatalog({ source, itemQuery })));
+ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
+ui.define('rebuild', safe(({ sysId }, ctx) => app.requestRebuild(sysId, accountOf(ctx))));
+ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
+ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
+ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
+export const resolver = ui.getDefinitions();
+
+// Queue consumer: one agent run per message.
+const worker = new Resolver();
+worker.define('rebuild', async ({ payload }) => {
+  try {
+    await app.runRebuild(payload.sysId);
+  } catch (e) {
+    const { setValue } = await import('./forge/store.js');
+    await setValue(`job:${payload.sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal' });
+  }
+});
+export const rebuildWorker = worker.getDefinitions();
+
+// A new request on a rebuilt request type: apply the creation-time rules.
+export async function onRequestCreated(event) {
+  const issue = event?.issue;
+  if (!issue?.key) return;
+  const { projectKey } = await app.getSettings();
+  const key = issue.fields?.project?.key || issue.key.split('-')[0];
+  if (!projectKey || key !== projectKey) return;
+  try {
+    await app.applyRulesOnCreate(issue.key);
+  } catch (e) {
+    console.error(`rules on ${issue.key}: ${e.message || e}`);
+  }
+}
+
+export async function resync() {
+  const r = await app.resync();
+  console.log(`resync: ${JSON.stringify(r)}`);
+}
+
+// ---- Rovo actions ---------------------------------------------------------------------
+const LABEL = {
+  same: 'behaves the same', same_on_submit: 'same once submitted (a value is computed on creation)', accepted: 'publishable, with differences a person accepted',
+  same_except_flagged: 'behaves the same, but something was lost on the way and waits for a person', held_for_person: 'held: every difference is named, a person must accept them',
+  differs: 'held: it behaves differently and the difference is not explained', unproven: 'held: the ServiceNow side calls the server, so only the live check can decide',
+};
+
+export async function rovoListItems(payload) {
+  const { items, source } = await app.listItems();
+  const want = payload?.status;
+  const rows = items.filter((i) => !want || i.status === want);
+  if (!rows.length) return items.length ? `No item has status ${want}.` : 'No catalog has been imported yet. An admin imports one on the Twinform admin page.';
+  return { source, items: rows.map((i) => ({ name: i.name, status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published })) };
+}
+
+export async function rovoItemStatus(payload) {
+  const hit = await app.findItem(payload?.item);
+  if (!hit) return `No catalog item called "${payload?.item}". Ask for the list of items.`;
+  const { item, result, published } = await app.itemDetail(hit.sysId);
+  const full = await getJson(`item:${hit.sysId}`);
+  const open = lossesOf(full, result.plan).filter((f) => !f.acceptedBy);
+  return {
+    item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
+    differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
+    flagsWaitingForAPerson: open.map((f, n) => ({ number: n + 1, kind: f.kind, variables: f.variables, what: f.detail, proposal: f.proposal })),
+    accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.accountId, at: f.acceptedBy.at })),
+    agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
+  };
+}
+
+export async function rovoRebuildItem(payload, context) {
+  const hit = await app.findItem(payload?.item);
+  if (!hit) return `No catalog item called "${payload?.item}".`;
+  try {
+    await app.requestRebuild(hit.sysId, accountOf(context, payload));
+    return `Queued a rebuild of "${hit.name}". It usually takes one to three minutes; ask for its status after that.`;
+  } catch (e) {
+    return String(e.message || e);
+  }
+}
+
+export async function rovoAcceptDifference(payload, context) {
+  const hit = await app.findItem(payload?.item);
+  if (!hit) return `No catalog item called "${payload?.item}".`;
+  const n = parseInt(payload?.flag, 10);
+  if (!(n >= 1)) return 'Give the flag number as listed by "Explain one item" (1, 2, ...).';
+  try {
+    const r = await app.acceptLoss(hit.sysId, n - 1, accountOf(context, payload));
+    return `Accepted flag ${n} on "${hit.name}" in your name. The item is now: ${LABEL[r.status] || r.status}. ${r.openLosses} flag(s) still wait for a person.`;
+  } catch (e) {
+    return String(e.message || e);
+  }
+}

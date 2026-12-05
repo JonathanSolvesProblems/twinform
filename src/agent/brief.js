@@ -18,7 +18,8 @@ How to choose, per difference:
 1. If the behaviour can be expressed with sections and conditions, fix it with set_visibility or set_question.
 2. If a value is computed or cleared from other answers, carry it over with add_rule; the requester sees it after submitting (Twinform reports this as "same on submit", not "same").
 3. If it needs the server, the URL, a read-only field or anything else JSM forms cannot do, flag it with flag_difference: say what the requester will notice and what you propose.
-Every client script must end up either carried over as a rule (add_rule with source = the script name) or named in a flag, even when it has no visible effect (kind not_needed, saying why).
+Every client script must end up carried over or named in a flag. Carried over means: the changes that replace it name it as source (add_rule for values; set_visibility or set_question for showing, hiding and requiring), and parity then shows no difference it caused. A script with no effect a requester can trigger is named in a flag (kind not_needed, saying why).
+A field ServiceNow always hides (a control flag a script sets) can come off the form once no condition reads it; rewrite the conditions on the answers that set it. Twinform lists the removed field for the owner, because ServiceNow stored it on the request.
 
 Each change re-runs parity and returns the new summary. Use inspect_parity when you need the inputs behind a difference.
 

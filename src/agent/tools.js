@@ -32,6 +32,7 @@ export const TOOL_DEFS = [
       'Example: hide admin_rights for contractors: {"variable":"admin_rights","mode":"hide_when","when":[[{"variable":"employee_type","op":"in","values":["Contractor"]}]],"reason":"Policy hides admin rights for contractors."}',
       'Ops: in / notin (choice values; checkbox questions use in ["true"] for checked), eq / neq / contains / notcontains (text), empty / notempty, gt / gte / lt / lte / between (numbers). No startswith or regex: JSM forms cannot express them.',
       'Edge cases: a check may only read questions that are on the form; a hidden question counts as empty to other conditions.',
+      'source: when this change carries over a client script (or "policy:<name>" script) that shows or hides fields, name it exactly; the script then counts as carried over, and parity is the proof.',
       'Use set_visibility for show/hide behaviour. Use set_question for required, default value, or removing a question. Use add_rule when a value must be computed.',
     ].join('\n'),
     input_schema: {
@@ -40,6 +41,7 @@ export const TOOL_DEFS = [
         variable: { type: 'string' },
         mode: { type: 'string', enum: ['always', 'show_when', 'hide_when'] },
         when: dnfSchema,
+        source: { type: 'string' },
         reason: { type: 'string' },
       },
       required: ['variable', 'mode', 'reason'],
@@ -52,7 +54,8 @@ export const TOOL_DEFS = [
       'Change one question on the JSM form: whether it is required (enforced only while its section is shown), its default answer, or remove it from the form (or put a removed one back).',
       'Input: variable, and any of required (boolean), default_value (ServiceNow value; "" clears it), remove (true removes, false restores), plus reason.',
       'Example: {"variable":"justification","required":true,"reason":"ServiceNow requires it whenever it is shown."}',
-      'Edge cases: removing a question the requester could see in ServiceNow will show as a visibility difference; remove only fields ServiceNow never shows or that you replace with a rule, and flag what the requester loses.',
+      'Edge cases: removing a question the requester could see in ServiceNow will show as a visibility difference; remove only fields ServiceNow never shows. ServiceNow still stored a hidden field on the request, so a removed field is listed for a person to accept.',
+      'source: when this change carries over a client script (or "policy:<name>" script), name it exactly, as in set_visibility.',
       'Use set_visibility for conditions. Use add_rule to fill a value automatically.',
     ].join('\n'),
     input_schema: {
@@ -62,6 +65,7 @@ export const TOOL_DEFS = [
         required: { type: 'boolean' },
         default_value: { type: 'string' },
         remove: { type: 'boolean' },
+        source: { type: 'string' },
         reason: { type: 'string' },
       },
       required: ['variable', 'reason'],
@@ -192,10 +196,23 @@ function validateDnf(dnf, qs, self) {
 
 const toChecks = (dnf) => (dnf || []).map((g) => g.map((c) => ({ var: c.variable, op: c.op, values: c.values || [] })));
 
+function scriptNames(item) {
+  return new Set([...item.clientScripts.map((c) => c.name), ...item.policies.map((p) => `policy:${p.name}`)]);
+}
+
+// A show/hide or removal change that replaces a script: the script counts as carried over.
+function carry(plan, source, variable, via) {
+  plan.carried = (plan.carried || []).filter((c) => !(c.source === source && c.variable === variable));
+  plan.carried.push({ source, variable, via });
+}
+
 export function runTool(session, name, input) {
   const { plan } = session;
   const qs = questionVars(plan);
   const record = (extra) => session.decisions.push({ tool: name, ...extra, at: new Date().toISOString() });
+  if ((name === 'set_visibility' || name === 'set_question') && input.source && !scriptNames(session.item).has(input.source)) {
+    return err('validation', `source must name a client script of this item or "policy:<name>"; got "${input.source}". Scripts: ${[...scriptNames(session.item)].join(' | ')}`);
+  }
   switch (name) {
     case 'set_visibility': {
       const q = qs.get(input.variable);
@@ -212,7 +229,8 @@ export function runTool(session, name, input) {
         plan.conditions[key] = { t, dnf };
         q.cond = key;
       }
-      record({ variables: [input.variable], mode: input.mode, reason: input.reason });
+      if (input.source) carry(plan, input.source, input.variable, 'visibility');
+      record({ variables: [input.variable], mode: input.mode, source: input.source, reason: input.reason });
       return { ok: true, parity: paritySummary(session.rerun()) };
     }
     case 'set_question': {
@@ -222,6 +240,7 @@ export function runTool(session, name, input) {
         if (!back) return err('validation', `${input.variable} was not removed.`);
         plan.questions.splice(Math.min(back.index, plan.questions.length), 0, back.q);
         session.removed.delete(input.variable);
+        plan.carried = (plan.carried || []).filter((c) => !(c.variable === input.variable && c.via === 'removed'));
         q = back.q;
       }
       if (!q) return err('validation', `${input.variable} is not a question on this form.`);
@@ -242,7 +261,8 @@ export function runTool(session, name, input) {
           q.defaultValue = input.default_value;
         }
       }
-      record({ variables: [input.variable], required: input.required, default_value: input.default_value, remove: input.remove, reason: input.reason });
+      if (input.source) carry(plan, input.source, input.variable, input.remove ? 'removed' : 'question');
+      record({ variables: [input.variable], required: input.required, default_value: input.default_value, remove: input.remove, source: input.source, reason: input.reason });
       return { ok: true, parity: paritySummary(session.rerun()) };
     }
     case 'add_rule': {
@@ -255,8 +275,7 @@ export function runTool(session, name, input) {
         set: (input.set || []).map((x) => ({ var: x.variable, expr: x.expression, onlyIfEmpty: !!x.only_if_empty })),
         reason: input.reason,
       };
-      const scripts = new Set([...session.item.clientScripts.map((c) => c.name), ...session.item.policies.map((p) => `policy:${p.name}`)]);
-      if (!scripts.has(input.source)) return err('validation', `source must name a client script of this item or "policy:<name>"; got "${input.source}".`);
+      if (!scriptNames(session.item).has(input.source)) return err('validation', `source must name a client script of this item or "policy:<name>"; got "${input.source}".`);
       const errors = validateRule(rule, known);
       const badWhen = validateDnf(input.when, qs, null);
       if (badWhen) errors.push(badWhen);

@@ -9,12 +9,25 @@ import { SYSTEM_PROMPT, itemBrief } from './brief.js';
 import { TOOLS, createSession, runTool, paritySummary } from './tools.js';
 import { stopReasonOf } from './model.js';
 
-export async function rebuildItem(item, transport, { maxTurns = 40, log = () => {} } = {}) {
+// Message content is a string (Messages API adapter) or a list of parts (Forge LLM).
+export function textOf(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.filter((p) => p && (p.type === 'text' || typeof p.text === 'string')).map((p) => p.text).join('\n').trim();
+}
+
+// The plan the agent starts from: the literal translation, with the losses the scenarios
+// cannot see kept as flags and the rest moved to notes, for the agent to settle itself.
+export function agentStartPlan(item) {
   const plan = baselinePlan(item);
   plan.by = 'agent';
-  // Losses the scenarios cannot see stay on the plan; the rest the agent must settle itself.
   plan.notes = plan.flags.filter((f) => !STRUCTURAL_KINDS.has(f.kind));
   plan.flags = plan.flags.filter((f) => STRUCTURAL_KINDS.has(f.kind));
+  return plan;
+}
+
+export async function rebuildItem(item, transport, { maxTurns = 40, log = () => {} } = {}) {
+  const plan = agentStartPlan(item);
   const session = createSession(item, plan);
   const start = paritySummary(session.parity, 12);
   const messages = [
@@ -52,7 +65,7 @@ export async function rebuildItem(item, transport, { maxTurns = 40, log = () => 
       }
       continue;
     }
-    summary = typeof msg.content === 'string' ? msg.content : '';
+    summary = textOf(msg.content);
     outcome = stop; // end_turn is done; max_tokens and refusal are recorded as not done
     break;
   }
