@@ -1,0 +1,99 @@
+{
+  "instance": "dev12345.service-now.com",
+  "readAt": "2026-12-05T03:02:06.899Z",
+  "itemQuery": "sys_idINab22ada479f5696007c7c62c68d01fe7,57bb97802b6cc1a0a69dcd57bf5eaecf,3c5f3227cb30cccf04de219a4c07c9ca,4ae861d3cb0cc7b20c51a0963c3c98e6,9aee93249142de32d5ce2543e0a72bda,51b314ed874d5a21020aa7aa2245753b,8fe1035b5c49eba4330404a22f767fdc",
+  "matchesBundled": true,
+  "results": [
+    {
+      "name": "Building Access Badge",
+      "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
+      "status": "differs",
+      "scenarios": 9,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 9,
+        "unproven": 0
+      },
+      "differences": 5
+    },
+    {
+      "name": "Developer Laptop",
+      "sysId": "ab22ada479f5696007c7c62c68d01fe7",
+      "status": "differs",
+      "scenarios": 37,
+      "counts": {
+        "same": 28,
+        "same_on_submit": 0,
+        "differs": 9,
+        "unproven": 0
+      },
+      "differences": 1
+    },
+    {
+      "name": "New Starter Kit",
+      "sysId": "9aee93249142de32d5ce2543e0a72bda",
+      "status": "same_except_flagged",
+      "scenarios": 4,
+      "counts": {
+        "same": 4,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Shared Mailbox",
+      "sysId": "51b314ed874d5a21020aa7aa2245753b",
+      "status": "same",
+      "scenarios": 5,
+      "counts": {
+        "same": 5,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    },
+    {
+      "name": "Software Purchase",
+      "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
+      "status": "held_for_person",
+      "scenarios": 46,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 46,
+        "unproven": 0
+      },
+      "differences": 6
+    },
+    {
+      "name": "Vendor Account",
+      "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
+      "status": "held_for_person",
+      "scenarios": 4,
+      "counts": {
+        "same": 0,
+        "same_on_submit": 0,
+        "differs": 1,
+        "unproven": 3
+      },
+      "differences": 1
+    },
+    {
+      "name": "VPN Access",
+      "sysId": "8fe1035b5c49eba4330404a22f767fdc",
+      "status": "same",
+      "scenarios": 9,
+      "counts": {
+        "same": 9,
+        "same_on_submit": 0,
+        "differs": 0,
+        "unproven": 0
+      },
+      "differences": 0
+    }
+  ]
+}

@@ -62,7 +62,9 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
-    index.push({ ...summaryOf(item, r), fingerprint: fingerprint(item) });
+    const sum = { ...summaryOf(item, r), fingerprint: fingerprint(item) };
+    await setValue(`sum:${item.sysId}`, sum);
+    index.push(sum);
   }
   await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
   return { items: index.length, source };
@@ -87,6 +89,7 @@ export async function resync() {
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
     const entry = { ...summaryOf(item, r), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
+    await setValue(`sum:${item.sysId}`, entry);
     if (prev) Object.assign(prev, entry); else idx.items.push(entry);
     changed.push(item);
   }
@@ -116,14 +119,19 @@ export async function jobStatus(sysId) {
 
 export async function usageToday() {
   const s = await getSettings();
-  return { runs: (await getValue(`runs:${today()}`)) || 0, cap: s.dailyRuns, tokens: (await getValue(`usage:${today()}`)) || null };
+  const runs = await listJson(`usage:${today()}:`);
+  const tokens = runs.reduce((a, x) => ({ input: a.input + (x.input || 0), output: a.output + (x.output || 0), runs: a.runs + 1 }), { input: 0, output: 0, runs: 0 });
+  return { runs: (await getValue(`runs:${today()}`)) || 0, cap: s.dailyRuns, tokens };
 }
 
 export async function listItems() {
   const idx = (await getJson('index')) || { items: [] };
   const published = await listJson('published:');
   const pub = new Map(published.map((p) => [p.key.slice(10), p]));
-  return { ...idx, items: idx.items.map((i) => ({ ...i, published: pub.has(i.sysId) })) };
+  // Each item's latest summary has its own key, so runs that finish together cannot
+  // overwrite each other (the index is written only by import and the nightly resync).
+  const sums = new Map((await listJson('sum:')).map((x) => [x.key.slice(4), x]));
+  return { ...idx, items: idx.items.map((i) => ({ ...i, ...(sums.get(i.sysId) || {}), key: undefined, published: pub.has(i.sysId) })) };
 }
 
 export async function itemDetail(sysId) {
@@ -135,9 +143,8 @@ export async function itemDetail(sysId) {
 }
 
 async function updateIndex(sysId, summary) {
-  const idx = (await getJson('index')) || { items: [] };
-  idx.items = idx.items.map((i) => (i.sysId === sysId ? { ...i, ...summary } : i));
-  await putJson('index', idx);
+  const prev = (await getValue(`sum:${sysId}`)) || {};
+  await setValue(`sum:${sysId}`, { ...prev, ...summary });
 }
 
 // Queue an agent run; the per-site daily cap protects the Forge LLM bill (a judge's site included).
@@ -173,8 +180,7 @@ export async function runRebuild(sysId) {
   const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms };
   await putJson(`result:${sysId}`, record);
   await updateIndex(sysId, summaryOf(item, r.parity));
-  const ledger = (await getValue(`usage:${today()}`)) || { input: 0, output: 0, runs: 0 };
-  await setValue(`usage:${today()}`, { input: ledger.input + (r.usage.input_tokens || 0), output: ledger.output + (r.usage.output_tokens || 0), runs: ledger.runs + 1 });
+  await setValue(`usage:${today()}:${sysId}:${Date.now()}`, { input: r.usage.input_tokens || 0, output: r.usage.output_tokens || 0, model, outcome: r.outcome });
   await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status });
   return record;
 }

@@ -1,7 +1,7 @@
 // Read a service catalog from a ServiceNow instance through the Table API, into the same
 // catalog model the exported-XML path produces. Read-only: Twinform never writes to ServiceNow.
 
-import { fetch } from '@forge/api';
+import { fetch as forgeFetch } from '@forge/api';
 import { recordFromTableApi } from '../core/snow/records.js';
 import { buildCatalog } from '../core/snow/catalog.js';
 import { getSecret } from './store.js';
@@ -25,6 +25,7 @@ export async function connection() {
 }
 
 async function getRows(conn, table, query, fields) {
+  const fetch = conn.fetch || forgeFetch;
   const rows = [];
   for (let offset = 0; ; offset += PAGE) {
     const url = `https://${conn.instance}/api/now/table/${table}?sysparm_query=${encodeURIComponent(query)}&sysparm_display_value=all&sysparm_exclude_reference_link=true&sysparm_limit=${PAGE}&sysparm_offset=${offset}${fields ? `&sysparm_fields=${fields.join(',')}` : ''}`;
@@ -55,8 +56,9 @@ async function inChunks(conn, table, field, ids, extra = '') {
 const val = (row, f) => (row[f] && typeof row[f] === 'object' ? row[f].value : row[f]) || '';
 
 // itemQuery: an encoded query on sc_cat_item, e.g. "active=true^sc_catalogsLIKE<id>" or "nameIN...".
-export async function readCatalog({ itemQuery = 'active=true', maxItems = 200 } = {}) {
-  const conn = await connection();
+// conn and fetchFn let the same reader run outside Forge (tools/snow-read.js).
+export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, conn: given, fetchFn } = {}) {
+  const conn = { ...(given || (await connection())), ...(fetchFn ? { fetch: fetchFn } : {}) };
   const items = (await getRows(conn, 'sc_cat_item', `${itemQuery}^sys_class_nameINsc_cat_item,sc_cat_item_producer^ORDERBYname`)).slice(0, maxItems);
   const itemIds = items.map((r) => val(r, 'sys_id'));
   const links = await inChunks(conn, 'io_set_item', 'sc_cat_item', itemIds);

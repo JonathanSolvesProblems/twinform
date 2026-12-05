@@ -27,14 +27,14 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Pro
 
 async function connect({ launch = false } = {}) {
   try {
-    return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 2000 });
+    return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 8000 });
   } catch {
     if (!launch) throw new Error('No browser window open; run: node tools/browser.js open <url>');
     mkdirSync(PROFILE, { recursive: true });
     spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 250));
-      try { return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 2000 }); } catch { /* starting */ }
+      try { return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 8000 }); } catch { /* starting */ }
     }
     throw new Error('Chrome did not start');
   }
@@ -46,18 +46,32 @@ async function page(browser) {
   return pages[pages.length - 1] || ctx.newPage();
 }
 
+// ServiceNow classic pages render inside an iframe named gsft_main; commands act there when it exists.
+const scope = (p) => p.frames().find((fr) => fr.name() === 'gsft_main') || p;
+
 async function report(p) {
   await p.waitForLoadState('domcontentloaded').catch(() => {});
   await p.waitForTimeout(800);
   mkdirSync(SHOTS, { recursive: true });
   const file = join(SHOTS, 'latest.png');
   await p.screenshot({ path: file }).catch(() => {});
-  const items = await p.evaluate(() => {
+  const S = scope(p);
+  if (S !== p) await S.waitForLoadState('domcontentloaded').catch(() => {});
+  const items = await S.evaluate(() => {
     const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     // Never an input's value: it can be a secret (a token shown once, a password).
     const name = (e) => (e.getAttribute('aria-label') || (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' ? '' : e.innerText) || (e.type === 'submit' || e.type === 'button' ? e.value : '') || e.placeholder || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     const out = [];
-    for (const e of document.querySelectorAll('button, a[href], [role=button], [role=tab], [role=menuitem], input, select, textarea, [role=checkbox]')) {
+    // Pages built from web components keep their controls in shadow roots: look inside them.
+    const all = [];
+    const walk = (root) => {
+      for (const e of root.querySelectorAll('*')) {
+        if (e.matches('button, a[href], [role=button], [role=tab], [role=menuitem], input, select, textarea, [role=checkbox]')) all.push(e);
+        if (e.shadowRoot) walk(e.shadowRoot);
+      }
+    };
+    walk(document);
+    for (const e of all) {
       if (!vis(e)) continue;
       const tag = e.tagName.toLowerCase();
       const kind = tag === 'input' ? `input:${e.type}` : e.getAttribute('role') || tag;
@@ -70,7 +84,8 @@ async function report(p) {
   console.log(items.map((x) => `  ${x}`).join('\n'));
 }
 
-function target(p, name, which) {
+function target(page, name, which) {
+  const p = scope(page);
   const re = new RegExp(`^\\s*${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
   const loc = p.getByRole('button', { name: re })
     .or(p.getByRole('link', { name: re }))
@@ -94,17 +109,17 @@ try {
       break;
     case 'click': {
       let t = target(p, a, b);
-      if (!(await t.count())) t = p.getByText(a, { exact: false }).first();
+      if (!(await t.count())) t = scope(p).getByText(a, { exact: false }).first();
       await t.click({ timeout: 10000 });
       await report(p);
       break;
     }
     case 'check':
-      await p.getByLabel(a).first().check({ timeout: 10000 });
+      await scope(p).getByLabel(a).first().check({ timeout: 10000 });
       await report(p);
       break;
     case 'fill':
-      await p.getByLabel(a).or(p.getByPlaceholder(a)).first().fill(b ?? '', { timeout: 10000 });
+      await scope(p).getByLabel(a).or(scope(p).getByPlaceholder(a)).first().fill(b ?? '', { timeout: 10000 });
       await report(p);
       break;
     case 'press':
@@ -120,12 +135,78 @@ try {
       break;
     }
     case 'text':
-      console.log((await p.innerText('body')).slice(0, 6000));
+      console.log((await scope(p).innerText('body')).slice(0, 6000));
       break;
+    case 'frames':
+      for (const fr of p.frames()) console.log(`  name="${fr.name()}" url=${fr.url().slice(0, 160)}`);
+      break;
+    case 'fill-env': {
+      // Fill a field with a value from .env, by variable name; the value is never printed.
+      const { loadEnv } = await import('./env.js');
+      const v = loadEnv()[b];
+      if (!v) throw new Error(`${b} is not set in .env`);
+      await scope(p).getByLabel(a).or(scope(p).getByPlaceholder(a)).first().fill(v, { timeout: 10000 });
+      console.log(`filled "${a}" from ${b}`);
+      break;
+    }
+    case 'upload': {
+      // Put a file into the page's (first) file input.
+      await scope(p).locator('input[type=file]').first().setInputFiles(a, { timeout: 10000 });
+      console.log(`attached ${a}`);
+      break;
+    }
+    case 'has': {
+      // Whether text is on the page (shadow DOM included), without printing the page.
+      const until = Date.now() + Number(b || 0) * 1000;
+      let n = await p.getByText(a, { exact: false }).count();
+      while (!n && Date.now() < until) { await p.waitForTimeout(5000); n = await p.getByText(a, { exact: false }).count(); }
+      console.log(n ? 'yes' : 'no');
+      break;
+    }
+    case 'snow-env': {
+      // ServiceNow developer portal, "Manage my instance": reveal the password with its eye
+      // toggle, read it, mask it again, and write URL, user and password to .env.
+      // Nothing secret is printed, and no screenshot is taken while it is shown.
+      const MASK = /\*{6,}/;
+      const label = await p.getByText('Current password', { exact: true }).first().elementHandle({ timeout: 10000 });
+      const box = await label.evaluateHandle((l, src) => {
+        const mask = new RegExp(src);
+        let c = l.parentElement;
+        for (let i = 0; i < 4 && c; i++) {
+          if (mask.test(c.textContent || '')) return c;
+          c = c.parentElement || (c.getRootNode() && c.getRootNode().host) || null;
+        }
+        return l.parentElement;
+      }, MASK.source);
+      const isMasked = () => box.evaluate((c, src) => new RegExp(src).test(c.textContent || ''), MASK.source);
+      const toggle = (await box.evaluateHandle((c) => c.querySelector('button, [role=button], now-button-iconic, svg, [class*=eye i], [aria-label*=password i]'))).asElement();
+      if (!toggle || !(await isMasked())) { console.log('could not find the masked password or its toggle'); break; }
+      await toggle.click();
+      await p.waitForTimeout(800);
+      const password = await box.evaluate((c) => {
+        const t = (c.innerText || c.textContent || '').replace('Current password', '').trim();
+        const words = t.split(/\s+/).filter((w) => w && !/^\*+$/.test(w));
+        return words.length === 1 && words[0].length >= 8 ? words[0] : null;
+      });
+      if (!(await isMasked())) await toggle.click().catch(() => {});
+      const remasked = await isMasked();
+      const URL_RE = /https:\/\/dev\d+\.service-now\.com/;
+      const url = ((await p.content()).match(URL_RE) || [])[0]
+        || ((await p.getByText(URL_RE).first().textContent().catch(() => '')) || '').trim();
+      if (!password || !url) { console.log(`not saved: url ${url ? 'ok' : 'missing'}, password ${password ? 'ok' : 'missing'}; masked again: ${remasked}`); break; }
+      const { readFileSync, writeFileSync } = await import('node:fs');
+      const env = existsSync('.env') ? readFileSync('.env', 'utf8') : '';
+      const keep = env.split(/\r?\n/).filter((l) => l && !/^SNOW_(INSTANCE|USER|PASSWORD)=/.test(l));
+      const host = url.replace(/^https:\/\//, '').replace(/\/$/, '');
+      keep.push(`SNOW_INSTANCE=${host}`, 'SNOW_USER=admin', `SNOW_PASSWORD=${password}`);
+      writeFileSync('.env', `${keep.join('\n')}\n`);
+      console.log(`wrote .env: SNOW_INSTANCE=${host}, SNOW_USER=admin, SNOW_PASSWORD=(${password.length} characters, not shown); masked again: ${remasked}`);
+      break;
+    }
     case 'click-blind': {
       // Click, then report only the address: for a click that reveals a secret on screen.
       let t = target(p, a, b);
-      if (!(await t.count())) t = p.getByText(a, { exact: false }).first();
+      if (!(await t.count())) t = scope(p).getByText(a, { exact: false }).first();
       await t.click({ timeout: 10000 });
       await p.waitForTimeout(2500);
       console.log(`clicked; url: ${p.url()}`);
