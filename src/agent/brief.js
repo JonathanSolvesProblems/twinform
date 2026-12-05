@@ -55,8 +55,9 @@ export function itemBrief(item, plan, summary) {
     const set = v.variableSet ? ` set=${item.sets.find((s) => s.sysId === v.variableSet)?.name || ''}` : '';
     return `- ${v.name} [${v.type}${v.columnType ? `:${v.columnType}` : ''}] "${v.label}"${v.mandatory ? ' mandatory' : ''}${v.readOnly ? ' read_only' : ''}${v.defaultValue ? ` default=${JSON.stringify(v.defaultValue)}` : ''}${v.includeNone ? ' include_none' : ''}${set}${ch}`;
   });
-  const policies = item.policies.map((p) => `- [${p.order}] "${p.name}" WHEN ${readableCondition(item, p.rawCondition)}${p.reverseIfFalse ? ' (reverse if false)' : ''}${p.onLoad ? ' (on load)' : ''}\n    ${p.actions.map(actionText).join('\n    ')}${p.runScripts ? `\n    script if true: ${p.scriptTrue}\n    script if false: ${p.scriptFalse}` : ''}`);
-  const scripts = item.clientScripts.map((s) => `### ${s.type}${s.variable ? ` on ${s.variable}` : ''}: "${s.name}" (ui_type ${s.uiType})\n${s.script}`);
+  const HIDDEN = '(code hidden: a ServiceNow protected application record; it cannot be read, run or carried over)';
+  const policies = item.policies.map((p) => `- [${p.order}] "${p.name}" WHEN ${readableCondition(item, p.rawCondition)}${p.reverseIfFalse ? ' (reverse if false)' : ''}${p.onLoad ? ' (on load)' : ''}\n    ${p.actions.map(actionText).join('\n    ')}${p.runScripts ? (p.scriptsHidden ? `\n    scripts: ${HIDDEN}` : `\n    script if true: ${p.scriptTrue}\n    script if false: ${p.scriptFalse}`) : ''}`);
+  const scripts = item.clientScripts.map((s) => `### ${s.type}${s.variable ? ` on ${s.variable}` : ''}: "${s.name}" (ui_type ${s.uiType})\n${s.hidden ? HIDDEN : s.script}`);
   return [
     `# Item: ${item.name} (${item.table})`,
     item.shortDescription ? `Description: ${item.shortDescription}` : '',

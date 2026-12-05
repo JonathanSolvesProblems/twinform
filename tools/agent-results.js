@@ -13,7 +13,8 @@ const PUBLISHABLE = new Set(['same', 'same_on_submit', 'accepted']);
 
 const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout: 8000 });
 const p = browser.contexts()[0].pages().filter((x) => !x.url().startsWith('devtools:')).pop();
-if (!p.url().startsWith(PAGE)) await p.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+// Always load the page afresh: an item's detail view shares the list's URL.
+await p.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await p.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
 const header = (await p.getByText('Agent runs today').first().innerText()).trim();
 const rows = await p.locator('table tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.innerText.trim())));

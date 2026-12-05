@@ -240,7 +240,7 @@ function Settings({ state, refresh }) {
         <Textfield id="q" value={query} onChange={(e) => setQuery(e.target.value)} />
         <Inline><LoadingButton appearance="primary" isLoading={busy === 'Imported' || ['queued', 'running'].includes(importJob?.state)} onClick={startImport}>Import from ServiceNow</LoadingButton></Inline>
         {importJob && ['queued', 'running'].includes(importJob.state) ? <SectionMessage appearance="information" title="Reading the catalog from ServiceNow"><Text>{`The import is ${importJob.state}. This page follows it.`}</Text></SectionMessage> : null}
-        {importJob?.state === 'done' ? <SectionMessage appearance="success" title={`Imported ${importJob.items} item(s) with variables, of ${importJob.read} read`}><Text>{`${counts}. Query: ${importJob.itemQuery}. Took ${Math.round((importJob.ms || 0) / 1000)} s.`}</Text></SectionMessage> : null}
+        {importJob?.state === 'done' ? <SectionMessage appearance="success" title={`Imported ${importJob.items} item(s) with variables, of ${importJob.read} read`}><Text>{`${counts}. ${importJob.keptAgentWork ? `${importJob.keptAgentWork} item(s) the agent had rebuilt are unchanged in ServiceNow and kept its work, checked again. ` : ''}Query: ${importJob.itemQuery}. Took ${Math.round((importJob.ms || 0) / 1000)} s.`}</Text></SectionMessage> : null}
         {importJob?.state === 'failed' ? <SectionMessage appearance="error" title="The import did not finish"><Text>{importJob.error}</Text></SectionMessage> : null}
       </Stack>
       <Problem r={msg} />

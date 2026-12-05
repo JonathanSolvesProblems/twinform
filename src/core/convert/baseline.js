@@ -112,10 +112,13 @@ export function baselinePlan(item) {
   }
 
   for (const cs of item.clientScripts) {
-    flags.push({ kind: 'client_script', variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not translated.`, script: cs.name });
+    if (cs.hidden) flags.push({ kind: 'protected_script', variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" belongs to a ServiceNow protected application: its code is hidden, so nobody outside ServiceNow can read or rebuild it.`, script: cs.name });
+    else flags.push({ kind: 'client_script', variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not translated.`, script: cs.name });
   }
   for (const p of item.policies) {
-    if (p.runScripts && (p.scriptTrue.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim() || p.scriptFalse.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim())) {
+    if (p.scriptsHidden) {
+      flags.push({ kind: 'protected_script', variables: termsOf(p.condition).map((t) => t.variable), detail: `Policy "${p.name}" runs scripts ServiceNow hides (a protected application), so they cannot be read or rebuilt.`, script: `policy:${p.name}` });
+    } else if (p.runScripts && (p.scriptTrue.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim() || p.scriptFalse.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim())) {
       flags.push({ kind: 'policy_script', variables: termsOf(p.condition).map((t) => t.variable), detail: `Policy "${p.name}" runs a script that was not translated.` });
     }
   }

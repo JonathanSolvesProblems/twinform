@@ -8,23 +8,23 @@
     "clean": "no scenario differs and none is unproven: every scenario behaves the same, whatever waits for a person"
   },
   "literal": {
-    "publishable": 46,
+    "publishable": 48,
     "clean": 66,
     "byStatus": {
-      "differs": 10,
-      "same": 46,
-      "same_except_flagged": 20,
-      "unproven": 3,
+      "differs": 9,
+      "same": 48,
+      "same_except_flagged": 18,
+      "unproven": 4,
       "held_for_person": 4
     }
   },
   "rules": {
-    "publishable": 47,
+    "publishable": 49,
     "clean": 68,
     "byStatus": {
       "differs": 5,
-      "same": 47,
-      "same_except_flagged": 21,
+      "same": 49,
+      "same_except_flagged": 19,
       "held_for_person": 6,
       "unproven": 4
     }
@@ -46,7 +46,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 3
       }
     },
     {
@@ -255,7 +255,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1607
+        "ms": 1782
       }
     },
     {
@@ -280,20 +280,20 @@
     {
       "sysId": "40c80b00ff9832102909ffffffffff48",
       "name": "Catalog UI Policy Actions",
-      "scenarios": 19,
+      "scenarios": 41,
       "literal": {
-        "status": "differs",
-        "differences": 8,
+        "status": "unproven",
+        "differences": 1,
         "clean": false
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 6,
+        "differences": 0,
         "clean": false,
-        "tried": 210,
-        "kept": 3,
-        "changes": 3,
-        "ms": 1460
+        "tried": 56,
+        "kept": 1,
+        "changes": 1,
+        "ms": 1427
       }
     },
     {
@@ -331,7 +331,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 3
       }
     },
     {
@@ -369,7 +369,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 290
+        "ms": 360
       }
     },
     {
@@ -388,7 +388,7 @@
         "tried": 72,
         "kept": 3,
         "changes": 3,
-        "ms": 664
+        "ms": 898
       }
     },
     {
@@ -396,12 +396,12 @@
       "name": "Create Incident",
       "scenarios": 1,
       "literal": {
-        "status": "same_except_flagged",
+        "status": "same",
         "differences": 0,
         "clean": true
       },
       "rules": {
-        "status": "same_except_flagged",
+        "status": "same",
         "differences": 0,
         "clean": true,
         "tried": 0,
@@ -415,12 +415,12 @@
       "name": "Create Incident using VA",
       "scenarios": 1,
       "literal": {
-        "status": "same_except_flagged",
+        "status": "same",
         "differences": 0,
         "clean": true
       },
       "rules": {
-        "status": "same_except_flagged",
+        "status": "same",
         "differences": 0,
         "clean": true,
         "tried": 0,
@@ -464,7 +464,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 5
       }
     },
     {
@@ -502,7 +502,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 855
+        "ms": 886
       }
     },
     {
@@ -578,7 +578,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -749,7 +749,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 7
+        "ms": 6
       }
     },
     {
@@ -787,7 +787,7 @@
         "tried": 651,
         "kept": 6,
         "changes": 6,
-        "ms": 7656
+        "ms": 6881
       }
     },
     {
@@ -825,7 +825,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2
       }
     },
     {
@@ -901,7 +901,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
+        "ms": 2
       }
     },
     {
@@ -958,7 +958,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 3
       }
     },
     {
@@ -1072,7 +1072,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       }
     },
     {
@@ -1091,7 +1091,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       }
     },
     {
@@ -1148,7 +1148,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 3
       }
     },
     {
@@ -1167,7 +1167,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 5
       }
     },
     {
@@ -1281,7 +1281,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 11
+        "ms": 3
       }
     },
     {
@@ -1414,7 +1414,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 2511
+        "ms": 3149
       }
     },
     {
@@ -1452,7 +1452,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1
       }
     },
     {
@@ -1509,7 +1509,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 10
+        "ms": 15
       }
     },
     {
@@ -1566,7 +1566,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     },
     {
@@ -1604,7 +1604,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0
       }
     }
   ]

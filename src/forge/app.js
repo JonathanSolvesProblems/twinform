@@ -65,8 +65,24 @@ async function eachLimit(list, n, fn) {
 // Read the catalog (live instance or the bundled sample) and check the literal translation.
 export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
+  let kept = 0;
   const index = await eachLimit(catalog.items.filter((i) => i.variables.length), 8, async (item) => {
     await putJson(`item:${item.sysId}`, item);
+    // An item the agent already rebuilt, whose form has not changed in ServiceNow, keeps the
+    // agent's plan; parity is re-run on it, so a newer check still applies.
+    const fp = fingerprint(item);
+    const prev = await getValue(`sum:${item.sysId}`);
+    if (prev && prev.by === 'agent' && prev.fingerprint === fp) {
+      const old = await getJson(`result:${item.sysId}`);
+      if (old?.plan) {
+        const r = parityForItem(item, old.plan);
+        await putJson(`result:${item.sysId}`, { ...old, ...r, plan: old.plan });
+        const sum = { ...summaryOf(item, r), fingerprint: fp };
+        await setValue(`sum:${item.sysId}`, sum);
+        kept++;
+        return sum;
+      }
+    }
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
@@ -77,7 +93,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
   const counts = {};
   for (const s of index) counts[s.status] = (counts[s.status] || 0) + 1;
-  return { items: index.length, read: catalog.items.length, counts, source };
+  return { items: index.length, read: catalog.items.length, keptAgentWork: kept, counts, source };
 }
 
 // A live catalog can be a hundred items or more: the read and the storage writes run in the

@@ -86,6 +86,7 @@ function policyFrom(rec, varsById) {
     runScripts: bool(v.run_scripts),
     scriptTrue: v.script_true || '',
     scriptFalse: v.script_false || '',
+    scriptsHidden: v.sys_policy === 'protected' && bool(v.run_scripts) && !(v.script_true || '').trim() && !(v.script_false || '').trim(),
     uiType: v.ui_type || '0',
     actions: [],
   };
@@ -122,6 +123,9 @@ function scriptFrom(rec, varsById) {
     variable: (varsById.get(id) || {}).name || '',
     uiType: v.ui_type || '0',
     script: v.script || '',
+    // ServiceNow's own packaged applications mark records "protected": the Table API then
+    // returns the script empty. That is not a script that does nothing.
+    hidden: v.sys_policy === 'protected' && !(v.script || '').trim(),
   };
 }
 

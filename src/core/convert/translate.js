@@ -19,6 +19,7 @@ export function questionFor(v) {
     case 'date_time': return { q: { ...base, type: 'dt' } };
     case 'select':
     case 'lookup_select':
+      if (v.choicesTruncated) return { q: { ...base, type: 'cd', choices }, flag: { kind: 'table_choices', detail: `Choices come from the ${v.lookupTable} table, which has more rows than the 200 copied; the JSM list is incomplete.` } };
       return { q: { ...base, type: 'cd', choices }, flag: fromTable ? { kind: 'table_choices', detail: `Choices come from the ${v.lookupTable || v.choiceTable} table; they are copied as fixed choices when read from the instance.` } : null };
     case 'multiple_choice': case 'yes_no': case 'numeric_scale': return { q: { ...base, type: 'cs', choices } };
     case 'checkbox': return { q: { ...base, type: 'cm', checkbox: true, choices: [{ value: 'true', label: v.label }] } };

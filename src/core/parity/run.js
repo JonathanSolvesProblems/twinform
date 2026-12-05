@@ -82,7 +82,7 @@ export function gradeScenario(diffs, unproven) {
 // Flags for behaviour the scenarios do not compare, so parity alone cannot clear them.
 export const LOSS_KINDS = new Set([
   'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
-  'client_script', 'policy_script', 'always_hidden',
+  'client_script', 'policy_script', 'always_hidden', 'protected_script',
 ]);
 // Flags whose loss the scenarios cannot see at all; no converter change can clear them.
 export const STRUCTURAL_KINDS = new Set(['multi_row_set', 'masked', 'reference', 'table_choices', 'unsupported_type', 'always_hidden']);
@@ -107,11 +107,16 @@ export function lossesOf(item, plan) {
     losses.push({ kind: 'always_hidden', variables: [v.name], detail: `${v.name} is not on the JSM form. ServiceNow kept it hidden but stored it on the request, so anything that read it later (an approval, a fulfilment step) needs another source.` });
   }
   for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
-    if (!ported.has(cs.name) && !named.has(cs.name)) losses.push({ kind: 'client_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not carried over.` });
+    if (named.has(cs.name)) continue;
+    // A script whose code ServiceNow hides cannot be carried over, whatever a plan claims.
+    if (cs.hidden) losses.push({ kind: 'protected_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" belongs to a ServiceNow protected application: its code is hidden, so nobody outside ServiceNow can read or rebuild it.` });
+    else if (!ported.has(cs.name)) losses.push({ kind: 'client_script', script: cs.name, variables: cs.variable ? [cs.variable] : [], detail: `${cs.type} client script "${cs.name}" was not carried over.` });
   }
-  for (const p of item.policies.filter((x) => x.runScripts && (!emptyPolicyScript(x.scriptTrue) || !emptyPolicyScript(x.scriptFalse)))) {
+  for (const p of item.policies.filter((x) => x.runScripts && (x.scriptsHidden || !emptyPolicyScript(x.scriptTrue) || !emptyPolicyScript(x.scriptFalse)))) {
     const key = `policy:${p.name}`;
-    if (!ported.has(key) && !named.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
+    if (named.has(key)) continue;
+    if (p.scriptsHidden) losses.push({ kind: 'protected_script', script: key, variables: [], detail: `Policy "${p.name}" runs scripts ServiceNow hides (a protected application), so they cannot be read or rebuilt.` });
+    else if (!ported.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
   }
   return losses;
 }

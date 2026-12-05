@@ -17,9 +17,15 @@ import { repairItem } from '../src/core/convert/repair.js';
 import { snowConn } from './env.js';
 
 const sample = process.argv.includes('--sample');
+// Exported ServiceNow XML folders (e.g. the public fixtures from tools/fetch-fixtures.sh).
+const folders = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const itemQuery = 'active=true';
-const catalog = sample ? SAMPLE_CATALOG : await readCatalog({ itemQuery, conn: snowConn(), fetchFn: fetch });
-if (!sample) {
+let catalog;
+if (folders.length) {
+  const { loadFolder } = await import('./load.js');
+  catalog = { items: folders.flatMap((d) => loadFolder(d, { folder: d }).items.map((i) => ({ ...i, name: `${d.split(/[\\/]/).pop()} :: ${i.name}` }))) };
+} else catalog = sample ? SAMPLE_CATALOG : await readCatalog({ itemQuery, conn: snowConn(), fetchFn: fetch });
+if (!sample && !folders.length) {
   mkdirSync('data/raw', { recursive: true });
   writeFileSync('data/raw/live-catalog.json', JSON.stringify(catalog));
 }
@@ -51,7 +57,7 @@ const tally = (k) => {
 };
 const out = {
   what: 'Sponsor switched off: the literal translation, and the agent\'s own tools driven by fixed rules instead of Forge LLM, on the same items.',
-  source: sample ? 'bundled sample' : `${snowConn().instance} (${itemQuery})`,
+  source: folders.length ? folders.map((d) => d.split(/[\\/]/).pop()).join(', ') : sample ? 'bundled sample' : `${snowConn().instance} (${itemQuery})`,
   readAt: catalog.readAt || null,
   items: rows.length,
   definitions: {
@@ -63,7 +69,7 @@ const out = {
   rows,
 };
 mkdirSync('results', { recursive: true });
-const file = sample ? 'results/ablation-no-llm-sample.json' : 'results/ablation-no-llm.json';
+const file = folders.length ? 'results/ablation-no-llm-fixtures.json' : sample ? 'results/ablation-no-llm-sample.json' : 'results/ablation-no-llm.json';
 writeFileSync(file, JSON.stringify(out, null, 2));
 console.log(`\n${rows.length} items. literal: ${out.literal.publishable} publishable, ${out.literal.clean} clean. rules: ${out.rules.publishable} publishable, ${out.rules.clean} clean.`);
 console.log(`wrote ${file}`);

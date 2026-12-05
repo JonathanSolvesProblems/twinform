@@ -98,15 +98,30 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
   // distinct source is read once, all of them together, and a lookup reads only its two fields.
   const reads = new Map();
   const once = (key, f) => { if (!reads.has(key)) reads.set(key, f()); return reads.get(key); };
+  // A field's choice list can be defined on a parent table: catalog_ui_policy_action takes
+  // its "mandatory" choices from sys_ui_policy_action. The nearest table that has one wins.
+  const chainOf = (table) => once(`chain:${table}`, async () => {
+    const chain = [table];
+    let rows = await getRows(conn, 'sys_db_object', `name=${table}`, ['name', 'super_class'], 1);
+    for (let hop = 0; hop < 6 && rows.length && val(rows[0], 'super_class'); hop++) {
+      rows = await getRows(conn, 'sys_db_object', `sys_id=${val(rows[0], 'super_class')}`, ['name', 'super_class'], 1);
+      if (rows.length) chain.push(val(rows[0], 'name'));
+    }
+    return chain;
+  });
   const fills = [];
   for (const item of catalog.items) {
     for (const v of item.variables) {
       if (v.choices.length) continue;
       if (v.choiceTable && v.choiceField) {
-        fills.push(once(`choice:${v.choiceTable}.${v.choiceField}`, () => getRows(conn, 'sys_choice', `name=${v.choiceTable}^element=${v.choiceField}^inactive=false^language=en^ORDERBYsequence`, ['value', 'label']))
-          .then((rows) => {
+        fills.push(once(`choice:${v.choiceTable}.${v.choiceField}`, async () => {
+          const chain = await chainOf(v.choiceTable);
+          const rows = await getRows(conn, 'sys_choice', `nameIN${chain.join(',')}^element=${v.choiceField}^inactive=false^language=en^ORDERBYsequence`, ['name', 'value', 'label']);
+          const from = chain.find((t) => rows.some((r) => val(r, 'name') === t)) || v.choiceTable;
+          return { rows: rows.filter((r) => val(r, 'name') === from), from };
+        }).then(({ rows, from }) => {
             v.choices = rows.map((r, i) => ({ value: val(r, 'value'), label: val(r, 'label') || val(r, 'value'), order: i }));
-            v.choicesCopiedFrom = `${v.choiceTable}.${v.choiceField}`;
+            v.choicesCopiedFrom = `${from}.${v.choiceField}`;
           }));
       } else if (v.type === 'lookup_select' && v.lookupTable && v.lookupValue) {
         const q = v.referenceQual && !v.referenceQual.startsWith('javascript:') ? v.referenceQual : 'ORDERBYsys_id';
@@ -115,6 +130,8 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
           .then((rows) => {
             v.choices = rows.map((r, i) => ({ value: val(r, v.lookupValue), label: val(r, v.lookupLabel || v.lookupValue), order: i }));
             v.choicesCopiedFrom = v.lookupTable;
+            // 200 rows came back: the table may hold more, and the copy would be cut short.
+            if (rows.length >= 200) v.choicesTruncated = true;
           }));
       }
     }

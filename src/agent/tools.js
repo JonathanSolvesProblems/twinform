@@ -213,6 +213,10 @@ export function runTool(session, name, input) {
   if ((name === 'set_visibility' || name === 'set_question') && input.source && !scriptNames(session.item).has(input.source)) {
     return err('validation', `source must name a client script of this item or "policy:<name>"; got "${input.source}". Scripts: ${[...scriptNames(session.item)].join(' | ')}`);
   }
+  const hiddenSource = (s) => s && (session.item.clientScripts.some((c) => c.name === s && c.hidden) || session.item.policies.some((p) => `policy:${p.name}` === s && p.scriptsHidden));
+  if (['set_visibility', 'set_question', 'add_rule'].includes(name) && hiddenSource(input.source)) {
+    return err('validation', `"${input.source}" is a protected ServiceNow script: its code is hidden, so no change can claim to carry it over. Flag it with flag_difference instead.`);
+  }
   switch (name) {
     case 'set_visibility': {
       const q = qs.get(input.variable);

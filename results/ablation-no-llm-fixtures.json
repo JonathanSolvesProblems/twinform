@@ -1,0 +1,201 @@
+{
+  "what": "Sponsor switched off: the literal translation, and the agent's own tools driven by fixed rules instead of Forge LLM, on the same items.",
+  "source": "CBIIT_Tissue-Resource-Request, platform-experience_sample-app-loan-process",
+  "readAt": null,
+  "items": 9,
+  "definitions": {
+    "publishable": "status same, same_on_submit or accepted: goes on the portal with no person involved (no item is accepted here)",
+    "clean": "no scenario differs and none is unproven: every scenario behaves the same, whatever waits for a person"
+  },
+  "literal": {
+    "publishable": 0,
+    "clean": 5,
+    "byStatus": {
+      "held_for_person": 1,
+      "differs": 7,
+      "same_except_flagged": 1
+    }
+  },
+  "rules": {
+    "publishable": 0,
+    "clean": 5,
+    "byStatus": {
+      "held_for_person": 1,
+      "differs": 7,
+      "same_except_flagged": 1
+    }
+  },
+  "rows": [
+    {
+      "sysId": "6db2ededdbbc445054d8ff621f9619d9",
+      "name": "CBIIT_Tissue-Resource-Request :: Submit Tissue Request",
+      "scenarios": 162,
+      "literal": {
+        "status": "held_for_person",
+        "differences": 12,
+        "clean": false
+      },
+      "rules": {
+        "status": "held_for_person",
+        "differences": 12,
+        "clean": false,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1227
+      }
+    },
+    {
+      "sysId": "e8962659137f9b806628b90a6144b045",
+      "name": "platform-experience_sample-app-loan-process :: Assets",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 5
+      }
+    },
+    {
+      "sysId": "786fc299133f9b806628b90a6144b041",
+      "name": "platform-experience_sample-app-loan-process :: Borrower",
+      "scenarios": 17,
+      "literal": {
+        "status": "differs",
+        "differences": 5,
+        "clean": false
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 5,
+        "clean": false,
+        "tried": 5,
+        "kept": 0,
+        "changes": 0,
+        "ms": 192
+      }
+    },
+    {
+      "sysId": "2bc0ba9913046f406718721a6144b0be",
+      "name": "platform-experience_sample-app-loan-process :: Co-Borrower",
+      "scenarios": 5,
+      "literal": {
+        "status": "differs",
+        "differences": 3,
+        "clean": false
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 1,
+        "clean": false,
+        "tried": 226,
+        "kept": 2,
+        "changes": 2,
+        "ms": 1017
+      }
+    },
+    {
+      "sysId": "a0651a9d133f9b806628b90a6144b06f",
+      "name": "platform-experience_sample-app-loan-process :: Employment",
+      "scenarios": 3,
+      "literal": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 12
+      }
+    },
+    {
+      "sysId": "2b9ee6dd137f9b806628b90a6144b0a5",
+      "name": "platform-experience_sample-app-loan-process :: Expenses",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 8
+      }
+    },
+    {
+      "sysId": "47a36e95137f9b806628b90a6144b0a5",
+      "name": "platform-experience_sample-app-loan-process :: Income",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 7
+      }
+    },
+    {
+      "sysId": "fa0de69d137f9b806628b90a6144b02a",
+      "name": "platform-experience_sample-app-loan-process :: Liabilities",
+      "scenarios": 3,
+      "literal": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 0,
+        "clean": true,
+        "tried": 0,
+        "kept": 0,
+        "changes": 0,
+        "ms": 7
+      }
+    },
+    {
+      "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
+      "name": "platform-experience_sample-app-loan-process :: Loan",
+      "scenarios": 145,
+      "literal": {
+        "status": "differs",
+        "differences": 8,
+        "clean": false
+      },
+      "rules": {
+        "status": "differs",
+        "differences": 8,
+        "clean": false,
+        "tried": 13,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2369
+      }
+    }
+  ]
+}

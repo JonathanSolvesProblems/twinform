@@ -106,3 +106,22 @@ test('New Starter Kit: the equipment table is the only loss', () => {
   assert.deepEqual(lossesOf(item, s.plan).map((l) => l.kind), ['multi_row_set']);
   assert.equal(acceptAll(s).status, 'accepted');
 });
+
+// ServiceNow hides the code of its own protected application records (the Table API returns
+// the script empty). Such a script must never count as one that does nothing.
+test('a protected script is unproven, a loss for a person, and cannot be claimed as carried over', () => {
+  const item = structuredClone(byName('Developer Laptop'));
+  for (const cs of item.clientScripts) { cs.script = ''; cs.hidden = true; }
+  const r = parityForItem(item, baselinePlan(item));
+  assert.ok(r.counts.unproven > 0, 'scenarios that run the hidden script are unproven');
+  assert.ok(!PUBLISHABLE.has(r.status));
+  const losses = lossesOf(item, baselinePlan(item));
+  assert.ok(losses.some((l) => l.kind === 'protected_script'));
+  const s = createSession(item, agentStartPlan(item));
+  const res = runTool(s, 'set_visibility', { variable: 'docking_station', mode: 'always', source: item.clientScripts[0].name, reason: 'test' });
+  assert.equal(res.isError, true);
+  assert.match(res.description, /protected/);
+  // Flagging it is the way through: the item is then held for a person, never published.
+  call(s, 'flag_difference', { variables: ['docking_station'], script: item.clientScripts[0].name, kind: 'other', what_differs: 'hidden code', proposal: 'check on the instance' });
+  assert.equal(s.parity.status, 'held_for_person');
+});

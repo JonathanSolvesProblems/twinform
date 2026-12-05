@@ -20,6 +20,7 @@ export const ASSUMPTIONS = {
   A7: 'A select box without "Include none" and a multiple choice without "Do not select first" start on their first choice; a Yes/No without "Include none" starts on Yes.',
   A8: 'UI policy scripts and client scripts run on the portal when their UI type is Mobile / Service Portal or All.',
   A9: 'An "Execute if false" policy script runs only when "Reverse if false" is set.',
+  A10: 'A script ServiceNow hides (protected application record, code returned empty) is not run: every scenario in which it would run is unproven.',
 };
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
@@ -277,6 +278,14 @@ export function createSnowForm(item) {
     }
   }
 
+  // A10: ServiceNow hides the code of records in its own protected applications, and the
+  // Table API returns their script empty. Such a script is not one that does nothing: every
+  // scenario in which it would run is unproven, with the reason.
+  function runHidden(label) {
+    log.unproven.push({ kind: 'protected_script', api: 'protected script', in: label, detail: 'ServiceNow hides this script\'s code (a protected application record), so the stand-in cannot run it.' });
+  }
+  const runCs = (cs, fnName, args) => (cs.hidden ? runHidden(`script:${cs.name}`) : runScript(cs.script, fnName, args, `script:${cs.name}`));
+
   // ---- UI policies ------------------------------------------------------------------
   const onPortal = (x) => PORTAL_UI_TYPES.has(String(x.uiType));
   const policiesByVar = new Map();
@@ -318,7 +327,9 @@ export function createSnowForm(item) {
       }
       if (ro !== null) setReadOnly(n, ro);
     }
-    if (p.runScripts && onPortal(p)) {
+    if (p.runScripts && onPortal(p) && p.scriptsHidden) {
+      if (result || p.reverseIfFalse) runHidden(`policy-script:${p.name}`);
+    } else if (p.runScripts && onPortal(p)) {
       if (result) runScript(p.scriptTrue, 'onCondition', [], `policy-script:${p.name}`);
       else if (p.reverseIfFalse) runScript(p.scriptFalse, 'onCondition', [], `policy-script:${p.name}`); // A9
     }
@@ -339,7 +350,7 @@ export function createSnowForm(item) {
     }
     depth++;
     try {
-      for (const cs of onChangeBy.get(name) || []) runScript(cs.script, 'onChange', [null, oldV, newV, false, false], `script:${cs.name}`); // A5, A6
+      for (const cs of onChangeBy.get(name) || []) runCs(cs, 'onChange', [null, oldV, newV, false, false]); // A5, A6
       for (const p of policiesByVar.get(name) || []) applyPolicy(p);
     } finally {
       depth--;
@@ -360,10 +371,12 @@ export function createSnowForm(item) {
     }
     // A4
     depth++;
-    for (const cs of scripts.filter((s) => s.type === 'onLoad')) runScript(cs.script, 'onLoad', [], `script:${cs.name}`);
+    for (const cs of scripts.filter((s) => s.type === 'onLoad')) runCs(cs, 'onLoad', []);
     for (const cs of scripts.filter((s) => s.type === 'onChange')) {
       const n = cs.variable;
-      runScript(cs.script, 'onChange', [null, '', st(n) ? st(n).value : '', true, false], `script:${cs.name}`);
+      // On load an onChange script runs with isLoading true. Most return at once, but a
+      // hidden one cannot be checked for that, so it makes every scenario unproven.
+      runCs(cs, 'onChange', [null, '', st(n) ? st(n).value : '', true, false]);
     }
     depth--;
     for (const p of item.policies.filter((x) => x.onLoad)) applyPolicy(p);
@@ -396,7 +409,7 @@ export function createSnowForm(item) {
     const missing = Object.entries(obs).filter(([, o]) => o.mandatory && o.value === '').map(([n]) => n);
     let blocked = false;
     for (const cs of scripts.filter((s) => s.type === 'onSubmit')) {
-      if (runScript(cs.script, 'onSubmit', [], `script:${cs.name}`) === false) blocked = true;
+      if (runCs(cs, 'onSubmit', []) === false) blocked = true;
     }
     return { ok: !missing.length && !blocked, missing, blockedByScript: blocked, values: Object.fromEntries(Object.entries(observe()).map(([n, o]) => [n, o.value])) };
   }
