@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "parity": "node tools/parity.js"
+    "parity": "node tools/parity.js",
+    "check-claims": "node tools/check-claims.js"
   },
   "license": "UNLICENSED",
   "dependencies": {

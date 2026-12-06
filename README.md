@@ -1,8 +1,8 @@
 # Twinform
 
-Leaving ServiceNow? Twinform rebuilds every catalog item in Jira Service Management, client scripts included, and proves it behaves the same.
+Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
 
-Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries client scripts over as creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
+Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries the client scripts it can over as form conditions and creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
 
 Status: in development for Codegeist 2026. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 98 active items, 83 with variables), and publishes rebuilt items to the JSM portal.
 
@@ -11,13 +11,14 @@ Status: in development for Codegeist 2026. The Forge app runs on a Jira site, re
 Requirements: Node.js 22 or later, npm.
 
 ```sh
-git clone <this repo>
-cd Codeheist
+git clone https://github.com/JonathanSolvesProblems/twinform
+cd twinform
 npm install
 npm test
+node tools/check-claims.js
 ```
 
-`npm test` runs the parity engine, the agent tools (with scripted tool calls, no model) and the sample catalog checks.
+`npm test` runs the parity engine, the agent tools (with scripted tool calls, no model) and the sample catalog checks. `check-claims.js` reads every figure this README and the write-up state, computes it again from the files in `results/` and the code, and fails if one no longer matches or if a claim retired as untrue comes back.
 
 ### Parity check of the sample catalog, no account needed
 
@@ -94,4 +95,4 @@ Each item is written for this project and built on a pattern found in a real pub
 
 A request type published to JSM also asks for a Summary, which the ServiceNow item never did: the issue type requires it, and the JSM REST API only reads a request type's fields (`GET .../requesttype/{id}/field`); I found no endpoint that hides one. A person hides it in the request type's settings.
 
-The ServiceNow side is a stand-in that runs the catalog's UI policies and client scripts; it cannot run server calls (GlideAjax, GlideRecord). A scenario that depends on one is graded "unproven", never "same", and the item is held back until a person accepts it or the live check settles it. The assumptions both stand-ins make about platform behaviour are listed in `src/core/sim/snow.js` (A1 to A9) and `src/core/sim/jsm.js` (J1 to J5).
+The ServiceNow side is a stand-in that runs the catalog's UI policies and client scripts; it cannot run server calls (GlideAjax, GlideRecord). A scenario that depends on one is graded "unproven", never "same", and the item is held back until a person accepts it or the live check settles it. The assumptions both stand-ins make about platform behaviour are listed in `src/core/sim/snow.js` (A1 to A11) and `src/core/sim/jsm.js` (J1 to J5).
