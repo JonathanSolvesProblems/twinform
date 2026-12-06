@@ -16,4 +16,4 @@ jobs:
       - run: npm ci
       - run: npm test
       # Every figure the README and the write-up state, computed again from results/ and the code.
-      - run: node tools/check-claims.js --json > claims.json; status=$?; cat claims.json | node -e "const j=JSON.parse(require('fs').readFileSync(0,'utf8'));for(const c of j.checks)console.log((c.ok?'ok  ':'FAIL')+' '+c.doc+':'+c.line+' '+c.fact+': says '+c.said+(c.ok?'':', results say '+c.is));"; exit $status
+      - run: node tools/check-claims.js
