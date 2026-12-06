@@ -29,7 +29,8 @@ export class AppError extends Error {
 }
 
 // Agent runs are paid by the app's developer through Forge LLM, which has no free allowance:
-// on this app's own site, 97 runs cost $13.61 (about $0.14 a run, December 2026). Two caps
+// on this app's own site a batch of 40 runs cost about $4.50 on 5 Dec 2026 and $7.50 on 6 Dec
+// (script-heavy items), so $0.11 to $0.19 a run. Two caps
 // bound that on every site, a judge's included, and they are code, not a setting, because the
 // site's admin is not the one who pays: runs per UTC day, and runs per UTC calendar month.
 export const RUNS_PER_DAY = 10;

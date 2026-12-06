@@ -1,0 +1,30 @@
+# Sources
+
+Every figure the write-up states comes from one of the entries below: a file this build wrote,
+with the command that writes it again, or a published page. `tools/check-claims.js` checks the
+figures it knows against the files on every push.
+
+## Measurements this build made
+
+| Figure | File | How to reproduce |
+|---|---|---|
+| ServiceNow's own demo catalog: 98 active items, 83 with variables | `results/live-read-catalog.json` | `node tools/snow-read.js "active=true"` against a personal developer instance with ServiceNow's demo data, read 5 Dec 2026 |
+| Public corpus: 38 items from 10 public GitHub repositories, read back from the instance exactly as exported | `results/live-read-corpus.json` | `sh tools/fetch-fixtures.sh`, `node tools/snow-load.js <folders>`, `node tools/snow-read.js --corpus <folders>`; repositories and pinned commits are listed in `tools/fetch-fixtures.sh` |
+| Model switched off, same tools: literal translation, and the agent's own tools driven by fixed rules, per group | `results/ablation-no-llm.json` | `node tools/ablation.js` |
+| The agent's results (Forge LLM, Claude), per item by ServiceNow sys_id | `results/agent-catalog.json` | the admin page's "Show the results as JSON", read by `node tools/agent-results.js` |
+| What an agent run costs | Forge developer console, Usage and charges, 6 Dec 2026: LLM input $10.10 and output $3.50 for December to date; the admin page's token counts per day (5 Dec: 819k read, 60k written for 40 runs; 6 Dec: 1.4M read, 94k written for 40 runs) | Opus 5.5 on Forge LLM at the console's listed credit rates |
+
+## Platform facts, from published pages
+
+| Fact | Source |
+|---|---|
+| A Forge app's MCP tools are served at `https://mcp.atlassian.com/forge/<appId>`, off by default, and a site admin enables them per site | [rovo:mcp module](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/), updated 24 Nov 2026 |
+| A Rovo agent uses a skill only when the skill is listed under the agent; SKILL.md `name` matches its folder | [rovo:skill module](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-skill/), updated 24 Nov 2026 |
+| A Forge app cannot call the Teams public REST API | [Teams public API](https://developer.atlassian.com/platform/teams/rest/v1/api-group-teams-public-api/): "Forge and OAuth2 apps cannot access this REST resource" |
+| A request type's fields can be read through the JSM REST API but not hidden | [JSM REST, request type](https://developer.atlassian.com/cloud/jira/service-desk/rest/api-group-requesttype/): `GET /rest/servicedeskapi/servicedesk/{id}/requesttype/{id}/field`; no endpoint changes a field's visibility (checked 5 Dec 2026) |
+
+## Observed on the instance, reproducible
+
+| Observation | How to see it |
+|---|---|
+| The ServiceNow Table API accepts `catalog_ui_policy_action.ui_policy`, `catalog_variable` and `catalog_script_client.cat_variable` on a write and leaves them empty, even for an admin | `node tools/snow-load.js` writes them through the Table API, reads them back, and reports each one it had to set with a server script instead |
