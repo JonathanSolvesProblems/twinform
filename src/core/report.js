@@ -69,6 +69,27 @@ export function reportPage({ instance, readAt, rows, adminPath, at = new Date().
   return { title: `Twinform migration report: ${instance}`, body: out.join('\n') };
 }
 
+// The first thing a requester would see differently, with the inputs that show it. A value that
+// differs only while the form is filled in (and is the same once submitted) is what "same on
+// submit" means, so it is named only when nothing else differs.
+const shown = (x) => (x === '' || x == null ? '(empty)' : JSON.stringify(x));
+const DIM = {
+  visible: (s) => (s ? 'ServiceNow shows it, JSM would hide it' : 'ServiceNow hides it, JSM would show it'),
+  mandatory: (s) => (s ? 'ServiceNow requires it, JSM would not' : 'JSM would require it, ServiceNow does not'),
+  readOnly: (s) => (s ? 'ServiceNow makes it read-only, JSM would let the requester change it' : 'JSM would make it read-only, ServiceNow lets the requester change it'),
+  value_live: (s, j) => `while the form is filled in it shows ${shown(s)} in ServiceNow and ${shown(j)} in JSM`,
+  value_submitted: (s, j) => `the request is submitted with ${shown(s)} in ServiceNow and ${shown(j)} in JSM`,
+  submit: (s, j) => `ServiceNow ${s === 'accepted' ? 'accepts the form' : `stops it (${s})`}, JSM ${j === 'accepted' ? 'accepts it' : `stops it (${j})`}`,
+};
+export function firstDifferenceOf(result) {
+  const diffs = result?.diffs || [];
+  const d = diffs.find((x) => x.dim !== 'value_live') || diffs[0];
+  if (!d) return (result?.losses || [])[0]?.detail || (result?.unexplained || [])[0] || 'a difference is not yet explained';
+  const what = (DIM[d.dim] || ((s, j) => `${d.dim} differs (ServiceNow ${shown(s)}, JSM ${shown(j)})`))(d.example.snow, d.example.jsm);
+  const when = Object.entries(d.example.scenario || {}).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens';
+  return d.var === '(form)' ? `${what}, when ${when}` : `${d.var}: ${what}, when ${when}`;
+}
+
 // What a person decides for each kind of open difference, in the words a catalog owner uses.
 const DECISION = {
   reference: 'a ServiceNow table with no Jira counterpart is asked as text',

@@ -1,7 +1,7 @@
 // The migration report says only what the stored results say, and escapes what ServiceNow sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reportPage, progressComment, countsOf, whatIsLeft } from '../src/core/report.js';
+import { reportPage, progressComment, countsOf, whatIsLeft, firstDifferenceOf } from '../src/core/report.js';
 
 const rows = [
   { sysId: 'a', name: 'Laptop <Pro>', status: 'same', by: 'agent', scenarios: 12, differences: 0, published: true, portalPath: '/servicedesk/customer/portal/1/create/7', flags: [], firstDifference: '' },
@@ -46,4 +46,15 @@ test('what is left groups the decisions a person makes and lists what nobody exp
   assert.deepEqual(left.notExplained, [{ item: 'Loan', status: 'Differs', firstDifference: 'amount: value differs' }]);
   assert.equal(left.notExplainedNotListed, 0);
   assert.equal(left.report, 'https://x/wiki/p');
+});
+
+test('the first difference skips one that is the same once submitted', () => {
+  const result = { diffs: [
+    { var: 'requested_for', dim: 'value_live', example: { scenario: {}, snow: '@requester', jsm: '' } },
+    { var: 'plant', dim: 'readOnly', example: { scenario: { plant: '', request_type: 'update' }, snow: true, jsm: false } },
+  ] };
+  assert.equal(firstDifferenceOf(result), 'plant: ServiceNow makes it read-only, JSM would let the requester change it, when plant = (empty), request_type = update');
+  assert.match(firstDifferenceOf({ diffs: [result.diffs[0]] }), /^requested_for: while the form is filled in it shows "@requester" in ServiceNow and \(empty\) in JSM, when the form opens$/);
+  assert.equal(firstDifferenceOf({ diffs: [{ var: '(form)', dim: 'submit', example: { scenario: { a: 'x' }, snow: 'accepted', jsm: 'blocked: b' } }] }), 'ServiceNow accepts the form, JSM stops it (blocked: b), when a = x');
+  assert.equal(firstDifferenceOf({ diffs: [], losses: [{ detail: 'a script was not carried over' }] }), 'a script was not carried over');
 });

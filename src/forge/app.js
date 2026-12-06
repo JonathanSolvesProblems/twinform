@@ -7,7 +7,7 @@ import { getAppContext } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
-import { reportPage, progressComment, countsOf, whatIsLeft } from '../core/report.js';
+import { reportPage, progressComment, countsOf, whatIsLeft, firstDifferenceOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
@@ -406,13 +406,7 @@ export async function runRebuild(sysId, token) {
   return record;
 }
 
-// The first thing a requester would see differently, with the inputs that show it.
-function firstDifference(result) {
-  const first = (result.diffs || [])[0];
-  return first
-    ? `${first.var}: ${first.dim === 'visible' ? (first.example.snow ? 'ServiceNow shows it, JSM would hide it' : 'ServiceNow hides it, JSM would show it') : `${first.dim} differs (ServiceNow ${JSON.stringify(first.example.snow)}, JSM ${JSON.stringify(first.example.jsm)})`} when ${Object.entries(first.example.scenario).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens'}`
-    : (result.losses || [])[0]?.detail || (result.unexplained || [])[0] || 'a difference is not yet explained';
-}
+const firstDifference = firstDifferenceOf;
 
 // The migration report: a Confluence page for the catalog's owners, and a progress comment on
 // the work item that asked for the migration. Written after an import, by the hourly trigger
