@@ -40,9 +40,15 @@ async function connect({ launch = false } = {}) {
   }
 }
 
+// The window tools/broll.js films in is left alone, so a long recording is never navigated away.
 async function page(browser) {
   const ctx = browser.contexts()[0];
-  const pages = ctx.pages().filter((p) => !p.url().startsWith('devtools:'));
+  const pages = [];
+  for (const p of ctx.pages()) {
+    if (p.url().startsWith('devtools:')) continue;
+    if ((await p.evaluate(() => window.name).catch(() => '')) === 'twinform-broll') continue;
+    pages.push(p);
+  }
   return pages[pages.length - 1] || ctx.newPage();
 }
 
