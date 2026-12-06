@@ -11,3 +11,5 @@ coverage/
 __pycache__/
 *.pyc
 data/fixtures/
+# Screen recordings kept for the demo video; large, and they show the signed-in demo site.
+broll/
