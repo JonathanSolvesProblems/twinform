@@ -60,12 +60,18 @@ function ItemDetail({ sysId, onBack, onChanged }) {
   }, [sysId]);
   useEffect(() => { load(); }, [load]);
 
-  // Poll while the agent runs.
+  // While the agent runs, poll the small job record only; the item and its result (the large
+  // records) are read again once, when the run ends. Storage reads are billed by the byte.
   useEffect(() => {
     if (!d?.job || !['queued', 'running'].includes(d.job.state)) return undefined;
-    const t = setTimeout(load, 4000);
+    const t = setTimeout(async () => {
+      const r = await call('job', { sysId });
+      if (!r.ok) return setMsg(r);
+      if (r.data && r.data.state === d.job.state) setD({ ...d, job: r.data });
+      else load();
+    }, 6000);
     return () => clearTimeout(t);
-  }, [d, load]);
+  }, [d, load, sysId]);
 
   if (!d) return msg ? <Problem r={msg} /> : <Spinner label="Loading" />;
   const { item, result, published, job } = d;
@@ -154,12 +160,16 @@ function Catalog({ state, onOpen, refresh }) {
   const [queuedMsg, setQueuedMsg] = useState(null);
   const rebuildAll = async () => { setBusy(true); const r = await call('rebuildAll'); setBusy(false); setMsg(r.ok ? null : r); setQueuedMsg(r.ok ? r.data : null); refresh(); };
   const active = state.activeJobs || 0;
-  // While agent runs are queued or running, the table refreshes on its own.
+  // While agent runs are queued or running, the table refreshes on its own, every 30 seconds
+  // for at most 20 minutes after the page was opened, so a tab left open does not read the
+  // whole catalog all day (storage reads are billed by the byte). Refresh starts it again.
+  const [since, setSince] = useState(Date.now());
+  const following = active && Date.now() - since < 20 * 60 * 1000;
   useEffect(() => {
-    if (!active) return undefined;
-    const t = setTimeout(refresh, 10000);
+    if (!following) return undefined;
+    const t = setTimeout(refresh, 30000);
     return () => clearTimeout(t);
-  }, [state]);
+  }, [state, following]);
   const tokens = state.usage.tokens || { input: 0, output: 0 };
   const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
@@ -182,7 +192,8 @@ function Catalog({ state, onOpen, refresh }) {
       {waitingCount || active || tomorrow ? (
         <Inline space="space.100" alignBlock="center">
           {waitingCount ? <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton> : null}
-          {active ? <Text>{`${active} agent run(s) queued or running; this table refreshes on its own.`}</Text> : null}
+          {active && following ? <Text>{`${active} agent run(s) queued or running; this table refreshes every 30 seconds.`}</Text> : null}
+          {active && !following ? <Button onClick={() => { setSince(Date.now()); refresh(); }}>{`${active} agent run(s) queued or running. Refresh`}</Button> : null}
           {tomorrow && !room ? <Text>{`${tomorrow} more start on their own after midnight UTC, when this site's limit of ${state.usage.cap} runs a day resets.`}</Text> : null}
         </Inline>
       ) : null}

@@ -69,6 +69,46 @@ export function reportPage({ instance, readAt, rows, adminPath, at = new Date().
   return { title: `Twinform migration report: ${instance}`, body: out.join('\n') };
 }
 
+// What a person decides for each kind of open difference, in the words a catalog owner uses.
+const DECISION = {
+  reference: 'a ServiceNow table with no Jira counterpart is asked as text',
+  table_choices: 'choices that came from a ServiceNow table are fixed or asked as text',
+  multi_row_set: 'a multi-row set is asked as one long text question',
+  always_hidden: 'a field ServiceNow kept hidden is left off the JSM form',
+  read_only: 'a read-only field becomes editable',
+  masked: 'a masked field shows what the requester types',
+  unsupported_type: 'a field type JSM forms do not have',
+  client_script: 'a client script was not carried over',
+  policy_script: 'a policy script was not carried over',
+  protected_script: 'a script ServiceNow hides cannot be read or rebuilt',
+  requester_default: 'a field that defaults to the requester starts empty and is filled on submit',
+};
+
+// "What is left before we switch ServiceNow off?": the counts, the decisions waiting for a
+// person grouped by kind (most items first), and the items nobody has explained yet.
+export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
+  const c = countsOf(rows);
+  const groups = new Map();
+  for (const r of rows.filter((x) => PERSON.has(x.status))) {
+    for (const kind of new Set(r.flags.map((f) => f.kind))) {
+      const g = groups.get(kind) || { kind, decision: DECISION[kind] || 'a difference the agent named', items: [] };
+      g.items.push(r.name);
+      groups.set(kind, g);
+    }
+  }
+  const decisions = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.kind.localeCompare(b.kind))
+    .map((g) => ({ kind: g.kind, decision: g.decision, itemCount: g.items.length, examples: g.items.sort().slice(0, 5) }));
+  const open = rows.filter((r) => !READY.has(r.status) && !PERSON.has(r.status)).sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    items: c.items, canGoNow: c.ready, waitForAPerson: c.person, notExplainedYet: c.open, rebuiltByAgent: c.agent, published: c.published,
+    done: c.ready === c.items,
+    decisionsWaiting: decisions,
+    notExplained: open.slice(0, limit).map((r) => ({ item: r.name, status: LABEL[r.status] || r.status, firstDifference: r.firstDifference || null })),
+    notExplainedNotListed: Math.max(0, open.length - limit),
+    report: reportUrl,
+  };
+}
+
 // The progress comment: what changed since the last one, and where the detail is.
 export function progressComment({ now, before, reportUrl }) {
   const delta = (k) => (before ? now[k] - before[k] : 0);

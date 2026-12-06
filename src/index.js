@@ -124,6 +124,11 @@ export async function rovoListItems(payload) {
   return { source, items: rows.map((i) => ({ name: i.name, status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published })) };
 }
 
+export async function rovoWhatIsLeft() {
+  const left = await app.whatIsLeftNow();
+  return left || 'No catalog has been imported yet. An admin imports one on the Twinform admin page.';
+}
+
 export async function rovoItemStatus(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}". Ask for the list of items.`;

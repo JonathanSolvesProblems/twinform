@@ -45,24 +45,51 @@ modules:
         and proves each item behaves the same.
       prompt: resource:twinform-prompts;agent-prompt.md
       conversationStarters:
+        - What is left before we switch ServiceNow off?
         - Which catalog items are held back, and why?
-        - Rebuild the Developer Laptop item
-        - What changed for requesters of the New Starter Kit?
+        - What changed for requesters of the Developer Laptop?
       actions:
+        - what-is-left
         - list-items
         - item-status
         - rebuild-item
         - accept-difference
 
+  rovo:mcp:
+    - key: twinform-mcp
+      name: Twinform
+      tools:
+        - what-is-left
+        - list-items
+        - item-status
+        - rebuild-item
+
+  rovo:skill:
+    - key: catalog-cutover
+      source:
+        dir: skills/catalog-cutover
+      dependencies:
+        tools:
+          - what-is-left
+          - list-items
+          - item-status
+
   action:
+    - key: what-is-left
+      name: What is left before cutover
+      function: rovo-left
+      actionVerb: GET
+      description: 'Summary of the whole cutover ("what is left before we switch
+        ServiceNow off?"): items that can go on the portal now, decisions waiting
+        for a person, items not explained yet, report link. For every item use
+        list-items; for one named item, item-status.'
     - key: list-items
       name: List catalog items
       function: rovo-list
       actionVerb: GET
-      description: Lists the ServiceNow catalog items Twinform knows, with each item's
-        parity status (same, same on submit, held for a person, differs). Use
-        when the user asks what has been migrated, what is held back, or for an
-        overview.
+      description: 'Lists every catalog item with its parity status (same, same on
+        submit, held for a person, differs), e.g. "which items are held back?".
+        For a cutover summary use what-is-left; for one named item, item-status.'
       inputs:
         status:
           title: Status filter
@@ -74,10 +101,10 @@ modules:
       name: Explain one item
       function: rovo-status
       actionVerb: GET
-      description: Explains one catalog item's rebuild in plain words, from its last
-        parity run - what behaves the same, each difference with the requester
-        inputs that cause it, and the flags waiting for a person. Use when the
-        user names one item.
+      description: 'Explains one named item, e.g. "why is Developer Laptop held?":
+        each difference with the inputs that cause it, and the flags waiting for
+        a person. The name is matched without case. With no item named, use
+        list-items.'
       inputs:
         item:
           title: Item name
@@ -131,6 +158,8 @@ modules:
     - key: start-waiting
       handler: index.startWaiting
       timeoutSeconds: 300
+    - key: rovo-left
+      handler: index.rovoWhatIsLeft
     - key: rovo-list
       handler: index.rovoListItems
     - key: rovo-status

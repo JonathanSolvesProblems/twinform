@@ -7,7 +7,7 @@ import { getAppContext } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
-import { reportPage, progressComment, countsOf } from '../core/report.js';
+import { reportPage, progressComment, countsOf, whatIsLeft } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
@@ -60,6 +60,11 @@ function summaryOf(item, r) {
 const dropEmpty = (k, v) => (v === '' || v === false || v == null ? undefined : v);
 const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets }, dropEmpty)).digest('hex').slice(0, 16);
 
+// Every write that changes what an item's row shows (an import, a run, an acceptance, a
+// publish, a resync that found a change) stamps this key, so the hourly report check reads
+// one small value instead of the catalog. Storage reads are billed by the byte.
+const touch = () => setValue('rev', new Date().toISOString());
+
 // Run fn over list, n at a time, keeping the results in list order.
 async function eachLimit(list, n, fn) {
   const out = new Array(list.length);
@@ -104,6 +109,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     return sum;
   });
   await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
+  await touch();
   const counts = {};
   for (const s of index) counts[s.status] = (counts[s.status] || 0) + 1;
   return { items: index.length, read: catalog.items.length, keptAgentWork: kept, agentWorkToRedo: redo, counts, source };
@@ -138,8 +144,10 @@ export async function resync() {
     if (!item.variables.length) continue;
     const fp = fingerprint(item);
     const prev = known.get(item.sysId);
-    const stored = prev ? await getJson(`item:${item.sysId}`) : null;
-    if (stored && fingerprint(stored) === fp) continue;
+    // The summary keeps the form's fingerprint, so the stored item (a large record) is read
+    // only for an entry written before fingerprints were kept.
+    const before = prev ? prev.fingerprint || fingerprint((await getJson(`item:${item.sysId}`)) || { variables: null }) : null;
+    if (before === fp) continue;
     await putJson(`item:${item.sysId}`, item);
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
@@ -150,6 +158,7 @@ export async function resync() {
     changed.push(item);
   }
   await putJson('index', { ...idx, resyncedAt: new Date().toISOString() });
+  if (changed.length) await touch();
   const queued = [];
   for (const item of changed) {
     try {
@@ -166,6 +175,7 @@ export async function resync() {
 export async function findItem(nameOrId) {
   const idx = (await getJson('index')) || { items: [] };
   const want = String(nameOrId || '').trim().toLowerCase();
+  if (!want) return null; // every name contains the empty string
   return idx.items.find((i) => i.sysId === nameOrId) || idx.items.find((i) => i.name.toLowerCase() === want) || idx.items.find((i) => i.name.toLowerCase().includes(want)) || null;
 }
 
@@ -178,7 +188,7 @@ export async function jobStatus(sysId) {
 // is counted.
 export async function activeJobs() {
   const age = (j) => Date.now() - Date.parse(j.at);
-  return (await listJson('job:')).filter((j) => j.key !== 'job:import' && ((j.state === 'running' && age(j) < 20 * 60 * 1000) || (j.state === 'queued' && age(j) < 6 * 3600 * 1000))).length;
+  return (await listJson('job:')).filter((j) => j.key !== 'job:import' && ((j.state === 'running' && age(j) < 20 * 60 * 1000) || (j.state === 'queued' && age(j) < 90 * 60 * 1000))).length;
 }
 
 export async function usageToday() {
@@ -220,6 +230,7 @@ export async function itemDetail(sysId) {
 async function updateIndex(sysId, summary) {
   const prev = (await getValue(`sum:${sysId}`)) || {};
   await setValue(`sum:${sysId}`, { ...prev, ...summary });
+  await touch();
 }
 
 // Queue an agent run; the per-site daily cap protects the Forge LLM bill (a judge's site included).
@@ -272,6 +283,7 @@ export async function requestRebuildAll(requestedBy) {
   const at = new Date().toISOString();
   for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy, token });
   for (const w of waiting) if (w.job?.state !== 'waiting') await setValue(`job:${w.sysId}`, { state: 'waiting', at, requestedBy });
+  if (waiting.length) await setValue('waiting:any', true);
   const lanes = lanesOf(picked);
   if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
   return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20).map((w) => w.name) };
@@ -279,7 +291,16 @@ export async function requestRebuildAll(requestedBy) {
 
 // Hourly: runs a person asked for that did not fit under the cap start as soon as the day's cap
 // allows, oldest request first. Nothing is started that nobody asked for, and the cap holds.
+// It runs every hour, so it first reads one flag (set when runs are left waiting) rather than
+// every job record; a missing flag (written before the flag existed) means "look".
 export async function startWaiting() {
+  if ((await getValue('waiting:any')) === false) return { started: 0, waiting: 0 };
+  const result = await startWaitingNow();
+  await setValue('waiting:any', result.waiting > 0);
+  return result;
+}
+
+async function startWaitingNow() {
   let waiting = (await listJson('job:')).filter((j) => j.state === 'waiting').sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!waiting.length) return { started: 0, waiting: 0 };
   // An item that can go on the portal by now, or that the agent rebuilt since, needs no run.
@@ -368,12 +389,28 @@ function firstDifference(result) {
 // The migration report: a Confluence page for the catalog's owners, and a progress comment on
 // the work item that asked for the migration. Written after an import, by the hourly trigger
 // when results changed since the last report, and on demand. Each destination is optional.
-export async function writeReport({ force = false } = {}) {
-  const s = await getSettings();
-  if (!s.reportSpaceId && !s.workItemKey) return { skipped: 'Choose a Confluence space or a work item on the settings tab first.' };
-  const { items, source } = await listItems();
-  if (!items.length) return { skipped: 'No catalog has been imported yet.' };
-  const rows = await eachLimit(items, 8, async (i) => {
+//
+// Storage reads are billed by the byte, and the items and results are the large records. So
+// whether anything changed is decided from the small per-item summaries (a run, an import and
+// an acceptance each rewrite one), and the rows built from the large records are kept under
+// that hash: the report, the Rovo action and the MCP tool read them once per change.
+const summaryHash = (items) => createHash('sha256').update(JSON.stringify(items.map((i) => [i.sysId, i.status, i.by, i.openLosses, i.published, i.at]))).digest('hex').slice(0, 16);
+
+async function rowsFor(listed) {
+  const hash = summaryHash(listed.items);
+  if ((await getValue('rows:hash')) === hash) {
+    const cached = await getJson('rows');
+    if (cached) return { rows: cached, hash };
+  }
+  const rows = await buildRows(listed.items);
+  await putJson('rows', rows);
+  await setValue('rows:hash', hash);
+  return { rows, hash };
+}
+
+// One row per item, with the differences still open and the notes the agent added to them.
+async function buildRows(items) {
+  return eachLimit(items, 8, async (i) => {
     const item = await getJson(`item:${i.sysId}`);
     const result = await getJson(`result:${i.sysId}`);
     const open = item && result?.plan ? lossesOf(item, result.plan).filter((f) => !f.acceptedBy) : [];
@@ -386,10 +423,33 @@ export async function writeReport({ force = false } = {}) {
       firstDifference: result && !PUBLISHABLE.has(i.status) ? firstDifference(result) : '',
     };
   });
-  const now = countsOf(rows);
-  const hash = createHash('sha256').update(JSON.stringify(rows.map((r) => [r.sysId, r.status, r.by, r.flags.length, r.published]))).digest('hex').slice(0, 16);
+}
+
+// The answer to "what is left before we switch ServiceNow off?", from the same rows as the report.
+export async function whatIsLeftNow() {
+  const listed = await listItems();
+  if (!listed.items.length) return null;
+  const { rows } = await rowsFor(listed);
   const last = await getValue('report:last');
-  if (!force && last?.hash === hash) return { unchanged: true, url: last.url };
+  return { source: listed.source?.instance || 'the sample catalog', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl: last?.url?.startsWith('http') ? last.url : null }) };
+}
+
+export async function writeReport({ force = false } = {}) {
+  const s = await getSettings();
+  if (!s.reportSpaceId && !s.workItemKey) return { skipped: 'Choose a Confluence space or a work item on the settings tab first.' };
+  let rev = await getValue('rev');
+  if (!rev) { rev = new Date().toISOString(); await setValue('rev', rev); }
+  const last = await getValue('report:last');
+  if (!force && last?.rev === rev) return { unchanged: true, url: last.url };
+  const listed = await listItems();
+  if (!listed.items.length) return { skipped: 'No catalog has been imported yet.' };
+  if (!force && last?.hash === summaryHash(listed.items)) {
+    await setValue('report:last', { ...last, rev });
+    return { unchanged: true, url: last.url };
+  }
+  const { rows, hash } = await rowsFor(listed);
+  const source = listed.source;
+  const now = countsOf(rows);
   const ctx = getAppContext();
   const adminPath = `/jira/settings/apps/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}`;
   // Links leave the app, so they need the site's address. The admin page saves it; the hourly
@@ -405,7 +465,7 @@ export async function writeReport({ force = false } = {}) {
     url = site ? `${site}${page.url}` : null;
   }
   if (s.workItemKey) await confluence.commentOnWorkItem(s.workItemKey, progressComment({ now, before: last?.counts, reportUrl: url }), url);
-  await setValue('report:last', { hash, counts: now, at: new Date().toISOString(), pageId, spaceId: s.reportSpaceId || null, url });
+  await setValue('report:last', { hash, rev, counts: now, at: new Date().toISOString(), pageId, spaceId: s.reportSpaceId || null, url });
   return { written: true, url, counts: now };
 }
 
@@ -428,6 +488,7 @@ export async function publishItem(sysId) {
   // The portal id of a service project is its service desk id; the page builds the link with the site URL.
   const pub = { sysId, name: item.name, projectKey: settings.projectKey, serviceDeskId: String(sd.id), requestTypeId: String(requestType.id), requestTypeCreated: created, formId, status: result.status, at: new Date().toISOString() };
   await putJson(`published:${sysId}`, pub);
+  await touch();
   await putJson(`rt:${requestType.id}`, { sysId, formTemplateId: formId, map, rules: result.plan.rules || [] });
   return pub;
 }
