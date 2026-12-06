@@ -153,7 +153,8 @@ function Catalog({ state, onOpen, refresh }) {
   const ready = items.filter((i) => PUBLISHABLE.has(i.status)).length;
   const importSample = async () => { setBusy(true); const r = await call('import', { source: 'sample' }); setBusy(false); setMsg(r.ok ? null : r); refresh(); };
   // A run waiting for the cap to reset can also be started by hand once the day has room.
-  const room = state.usage.runs < state.usage.cap;
+  const room = state.usage.room > 0;
+  const resets = state.usage.limitedBy === 'month' ? 'on the first of next month (UTC)' : 'after midnight UTC';
   const asked = (i) => ['queued', 'running'].includes(i.job?.state) || (i.job?.state === 'waiting' && !room);
   const waitingCount = items.filter((i) => !PUBLISHABLE.has(i.status) && i.by !== 'agent' && !asked(i)).length;
   const tomorrow = items.filter((i) => i.job?.state === 'waiting').length;
@@ -188,16 +189,16 @@ function Catalog({ state, onOpen, refresh }) {
         <Text><Strong>{ready} of {items.length}</Strong> items can go on the portal now.</Text>
         {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
       </Inline>
-      <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs today: ${state.usage.runs} of ${state.usage.cap} (Forge LLM, ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
+      <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs on this site: ${state.usage.runs} of ${state.usage.cap} today, ${state.usage.month} of ${state.usage.monthCap} this month (Forge LLM, today ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
       {waitingCount || active || tomorrow ? (
         <Inline space="space.100" alignBlock="center">
           {waitingCount ? <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton> : null}
           {active && following ? <Text>{`${active} agent run(s) queued or running; this table refreshes every 30 seconds.`}</Text> : null}
           {active && !following ? <Button onClick={() => { setSince(Date.now()); refresh(); }}>{`${active} agent run(s) queued or running. Refresh`}</Button> : null}
-          {tomorrow && !room ? <Text>{`${tomorrow} more start on their own after midnight UTC, when this site's limit of ${state.usage.cap} runs a day resets.`}</Text> : null}
+          {tomorrow && !room ? <Text>{`${tomorrow} more start on their own ${resets}, when this site's limit of ${state.usage.limitedBy === 'month' ? `${state.usage.monthCap} runs a month` : `${state.usage.cap} runs a day`} resets.`}</Text> : null}
         </Inline>
       ) : null}
-      {queuedMsg ? <SectionMessage appearance="information" title={queuedMsg.queued ? `Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time` : 'No agent run can start today'}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? `${queuedMsg.waitingForTomorrow} more start on their own after midnight UTC: this site's limit is ${queuedMsg.cap} runs a day. ` : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
+      {queuedMsg ? <SectionMessage appearance="information" title={queuedMsg.queued ? `Queued ${queuedMsg.queued} agent run(s), ${queuedMsg.lanes} at a time` : 'No agent run can start today'}><Text>{queuedMsg.requeued ? `${queuedMsg.requeued} of them had been queued before and never started; they are not counted twice. ` : ''}{queuedMsg.waitingForTomorrow ? (queuedMsg.limitedBy === 'month' ? `${queuedMsg.waitingForTomorrow} more start on their own on the first of next month (UTC): this site's limit is ${queuedMsg.monthCap} runs a month. ` : `${queuedMsg.waitingForTomorrow} more start on their own after midnight UTC: this site's limit is ${queuedMsg.cap} runs a day. `) : ''}{queuedMsg.alreadyRunning ? `${queuedMsg.alreadyRunning} were already queued or running.` : ''}</Text></SectionMessage> : null}
       <Problem r={msg} />
       <DynamicTable
         head={{ cells: [{ key: 'n', content: 'Catalog item' }, { key: 's', content: 'Status' }, { key: 'c', content: 'Scenarios' }, { key: 'd', content: 'Differences' }, { key: 'l', content: 'Waiting for a person' }, { key: 'b', content: 'Checked by' }, { key: 'p', content: 'Portal' }] }}

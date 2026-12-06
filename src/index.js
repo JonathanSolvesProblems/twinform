@@ -26,7 +26,6 @@ ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalo
 ui.define('serviceDesks', safe(() => serviceDesks()));
 ui.define('saveSettings', safe((p) => app.saveSettings({
   ...(p.projectKey !== undefined ? { projectKey: p.projectKey } : {}),
-  ...(p.dailyRuns ? { dailyRuns: Math.max(1, Math.min(200, Number(p.dailyRuns))) } : {}),
   ...(p.reportSpaceId !== undefined ? { reportSpaceId: String(p.reportSpaceId || '') } : {}),
   ...(p.workItemKey !== undefined ? { workItemKey: String(p.workItemKey || '').trim().toUpperCase() } : {}),
   ...(p.siteUrl ? { siteUrl: String(p.siteUrl).replace(/\/$/, '') } : {}),

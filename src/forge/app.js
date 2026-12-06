@@ -28,9 +28,37 @@ export class AppError extends Error {
   }
 }
 
+// Agent runs are paid by the app's developer through Forge LLM, which has no free allowance:
+// on this app's own site, 97 runs cost $13.61 (about $0.14 a run, December 2026). Two caps
+// bound that on every site, a judge's included, and they are code, not a setting, because the
+// site's admin is not the one who pays: runs per UTC day, and runs per UTC calendar month.
+export const RUNS_PER_DAY = 10;
+export const RUNS_PER_MONTH = 30;
+const month = () => today().slice(0, 7);
+
 export async function getSettings() {
-  return (await getValue('settings')) || { projectKey: '', model: DEFAULT_MODEL, dailyRuns: 40 };
+  const s = (await getValue('settings')) || { projectKey: '', model: DEFAULT_MODEL };
+  return { ...s, dailyRuns: Math.min(s.dailyRuns || RUNS_PER_DAY, RUNS_PER_DAY), monthlyRuns: RUNS_PER_MONTH };
 }
+
+// How many more agent runs this site may start now, and which cap binds.
+async function runRoom(s) {
+  const day = (await getValue(`runs:${today()}`)) || 0;
+  const mon = (await getValue(`runs:${month()}`)) || 0;
+  const leftToday = s.dailyRuns - day;
+  const leftMonth = s.monthlyRuns - mon;
+  return { room: Math.max(0, Math.min(leftToday, leftMonth)), day, mon, limitedBy: leftMonth <= leftToday ? 'month' : 'day' };
+}
+
+async function spendRuns(r, n) {
+  if (!n) return;
+  await setValue(`runs:${today()}`, r.day + n);
+  await setValue(`runs:${month()}`, r.mon + n);
+}
+
+const capMessage = (s, r) => (r.limitedBy === 'month'
+  ? `This month's limit of ${s.monthlyRuns} agent runs on this site is reached; it resets on the first of next month (UTC).`
+  : `Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`);
 
 export async function saveSettings(patch) {
   const s = { ...(await getSettings()), ...patch };
@@ -195,7 +223,8 @@ export async function usageToday() {
   const s = await getSettings();
   const runs = await listJson(`usage:${today()}:`);
   const tokens = runs.reduce((a, x) => ({ input: a.input + (x.input || 0), output: a.output + (x.output || 0), runs: a.runs + 1 }), { input: 0, output: 0, runs: 0 });
-  return { runs: (await getValue(`runs:${today()}`)) || 0, cap: s.dailyRuns, tokens };
+  const r = await runRoom(s);
+  return { runs: r.day, cap: s.dailyRuns, month: r.mon, monthCap: s.monthlyRuns, room: r.room, limitedBy: r.limitedBy, tokens };
 }
 
 export async function listItems() {
@@ -233,13 +262,12 @@ async function updateIndex(sysId, summary) {
   await touch();
 }
 
-// Queue an agent run; the per-site daily cap protects the Forge LLM bill (a judge's site included).
+// Queue an agent run, inside the site's daily and monthly caps (see RUNS_PER_DAY).
 export async function requestRebuild(sysId, requestedBy) {
   const s = await getSettings();
-  const key = `runs:${today()}`;
-  const runs = (await getValue(key)) || 0;
-  if (runs >= s.dailyRuns) throw new AppError(`Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`, 'business');
-  await setValue(key, runs + 1);
+  const r = await runRoom(s);
+  if (!r.room) throw new AppError(capMessage(s, r), 'business');
+  await spendRuns(r, 1);
   const token = `${Date.now()}`;
   await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy, token });
   await queue.push({ body: { sysId, token } });
@@ -265,8 +293,8 @@ const lanesOf = (ids) => Array.from({ length: Math.min(LANES, ids.length) }, (_,
 export async function requestRebuildAll(requestedBy) {
   const { items } = await listItems();
   const s = await getSettings();
-  const key = `runs:${today()}`;
-  let runs = (await getValue(key)) || 0;
+  const r = await runRoom(s);
+  let used = 0;
   const picked = [];
   const busy = [];
   const waiting = [];
@@ -275,10 +303,10 @@ export async function requestRebuildAll(requestedBy) {
   for (const i of items.filter((x) => !PUBLISHABLE.has(x.status) && x.by !== 'agent')) {
     if (isLive(i.job)) { busy.push(i.name); continue; }
     if (i.job?.state === 'queued') requeued++;
-    else if (runs >= s.dailyRuns) { waiting.push(i); continue; } else runs++;
+    else if (used >= r.room) { waiting.push(i); continue; } else used++;
     picked.push(i.sysId);
   }
-  await setValue(key, runs);
+  await spendRuns(r, used);
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
   for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy, token });
@@ -286,7 +314,7 @@ export async function requestRebuildAll(requestedBy) {
   if (waiting.length) await setValue('waiting:any', true);
   const lanes = lanesOf(picked);
   if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
-  return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, waitingNames: waiting.slice(0, 20).map((w) => w.name) };
+  return { queued: picked.length, requeued, lanes: lanes.length, alreadyRunning: busy.length, waitingForTomorrow: waiting.length, cap: s.dailyRuns, monthCap: s.monthlyRuns, limitedBy: r.limitedBy, waitingNames: waiting.slice(0, 20).map((w) => w.name) };
 }
 
 // Hourly: runs a person asked for that did not fit under the cap start as soon as the day's cap
@@ -295,12 +323,15 @@ export async function requestRebuildAll(requestedBy) {
 // every job record; a missing flag (written before the flag existed) means "look".
 export async function startWaiting() {
   if ((await getValue('waiting:any')) === false) return { started: 0, waiting: 0 };
-  const result = await startWaitingNow();
+  const s = await getSettings();
+  const r = await runRoom(s);
+  if (!r.room) return { started: 0, noRoom: r.limitedBy }; // the flag stays: they still wait
+  const result = await startWaitingNow(s, r);
   await setValue('waiting:any', result.waiting > 0);
   return result;
 }
 
-async function startWaitingNow() {
+async function startWaitingNow(s, r) {
   let waiting = (await listJson('job:')).filter((j) => j.state === 'waiting').sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
   if (!waiting.length) return { started: 0, waiting: 0 };
   // An item that can go on the portal by now, or that the agent rebuilt since, needs no run.
@@ -310,12 +341,9 @@ async function startWaitingNow() {
   for (const j of done) await setValue(j.key, { state: 'done', at: new Date().toISOString(), outcome: 'not_needed' });
   waiting = waiting.filter((j) => !done.includes(j));
   if (!waiting.length) return { started: 0, waiting: 0, notNeeded: done.length };
-  const s = await getSettings();
-  const key = `runs:${today()}`;
-  const runs = (await getValue(key)) || 0;
-  const take = waiting.slice(0, Math.max(0, s.dailyRuns - runs));
+  const take = waiting.slice(0, r.room);
   if (!take.length) return { started: 0, waiting: waiting.length };
-  await setValue(key, runs + take.length);
+  await spendRuns(r, take.length);
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
   for (const j of take) await setValue(j.key, { state: 'queued', at, requestedBy: j.requestedBy, token });

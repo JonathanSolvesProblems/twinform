@@ -1,6 +1,7 @@
 ---
 name: catalog-cutover
 description: Answer questions about moving a ServiceNow service catalog to Jira Service Management with Twinform, such as "what is left before we switch ServiceNow off?", "why is this item held back?" and "which items can go on the portal now?". Reads Twinform's stored parity results; never accepts a difference for anyone.
+allowed-tools: what-is-left list-items item-status
 ---
 
 # ServiceNow catalog cutover
