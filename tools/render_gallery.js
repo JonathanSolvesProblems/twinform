@@ -278,10 +278,10 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       <div style="flex:1;font-family:'Segoe UI',sans-serif;font-size:21px;line-height:1.5">
         <div>${need('jsm portal observations')} question observations, no disagreement.</div>
         <div>In ${need('jsm portal scenarios changed by conditions')} scenarios a section condition changed the form; ${need('jsm portal changed and agreed')} agree.</div>
-        <div style="margin-top:14px;color:${INK2}">Not yet covered: the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} field checks, so those two kinds are not graded live.</div>
+        <div style="margin-top:14px">It corrected the stand-in once: the portal does not apply a "hide" condition, though the Forms API stores one. Linux still showed the docking station. Twinform now writes each hide as "show when not" (J6), so the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} with field checks.</div>
       </div></div>`,
-    badge: 'results/live-jsm.json · node tools/live-jsm.js',
-    caption: 'Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.',
+    badge: 'results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)',
+    caption: 'Both simulators are checked against the platforms they imitate, and the JSM grader changed the code once.',
   },
   {
     id: 'summary-limit',

@@ -105,8 +105,8 @@ export function buildFormDesign(plan, { intro = null } = {}) {
     layout.push(layoutDoc(s, qidOf, i === 0 ? intro : null));
     const sec = { sectionType: 'b', name: s.header || `Section ${i + 1}` };
     if (s.cond) {
-      const c = plan.conditions[s.cond];
-      const built = c ? conditionInput(c, map) : { error: `unknown condition ${s.cond}` };
+      const c = plan.conditions[s.cond] && showOf(plan.conditions[s.cond]);
+      const built = !c ? { error: `unknown condition ${s.cond}` } : c.error ? c : conditionInput(c, map);
       if (built.error) {
         problems.push({ section: sid, error: built.error });
       } else {
@@ -127,6 +127,39 @@ export function buildFormDesign(plan, { intro = null } = {}) {
     settings: { name: (plan.requestType?.name || plan.item?.name || 'Form').slice(0, 255), submit: { lock: false, pdf: false }, language: 'en' },
   };
   return { design, map, problems };
+}
+
+// The JSM customer portal does not apply "hide" conditions: the Forms API accepts and stores one,
+// and the section stays on screen (tools/live-jsm.js, Developer Laptop, 7 Dec 2026: hidden for
+// Linux in the design, shown on the portal). So a hide condition is written as "show when not":
+// the negation of an OR of ANDs is an AND of ORs, multiplied out back into an OR of ANDs. A check
+// that is false on an empty answer (a number or range compare) gets "or empty" in its negation,
+// so an empty answer still shows the section, as it did before it was hidden.
+const NEGATE = { in: 'notin', notin: 'in', eq: 'neq', neq: 'eq', contains: 'notcontains', notcontains: 'contains', empty: 'notempty', notempty: 'empty', gt: 'lte', lte: 'gt', gte: 'lt', lt: 'gte' };
+const MAX_GROUPS = 64;
+
+function negatedCheck(ch) {
+  if (ch.op === 'between') return [{ ...ch, op: 'lt', values: [ch.values[0]] }, { ...ch, op: 'gt', values: [ch.values[1]] }, { var: ch.var, op: 'empty', values: [] }];
+  if (!NEGATE[ch.op]) return null;
+  const neg = { ...ch, op: NEGATE[ch.op] };
+  return ['gt', 'gte', 'lt', 'lte'].includes(ch.op) ? [neg, { var: ch.var, op: 'empty', values: [] }] : [neg];
+}
+
+export function showOf(c) {
+  if (c.t !== 'hide') return c;
+  let dnf = [[]];
+  for (const group of c.dnf || []) {
+    const alts = [];
+    for (const ch of group) {
+      const n = negatedCheck(ch);
+      if (!n) return { error: `operator ${ch.op} has no JSM form equivalent` };
+      alts.push(...n);
+    }
+    if (!alts.length) return { error: 'empty condition' };
+    dnf = dnf.flatMap((g) => alts.map((a) => [...g, a]));
+    if (dnf.length > MAX_GROUPS) return { error: `the hide condition becomes ${dnf.length}+ groups when written as a show condition (the JSM portal does not apply hide conditions)` };
+  }
+  return { ...c, t: 'sh', dnf };
 }
 
 // A condition with one check on one choice question uses the plain choice input (co);

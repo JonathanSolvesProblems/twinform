@@ -1,21 +1,21 @@
 {
- "readAt": "2026-12-07T06:02:40.763Z",
+ "readAt": "2026-12-07T23:37:41.326Z",
  "site": "<Jira site>",
  "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required.",
  "maxScenariosPerItem": null,
- "published": 2,
- "graded": 2,
- "scenarios": 8,
- "agreed": 8,
- "fieldChecks": 40,
+ "published": 3,
+ "graded": 3,
+ "scenarios": 45,
+ "agreed": 45,
+ "fieldChecks": 262,
  "fieldMisses": 0,
- "changedByConditions": 4,
- "changedAgreed": 4,
+ "changedByConditions": 22,
+ "changedAgreed": 22,
  "notRun": 0,
  "conditionsCovered": {
-  "sh": 2,
+  "sh": 6,
   "hide": 0,
-  "fieldChecks": 0
+  "fieldChecks": 2
  },
  "skipped": [],
  "items": [
@@ -67,7 +67,7 @@
    "name": "Apple iPhone 13 pro",
    "sysId": "73b1bafa9752cd1021983d1e6253afb5",
    "requestTypeId": "321",
-   "formUpdated": "2026-12-07T01:55:03.774884616Z",
+   "formUpdated": "2026-12-07T22:56:16.012712480Z",
    "questions": 5,
    "conditions": {
     "sh": 1,
@@ -101,6 +101,353 @@
     {
      "scenario": {
       "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Developer Laptop",
+   "sysId": "ab22ada479f5696007c7c62c68d01fe7",
+   "requestTypeId": "322",
+   "formUpdated": "2026-12-07T23:23:36.110244502Z",
+   "questions": 6,
+   "conditions": {
+    "sh": 4,
+    "hide": 0,
+    "fieldChecks": 2
+   },
+   "scenariosInItem": 37,
+   "scenarios": 37,
+   "ran": 37,
+   "agree": 37,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": ""
      },
      "changedFromLoad": false,
      "disagreements": []

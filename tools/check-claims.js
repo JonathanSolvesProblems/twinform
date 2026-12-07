@@ -61,8 +61,8 @@ const PHRASINGS = [
   { re: /on the JSM customer portal, the (\d+) forms? Twinform published: (\d+) of (\d+) scenarios agree \((\d+) question observations; (\d+) changed by a section condition, (\d+) of them agree\)/g,
     facts: (m) => [['jsm portal forms', +m[1]], ['jsm portal agreed', +m[2]], ['jsm portal scenarios', +m[3]], ['jsm portal observations', +m[4]],
       ['jsm portal scenarios changed by conditions', +m[5]], ['jsm portal changed and agreed', +m[6]]] },
-  // "none of them has a "hide" condition (0) or a field check (0)"
-  { re: /none of them has a "hide" condition \((\d+)\) or a field check \((\d+)\)/g,
+  // "the published forms have 0 "hide" conditions and 2 conditions with field checks"
+  { re: /the published forms have (\d+) "hide" conditions? and (\d+) conditions? with field checks/g,
     facts: (m) => [['jsm portal hide conditions', +m[1]], ['jsm portal field-check conditions', +m[2]]] },
   // "3 scenarios it calls unproven are not counted", or "... unproven on its demo catalog are not counted"
   { re: /(\d+) scenarios? it calls unproven (?:on (its demo catalog|the public corpus) )?(?:are|is) not counted/g,
