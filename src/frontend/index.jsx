@@ -107,6 +107,12 @@ function ItemDetail({ sysId, onBack, onChanged }) {
       ) : null}
       <Problem r={msg} />
       {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live on the portal.</Text></SectionMessage> : null}
+      {published ? (
+        <SectionMessage appearance="warning" title="One step Twinform cannot do: hide the Summary">
+          <Text>Jira asks every requester for a Summary, which this ServiceNow item never asked for, and the JSM REST API has no way to hide a request type's field. Until a person hides it, the portal form starts with a Summary box. In the request type's settings, open Summary and choose <Strong>Use preset value and hide from portal</Strong>.</Text>
+          {published.projectKey && published.requestTypeId && siteUrl ? <Link href={`${siteUrl}/jira/servicedesk/projects/${published.projectKey}/settings/request-types/request-type/${published.requestTypeId}/request-form`} openNewTab>Open the request type's settings</Link> : null}
+        </SectionMessage>
+      ) : null}
 
       <Inline space="space.100">
         <LoadingButton appearance="primary" isLoading={busy === 'Rebuild'} onClick={() => act('rebuild', { sysId }, 'Rebuild')}>Rebuild with the agent</LoadingButton>
