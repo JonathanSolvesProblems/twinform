@@ -48,6 +48,55 @@ async function clipOf(page, selector, pad = 20) {
   return box;
 }
 
+// Where each question sits inside a capture, in the capture's own pixels, written beside it as
+// <name>.json: the hero slide crops the capture by question from this, not by fixed numbers, so a
+// capture taken again still crops at the right places. The scale is read from the PNG itself (the
+// signed-in Chrome may run at a display scale above 1). `groups` runs in the page and returns
+// [{ label, els: [Element] }] for the questions it finds; `left` and `right` are where the question's
+// text and controls start and end, not its block (a label can be as wide as the page).
+async function questionMap(page, clip, png, groups, file) {
+  const scale = readFileSync(png).readUInt32BE(16) / clip.width;
+  await page.evaluate(() => {
+    // Native controls only: a dropdown drawn over a hidden select (select2, react-select) counts by
+    // its text, so `right` can stop short of a dropdown's box.
+    const CONTROLS = 'input, select, textarea, [role="combobox"]';
+    window.__tfBox = (els) => {
+      const rs = [];
+      for (const el of els) {
+        // The box of what is drawn (text, controls), not of the element: a wrapper can reach well
+        // past its question (ServiceNow's select wrapper spans the form).
+        // A control clipped to nothing (ServiceNow's select behind its dropdown) is not drawn.
+        const drawn = (c) => c.checkVisibility() && getComputedStyle(c).clip === 'auto';
+        const b = el.getBoundingClientRect();
+        if (el.matches('input, select, textarea') && drawn(el) && b.width > 2) rs.push({ top: b.top + window.scrollY, bottom: b.bottom + window.scrollY, left: b.left, right: b.right });
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          if (!t.textContent.trim() || !t.parentElement.checkVisibility() || t.parentElement.closest('select, option')) continue;
+          const r = document.createRange();
+          r.selectNodeContents(t);
+          const tb = r.getBoundingClientRect();
+          if (tb.width) rs.push({ top: tb.top + window.scrollY, bottom: tb.bottom + window.scrollY, left: tb.left, right: tb.right });
+        }
+        for (const c of [el, ...el.querySelectorAll(CONTROLS)]) {
+          if (!c.matches(CONTROLS) || !drawn(c)) continue;
+          const cb = c.getBoundingClientRect();
+          if (cb.width > 2) rs.push({ top: cb.top + window.scrollY, bottom: cb.bottom + window.scrollY, left: cb.left, right: cb.right });
+        }
+      }
+      return rs;
+    };
+  });
+  const qs = await page.evaluate(groups);
+  const out = qs.map((q) => {
+    const top = Math.min(...q.rects.map((r) => r.top)) - clip.y;
+    const bottom = Math.max(...q.rects.map((r) => r.bottom)) - clip.y;
+    const left = Math.min(...q.rects.map((r) => r.left)) - clip.x;
+    const right = Math.max(...q.rects.map((r) => r.right)) - clip.x;
+    return { label: q.label, top: Math.round(top * scale), bottom: Math.round(bottom * scale), left: Math.round(Math.max(0, left) * scale), right: Math.round(Math.min(right, clip.width) * scale) };
+  }).filter((q) => q.bottom > 0 && q.top < clip.height * scale).sort((a, b) => a.top - b.top);
+  writeFileSync(file, `${JSON.stringify({ scale: +scale.toFixed(3), width: Math.round(clip.width * scale), height: Math.round(clip.height * scale), questions: out }, null, 1)}\n`);
+}
+
 // Small fixed-position things (a chat button, a help bubble) float over whatever a clip takes.
 // It also puts the page back at the top: the clips are measured from there.
 const hideFloaters = (page) => page.evaluate(() => {
@@ -69,61 +118,93 @@ async function shot(cdp, path, clip) {
   writeFileSync(path, Buffer.from(data, 'base64'));
 }
 
-async function signedInTab() {
+async function signedInTab(width = 1400) {
   const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout: 30000 });
   const page = await browser.contexts()[0].newPage();
-  await page.setViewportSize({ width: 1400, height: 1600 });
+  await page.setViewportSize({ width, height: 1600 });
   const cdp = await page.context().newCDPSession(page);
   return { browser, page, cdp };
 }
 
-const SHOTS = {
-  // The rebuilt item on the JSM customer portal, with the conditional question shown.
-  async 'jsm-form'() {
-    const { page, cdp } = await signedInTab();
-    try {
-      await page.goto(`${SITE}/servicedesk/customer/portal/${IPHONE.portal}/create/${IPHONE.requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.waitForSelector('[id^="pf-"]', { timeout: 60000 });
-      await page.waitForTimeout(2500);
-      await page.locator('[id$="-radio-1-option-1"]').click({ force: true });
-      await page.waitForTimeout(1500);
-      // The form's own questions and their labels: not the reporter or summary fields above them.
-      await hideFloaters(page);
-      // The line Twinform writes at the top of the form (the item's price) belongs in the shot too.
-      const priced = await page.evaluate(() => {
-        const p = [...document.querySelectorAll('p')].find((e) => /^Price: /.test(e.innerText.trim()));
-        if (p) p.setAttribute('data-tf-clip', '');
-        return p ? p.innerText.trim() : null;
-      });
-      if (!priced) throw new Error('the published form has no price line; publish the item again with this version');
-      await shot(cdp, `${OUT}/jsm-form.png`, await clipOf(page, '[data-tf-clip], [id^="pf-"], [id^="pf-"] + label, label[for^="pf-"], legend[id^="pf-"]', 28));
-      log('jsm-form', 'JSM customer portal, IT Support, request type 321', `${IPHONE.name} as Twinform published it: "${priced}" at the top, the priced choices labelled, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted`);
-    } finally { await page.close(); }
-  },
+// The rebuilt item on the JSM customer portal, with the conditional question shown.
+async function jsmForm(name, width) {
+  const { page, cdp } = await signedInTab(width);
+  try {
+    await page.goto(`${SITE}/servicedesk/customer/portal/${IPHONE.portal}/create/${IPHONE.requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForSelector('[id^="pf-"]', { timeout: 60000 });
+    await page.waitForTimeout(2500);
+    await page.locator('[id$="-radio-1-option-1"]').click({ force: true });
+    await page.waitForTimeout(1500);
+    // The form's own questions and their labels: not the reporter or summary fields above them.
+    await hideFloaters(page);
+    // The line Twinform writes at the top of the form (the item's price) belongs in the shot too.
+    const priced = await page.evaluate(() => {
+      const p = [...document.querySelectorAll('p')].find((e) => /^Price: /.test(e.innerText.trim()));
+      if (p) p.setAttribute('data-tf-clip', '');
+      return p ? p.innerText.trim() : null;
+    });
+    if (!priced) throw new Error('the published form has no price line; publish the item again with this version');
+    const clip = await clipOf(page, '[data-tf-clip], [id^="pf-"], [id^="pf-"] + label, label[for^="pf-"], legend[id^="pf-"]', 28);
+    await shot(cdp, `${OUT}/${name}.png`, clip);
+    await questionMap(page, clip, `${OUT}/${name}.png`, () => {
+      const by = new Map();
+      const price = document.querySelector('[data-tf-clip]');
+      const out = price ? [{ label: price.innerText.trim(), els: [price] }] : [];
+      for (const e of document.querySelectorAll('[id^="pf-"], label[for^="pf-"]')) {
+        if (!e.checkVisibility()) continue;
+        const m = (e.id || e.getAttribute('for') || '').match(/^pf-[0-9a-f-]{36}-[a-zA-Z]+-(\d+)/);
+        if (!m) continue;
+        if (!by.has(m[1])) by.set(m[1], { label: '', els: [] });
+        const g = by.get(m[1]);
+        g.els.push(e);
+        if (/-label$/.test(e.id) && !g.label) g.label = e.innerText.replace(/\s*\*\s*$/, '').trim();
+      }
+      return [...out, ...by.values()].map((g) => ({ label: g.label, rects: window.__tfBox(g.els) }));
+    }, `${OUT}/${name}.json`);
+    log(name, `JSM customer portal, IT Support, request type 321, ${width} px wide`, `${IPHONE.name} as Twinform published it: "${priced}" at the top, the priced choices labelled, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted`);
+  } finally { await page.close(); }
+}
 
-  // The same item on ServiceNow's own Service Portal, the same answer given.
-  async 'snow-form'() {
-    const conn = snowConn();
-    const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1400, height: 2600 }, deviceScaleFactor: 2 });
-    try {
-      await page.goto(`https://${conn.instance}/login.do`, { waitUntil: 'domcontentloaded' });
-      await page.fill('#user_name', conn.user);
-      await page.fill('#user_password', conn.password);
-      await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), page.click('#sysverb_login')]);
-      await page.goto(`https://${conn.instance}/sp?id=sc_cat_item&sys_id=${IPHONE.sysId}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-      await page.waitForFunction(() => { try { return window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().getFieldNames().length > 0; } catch { return false; } }, null, { timeout: 60000, polling: 250 });
-      await page.waitForTimeout(1500);
-      await page.evaluate((q) => window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().setValue(q, 'yes'), IPHONE.question);
-      await page.waitForTimeout(1500);
-      // The portal scrolls inside its own containers: put them back at the top before measuring.
-      await page.evaluate(() => { window.scrollTo(0, 0); for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; });
-      await page.waitForTimeout(300);
-      await hideFloaters(page);
-      await page.screenshot({ path: `${OUT}/snow-form.png`, clip: await clipOf(page, 'sp-variable-layout .form-group', 24), fullPage: true });
-      log('snow-form', "ServiceNow Service Portal of the personal developer instance", `${IPHONE.name}, ServiceNow's own demo item, the same "yes" given through the portal's g_form; the variables only, nothing submitted`);
-    } finally { await browser.close(); }
-  },
+// The same item on ServiceNow's own Service Portal, the same answer given.
+async function snowForm(name, width) {
+  const conn = snowConn();
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width, height: 2600 }, deviceScaleFactor: 2 });
+  try {
+    await page.goto(`https://${conn.instance}/login.do`, { waitUntil: 'domcontentloaded' });
+    await page.fill('#user_name', conn.user);
+    await page.fill('#user_password', conn.password);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), page.click('#sysverb_login')]);
+    await page.goto(`https://${conn.instance}/sp?id=sc_cat_item&sys_id=${IPHONE.sysId}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(() => { try { return window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().getFieldNames().length > 0; } catch { return false; } }, null, { timeout: 60000, polling: 250 });
+    await page.waitForTimeout(1500);
+    await page.evaluate((q) => window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().setValue(q, 'yes'), IPHONE.question);
+    await page.waitForTimeout(1500);
+    // The portal scrolls inside its own containers: put them back at the top before measuring.
+    await page.evaluate(() => { window.scrollTo(0, 0); for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; });
+    await page.waitForTimeout(300);
+    await hideFloaters(page);
+    const clip = await clipOf(page, 'sp-variable-layout .form-group', 24);
+    await page.screenshot({ path: `${OUT}/${name}.png`, clip, fullPage: true });
+    await questionMap(page, clip, `${OUT}/${name}.png`, () => [...document.querySelectorAll('sp-variable-layout .form-group')]
+      .filter((g) => g.checkVisibility() && !g.querySelector('.form-group') && g.querySelector('input, select, textarea'))
+      .map((g) => {
+        const l = g.querySelector('label, legend');
+        return { label: (l ? l.innerText : '').replace(/^\s*\*\s*/, '').trim(), rects: window.__tfBox([g]) };
+      }), `${OUT}/${name}.json`);
+    log(name, `ServiceNow Service Portal of the personal developer instance, ${width} px wide`, `${IPHONE.name}, ServiceNow's own demo item, the same "yes" given through the portal's g_form; the variables only, nothing submitted`);
+  } finally { await browser.close(); }
+}
+
+// The two forms are taken at two widths: the desktop width, and a narrow one (NARROW), where the
+// form fills the page and its text stays legible when the hero slide sets the two side by side.
+const NARROW = { jsm: 640, snow: 480 };
+
+const SHOTS = {
+  'jsm-form': () => jsmForm('jsm-form', 1400),
+  'jsm-form-narrow': () => jsmForm('jsm-form-narrow', NARROW.jsm),
+  'snow-form': () => snowForm('snow-form', 1400),
+  'snow-form-narrow': () => snowForm('snow-form-narrow', NARROW.snow),
 
   // The gate: Publish on an item parity holds back, and the refusal that names why.
   async gate() {

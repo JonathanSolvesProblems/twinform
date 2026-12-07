@@ -1,0 +1,42 @@
+{
+ "scale": 2,
+ "width": 942,
+ "height": 1052,
+ "questions": [
+  {
+   "label": "Is this a replacement for a lost or broken iPhone?",
+   "top": 50,
+   "bottom": 186,
+   "left": 67,
+   "right": 633
+  },
+  {
+   "label": "What was the original phone number?",
+   "top": 230,
+   "bottom": 346,
+   "left": 48,
+   "right": 894
+  },
+  {
+   "label": "Monthly data allowance",
+   "top": 378,
+   "bottom": 474,
+   "left": 66,
+   "right": 345
+  },
+  {
+   "label": "Choose the colour",
+   "top": 526,
+   "bottom": 812,
+   "left": 67,
+   "right": 279
+  },
+  {
+   "label": "Choose the storage",
+   "top": 856,
+   "bottom": 992,
+   "left": 67,
+   "right": 540
+  }
+ ]
+}

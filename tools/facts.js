@@ -119,6 +119,20 @@ export function loadFacts() {
       return [[`item ${name} literal`, r?.literal.status ?? null], [`item ${name} rules`, r?.rules.status ?? null],
         [`item ${name} agent`, a?.by === 'agent' ? a.status : null], [`item ${name} scenarios`, a?.scenarios ?? null]];
     })),
+    // The hero slide's item: its parity row, and what each live grader saw of it.
+    ...(() => {
+      const name = 'Apple iPhone 13 pro';
+      const r = ablation.rows.find((x) => x.name === name);
+      const sn = liveOf('demo')?.items?.find((x) => x.name === name);
+      const jm = existsSync('results/live-jsm.json') ? read('results/live-jsm.json').items?.find((x) => x.name === name) : null;
+      return {
+        [`item ${name} literal`]: r?.literal.status ?? null,
+        [`item ${name} servicenow portal agreed`]: sn?.agree ?? null,
+        [`item ${name} servicenow portal scenarios`]: sn?.scenarios ?? null,
+        [`item ${name} jsm portal agreed`]: jm?.agree ?? null,
+        [`item ${name} jsm portal scenarios`]: jm?.scenarios ?? null,
+      };
+    })(),
     // The JSM stand-in graded against the customer portal (tools/live-jsm.js).
     ...(() => {
       const j = existsSync('results/live-jsm.json') ? read('results/live-jsm.json') : null;

@@ -90,6 +90,12 @@ const CSS = `
   .side img.inset { display: block; width: 100%; max-width: none; max-height: none; margin: 14px 0 6px; border-radius: 12px; border: 1.5px solid ${LINE}; background: ${CARD}; }
   .side .small { font-size: 18px; color: ${INK2}; }
   .side .k { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; margin-top: 22px; }
+  .pair .head { font-family: 'Segoe UI', sans-serif; font-size: 20px; color: ${INK2}; margin-bottom: 10px; display: flex; align-items: center; }
+  .pair .chip.on { background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; }
+  .pair .frame { background: ${CARD}; border: 1.5px solid ${LINE}; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .piece { background-repeat: no-repeat; }
+  .skip { font-family: 'Segoe UI', sans-serif; font-size: 16px; color: ${INK2}; border-top: 1.5px dashed ${LINE}; border-bottom: 1.5px dashed ${LINE}; padding: 5px 0; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
 
@@ -134,9 +140,68 @@ function mcpRecord(name) {
   if (!existsSync(file)) throw new Error(`no ${file}: run node tools/ask_mcp.js${name === 'mcp-skill' ? ' --skill' : ''}`);
   return JSON.parse(readFileSync(file, 'utf8'));
 }
+// A capture's question map (tools/capture_gallery.js writes it beside the capture).
+function questionsOf(name) {
+  const file = `${CAPS}/${name}.json`;
+  if (!existsSync(file)) throw new Error(`no ${file}: run node tools/capture_gallery.js ${name}`);
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+// One piece of a form capture, from the question labelled `from` to the one labelled `to`, at `z`
+// times the size the portal draws it (CSS pixels), cut where the questions' text and controls end.
+function formPiece(name, from, to, z) {
+  const map = questionsOf(name);
+  const at = (label) => {
+    const i = map.questions.findIndex((q) => q.label === label);
+    if (i < 0) throw new Error(`${name}: no question "${label}" in the capture`);
+    return i;
+  };
+  const qs = map.questions.slice(at(from), at(to) + 1);
+  const pad = 10 * map.scale;
+  const y0 = Math.max(0, qs[0].top - pad);
+  const y1 = Math.min(map.height, qs[qs.length - 1].bottom + pad);
+  // One left edge for every piece of a capture, so the pieces line up.
+  const x0 = Math.max(0, Math.min(...map.questions.map((q) => q.left)) - pad);
+  const x1 = Math.min(map.width, Math.max(...qs.map((q) => q.right)) + pad);
+  const k = z / map.scale;
+  return `<div class="piece" style="width:${Math.round((x1 - x0) * k)}px;height:${Math.round((y1 - y0) * k)}px;background-image:url(${capture(name).src});background-size:${Math.round(map.width * k)}px auto;background-position:${-Math.round(x0 * k)}px ${-Math.round(y0 * k)}px"></div>`;
+}
+// The labels of the questions strictly between two, on one capture.
+function between(name, from, to) {
+  const ls = questionsOf(name).questions.map((q) => q.label);
+  return ls.slice(ls.indexOf(from) + 1, ls.indexOf(to));
+}
+
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
 
+const HERO = { name: 'Apple iPhone 13 pro', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', first: 'Is this a replacement for a lost or broken iPhone?', opened: 'What was the original phone number?', priced: 'Choose the storage' };
+
 const SLIDES = [
+  {
+    id: 'hero',
+    headline: () => "ServiceNow's own item, rebuilt in JSM",
+    sub: () => `${HERO.name}, from ServiceNow's demo catalog, "Yes" picked on both portals. Parity finds every scenario the same; replayed on the live portals, ${need(`item ${HERO.name} servicenow portal agreed`)} of ${need(`item ${HERO.name} servicenow portal scenarios`)} agree on ServiceNow's and ${need(`item ${HERO.name} jsm portal agreed`)} of ${need(`item ${HERO.name} jsm portal scenarios`)} on JSM's.`,
+    body: () => {
+      const z = 1.3;
+      const { snow: S, jsm: J, first, opened, priced } = HERO;
+      // The slide sets two forms side by side as the same form: it refuses if they are not.
+      const labelsS = questionsOf(S).questions.map((q) => q.label);
+      const labelsJ = questionsOf(J).questions.map((q) => q.label).filter((l) => !/^Price: /.test(l));
+      if (labelsS.join('|') !== labelsJ.join('|')) throw new Error(`hero: the two captures do not ask the same questions in the same order (${labelsS.join(', ')} / ${labelsJ.join(', ')})`);
+      const skipped = between(S, opened, priced);
+      const skip = `<div class="skip">${skipped.length} questions not shown here: ${skipped.map(esc).join(', ')}</div>`;
+      const price = questionsOf(J).questions.find((q) => /^Price: /.test(q.label));
+      if (!price) throw new Error('hero: the JSM capture has no price line');
+      return `<div class="pair">
+        <div><div class="head"><span class="chip">ServiceNow</span>Service Portal, the item as ServiceNow ships it</div><div class="frame">${formPiece(S, first, opened, z)}${skip}${formPiece(S, priced, priced, z)}</div></div>
+        <div><div class="head"><span class="chip on">JSM</span>customer portal, as Twinform published it</div><div class="frame">${formPiece(J, price.label, opened, z)}${skip}${formPiece(J, priced, priced, z)}</div></div>
+      </div><div class="note">The price line is Twinform's: ServiceNow shows the price in an order box beside the form, and JSM has none.</div>`;
+    },
+    badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-demo.json, results/live-jsm.json`,
+    caption: 'The made thing: a ServiceNow item and the JSM form Twinform built from it, the same answer given on each.',
+    check: () => need(`item ${HERO.name} literal`) === 'same'
+      && need(`item ${HERO.name} servicenow portal agreed`) === need(`item ${HERO.name} servicenow portal scenarios`)
+      && need(`item ${HERO.name} jsm portal agreed`) === need(`item ${HERO.name} jsm portal scenarios`),
+  },
   {
     id: 'gate',
     layout: 'capture',
@@ -355,8 +420,12 @@ try {
     </div></body></html>`;
     await page.setContent(html, { waitUntil: 'load' });
     // A slide whose text runs past its frame is a broken slide, not a smaller one.
-    const over = await page.evaluate(() => document.querySelector('.slide').scrollHeight > 1000 || [...document.querySelectorAll('.card, .term')].some((e) => e.scrollWidth > e.clientWidth + 1));
-    if (over) throw new Error(`slide ${s.id}: content overflows the frame`);
+    const over = await page.evaluate(() => {
+      const h = document.querySelector('.slide').scrollHeight;
+      const wide = [...document.querySelectorAll('.card, .term')].some((e) => e.scrollWidth > e.clientWidth + 1);
+      return h > 1000 ? `${h - 1000}px too tall` : wide ? 'a card is too wide' : null;
+    });
+    if (over) throw new Error(`slide ${s.id}: content overflows the frame (${over})`);
     await page.screenshot({ path: file });
     console.log(`wrote ${file}`);
   }

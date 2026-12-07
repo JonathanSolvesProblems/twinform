@@ -1,9 +1,16 @@
 {
- "01-gate.png": {
+ "01-hero.png": {
+  "item Apple iPhone 13 pro literal": "same",
+  "item Apple iPhone 13 pro servicenow portal agreed": 4,
+  "item Apple iPhone 13 pro servicenow portal scenarios": 4,
+  "item Apple iPhone 13 pro jsm portal agreed": 4,
+  "item Apple iPhone 13 pro jsm portal scenarios": 4
+ },
+ "02-gate.png": {
   "item Order Your Plants literal": "differs",
   "item Order Your Plants agent": "differs"
  },
- "02-ablation.png": {
+ "03-ablation.png": {
   "corpus current unexplained rules": 8,
   "corpus current unexplained agent": 1,
   "corpus current items": 35,
@@ -19,20 +26,20 @@
   "corpus current publishable rules": 2,
   "corpus current publishable agent": 2
  },
- "03-agent-decisions.png": {
+ "04-agent-decisions.png": {
   "item Developer Laptop agent": "same",
   "item Developer Laptop literal": "differs",
   "item Developer Laptop scenarios": 37,
   "item Developer Laptop rules": "same"
  },
- "04-cutover-panel.png": {
+ "05-cutover-panel.png": {
   "demo items with variables": 76,
   "sample items on the instance": 7,
   "corpus items": 38
  },
- "05-rovo-answer.png": {},
- "06-mcp-answer.png": {},
- "07-servicenow-grader.png": {
+ "06-rovo-answer.png": {},
+ "07-mcp-answer.png": {},
+ "08-servicenow-grader.png": {
   "live portal observations": 626,
   "live portal agreed": 109,
   "live portal scenarios": 109,
@@ -52,10 +59,10 @@
   "live portal demo unproven": 49,
   "live portal corpus unproven": 145
  },
- "08-grader-corrections.png": {
+ "09-grader-corrections.png": {
   "demo items touched by the portal corrections": 26
  },
- "09-jsm-grader.png": {
+ "10-jsm-grader.png": {
   "jsm portal agreed": 45,
   "jsm portal scenarios": 45,
   "jsm portal forms": 3,
@@ -65,8 +72,8 @@
   "jsm portal hide conditions": 0,
   "jsm portal field-check conditions": 2
  },
- "10-summary-limit.png": {},
- "11-sources.png": {
+ "11-summary-limit.png": {},
+ "12-sources.png": {
   "live portal scenarios": 109,
   "live portal demo scenarios": 102,
   "live portal corpus scenarios": 58,
@@ -77,5 +84,5 @@
   "sample items on the instance": 7,
   "jsm portal scenarios": 45
  },
- "12-honesty-script.png": {}
+ "13-honesty-script.png": {}
 }
