@@ -38,10 +38,17 @@ export class AppError extends Error {
 export const RUNS_PER_DAY = 10;
 export const RUNS_PER_MONTH = 30;
 const month = () => today().slice(0, 7);
+// The developer, who pays, can lift the monthly cap on one Forge environment to redo work on
+// their own site (forge variables set -e development TWINFORM_RUNS_PER_MONTH 60). A site's admin
+// cannot; the production environment, the one others install, is left at RUNS_PER_MONTH.
+export const monthCap = (env = process.env) => {
+  const n = Number(env.TWINFORM_RUNS_PER_MONTH);
+  return Number.isInteger(n) && n > 0 && n <= 200 ? n : RUNS_PER_MONTH;
+};
 
 export async function getSettings() {
   const s = (await getValue('settings')) || { projectKey: '', model: DEFAULT_MODEL };
-  return { ...s, dailyRuns: Math.min(s.dailyRuns || RUNS_PER_DAY, RUNS_PER_DAY), monthlyRuns: RUNS_PER_MONTH };
+  return { ...s, dailyRuns: Math.min(s.dailyRuns || RUNS_PER_DAY, RUNS_PER_DAY), monthlyRuns: monthCap() };
 }
 
 // How many more agent runs this site may start now, and which cap binds.
@@ -150,7 +157,8 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
       else if (old?.plan) {
         const r = parityForItem(item, old.plan);
         await putJson(`result:${item.sysId}`, { ...old, ...r, plan: old.plan });
-        const sum = { ...summaryOf(item, r), fingerprint: fp };
+        // No change since the run touches this item, so the agent's work is current on this engine.
+        const sum = { ...summaryOf(item, r), fingerprint: fp, currentOn: ENGINE };
         await setValue(`sum:${item.sysId}`, sum);
         kept++;
         return sum;
@@ -269,9 +277,11 @@ export async function listItems() {
 // measurement is read from here (tools/agent-results.js), not from the table on screen.
 export async function exportResults() {
   const { items, source } = await listItems();
+  // engine: the version every literal result here was checked on (imports re-check them all);
+  // currentOn: the version an agent result was recorded or last kept on (src/core/version.js).
   return {
-    source: source?.instance || 'sample', at: new Date().toISOString(),
-    items: items.map((i) => ({ sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, job: i.job?.state || null })),
+    source: source?.instance || 'sample', at: new Date().toISOString(), engine: ENGINE,
+    items: items.map((i) => ({ sysId: i.sysId, name: i.name, status: i.status, by: i.by, currentOn: i.by === 'agent' ? i.currentOn ?? null : undefined, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, job: i.job?.state || null })),
   };
 }
 
@@ -428,7 +438,7 @@ export async function runRebuild(sysId, token) {
   const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30, budgetMs: 11 * 60 * 1000 });
   const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
   await putJson(`result:${sysId}`, record);
-  await updateIndex(sysId, summaryOf(item, r.parity));
+  await updateIndex(sysId, { ...summaryOf(item, r.parity), currentOn: ENGINE });
   await setValue(`usage:${today()}:${sysId}:${Date.now()}`, { input: r.usage.input_tokens || 0, output: r.usage.output_tokens || 0, model, outcome: r.outcome });
   await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status, token });
   return record;

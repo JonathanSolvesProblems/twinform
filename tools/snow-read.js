@@ -81,5 +81,5 @@ const results = live.items.filter((i) => i.variables.length).map((item) => {
 for (const r of results) console.log(`  ${r.status.padEnd(20)} ${String(r.scenarios).padStart(4)} scenarios  ${r.name}`);
 mkdirSync('results', { recursive: true });
 const out = arg === '--sample' ? 'results/live-read.json' : arg === '--corpus' ? 'results/live-read-corpus.json' : 'results/live-read-catalog.json';
-writeFileSync(out, JSON.stringify({ instance: conn.instance, readAt: new Date().toISOString(), readMs: Date.now() - t0, itemQuery, items: live.items.length, matchesBundled: expected ? mismatches === 0 : null, results }, null, 2));
+writeFileSync(out, JSON.stringify({ instance: '<personal developer instance>', readAt: new Date().toISOString(), readMs: Date.now() - t0, itemQuery, items: live.items.length, matchesBundled: expected ? mismatches === 0 : null, results }, null, 2));
 console.log(`wrote ${out}`);
