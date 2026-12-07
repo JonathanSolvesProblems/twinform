@@ -56,9 +56,20 @@ if (url) {
   await p.evaluate((m) => { window.name = m; }, MARK); // a cross-site navigation can clear it
   await p.waitForTimeout(3000);
 }
-// Start only once the page shows what the clip is about (a Forge app loads after the page).
+// Start only once the page shows what the clip is about. A Forge app renders inside an iframe
+// that loads after the page, so look in every frame, not only the top one.
 const waitFor = opt('wait-for');
-if (waitFor) await p.getByText(waitFor, { exact: false }).first().waitFor({ timeout: 90000 });
+async function shows(text, timeout) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    for (const f of p.frames()) {
+      if (await f.getByText(text, { exact: false }).first().isVisible().catch(() => false)) return true;
+    }
+    await p.waitForTimeout(1000);
+  }
+  throw new Error(`the page never showed "${text}" within ${timeout / 1000} s`);
+}
+if (waitFor) await shows(waitFor, 90000);
 await p.waitForTimeout(1500);
 await p.bringToFront();
 
@@ -115,7 +126,7 @@ if (cmd === 'record') {
   for (let i = 0; i < shots; i++) {
     if (rest.includes('--reload') && i > 0) {
       await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
-      if (waitFor) await p.getByText(waitFor, { exact: false }).first().waitFor({ timeout: 60000 }).catch(() => {});
+      if (waitFor) await shows(waitFor, 60000).catch(() => {});
       await p.waitForTimeout(1500);
     } else if (refresh) {
       const btn = p.getByRole('button', { name: new RegExp(refresh, 'i') }).first();
