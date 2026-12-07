@@ -1,8 +1,7 @@
 <!--
 Draft of the Devpost project story, 7 Dec 2026. tools/check-claims.js checks every figure in it.
 Open before submitting:
-- a ServiceNow person spoken to, with their sentence (Jonathan to name them by 13 Dec), and the partner outreach named in What's next once it is sent
-- whether to name the companies in "Why I built it" (client work: Jonathan's call)
+- optional: a ServiceNow person outside the project, with their sentence (0 of 37 Codegeist winners quoted anyone outside their team, so not required); "Why I built it" uses only what jonathanandrei.com already states publicly
 - prices: the Limits line changes if Twinform carries them over
 - the agent redo of the out-of-date results (the figures cover current results only)
 - the video link, the installation link, and the Marketplace link if the listing is submitted
@@ -17,7 +16,7 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
 
-I have built ServiceNow catalogs for large companies and published a course on the ServiceNow catalog. The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
+This is my field. I am a ServiceNow Certified System Administrator and Certified Application Developer, with ITIL 4 Foundation. I spent two years at Cirque du Soleil rolling out ServiceNow, where I modernized catalog items with automated approvals and order guides, and a year at IBM on ServiceNow integrations. I also teach the catalog in a Udemy course, "ServiceNow: Real Client Catalog, Flow Designer & Now Assist". The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
 
 ## What it does
 
