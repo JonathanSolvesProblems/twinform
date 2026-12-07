@@ -10,36 +10,10 @@
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ASSUMPTIONS as SNOW } from '../src/core/sim/snow.js';
-import { ASSUMPTIONS as JSM } from '../src/core/sim/jsm.js';
+import { loadFacts } from './facts.js';
 
-const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
-const ablation = read('results/ablation-no-llm.json');
-const live = read('results/live-read-catalog.json');
-const agent = existsSync('results/agent-catalog.json') ? read('results/agent-catalog.json') : null;
-
-// ---- Facts, from the results files and the code -------------------------------------------
-const ALONE = new Set(['same', 'same_on_submit']); // publishable with no person
-const groupOf = new Map(ablation.rows.map((r) => [r.sysId, r.group]));
-const agentAlone = {};
-for (const r of agent?.rows || []) {
-  const g = groupOf.get(r.sysId);
-  if (g && ALONE.has(r.status)) agentAlone[g] = (agentAlone[g] || 0) + 1;
-}
-const G = ablation.groups;
-const FACTS = {
-  'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
-  'assumptions on the JSM side': `J1 to J${Object.keys(JSM).length}`,
-  'active items in the demo catalog': live.items,
-  'demo items with variables': live.results.length,
-  'demo literal': G['ServiceNow demo catalog'].literal.publishable,
-  'demo rules': G['ServiceNow demo catalog'].rules.publishable,
-  'demo agent': agentAlone['ServiceNow demo catalog'] ?? null,
-  'corpus items': G['public corpus'].literal.items,
-  'corpus literal': G['public corpus'].literal.publishable,
-  'corpus rules': G['public corpus'].rules.publishable,
-  'corpus agent': agentAlone['public corpus'] ?? null,
-};
+// ---- Facts, from the results files and the code (tools/facts.js) --------------------------
+const FACTS = loadFacts();
 
 // ---- Phrasings: a pattern, and the facts its captures must equal ---------------------------
 const PHRASINGS = [
@@ -51,6 +25,13 @@ const PHRASINGS = [
     facts: (m) => [['demo items with variables', +m[1]], ['demo literal', +m[2]], ['demo rules', +m[3]], ...(m[4] ? [['demo agent', +m[4]]] : [])] },
   { re: /public corpus \((\d+) items\), publishable with no person: literal (\d+), rules (\d+)(?:, agent (\d+))?/g,
     facts: (m) => [['corpus items', +m[1]], ['corpus literal', +m[2]], ['corpus rules', +m[3]], ...(m[4] ? [['corpus agent', +m[4]]] : [])] },
+  // "public corpus (38 items), left unexplained: literal 18, rules 9, agent 2"
+  { re: /(demo catalog|public corpus) \((\d+) items\), left unexplained: literal (\d+), rules (\d+), agent (\d+)/g,
+    facts: (m) => {
+      const k = m[1] === 'demo catalog' ? 'demo' : 'corpus';
+      return [[k === 'demo' ? 'demo items with variables' : 'corpus items', +m[2]],
+        [`${k} unexplained literal`, +m[3]], [`${k} unexplained rules`, +m[4]], [`${k} unexplained agent`, +m[5]]];
+    } },
 ];
 
 // Claims retired because they were not true, with the reason. A doc that says one again fails.

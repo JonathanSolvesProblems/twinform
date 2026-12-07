@@ -18,7 +18,7 @@ const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout
 const p = browser.contexts()[0].pages().filter((x) => !x.url().startsWith('devtools:')).pop();
 await p.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await p.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-const header = (await p.getByText('Agent runs today').first().innerText()).trim();
+const header = (await p.getByText('Agent runs on this site').first().innerText()).trim();
 await p.getByRole('tab', { name: 'Settings' }).click();
 await p.getByRole('button', { name: 'Show the results as JSON' }).click();
 const code = p.locator('code').filter({ hasText: '"sysId"' }).last();

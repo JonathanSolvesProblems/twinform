@@ -1,10 +1,10 @@
 {
-  "readAt": "2026-12-05T04:50:35.237Z",
+  "readAt": "2026-12-07T00:16:05.098Z",
   "page": "https://<site>/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0",
-  "header": "Source: dev12345.service-now.com. Agent runs today: 40 of 40 (Forge LLM, 819k tokens read, 60k written).",
+  "header": "Source: dev12345.service-now.com. Agent runs on this site: 8 of 10 today, 8 of 30 this month (Forge LLM, today 260k tokens read, 19k written).",
   "source": "dev12345.service-now.com",
   "items": 121,
-  "agentRuns": 17,
+  "agentRuns": 71,
   "rows": [
     {
       "sysId": "f0caa23e97c2019021983d1e6253af9a",
@@ -20,11 +20,11 @@
       "sysId": "455314aedb3197008574f4eb0c961981",
       "name": "Amazon Linux v1",
       "status": "unproven",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 406,
       "differences": 6,
-      "openLosses": 22,
-      "job": "waiting"
+      "openLosses": 23,
+      "job": "done"
     },
     {
       "sysId": "ec80c13297968d1021983d1e6253af32",
@@ -79,12 +79,12 @@
     {
       "sysId": "e8962659137f9b806628b90a6144b045",
       "name": "Assets",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 5,
-      "job": "waiting"
+      "openLosses": 6,
+      "job": "done"
     },
     {
       "sysId": "d625b9ffc0a80165010725b451ef7e4e",
@@ -120,11 +120,11 @@
       "sysId": "88f94cd81b5514508a8a631d274bcbab",
       "name": "Barcode Scanning Test",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "6a2cba5547520510f53d37d2846d4310",
@@ -149,22 +149,22 @@
     {
       "sysId": "786fc299133f9b806628b90a6144b041",
       "name": "Borrower",
-      "status": "differs",
-      "by": "baseline",
+      "status": "unproven",
+      "by": "agent",
       "scenarios": 17,
       "differences": 5,
-      "openLosses": 9,
-      "job": "waiting"
+      "openLosses": 8,
+      "job": "done"
     },
     {
       "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
       "name": "Building Access Badge",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 9,
-      "differences": 5,
-      "openLosses": 2,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 1,
+      "job": "done"
     },
     {
       "sysId": "6d53a69147dec110f53d37d2846d4314",
@@ -179,12 +179,12 @@
     {
       "sysId": "40c80b00ff9832102909ffffffffff48",
       "name": "Catalog UI Policy Actions",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 41,
-      "differences": 1,
+      "differences": 0,
       "openLosses": 4,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "03e7c02c471e0950f53d37d2846d433c",
@@ -199,22 +199,22 @@
     {
       "sysId": "9e6358aedb3197008574f4eb0c961936",
       "name": "Cleanup",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
+      "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "c046006adb719700c2dff4eb0c9619eb",
       "name": "Cleanup",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
-      "openLosses": 2,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 3,
+      "job": "done"
     },
     {
       "sysId": "c7eb778f97d2415021983d1e6253af7b",
@@ -229,12 +229,12 @@
     {
       "sysId": "2bc0ba9913046f406718721a6144b0be",
       "name": "Co-Borrower",
-      "status": "differs",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 5,
-      "differences": 3,
-      "openLosses": 3,
-      "job": "waiting"
+      "differences": 1,
+      "openLosses": 6,
+      "job": "done"
     },
     {
       "sysId": "e56a7ffe41011300964ff05369414ebd",
@@ -259,12 +259,12 @@
     {
       "sysId": "c568d679471102003db6d7527c9a7129",
       "name": "Create a new Export Set",
-      "status": "differs",
-      "by": "baseline",
+      "status": "unproven",
+      "by": "agent",
       "scenarios": 9,
-      "differences": 10,
+      "differences": 2,
       "openLosses": 6,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "346f077643140210cf6f07dcc4b8f2df",
@@ -299,12 +299,12 @@
     {
       "sysId": "efef412bc39912103ac9f0477d01311a",
       "name": "Create/Update Plant",
-      "status": "differs",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 7,
       "differences": 15,
-      "openLosses": 10,
-      "job": "waiting"
+      "openLosses": 4,
+      "job": "done"
     },
     {
       "sysId": "a9da93400a0a0aa70030fb3e7787e7a7",
@@ -320,31 +320,31 @@
       "sysId": "1bc632740a0a0b1f006acf4eae5fce32",
       "name": "Delegate roles to group member",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 5,
-      "differences": 0,
+      "differences": 2,
       "openLosses": 6,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "9c63d4aedb3197008574f4eb0c96196d",
       "name": "Deprovision",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
+      "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "af36006adb719700c2dff4eb0c961951",
       "name": "Deprovision",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
+      "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "962967674ff38200086eeed18110c7e7",
@@ -390,11 +390,11 @@
       "sysId": "a0651a9d133f9b806628b90a6144b06f",
       "name": "Employment",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 5,
-      "job": "waiting"
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "73237ada4fff0200086eeed18110c7fc",
@@ -409,32 +409,32 @@
     {
       "sysId": "752de86213fc9300f60ebccf3244b02f",
       "name": "Enduring Enclave",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 10,
-      "differences": 4,
-      "openLosses": 5,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 2,
+      "job": "done"
     },
     {
       "sysId": "9ac2f2da13f49300f60ebccf3244b059",
       "name": "Episodic Enclave",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 10,
-      "differences": 4,
-      "openLosses": 5,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 2,
+      "job": "done"
     },
     {
       "sysId": "2b9ee6dd137f9b806628b90a6144b0a5",
       "name": "Expenses",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 6,
-      "job": "waiting"
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "67e2f2da4fff0200086eeed18110c7dd",
@@ -479,12 +479,12 @@
     {
       "sysId": "c6961174db0113006c8e5ec0cf9619c5",
       "name": "Help Now",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 5,
-      "differences": 4,
-      "openLosses": 8,
-      "job": "waiting"
+      "differences": 3,
+      "openLosses": 9,
+      "job": "done"
     },
     {
       "sysId": "aaa36fab432f31108df207dcc4b8f29c",
@@ -499,12 +499,12 @@
     {
       "sysId": "47a36e95137f9b806628b90a6144b0a5",
       "name": "Income",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 5,
-      "job": "waiting"
+      "openLosses": 6,
+      "job": "done"
     },
     {
       "sysId": "10d69689c611227600ffeba41c664824",
@@ -520,11 +520,11 @@
       "sysId": "b7151cdfdb94e38064cb5eea4b9619fd",
       "name": "Instance for Demo",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 2,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "bea4087297c2cd5021983d1e6253af6b",
@@ -560,11 +560,11 @@
       "sysId": "48bcec40eb0311003623666cd206fe24",
       "name": "Item Designer Category Request",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 9,
       "differences": 2,
       "openLosses": 5,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "d0842ca2834112109822fdc6feaad300",
@@ -579,22 +579,22 @@
     {
       "sysId": "fa0de69d137f9b806628b90a6144b02a",
       "name": "Liabilities",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 6,
-      "job": "waiting"
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
       "name": "Loan",
-      "status": "differs",
-      "by": "baseline",
+      "status": "unproven",
+      "by": "agent",
       "scenarios": 145,
-      "differences": 8,
-      "openLosses": 11,
-      "job": "waiting"
+      "differences": 13,
+      "openLosses": 9,
+      "job": "done"
     },
     {
       "sysId": "10f110aec611227601fbe1841e7e417c",
@@ -610,11 +610,11 @@
       "sysId": "00766c3c67271300dbfdbb2d07415ae8",
       "name": "Manage Knowledge Ownership Group",
       "status": "differs",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 13,
-      "differences": 10,
-      "openLosses": 6,
-      "job": "waiting"
+      "differences": 1,
+      "openLosses": 5,
+      "job": "done"
     },
     {
       "sysId": "6c626eb297c2019021983d1e6253af48",
@@ -630,51 +630,51 @@
       "sysId": "32b19f3b9fb002002920bde8132e7024",
       "name": "Modify a Standard Change Template",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
-      "openLosses": 4,
-      "job": "waiting"
+      "openLosses": 5,
+      "job": "done"
     },
     {
       "sysId": "4336cc2adb719700c2dff4eb0c96197e",
       "name": "ModifyLease",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 3,
-      "differences": 2,
-      "openLosses": 3,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 4,
+      "job": "done"
     },
     {
       "sysId": "7463d4aedb3197008574f4eb0c9619e5",
       "name": "ModifyLease",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 3,
-      "differences": 2,
-      "openLosses": 3,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 4,
+      "job": "done"
     },
     {
       "sysId": "7336006adb719700c2dff4eb0c961993",
       "name": "ModifySchedule",
       "status": "unproven",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 33,
-      "differences": 4,
-      "openLosses": 6,
-      "job": "waiting"
+      "differences": 2,
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "766398aedb3197008574f4eb0c961982",
       "name": "ModifySchedule",
       "status": "unproven",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 33,
-      "differences": 4,
-      "openLosses": 6,
-      "job": "waiting"
+      "differences": 2,
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "b2aed29847d20950f53d37d2846d43d3",
@@ -740,21 +740,21 @@
       "sysId": "87ca338dc3ed921017637205e401316a",
       "name": "Order Your Plants",
       "status": "differs",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 3,
       "differences": 2,
       "openLosses": 3,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "10b44eb6c6112276005acf13b5c13274",
       "name": "Packaging and Shipping",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 4,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "10a2f5dfc6112276018db58138c7a1e0",
@@ -780,11 +780,11 @@
       "sysId": "29a39e830a0a0b27007d1e200ad52253",
       "name": "Password Reset",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 1,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "f3544017bf220100710071a7bf0739f8",
@@ -810,21 +810,21 @@
       "sysId": "cb2a927f935002003b7a7a75e57ffb4c",
       "name": "Propose a new Standard Change Template",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
-      "openLosses": 3,
-      "job": "waiting"
+      "openLosses": 5,
+      "job": "done"
     },
     {
       "sysId": "695d41c0db902f4054ac89584b961903",
       "name": "Prototyping Request",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 37,
-      "differences": 2,
+      "differences": 1,
       "openLosses": 5,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "c0c5b2db4fbf4200086eeed18110c718",
@@ -840,31 +840,31 @@
       "sysId": "3de213f0dba023401beaf7b51d9619bf",
       "name": "Recognize a co-worker",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
-      "openLosses": 2,
-      "job": "waiting"
+      "openLosses": 3,
+      "job": "done"
     },
     {
       "sysId": "7da277f8dbe023401beaf7b51d9619f6",
       "name": "Recognize a co-worker",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 3,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "68f294b1834d52102578b0d6feaad397",
       "name": "Record Plants",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 3,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "125ce63ce4001410f877ce457cda6b55",
@@ -880,21 +880,21 @@
       "sysId": "290cacdadbb6430085895845dc9619d4",
       "name": "Register New Breakdown",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 2,
-      "openLosses": 6,
-      "job": "waiting"
+      "openLosses": 7,
+      "job": "done"
     },
     {
       "sysId": "4ddcdc4ddbfe83005c025a6adc9619eb",
       "name": "Register New Card",
       "status": "differs",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 4,
       "openLosses": 7,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "7ee6f61e4fff0200086eeed18110c784",
@@ -980,11 +980,11 @@
       "sysId": "54c9ead947dec110f53d37d2846d43ea",
       "name": "Request zoom webinar",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 3,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "011f117a9f3002002920bde8132e7020",
@@ -1050,11 +1050,11 @@
       "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
       "name": "Software Purchase",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 46,
-      "differences": 6,
-      "openLosses": 4,
-      "job": "waiting"
+      "differences": 4,
+      "openLosses": 3,
+      "job": "done"
     },
     {
       "sysId": "04b7e94b4f7b4200086eeed18110c7fd",
@@ -1069,82 +1069,82 @@
     {
       "sysId": "6336006adb719700c2dff4eb0c961917",
       "name": "Start",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
+      "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "ed6318aedb3197008574f4eb0c96198d",
       "name": "Start",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 3,
-      "differences": 2,
-      "openLosses": 3,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 5,
+      "job": "done"
     },
     {
       "sysId": "135394aedb3197008574f4eb0c96192d",
       "name": "Stop",
-      "status": "unproven",
-      "by": "baseline",
+      "status": "held_for_person",
+      "by": "agent",
       "scenarios": 3,
-      "differences": 2,
-      "openLosses": 3,
-      "job": "waiting"
+      "differences": 0,
+      "openLosses": 4,
+      "job": "done"
     },
     {
       "sysId": "5f36cc2adb719700c2dff4eb0c9619cf",
       "name": "Stop",
-      "status": "differs",
-      "by": "baseline",
+      "status": "same_except_flagged",
+      "by": "agent",
       "scenarios": 1,
-      "differences": 2,
+      "differences": 0,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "6db2ededdbbc445054d8ff621f9619d9",
       "name": "Submit Tissue Request",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 159,
       "differences": 12,
-      "openLosses": 14,
-      "job": "waiting"
+      "openLosses": 4,
+      "job": "done"
     },
     {
       "sysId": "198336da4fff0200086eeed18110c7a8",
       "name": "Table Index",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "5846021f9752815021983d1e6253afa5",
       "name": "Temporary group membership",
       "status": "differs",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 2,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "9e368c2adb719700c2dff4eb0c96197f",
       "name": "TesBP",
       "status": "unproven",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 325,
       "differences": 9,
       "openLosses": 31,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "5bd23ba6979e4d1021983d1e6253af96",
@@ -1160,21 +1160,21 @@
       "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
       "name": "Vendor Account",
       "status": "held_for_person",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 4,
       "differences": 1,
       "openLosses": 2,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "f3937ada4fff0200086eeed18110c7f2",
       "name": "VM Provisioning",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "8fe1035b5c49eba4330404a22f767fdc",
@@ -1190,11 +1190,11 @@
       "sysId": "e91336da4fff0200086eeed18110c7a3",
       "name": "Whitelist IP",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
       "openLosses": 1,
-      "job": "waiting"
+      "job": "done"
     },
     {
       "sysId": "729166dc47d20950f53d37d2846d434a",
@@ -1210,11 +1210,11 @@
       "sysId": "96cbb6c7975e015021983d1e6253afc3",
       "name": "Zoom desk phone",
       "status": "same_except_flagged",
-      "by": "baseline",
+      "by": "agent",
       "scenarios": 1,
       "differences": 0,
-      "openLosses": 1,
-      "job": "waiting"
+      "openLosses": 2,
+      "job": "done"
     }
   ]
 }
