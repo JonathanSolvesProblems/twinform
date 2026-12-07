@@ -50,7 +50,13 @@ Both simulators are checked against the platforms they imitate, and what is not 
 
 Source: results/live-jsm.json · node tools/live-jsm.js
 
-## 09-honesty-script.png
+## 09-sources.png
+
+The slides are drawn from these files, and tools/check-claims.js fails the build when a figure no longer matches them.
+
+Source: devpost/sources.md · every figure with the file and the command that writes it
+
+## 10-honesty-script.png
 
 The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.
 

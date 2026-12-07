@@ -75,6 +75,8 @@ export function loadFacts() {
     'demo rules': G['ServiceNow demo catalog'].rules.publishable,
     'demo agent': agentAlone['ServiceNow demo catalog'] ?? null,
     'corpus items': G['public corpus'].literal.items,
+    // The repositories the corpus is fetched from, pinned by commit.
+    'corpus repositories': readFileSync('tools/fetch-fixtures.sh', 'utf8').split('\n').filter((l) => /^fetch \S+ [0-9a-f]{40}$/.test(l.trim())).length,
     'corpus literal': G['public corpus'].literal.publishable,
     'corpus rules': G['public corpus'].rules.publishable,
     'corpus agent': agentAlone['public corpus'] ?? null,

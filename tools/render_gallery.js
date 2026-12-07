@@ -70,6 +70,12 @@ const CSS = `
   .fig small { font-size: 18px; color: ${INK2}; font-weight: 400; font-family: 'Segoe UI', sans-serif; }
   .rules { display: grid; grid-template-columns: 92px 1fr; row-gap: 18px; column-gap: 20px; font-size: 25px; line-height: 1.3; }
   .rules .id { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 22px; color: ${CARD}; background: ${INK}; border-radius: 8px; text-align: center; padding: 4px 0; align-self: start; }
+  .srcs { display: grid; grid-template-columns: 300px 1fr; row-gap: 22px; column-gap: 28px; }
+  .srcs .name { font-size: 25px; font-weight: 600; line-height: 1.2; }
+  .srcs .tag { display: inline-block; margin-top: 8px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; border: 1.5px solid ${INK}; }
+  .srcs .tag.own { background: ${ACCENT}; border-color: ${ACCENT}; color: #fff; }
+  .srcs .what { font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; }
+  .srcs .file { display: block; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 15px; color: ${INK2}; margin-top: 4px; }
   .rules .where { display: block; font-size: 17px; color: ${INK2}; font-family: 'Segoe UI', sans-serif; margin-top: 4px; }
   .term { background: #121418; color: #D9DCE1; border-radius: 16px; padding: 26px 30px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 19px; line-height: 1.55; white-space: pre; overflow: hidden; }
   .term .ok { color: #7FD1AE; } .term .dim { color: #8B919B; } .term .pass { color: #FFFFFF; font-weight: 700; }
@@ -249,6 +255,23 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       </div></div>`,
     badge: 'results/live-jsm.json · node tools/live-jsm.js',
     caption: 'Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.',
+  },
+  {
+    id: 'sources',
+    headline: () => 'Where the numbers come from',
+    sub: () => 'Real catalogs first. The items written for this project are named as such and counted apart from ServiceNow\'s.',
+    body: () => {
+      const snowScenarios = need('live portal scenarios') + need('live portal demo scenarios') + need('live portal corpus scenarios');
+      const row = (name, tag, own, what, file) => `<div><div class="name">${name}</div><span class="tag${own ? ' own' : ''}">${tag}</span></div><div class="what">${what}<span class="file">${file}</span></div>`;
+      return `<div class="card"><div class="srcs">
+        ${row("ServiceNow's demo catalog", "ServiceNow's own", true, `${need('active items in the demo catalog')} active items as ServiceNow ships them on a personal developer instance; the ${need('demo items with variables')} that have variables are compared.`, 'results/live-read-catalog.json · node tools/snow-read.js "active=true"')}
+        ${row('Public catalogs', 'public, pinned', true, `${need('corpus items')} catalog items from ${need('corpus repositories')} public GitHub repositories, each pinned by commit, loaded into the instance and read back exactly as exported.`, 'tools/fetch-fixtures.sh · results/live-read-corpus.json')}
+        ${row('Sample catalog', 'written for this project', false, `${need('sample items on the instance')} items written to cover each kind of rule. They are on the instance too, and never counted as ServiceNow's.`, 'src/sample/catalog.js')}
+        ${row('The live portals', 'graders', true, `Both stand-ins are graded on the platform they imitate: ServiceNow's own Service Portal (${snowScenarios} scenarios) and the JSM customer portal (${need('jsm portal scenarios')}).`, 'results/live-snow-*.json · results/live-jsm.json')}
+      </div></div>`;
+    },
+    badge: 'devpost/sources.md · every figure with the file and the command that writes it',
+    caption: 'The slides are drawn from these files, and tools/check-claims.js fails the build when a figure no longer matches them.',
   },
   {
     id: 'honesty-script',
