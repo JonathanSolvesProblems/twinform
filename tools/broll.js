@@ -134,8 +134,13 @@ if (cmd === 'record') {
       await p.waitForTimeout(4000);
     }
     const file = join(frames, `f${String(i).padStart(6, '0')}.jpg`);
-    await p.screenshot({ path: file, type: 'jpeg', quality: 92 });
-    list.push({ file, t: i / 10 });
+    // A frame that cannot be taken (the window was busy or covered) is skipped, not fatal:
+    // an hour-long timelapse should not end on one missed frame.
+    const shot = await p.screenshot({ path: file, type: 'jpeg', quality: 92, timeout: 20000 }).catch((e) => {
+      console.log(`frame ${i} skipped: ${e.message.split('\n')[0]}`);
+      return null;
+    });
+    if (shot) list.push({ file, t: list.length / 10 });
     if (i < shots - 1) await p.waitForTimeout(Math.max(0, every * 1000 - (refresh ? 4000 : 0)));
   }
 }

@@ -31,7 +31,12 @@ async function connect({ launch = false } = {}) {
   } catch {
     if (!launch) throw new Error('No browser window open; run: node tools/browser.js open <url>');
     mkdirSync(PROFILE, { recursive: true });
-    spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,900', 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
+    // Keep painting windows that are covered or in the background: tools/broll.js films one
+    // window while this one is driven, and Chrome otherwise stops a covered window's frames,
+    // which hangs a screenshot.
+    const keepPainting = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+      '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion'];
+    spawn(CHROME, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,900', ...keepPainting, 'about:blank'], { detached: true, stdio: 'ignore' }).unref();
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 250));
       try { return await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 8000 }); } catch { /* starting */ }
