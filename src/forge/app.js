@@ -3,12 +3,13 @@
 
 import { createHash } from 'node:crypto';
 import { Queue } from '@forge/events';
-import { getAppContext } from '@forge/api';
+import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
+import { remember, dueForReport, eraseAccountIn } from '../core/privacy.js';
 import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
 import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
@@ -288,13 +289,14 @@ async function updateIndex(sysId, summary) {
 }
 
 // Queue an agent run, inside the site's daily and monthly caps (see RUNS_PER_DAY).
-export async function requestRebuild(sysId, requestedBy) {
+// Who asked is not kept: an account ID is personal data, and the run does not need it.
+export async function requestRebuild(sysId) {
   const s = await getSettings();
   const r = await runRoom(s);
   if (!r.room) throw new AppError(capMessage(s, r), 'business');
   await spendRuns(r, 1);
   const token = `${Date.now()}`;
-  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), requestedBy, token });
+  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), token });
   await queue.push({ body: { sysId, token } });
   return { queued: true };
 }
@@ -312,10 +314,10 @@ const lanesOf = (ids) => Array.from({ length: Math.min(LANES, ids.length) }, (_,
 
 // One click for the whole catalog: queue every item that cannot go on the portal yet and is
 // not already queued or running, as far as today's cap allows. The rest are kept as waiting, in
-// the requester's name, and startWaiting runs them once the cap resets (midnight UTC), so a
+// order, and startWaiting runs them once the cap resets (midnight UTC), so a
 // catalog larger than one day's cap needs one click, not one a day.
 // A job queued earlier whose event never started is queued again without counting twice.
-export async function requestRebuildAll(requestedBy) {
+export async function requestRebuildAll() {
   const { items } = await listItems();
   const s = await getSettings();
   const r = await runRoom(s);
@@ -334,8 +336,8 @@ export async function requestRebuildAll(requestedBy) {
   await spendRuns(r, used);
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
-  for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy, token });
-  for (const w of waiting) if (w.job?.state !== 'waiting') await setValue(`job:${w.sysId}`, { state: 'waiting', at, requestedBy });
+  for (const sysId of picked) await setValue(`job:${sysId}`, { state: 'queued', at, token });
+  for (const w of waiting) if (w.job?.state !== 'waiting') await setValue(`job:${w.sysId}`, { state: 'waiting', at });
   if (waiting.length) await setValue('waiting:any', true);
   const lanes = lanesOf(picked);
   if (lanes.length) await queue.push(lanes.map((ids) => ({ body: { sysId: ids[0], next: ids.slice(1), token } })));
@@ -371,7 +373,7 @@ async function startWaitingNow(s, r) {
   await spendRuns(r, take.length);
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
-  for (const j of take) await setValue(j.key, { state: 'queued', at, requestedBy: j.requestedBy, token });
+  for (const j of take) await setValue(j.key, { state: 'queued', at, token });
   const ids = take.map((j) => j.key.slice(4));
   await queue.push(lanesOf(ids).map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
   return { started: take.length, waiting: waiting.length - take.length };
@@ -387,7 +389,7 @@ export async function resumeStalled() {
   if (!ids.length) return { resumed: 0 };
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
-  for (const sysId of ids) await setValue(`job:${sysId}`, { state: 'queued', at, requestedBy: 'resume', token });
+  for (const sysId of ids) await setValue(`job:${sysId}`, { state: 'queued', at, resumed: true, token });
   await queue.push(lanesOf(ids).map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
   return { resumed: ids.length };
 }
@@ -542,14 +544,65 @@ export async function publishItem(sysId) {
 
 // A person accepts one open loss by its number in the list; it becomes an accepted flag.
 export async function acceptLoss(sysId, index, accountId) {
+  if (!accountId || accountId === 'unknown') throw new AppError('Twinform could not tell who you are, so it cannot record the acceptance in your name.', 'permission');
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
-  const target = acceptLossInPlan(item, result.plan, index, { accountId, at: new Date().toISOString() });
+  const at = new Date().toISOString();
+  const target = acceptLossInPlan(item, result.plan, index, { accountId, at });
   if (!target) throw new AppError(`There is no open difference number ${index + 1}.`, 'validation');
   const r = parityForItem(item, result.plan);
   await putJson(`result:${sysId}`, { ...result, ...r, plan: result.plan });
   await updateIndex(sysId, summaryOf(item, r));
+  await setValue(PRIVACY_KEY, remember((await getValue(PRIVACY_KEY)) || {}, accountId, at));
   return { status: r.status, openLosses: r.losses.length };
+}
+
+// Personal data (see src/core/privacy.js): the account IDs on acceptances are reported to
+// Atlassian once a cycle, and a closed account is erased from every acceptance. Run hourly; an
+// account is only sent when it is due, so most runs read one small key and stop.
+const PRIVACY_KEY = 'privacy:accounts';
+
+async function eachResult(fn) {
+  const { items } = await listItems();
+  for (const i of items) {
+    const result = await getJson(`result:${i.sysId}`);
+    if (result?.plan) await fn(i.sysId, result);
+  }
+}
+
+export async function reportPersonalData({ now = Date.now() } = {}) {
+  let index = await getValue(PRIVACY_KEY);
+  if (!index) {
+    // Acceptances stored before the index existed: found once, by reading every result.
+    index = {};
+    await eachResult((_, result) => {
+      for (const f of result.plan.flags || []) {
+        if (f.acceptedBy?.accountId) index = remember(index, f.acceptedBy.accountId, f.acceptedBy.at);
+      }
+    });
+    await setValue(PRIVACY_KEY, index);
+  }
+  const due = dueForReport(index, now);
+  if (!due.length) return { tracked: Object.keys(index).length, reported: 0 };
+  const closed = [];
+  const updated = [];
+  for (let k = 0; k < due.length; k += 90) {
+    const batch = due.slice(k, k + 90);
+    for (const u of (await privacy.reportPersonalData(batch)) || []) (u.status === 'closed' ? closed : updated).push(u.accountId);
+    for (const a of batch) index[a.accountId] = { ...index[a.accountId], reportedAt: new Date(now).toISOString() };
+  }
+  let erased = 0;
+  if (closed.length) {
+    await eachResult(async (sysId, result) => {
+      const n = closed.reduce((sum, id) => sum + eraseAccountIn(result.plan, id), 0);
+      if (n) { erased += n; await putJson(`result:${sysId}`, result); }
+    });
+    for (const id of closed) delete index[id];
+  }
+  // "updated" means the person's profile changed; Twinform keeps no name or email, so there is
+  // nothing to refresh.
+  await setValue(PRIVACY_KEY, index);
+  return { tracked: Object.keys(index).length, reported: due.length, closed: closed.length, updated: updated.length, erased };
 }
 
 // Creation-time rules: on a new request of a rebuilt request type, compute what the

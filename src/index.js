@@ -32,8 +32,8 @@ ui.define('writeReport', safe(() => app.writeReport({ force: true })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
-ui.define('rebuild', safe(({ sysId }, ctx) => app.requestRebuild(sysId, accountOf(ctx))));
-ui.define('rebuildAll', safe((_, ctx) => app.requestRebuildAll(accountOf(ctx))));
+ui.define('rebuild', safe(({ sysId }) => app.requestRebuild(sysId)));
+ui.define('rebuildAll', safe(() => app.requestRebuildAll()));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
 ui.define('exportResults', safe(() => app.exportResults()));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
@@ -102,6 +102,12 @@ export async function startWaiting() {
   const r = await app.startWaiting();
   if (r.started) console.log(`started ${r.started} waiting agent run(s); ${r.waiting} still waiting`);
   await reportQuietly('hourly');
+  try {
+    const p = await app.reportPersonalData();
+    if (p.reported) console.log(`personal data: reported ${p.reported} account(s), ${p.closed} closed, ${p.erased} acceptance(s) erased, ${p.tracked} tracked`);
+  } catch (e) {
+    console.error(`personal data report: ${e.status || ''} ${e.message}`);
+  }
 }
 
 export async function resync() {
@@ -141,16 +147,16 @@ export async function rovoItemStatus(payload) {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
     flagsWaitingForAPerson: open.map((f, n) => ({ number: n + 1, kind: f.kind, variables: f.variables, what: [f.detail, ...(f.notes || []).map((x) => x.detail)].join(' '), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
-    accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.accountId, at: f.acceptedBy.at })),
+    accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
   };
 }
 
-export async function rovoRebuildItem(payload, context) {
+export async function rovoRebuildItem(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
   try {
-    await app.requestRebuild(hit.sysId, accountOf(context, payload));
+    await app.requestRebuild(hit.sysId);
     return `Queued a rebuild of "${hit.name}". It usually takes one to three minutes; ask for its status after that.`;
   } catch (e) {
     return String(e.message || e);
