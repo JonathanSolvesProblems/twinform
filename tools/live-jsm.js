@@ -67,7 +67,9 @@ function mapFor(design, item) {
     if (CHOICE_TYPES.has(q.type)) {
       if (checkbox) choices.true = (q.choices[0] || {}).id;
       else for (const c of q.choices || []) {
-        const hit = (v.choices || []).find((x) => (x.label || x.value) === c.label) || (v.choices || []).find((x) => x.value === c.label);
+        // A priced choice carries its price in the label, as ServiceNow shows it (src/core/convert/prices.js).
+        const plain = c.label.replace(/ \[(?:add|subtract) [^\]]*\]$/, '');
+        const hit = (v.choices || []).find((x) => (x.label || x.value) === plain) || (v.choices || []).find((x) => x.value === plain);
         if (hit) choices[hit.value] = c.id;
       }
     }

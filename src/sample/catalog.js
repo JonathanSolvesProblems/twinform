@@ -18,9 +18,9 @@ export const PATTERNS = {
 
 const c = new SampleCatalog('Twinform sample catalog');
 
-c.item({ name: 'Developer Laptop', shortDescription: 'A laptop set up for software development', category: 'Hardware' })
+c.item({ name: 'Developer Laptop', shortDescription: 'A laptop set up for software development', category: 'Hardware', price: 1899 })
   .variable('employment', 'select', 'Are you an employee or a contractor?', { mandatory: true, includeNone: true, choices: [['employee', 'Employee'], ['contractor', 'Contractor']] })
-  .variable('operating_system', 'select', 'Operating system', { mandatory: true, includeNone: true, choices: [['macos', 'macOS'], ['windows', 'Windows'], ['linux', 'Linux']] })
+  .variable('operating_system', 'select', 'Operating system', { mandatory: true, includeNone: true, choices: [['macos', 'macOS', { price: 300 }], ['windows', 'Windows'], ['linux', 'Linux']] })
   .variable('docking_station', 'checkbox', 'Include a docking station')
   .variable('admin_rights', 'yes_no', 'Do you need local administrator rights?', { includeNone: true })
   .variable('admin_reason', 'multi_line', 'Why do you need administrator rights?')

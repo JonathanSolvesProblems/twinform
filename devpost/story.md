@@ -2,7 +2,6 @@
 Draft of the Devpost project story, 7 Dec 2026. tools/check-claims.js checks every figure in it.
 Open before submitting:
 - optional: a ServiceNow person outside the project, with their sentence (0 of 37 Codegeist winners quoted anyone outside their team, so not required); "Why I built it" uses only what jonathanandrei.com already states publicly
-- prices: the Limits line changes if Twinform carries them over
 - the agent redo of the out-of-date results (the figures cover current results only)
 - the video link, the installation link, and the Marketplace link if the listing is submitted
 - the Presentation line describes the video in devpost/demo-script.md; check it against the cut
@@ -60,13 +59,13 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 
 - **Hide Jira's Summary.** JSM asks every requester for a Summary, and its REST API cannot hide a request type's field. The app says so on every published item, with the setting a person uses and a link to it.
 - **Run server calls.** The stand-in cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
-- **Prices.** Item and choice prices are not carried over.
+- **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
 - **Approvals and routing.** Approval rules and fulfilment groups are not rebuilt yet.
 - **Some agent results are older than the grader's corrections.** They are left out of the agent's figures until the app redoes them: agent results that predate the portal corrections: demo catalog 26, public corpus 3.
 
 ## What's next
 
-Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Carry prices over. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
+Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
 
 ## Why it fits
 

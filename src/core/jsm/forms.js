@@ -45,8 +45,9 @@ function adfText(text) {
 // Layout: one ADF document per section, each question placed with a ProForma extension node.
 // The exact node shape is confirmed against a form read back from a live site (see
 // tools/live/forms-roundtrip.js); it is kept in this one function so a correction lands once.
-function layoutDoc(section, qidOf) {
+function layoutDoc(section, qidOf, intro) {
   const content = [];
+  if (intro) content.push(adfText(intro));
   if (section.header) content.push({ type: 'heading', attrs: { level: 3 }, content: [{ type: 'text', text: section.header }] });
   for (const q of section.questions) {
     content.push({
@@ -58,7 +59,9 @@ function layoutDoc(section, qidOf) {
   return { version: 1, type: 'doc', content };
 }
 
-export function buildFormDesign(plan) {
+// intro: a line of text that opens the form for every requester (the item's price). When the first
+// section only shows under a condition, the line gets a section of its own ahead of it.
+export function buildFormDesign(plan, { intro = null } = {}) {
   const questions = {};
   const map = { vars: {}, sections: [] };
   let qn = 0;
@@ -91,6 +94,7 @@ export function buildFormDesign(plan) {
   const qidOf = (q) => map.vars[q.var].qid;
 
   const secs = sectionsOf(plan);
+  if (intro && (!secs.length || secs[0].cond)) secs.unshift({ cond: '', header: null, questions: [] });
   const sections = {};
   const conditions = {};
   const layout = [];
@@ -98,7 +102,7 @@ export function buildFormDesign(plan) {
   const problems = [];
   secs.forEach((s, i) => {
     const sid = String(i);
-    layout.push(layoutDoc(s, qidOf));
+    layout.push(layoutDoc(s, qidOf, i === 0 ? intro : null));
     const sec = { sectionType: 'b', name: s.header || `Section ${i + 1}` };
     if (s.cond) {
       const c = plan.conditions[s.cond];
