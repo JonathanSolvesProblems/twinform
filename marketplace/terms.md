@@ -1,6 +1,6 @@
 # Twinform terms of use
 
-Last updated: 8 December 2026
+Last updated: 7 December 2026
 
 These terms cover the use of Twinform, a Forge app for Jira Service Management made by
 JonathanSolvesProblems (Jonathan Andrei, Ontario, Canada). By installing it on a site, the site's
