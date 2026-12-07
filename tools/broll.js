@@ -6,6 +6,12 @@
 //   (every command also takes --wait-for "<text>": start filming once the page shows that text)
 //   node tools/broll.js record <name> <seconds> [--scroll <px per second>] [--url <url>] [--note "<text>"]
 //       a live clip at the page's own pace; --scroll moves down the page while filming
+//       [--steps "click Apple iPhone 13 pro; wait 3; scrollto What the agent decided; wait 2"]
+//       acts on the page while filming: click <visible text>, css <selector> (clicks it),
+//       scrollto <visible text>, scroll <px>, wait <seconds>. A drawn pointer glides to each
+//       target first (the screencast does not show the real cursor). The clip lasts until the
+//       steps end plus a short hold, or <seconds>, whichever is longer.
+//   Account avatars are hidden in every clip, so the signed-in person's photo is not filmed.
 //   node tools/broll.js timelapse <name> <minutes> <every seconds> [--refresh "<button text>"] [--url <url>] [--note "<text>"]
 //       one frame every N seconds, played back at 10 frames a second; --refresh clicks a button
 //       (for example the catalog's Refresh) before each frame so the page keeps up; --reload
@@ -72,8 +78,119 @@ async function shows(text, timeout) {
   throw new Error(`the page never showed "${text}" within ${timeout / 1000} s`);
 }
 if (waitFor) await shows(waitFor, 90000);
+// The signed-in person's avatar sits in the site header: every avatar picture is hidden. The
+// admin page names the ServiceNow instance it read: any instance address is blurred, by a
+// MutationObserver, whose callback runs before the page paints, so no frame shows it in clear.
+const privacy = async () => {
+  for (const f of p.frames()) {
+    await f.evaluate(() => {
+      if (window.tfPrivacy) return;
+      window.tfPrivacy = true;
+      const st = document.createElement('style');
+      st.textContent = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); }';
+      document.head.appendChild(st);
+      const RE = /[a-z0-9-]+\.service-now\.com|\bdev\d{5,}\b/i;
+      const scan = (root) => {
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const hits = [];
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur')) hits.push(n);
+        for (const n of hits) {
+          const m = n.textContent.match(RE);
+          const mid = n.splitText(m.index);
+          mid.splitText(m[0].length);
+          const s = document.createElement('span');
+          s.className = 'tf-blur';
+          mid.replaceWith(s);
+          s.appendChild(mid);
+        }
+      };
+      scan(document.body);
+      new MutationObserver((ms) => { for (const m of ms) scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    }).catch(() => {});
+  }
+};
+await privacy();
 await p.waitForTimeout(1500);
 await p.bringToFront();
+
+// A drawn pointer for the steps: an arrow that glides to a point, and a ring when it clicks.
+async function pointTo(x, y, clickIt) {
+  await p.evaluate(([px, py]) => {
+    let d = document.getElementById('tf-pointer');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'tf-pointer';
+      d.innerHTML = '<svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 2 L4 22 L9.5 17 L13 25 L16.5 23.5 L13 15.8 L20.5 15.8 Z" fill="#16181D" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      Object.assign(d.style, { position: 'fixed', left: `${window.innerWidth * 0.6}px`, top: `${window.innerHeight * 0.55}px`, zIndex: 2147483647, pointerEvents: 'none', transition: 'left 650ms ease-in-out, top 650ms ease-in-out' });
+      document.body.appendChild(d);
+    }
+    d.style.opacity = '1';
+    requestAnimationFrame(() => { d.style.left = `${px - 4}px`; d.style.top = `${py - 2}px`; });
+  }, [x, y]);
+  await p.waitForTimeout(800);
+  if (!clickIt) return;
+  await p.evaluate(([px, py]) => {
+    const r = document.createElement('div');
+    Object.assign(r.style, { position: 'fixed', left: `${px - 14}px`, top: `${py - 14}px`, width: '28px', height: '28px', borderRadius: '50%', border: '3px solid #0F8A5F', zIndex: 2147483646, pointerEvents: 'none', transition: 'transform 450ms ease-out, opacity 450ms ease-out' });
+    document.body.appendChild(r);
+    requestAnimationFrame(() => { r.style.transform = 'scale(1.9)'; r.style.opacity = '0'; });
+    setTimeout(() => r.remove(), 600);
+  }, [x, y]);
+  await p.mouse.click(x, y);
+  // Once clicked, the pointer fades, so it does not sit on what the click opened.
+  await p.evaluate(() => {
+    const d = document.getElementById('tf-pointer');
+    if (d) setTimeout(() => { d.style.transition += ', opacity 400ms ease'; d.style.opacity = '0'; }, 700);
+  }).catch(() => {});
+}
+// The first visible element for a step's target, in any frame: a button or link by its exact
+// name, then any element by its exact text, then by CSS.
+async function target(how, what) {
+  for (const f of p.frames()) {
+    const tries = how === 'css' ? [f.locator(what)]
+      : [f.getByRole('button', { name: what, exact: true }), f.getByRole('link', { name: what, exact: true }), f.getByText(what, { exact: true })];
+    for (const l of tries) {
+      const n = await l.count().catch(() => 0);
+      for (let i = 0; i < n; i++) if (await l.nth(i).isVisible().catch(() => false)) return l.nth(i);
+    }
+  }
+  throw new Error(`step target not found: ${how} "${what}"`);
+}
+// Buttons a clip never clicks: an agent run spends Forge LLM, and a difference is accepted only
+// by the person whose name goes on it.
+const NEVER = /^(Rebuild with the agent|Accept in my name)$|^Let the agent work/i;
+async function runSteps(steps) {
+  for (const s of steps) {
+    const [, verb, arg] = s.match(/^(\w+)\s*(.*)$/) || [];
+    if (verb === 'wait') await p.waitForTimeout(Number(arg) * 1000);
+    else if (verb === 'scroll') { await p.mouse.wheel(0, Number(arg)); await p.waitForTimeout(600); }
+    else if (['click', 'css', 'scrollto'].includes(verb)) {
+      if (verb !== 'scrollto' && NEVER.test(arg)) throw new Error(`refused: a clip never clicks "${arg}" (it spends Forge LLM or accepts a difference in someone's name)`);
+      const el = await target(verb === 'css' ? 'css' : 'text', arg);
+      await el.evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      await p.waitForTimeout(900);
+      const box = await el.boundingBox();
+      if (!box) throw new Error(`step target has no box: ${s}`);
+      if (verb !== 'scrollto') {
+        const x = box.x + Math.min(box.width / 2, 60);
+        const y = box.y + box.height / 2;
+        await pointTo(x, y, false);
+        // The click lands on a point, not an element: check that point is still the target (the
+        // page may have moved during the glide) and is none of the buttons a clip never clicks.
+        const hit = await el.evaluate((e, [px, py]) => {
+          const u = document.elementFromPoint(px, py);
+          return { ok: Boolean(u && (e.contains(u) || u.contains(e))), text: (u?.closest('button, a')?.innerText || '').trim() };
+        }, [x, y]).catch(() => ({ ok: false, text: '' }));
+        if (!hit.ok || NEVER.test(hit.text)) throw new Error(`the point under the pointer is not "${arg}" (it is "${hit.text}"); nothing clicked`);
+        await pointTo(x, y, true);
+      }
+      await p.waitForTimeout(400);
+      await privacy();
+    } else throw new Error(`unknown step: ${s}`);
+  }
+}
+const steps = (opt('steps') || '').split(';').map((s) => s.trim()).filter(Boolean);
 
 function encode(list, fps) {
   // A concat list with each frame's real duration, so a screencast (frames arrive only when the
@@ -110,16 +227,23 @@ if (cmd === 'record') {
   const [w, h] = await p.evaluate(() => [window.innerWidth, window.innerHeight]);
   await p.mouse.move(w * 0.62, h * 0.6);
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
-  const end = Date.now() + seconds * 1000;
+  const t0 = Date.now();
+  if (steps.length) {
+    await p.waitForTimeout(1200);
+    await runSteps(steps);
+    await p.waitForTimeout(1500);
+  }
+  const end = t0 + seconds * 1000;
   while (Date.now() < end) {
     if (scroll) await p.mouse.wheel(0, scroll / 10).catch(() => {});
     await p.waitForTimeout(100);
   }
+  const length = (Date.now() - t0) / 1000;
   await cdp.send('Page.stopScreencast');
   await p.waitForTimeout(300);
   if (!list.length) throw new Error('no frames arrived (is the window minimised?)');
   // Hold the last frame to the end of the clip, so a page that stopped changing still lasts.
-  list.push({ file: list[list.length - 1].file, t: list[0].t + seconds });
+  list.push({ file: list[list.length - 1].file, t: list[0].t + length });
 } else {
   const minutes = Number(a);
   const every = Number(b || 30);
