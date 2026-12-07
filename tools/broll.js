@@ -11,6 +11,8 @@
 //       scrollto <visible text>, scroll <px>, wait <seconds>. A drawn pointer glides to each
 //       target first (the screencast does not show the real cursor). The clip lasts until the
 //       steps end plus a short hold, or <seconds>, whichever is longer.
+//       [--prep rovo-twinform] before filming: Rovo chat open on a new conversation with the
+//       Twinform agent chosen (typing in the agent search is not filmed).
 //   Account avatars are hidden in every clip, so the signed-in person's photo is not filmed.
 //   [--snow "/sp?id=sc_cat_item&sys_id=<id>"] films a page of the ServiceNow instance in .env
 //       instead, in a headless browser of its own signed in through tools/env.js (the login is
@@ -104,9 +106,8 @@ const privacy = async () => {
     await f.evaluate(async () => {
       if (window.tfPrivacy) return;
       window.tfPrivacy = true;
-      const st = document.createElement('style');
-      st.textContent = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); }';
-      document.head.appendChild(st);
+      // Grammarly draws its button inside input boxes; it is a browser extension, not the product.
+      const CSS = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); } [class*="grammarly"], grammarly-extension, grammarly-desktop-integration, grammarly-popups { display: none !important; }';
       // On an Atlassian site, the signed-in person's name (and each part of it) is blurred too.
       let names = [];
       if (/\.atlassian\.net$/.test(location.hostname)) {
@@ -115,10 +116,27 @@ const privacy = async () => {
       }
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const RE = new RegExp([String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
-      const scan = (root) => {
-        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      // The page and every open shadow root in it (Rovo's chat draws inside one) get the style,
+      // a first scan and an observer of their own: a document's style and observer stop at a
+      // shadow boundary.
+      const observer = new MutationObserver((ms) => { for (const m of ms) scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); });
+      const attach = (root) => {
+        if (root.tfAttached) return;
+        root.tfAttached = true;
+        const st = document.createElement('style');
+        st.textContent = CSS;
+        (root === document ? document.head : root).appendChild(st);
+        observer.observe(root === document ? document.body : root, { childList: true, subtree: true, characterData: true });
+        scan(root === document ? document.body : root);
+      };
+      function scan(root) {
+        if (!root) return;
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
         const hits = [];
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur')) hits.push(n);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (n.nodeType === 1) { if (n.shadowRoot) attach(n.shadowRoot); continue; }
+          if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur')) hits.push(n);
+        }
         for (const n of hits) {
           const m = n.textContent.match(RE);
           const mid = n.splitText(m.index);
@@ -128,10 +146,8 @@ const privacy = async () => {
           mid.replaceWith(s);
           s.appendChild(mid);
         }
-      };
-      scan(document.body);
-      new MutationObserver((ms) => { for (const m of ms) scan(m.target.nodeType === 3 ? m.target.parentNode : m.target); })
-        .observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+      attach(document);
     }).catch(() => {});
   }
 };
@@ -206,7 +222,9 @@ async function runSteps(steps) {
         // The click lands on a point, not an element: check that point is still the target (the
         // page may have moved during the glide) and is none of the buttons a clip never clicks.
         const hit = await el.evaluate((e, [px, py]) => {
-          const u = document.elementFromPoint(px, py);
+          // Inside a shadow root, the document only sees the host: ask the root itself.
+          const root = e.getRootNode();
+          const u = (typeof root.elementFromPoint === 'function' ? root : document).elementFromPoint(px, py);
           return { ok: Boolean(u && (e.contains(u) || u.contains(e))), text: (u?.closest('button, a')?.innerText || '').trim() };
         }, [x, y]).catch(() => ({ ok: false, text: '' }));
         if (!hit.ok || NEVER.test(hit.text)) throw new Error(`the point under the pointer is not "${arg}" (it is "${hit.text}"); nothing clicked`);
@@ -218,6 +236,35 @@ async function runSteps(steps) {
   }
 }
 const steps = (opt('steps') || '').split(';').map((s) => s.trim()).filter(Boolean);
+
+// Set the page up before filming starts, for what a step cannot do on camera (typing in a search).
+// rovo-twinform: Rovo chat open, a new conversation, the Twinform agent chosen, its starters shown.
+async function prep(name) {
+  if (name !== 'rovo-twinform') throw new Error(`unknown --prep ${name}`);
+  const input = p.getByText('Ask, @mention, or / for actions');
+  await p.getByTestId('platform-ai-button').waitFor({ timeout: 60000 });
+  await p.waitForTimeout(3000);
+  if (!(await input.isVisible().catch(() => false))) await p.getByTestId('platform-ai-button').click();
+  await input.waitFor({ timeout: 30000 });
+  const fresh = p.getByTestId('rovo-chat-header-new-chat-button');
+  if (await fresh.isEnabled().catch(() => false)) { await fresh.click(); await p.waitForTimeout(2000); }
+  await p.getByTestId('agent-title-pressable').click();
+  const search = p.getByPlaceholder('Search agents');
+  await search.fill('Twinform');
+  await p.waitForTimeout(2500);
+  // The result is the "Twinform" just under the search box (the picker's list has no roles).
+  const s = await search.boundingBox();
+  let pick = null;
+  for (const l of await p.getByText('Twinform', { exact: true }).all()) {
+    const b = await l.boundingBox();
+    if (b && b.y > s.y + s.height && b.y < s.y + s.height + 120 && b.x >= s.x - 10 && b.x < s.x + s.width) pick = l;
+  }
+  if (!pick) throw new Error('the Twinform agent is not in the Rovo agent picker');
+  await pick.click();
+  await p.getByTestId('rovo-agent-conversation-starter-0').waitFor({ timeout: 30000 });
+  await p.waitForTimeout(1500);
+}
+if (opt('prep')) { await prep(opt('prep')); await privacy(); }
 
 function encode(list, fps) {
   // A concat list with each frame's real duration, so a screencast (frames arrive only when the
