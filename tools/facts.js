@@ -70,6 +70,7 @@ export function loadFacts() {
     // the instance too and are not ServiceNow's (all seven have variables).
     'active items in the demo catalog': live.items - live.results.filter((r) => SAMPLE_IDS.has(r.sysId)).length,
     'demo items with variables': live.results.filter((r) => !SAMPLE_IDS.has(r.sysId)).length,
+    'sample items on the instance': live.results.filter((r) => SAMPLE_IDS.has(r.sysId)).length,
     'demo literal': G['ServiceNow demo catalog'].literal.publishable,
     'demo rules': G['ServiceNow demo catalog'].rules.publishable,
     'demo agent': agentAlone['ServiceNow demo catalog'] ?? null,

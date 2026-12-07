@@ -144,6 +144,23 @@ const SLIDES = [
     check: () => need('item Developer Laptop agent') === 'same',
   },
   {
+    id: 'cutover-panel',
+    layout: 'capture',
+    headline: () => 'What is left before ServiceNow is switched off, on the work item that tracks it',
+    body: () => `${shotRow('cutover-panel', `
+      <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results each time it is opened.</p>
+      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs.</p>
+      <p>The decisions waiting for a person are grouped by what has to be decided, with examples, so the owner sees what blocks the cutover instead of a list of forms. Twinform also comments on the work item each time the results change.</p>`)}`,
+    badge: () => `Live capture, Jira work item, ${capture('cutover-panel').day} · tools/capture_gallery.js cutover-panel`,
+    caption: 'The result lands in the system the team already uses, and the counts move as items are fixed or signed off.',
+    // The counts in the image are the ones the capture read; they must cover every item read, once.
+    check: () => {
+      const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
+      return c.items === need('demo items with variables') + need('sample items on the instance') + need('corpus items')
+        && c.ready + c.waitForAPerson + c.differs + c.unproven === c.items && c.ready === c.canGoNow;
+    },
+  },
+  {
     id: 'ablation',
     headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
     sub: () => `The public corpus of real ServiceNow catalogs, on the ${need('corpus current items')} items whose agent result is current. The rules row gets the agent's own tools and start plan; only the decider changes.`,

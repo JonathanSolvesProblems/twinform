@@ -9,7 +9,12 @@
   "item Developer Laptop scenarios": 37,
   "item Developer Laptop rules": "same"
  },
- "03-ablation.png": {
+ "03-cutover-panel.png": {
+  "demo items with variables": 76,
+  "sample items on the instance": 7,
+  "corpus items": 38
+ },
+ "04-ablation.png": {
   "corpus current unexplained rules": 8,
   "corpus current unexplained agent": 1,
   "corpus current items": 35,
@@ -25,7 +30,7 @@
   "corpus current publishable rules": 2,
   "corpus current publishable agent": 2
  },
- "04-servicenow-grader.png": {
+ "05-servicenow-grader.png": {
   "live portal observations": 626,
   "live portal agreed": 109,
   "live portal scenarios": 109,
@@ -45,10 +50,10 @@
   "live portal demo unproven": 49,
   "live portal corpus unproven": 145
  },
- "05-grader-corrections.png": {
+ "06-grader-corrections.png": {
   "demo items touched by the portal corrections": 26
  },
- "06-jsm-grader.png": {
+ "07-jsm-grader.png": {
   "jsm portal agreed": 8,
   "jsm portal scenarios": 8,
   "jsm portal forms": 2,
@@ -58,5 +63,5 @@
   "jsm portal hide conditions": 0,
   "jsm portal field-check conditions": 0
  },
- "07-honesty-script.png": {}
+ "08-honesty-script.png": {}
 }

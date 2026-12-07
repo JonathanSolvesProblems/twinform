@@ -14,7 +14,7 @@
 // the publish shot clicks Publish on an item parity holds back, which the app refuses before it
 // writes anything (src/forge/app.js publishItem).
 
-import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { snowConn } from './env.js';
 
@@ -25,7 +25,13 @@ const IPHONE = { name: 'Apple iPhone 13 pro', sysId: '73b1bafa9752cd1021983d1e62
 const only = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 
-const log = (name, from, what) => appendFileSync(`${OUT}/LOG.md`, `- ${new Date().toISOString()} \`${name}.png\` ${from}: ${what}\n`);
+// One line per capture: a shot taken again replaces its line.
+const log = (name, from, what) => {
+  const file = `${OUT}/LOG.md`;
+  const tag = `\`${name}.png\``;
+  const keep = existsSync(file) ? readFileSync(file, 'utf8').trimEnd().split('\n').filter((l) => !l.includes(tag)) : [];
+  writeFileSync(file, `${[...keep, `- ${new Date().toISOString()} ${tag} ${from}: ${what}`].join('\n')}\n`);
+};
 
 // The union of the boxes of the elements a selector matches, padded, as a screenshot clip.
 async function clipOf(page, selector, pad = 20) {
@@ -57,7 +63,9 @@ const hideFloaters = (page) => page.evaluate(() => {
 // Chrome's own capture at twice the pixels, so text stays sharp when a slide scales it (Playwright
 // captures an attached Chrome at CSS scale).
 async function shot(cdp, path, clip) {
-  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true });
+  // Not captureBeyondViewport: it resizes the page to fit the clip, the layout moves, and the
+  // crop no longer shows what was measured (a cutover panel crop caught the instance line that way).
+  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: false });
   writeFileSync(path, Buffer.from(data, 'base64'));
 }
 
@@ -135,6 +143,100 @@ const SHOTS = {
       await hideFloaters(page);
       await shot(cdp, `${OUT}/gate.png`, box);
       log('gate', 'Twinform admin page (Jira settings, Apps)', 'Order Your Plants: "Publish to the portal" clicked, the app refuses and names the first difference; nothing was written');
+    } finally { await page.close(); }
+  },
+
+  // The cutover panel on the work item that follows the migration. Its last line names the
+  // ServiceNow instance the catalog was read from, so the crop stops above it.
+  async 'cutover-panel'() {
+    const { page, cdp } = await signedInTab();
+    try {
+      await page.goto(`${SITE}/browse/ITO-9642`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      // The context panel opens collapsed in the right sidebar: open it by its header.
+      const head = page.getByRole('button', { name: /Twinform cutover/ }).first();
+      await head.waitFor({ timeout: 60000 });
+      await page.waitForTimeout(3000);
+      // Not by its text: Twinform's progress comment on the same work item says the same sentence.
+      if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+      await page.getByText(/^Catalog read from/).first().waitFor({ timeout: 60000 });
+      await page.waitForTimeout(1500);
+      await hideFloaters(page);
+      // The panel is the smallest element holding both its header and its source line; the work
+      // item view scrolls inside its own column, so it is brought into view before measuring.
+      const found = await page.evaluate(() => {
+        const src = [...document.querySelectorAll('body *')].filter((e) => e.innerText?.trim().startsWith('Catalog read from')).pop();
+        let panel = src;
+        while (panel && !(panel.innerText || '').trim().startsWith('Twinform cutover')) panel = panel.parentElement;
+        if (!src || !panel) return false;
+        panel.setAttribute('data-tf-capture', 'panel');
+        src.setAttribute('data-tf-capture', 'source');
+        return true;
+      });
+      if (!found) throw new Error('the cutover panel did not render');
+      // The column scrolls inside its own container, and the panel's header sticks to that
+      // container's top, under the work item's own sticky toolbar: scrolled past it, the header
+      // covers the first line and the toolbar is drawn over the panel. So the container is scrolled
+      // back until the top of the panel is the panel itself, not something drawn over it.
+      await page.evaluate(() => {
+        const p = document.querySelector('[data-tf-capture="panel"]');
+        let c = p.parentElement;
+        while (c && !(c.scrollHeight > c.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(c).overflowY))) c = c.parentElement;
+        if (!c) return;
+        c.scrollTop += p.getBoundingClientRect().top - c.getBoundingClientRect().top - 24;
+        const clear = () => { const r = p.getBoundingClientRect(); return [r.top + 2, r.top + 40].every((y) => p.contains(document.elementFromPoint(r.left + 20, y))); };
+        for (let i = 0; i < 20 && !clear() && c.scrollTop > 0; i++) c.scrollTop -= 24;
+      });
+      // The click that opened the panel leaves a focus ring on its header.
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.waitForTimeout(600);
+      // The top of the panel: its header, the counts and the first decisions waiting for a person
+      // (the admin page has every list in full).
+      const box = await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        const p = document.querySelector('[data-tf-capture="panel"]');
+        const r = p.getBoundingClientRect();
+        // Down to the third group of decisions: a taller crop is drawn too small on a slide to read.
+        const groups = [...p.querySelectorAll('*')].filter((e) => /^\d+ items?: /.test(e.innerText?.trim() || '') && ![...e.children].some((k) => /^\d+ items?: /.test(k.innerText?.trim() || '')));
+        const stop = groups[3] || [...p.querySelectorAll('*')].find((e) => e.innerText?.trim() === 'Not explained yet') || document.querySelector('[data-tf-capture="source"]');
+        const top = r.top - 4;
+        const bottom = stop.getBoundingClientRect().top - 8;
+        // Nothing may be drawn over the panel's first line (a sticky header, a toolbar).
+        const first = [...p.querySelectorAll('*')].find((e) => /can go on the portal now/.test(e.innerText || '') && !e.children.length)
+          || [...p.querySelectorAll('*')].filter((e) => /can go on the portal now/.test(e.innerText || '')).pop();
+        const fr = first?.getBoundingClientRect();
+        const covered = !fr || !p.contains(document.elementFromPoint(fr.left + 4, fr.top + fr.height / 2));
+        const clip = { x: r.left - 6, y: top, width: r.width + 12, height: bottom - top };
+        // Every piece of text a person would see inside the crop, measured where it is drawn.
+        const shown = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects()) {
+            if (q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height) { shown.push(n.textContent); break; }
+          }
+        }
+        const atTop = document.elementFromPoint(r.left + 20, r.top + 2);
+        return { clip, shown: shown.join(' '), inView: top >= 0 && bottom <= window.innerHeight, covered, topIs: p.contains(atTop), atTop: atTop ? `${atTop.tagName} "${(atTop.innerText || '').slice(0, 40)}"` : 'nothing' };
+      });
+      // The counts the crop shows, kept beside it so the slide can check them against the results.
+      const text = await page.evaluate(() => document.querySelector('[data-tf-capture="panel"]').innerText.split('Decisions waiting')[0]);
+      const num = (re) => { const m = text.match(re); if (!m) throw new Error(`the panel does not show ${re}`); return Number(m[1]); };
+      const counts = {
+        canGoNow: num(/(\d+) of \d+ catalog items/), items: num(/\d+ of (\d+) catalog items/), published: num(/(\d+) (?:is|are) published/),
+        ready: num(/Ready (\d+)/), waitForAPerson: num(/Waits for a person (\d+)/),
+        differs: /Differs \d+/.test(text) ? num(/Differs (\d+)/) : 0, unproven: /Unproven \d+/.test(text) ? num(/Unproven (\d+)/) : 0,
+      };
+      // Never write a crop that is the page, that is not all on screen, or that names the instance.
+      const { clip } = box;
+      if (clip.width > 700 || clip.height > 1200 || clip.height < 120) throw new Error(`the crop is ${Math.round(clip.width)} x ${Math.round(clip.height)}, not the panel`);
+      if (!box.inView) throw new Error('the panel is not all on screen');
+      if (box.covered) throw new Error('something is drawn over the panel\'s first line');
+      if (!box.topIs) throw new Error('the top of the crop is not the panel: ' + box.atTop);
+      if (/service-now\.com|dev\d{5,}/i.test(box.shown)) throw new Error('the crop would show the ServiceNow instance');
+      await shot(cdp, `${OUT}/cutover-panel.png`, clip);
+      writeFileSync(`${OUT}/cutover-panel.json`, `${JSON.stringify(counts, null, 2)}\n`);
+      log('cutover-panel', 'Jira work item ITO-9642, the Twinform cutover panel', 'live counts of what can go on the portal and what waits for a person, with the first three groups of decisions; the counts are kept in cutover-panel.json, and the line naming the ServiceNow instance is left out of the crop');
     } finally { await page.close(); }
   },
 

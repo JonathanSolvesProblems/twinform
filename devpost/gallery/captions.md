@@ -14,31 +14,37 @@ Tool, question and reason for each change, read from the stored result, beside t
 
 Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js agent-decisions
 
-## 03-ablation.png
+## 03-cutover-panel.png
+
+The result lands in the system the team already uses, and the counts move as items are fixed or signed off.
+
+Source: Live capture, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel
+
+## 04-ablation.png
 
 The sponsor switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.
 
 Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js
 
-## 04-servicenow-grader.png
+## 05-servicenow-grader.png
 
 The parity engine is only as good as its ServiceNow side, so that side is graded against the real portal.
 
 Source: results/live-snow-sample.json, -demo.json, -corpus.json · node tools/live-snow.js
 
-## 05-grader-corrections.png
+## 06-grader-corrections.png
 
 A grader that only confirms is not a grader. This one changed the code five times.
 
 Source: src/core/sim/snow.js (A1 to A16) · test/portal.test.js
 
-## 06-jsm-grader.png
+## 07-jsm-grader.png
 
 Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.
 
 Source: results/live-jsm.json · node tools/live-jsm.js
 
-## 07-honesty-script.png
+## 08-honesty-script.png
 
 The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.
 
