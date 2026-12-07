@@ -97,6 +97,13 @@ export function loadFacts() {
     'live portal unproven': liveSnow?.unproven ?? null,
     ...liveFacts('demo', liveOf('demo')),
     ...liveFacts('corpus', liveOf('corpus')),
+    // The items the gallery shows by name: their three rows and how many scenarios were played.
+    ...Object.fromEntries(['Developer Laptop', 'Order Your Plants'].flatMap((name) => {
+      const r = ablation.rows.find((x) => x.name === name);
+      const a = agent?.rows.find((x) => x.name === name);
+      return [[`item ${name} literal`, r?.literal.status ?? null], [`item ${name} rules`, r?.rules.status ?? null],
+        [`item ${name} agent`, a?.by === 'agent' ? a.status : null], [`item ${name} scenarios`, a?.scenarios ?? null]];
+    })),
     // The JSM stand-in graded against the customer portal (tools/live-jsm.js).
     ...(() => {
       const j = existsSync('results/live-jsm.json') ? read('results/live-jsm.json') : null;

@@ -4,6 +4,7 @@ import ForgeReconciler, {
   Tabs, TabList, Tab, TabPanel, Textfield, Label, Select, Spinner, Code, Strong, Link,
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
+import { summaryParts } from './summary.js';
 
 const STATUS = {
   same: ['success', 'Same'],
@@ -97,7 +98,13 @@ function ItemDetail({ sysId, onBack, onChanged }) {
 
       {job && ['queued', 'running'].includes(job.state) ? <SectionMessage appearance="information" title="The agent is working on this item"><Text>It is {job.state}. This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}</Text></SectionMessage> : null}
-      {result.summary ? <SectionMessage appearance="discovery" title="What the agent says"><Text>{result.summary}</Text></SectionMessage> : null}
+      {result.summary ? (
+        <SectionMessage appearance="discovery" title="What the agent says">
+          <Stack space="space.100">
+            {summaryParts(result.summary).map((para, i) => <Text key={i}>{para.map((s, k) => (s.bold ? <Strong key={k}>{s.text}</Strong> : s.text))}</Text>)}
+          </Stack>
+        </SectionMessage>
+      ) : null}
       <Problem r={msg} />
       {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live on the portal.</Text></SectionMessage> : null}
 

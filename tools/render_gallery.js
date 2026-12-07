@@ -11,7 +11,7 @@
 // chart is about and the rest is gray (an emphasis chart, not a categorical one); every bar
 // carries its value as a label, so nothing is read from color alone.
 
-import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync, readdirSync, unlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import { loadFacts } from './facts.js';
@@ -75,6 +75,12 @@ const CSS = `
   .term .ok { color: #7FD1AE; } .term .dim { color: #8B919B; } .term .pass { color: #FFFFFF; font-weight: 700; }
   .hero { font-size: 150px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
   .note { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; color: ${INK2}; }
+  .shotrow { display: flex; gap: 44px; align-items: flex-start; margin-top: 26px; }
+  .slide.capture h1 { font-size: 46px; margin-top: 30px; }
+  .shotrow img { flex: none; max-width: 930px; max-height: 600px; border-radius: 14px; border: 1.5px solid ${LINE}; background: ${CARD}; }
+  .side { flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 22px; line-height: 1.5; color: ${INK}; }
+  .side p + p { margin-top: 16px; }
+  .side .k { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 600; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
 
@@ -104,7 +110,39 @@ function claimsRun() {
   return { ok: r.status === 0, lines, last: lines[lines.length - 1] || '' };
 }
 
+// A live capture from devpost/gallery/captures/, inlined, and the day it was taken.
+function capture(name) {
+  const file = `${CAPS}/${name}.png`;
+  if (!existsSync(file)) throw new Error(`no capture ${file}: run node tools/capture_gallery.js ${name}`);
+  return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toISOString().slice(0, 10) };
+}
+const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
+
 const SLIDES = [
+  {
+    id: 'gate',
+    layout: 'capture',
+    headline: () => 'Twinform will not publish a form that behaves differently',
+    body: () => `${shotRow('gate', `
+      <p>"Publish to the portal" was clicked on <span class="k">Order Your Plants</span>, from a real public ServiceNow catalog.</p>
+      <p>Parity had played every scenario: in JSM the plant list would be empty, so every request is blocked while ServiceNow accepts it. The app refuses and names that difference.</p>
+      <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same, or a person has accepted each difference in their own name.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
+    caption: 'The refusal is the product working: nothing reaches requesters until it behaves the same or a person signs off.',
+    check: () => need('item Order Your Plants literal') === 'differs' && need('item Order Your Plants agent') === 'differs',
+  },
+  {
+    id: 'agent-decisions',
+    layout: 'capture',
+    headline: () => 'Every change the agent makes is kept next to the result it produced',
+    body: () => `${shotRow('agent-decisions', `
+      <p><span class="k">Developer Laptop</span>: a client script hides the docking station for Linux. The literal translation ${need('item Developer Laptop literal') === 'differs' ? 'differs' : 'does not differ'}.</p>
+      <p>The agent carried the script over as a section condition and a rule that runs when the request is created, each with its reason. Parity then played all ${need('item Developer Laptop scenarios')} scenarios the same.</p>
+      <p>Fixed rules driving the same tools reach "${need('item Developer Laptop rules')}" on this item too, so this slide shows the record, not a win.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('agent-decisions').day} · tools/capture_gallery.js agent-decisions`,
+    caption: 'Tool, question and reason for each change, read from the stored result, beside the parity status it led to.',
+    check: () => need('item Developer Laptop agent') === 'same',
+  },
   {
     id: 'ablation',
     headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
@@ -181,15 +219,18 @@ try {
   for (const [k, s] of SLIDES.entries()) {
     const n = String(k + 1).padStart(2, '0');
     const file = `${OUT}/${n}-${s.id}.png`;
-    captions.push(`## ${n}-${s.id}.png\n\n${s.caption}\n\nSource: ${s.badge}\n`);
+    const badge = typeof s.badge === 'function' ? s.badge() : s.badge;
+    captions.push(`## ${n}-${s.id}.png\n\n${s.caption}\n\nSource: ${badge}\n`);
     if (only && only !== s.id) continue;
     current = `${n}-${s.id}.png`;
     used[current] = {};
-    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="slide">
+    // A slide built on a reading of the results (this item still differs) checks it first.
+    if (s.check && !s.check()) throw new Error(`slide ${s.id}: the results no longer support what it says`);
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="slide${s.layout ? ` ${s.layout}` : ''}">
       <div class="top"><div class="brand">${MARK}Twinform</div><div>${n} / ${String(total).padStart(2, '0')}</div></div>
-      <h1>${esc(s.headline())}</h1><div class="sub">${esc(s.sub())}</div>
+      <h1>${esc(s.headline())}</h1>${s.sub ? `<div class="sub">${esc(s.sub())}</div>` : ''}
       <div class="body">${s.body()}</div>
-      <div class="foot"><div class="badge"><b>SOURCE</b><span>${esc(s.badge)}</span></div><div class="cap">${esc(s.caption)}</div></div>
+      <div class="foot"><div class="badge"><b>SOURCE</b><span>${esc(badge)}</span></div><div class="cap">${esc(s.caption)}</div></div>
     </div></body></html>`;
     await page.setContent(html, { waitUntil: 'load' });
     // A slide whose text runs past its frame is a broken slide, not a smaller one.
@@ -200,6 +241,11 @@ try {
   }
 } finally {
   await browser.close();
+}
+// A full run leaves only this run's slides: a slide renumbered or removed does not linger.
+if (!only) {
+  const keep = new Set(Object.keys(used));
+  for (const x of readdirSync(OUT)) if (/^\d\d-.+\.png$/.test(x) && !keep.has(x)) unlinkSync(`${OUT}/${x}`);
 }
 writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
 writeFileSync(`${OUT}/captions.md`, `# Gallery captions\n\nWritten by tools/render_gallery.js with the slides; paste each caption with its image.\n\n${captions.join('\n')}`);

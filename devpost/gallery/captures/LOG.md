@@ -1,0 +1,8 @@
+# Gallery captures
+
+One line per capture: when it was taken, from where, what it shows. Written by tools/capture_gallery.js.
+
+- 2026-12-07T07:16:33.400Z `jsm-form.png` JSM customer portal, IT Support, request type 321: Apple iPhone 13 pro as Twinform published it, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted
+- 2026-12-07T07:14:49.143Z `snow-form.png` ServiceNow Service Portal of the personal developer instance: Apple iPhone 13 pro, ServiceNow's own demo item, the same "yes" given through the portal's g_form; the variables only, nothing submitted
+- 2026-12-07T07:19:11.630Z `gate.png` Twinform admin page (Jira settings, Apps): Order Your Plants: "Publish to the portal" clicked, the app refuses and names the first difference; nothing was written
+- 2026-12-07T07:19:22.626Z `agent-decisions.png` Twinform admin page (Jira settings, Apps): Developer Laptop: the item header and the agent's decisions, each tool call with its reason
