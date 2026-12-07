@@ -92,6 +92,18 @@ for (const doc of DOCS.filter(existsSync)) {
   }
 }
 
+// The gallery: every figure a slide was rendered with (tools/render_gallery.js records them).
+const FIGURES = 'devpost/gallery/figures.json';
+if (existsSync(FIGURES)) {
+  for (const [slide, figs] of Object.entries(JSON.parse(readFileSync(FIGURES, 'utf8')))) {
+    for (const [fact, said] of Object.entries(figs)) {
+      const is = FACTS[fact] ?? null;
+      const ok = is !== null && String(said) === String(is);
+      checks.push({ doc: `devpost/gallery/${slide}`, line: 'slide', fact, said, is: ok ? is : `${is} (re-run node tools/render_gallery.js)`, ok });
+    }
+  }
+}
+
 const failed = checks.filter((c) => !c.ok);
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ ok: !failed.length, facts: FACTS, checks }, null, 2));

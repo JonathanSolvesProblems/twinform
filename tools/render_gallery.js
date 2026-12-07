@@ -1,0 +1,205 @@
+// The Devpost gallery, rendered from the same figures the docs state. Every number on a slide is
+// read from tools/facts.js (which computes it from the committed results files), and every
+// capture from devpost/gallery/captures/ (tools/capture_gallery.js takes them from the live site),
+// so a changed result re-renders the slide instead of leaving a stale image behind.
+//
+//   node tools/render_gallery.js            every slide
+//   node tools/render_gallery.js ablation   one slide, by id
+// Writes devpost/gallery/NN-<id>.png (1800 x 1200, Devpost's 3:2) and devpost/gallery/captions.md.
+//
+// Look: the paper, ink and one accent of the Twinform brand. The accent marks the one thing a
+// chart is about and the rest is gray (an emphasis chart, not a categorical one); every bar
+// carries its value as a label, so nothing is read from color alone.
+
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chromium } from 'playwright-core';
+import { loadFacts } from './facts.js';
+
+const OUT = 'devpost/gallery';
+const CAPS = `${OUT}/captures`;
+const only = process.argv[2];
+const f = loadFacts();
+// The figures each slide used, written to devpost/gallery/figures.json: tools/check-claims.js
+// fails when one no longer matches the results, so a stale slide cannot ship unnoticed.
+const FIGURES = `${OUT}/figures.json`;
+const used = only && existsSync(FIGURES) ? JSON.parse(readFileSync(FIGURES, 'utf8')) : {};
+let current = null;
+const need = (k) => {
+  if (f[k] === null || f[k] === undefined) throw new Error(`no figure for "${k}": run the tool that writes it first`);
+  if (current) used[current][k] = f[k];
+  return f[k];
+};
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const INK = '#16181D';
+const INK2 = '#5A5F68';
+const PAPER = '#F5F3EE';
+const CARD = '#FFFFFF';
+const ACCENT = '#0F8A5F';
+const GRAY = '#9AA0A8';
+const LINE = '#E3E0D8';
+
+// The mark: two form cards, one behind the other, the front one in the accent.
+const MARK = `<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="1" width="20" height="24" rx="3" fill="none" stroke="${INK}" stroke-width="2"/><rect x="12" y="3" width="20" height="24" rx="3" fill="${ACCENT}"/><rect x="16" y="9" width="12" height="2.5" rx="1.2" fill="${CARD}"/><rect x="16" y="15" width="8" height="2.5" rx="1.2" fill="${CARD}"/></svg>`;
+
+const CSS = `
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1500px; height: 1000px; background: ${PAPER}; color: ${INK}; font-family: Bahnschrift, 'Segoe UI', sans-serif; font-variation-settings: 'wdth' 100; }
+  .slide { position: relative; width: 1500px; height: 1000px; padding: 56px 72px 48px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; color: ${INK2}; font-size: 20px; letter-spacing: .02em; }
+  .brand { display: flex; align-items: center; gap: 12px; color: ${INK}; font-size: 24px; font-weight: 600; }
+  h1 { margin-top: 36px; font-size: 54px; line-height: 1.08; font-weight: 600; max-width: 1280px; letter-spacing: -.01em; }
+  .sub { margin-top: 18px; font-size: 25px; line-height: 1.35; color: ${INK2}; max-width: 1250px; font-family: 'Segoe UI', sans-serif; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .foot { display: flex; gap: 28px; align-items: flex-start; border-top: 1.5px solid ${LINE}; padding-top: 20px; }
+  .badge { flex: none; display: inline-flex; flex-direction: column; gap: 4px; max-width: 640px; border: 1.5px solid ${INK}; border-radius: 10px; padding: 10px 14px; background: ${CARD}; }
+  .badge b { font-size: 13px; letter-spacing: .14em; color: ${INK2}; font-weight: 600; }
+  .badge span { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 15.5px; line-height: 1.35; }
+  .cap { font-family: 'Segoe UI', sans-serif; font-size: 19px; line-height: 1.45; color: ${INK2}; }
+  .card { background: ${CARD}; border: 1.5px solid ${LINE}; border-radius: 16px; padding: 28px 32px; }
+  .bars { display: grid; grid-template-columns: 330px 1fr; row-gap: 22px; column-gap: 24px; align-items: center; }
+  .bars .name { font-size: 22px; line-height: 1.2; text-align: right; color: ${INK}; }
+  .bars .name small { display: block; font-size: 16px; color: ${INK2}; font-family: 'Segoe UI', sans-serif; }
+  .track { position: relative; height: 24px; }
+  .bar { height: 24px; border-radius: 0 4px 4px 0; }
+  .val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 30px; font-weight: 600; padding-left: 12px; }
+  .meter { position: relative; height: 24px; border-radius: 12px; background: #DCEFE7; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: ${ACCENT}; }
+  .fig { font-size: 30px; font-weight: 600; white-space: nowrap; }
+  .fig small { font-size: 18px; color: ${INK2}; font-weight: 400; font-family: 'Segoe UI', sans-serif; }
+  .rules { display: grid; grid-template-columns: 92px 1fr; row-gap: 18px; column-gap: 20px; font-size: 25px; line-height: 1.3; }
+  .rules .id { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 22px; color: ${CARD}; background: ${INK}; border-radius: 8px; text-align: center; padding: 4px 0; align-self: start; }
+  .rules .where { display: block; font-size: 17px; color: ${INK2}; font-family: 'Segoe UI', sans-serif; margin-top: 4px; }
+  .term { background: #121418; color: #D9DCE1; border-radius: 16px; padding: 26px 30px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 19px; line-height: 1.55; white-space: pre; overflow: hidden; }
+  .term .ok { color: #7FD1AE; } .term .dim { color: #8B919B; } .term .pass { color: #FFFFFF; font-weight: 700; }
+  .hero { font-size: 150px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+  .note { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; color: ${INK2}; }
+  .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
+`;
+
+// Horizontal bars for one measure: the accent on the row the slide is about, gray on the rest.
+function bars(rows, { max } = {}) {
+  const top = max || Math.max(...rows.map((r) => r.value), 1);
+  const W = 860;
+  return `<div class="bars">${rows.map((r) => {
+    const w = Math.max(r.value ? 6 : 0, Math.round((r.value / top) * W));
+    return `<div class="name">${esc(r.name)}${r.small ? `<small>${esc(r.small)}</small>` : ''}</div>
+      <div class="track"><div class="bar" style="width:${w}px;background:${r.accent ? ACCENT : GRAY}"></div><div class="val" style="left:${w}px">${r.value}</div></div>`;
+  }).join('')}</div>`;
+}
+
+// Rows of "n of m" against their own whole.
+function meters(rows) {
+  return `<div class="bars" style="grid-template-columns: 330px 1fr 250px">${rows.map((r) => `
+    <div class="name">${esc(r.name)}${r.small ? `<small>${esc(r.small)}</small>` : ''}</div>
+    <div class="meter"><i style="width:${(100 * r.part) / Math.max(r.whole, 1)}%"></i></div>
+    <div class="fig">${r.part} of ${r.whole} <small>agree</small></div>`).join('')}</div>`;
+}
+
+// The honesty script, run now: its last lines are the capture.
+function claimsRun() {
+  const r = spawnSync(process.execPath, ['tools/check-claims.js'], { encoding: 'utf8' });
+  const lines = (r.stdout || '').trim().split(/\r?\n/).map((l) => l.replace(/\\/g, '/'));
+  return { ok: r.status === 0, lines, last: lines[lines.length - 1] || '' };
+}
+
+const SLIDES = [
+  {
+    id: 'ablation',
+    headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
+    sub: () => `The public corpus of real ServiceNow catalogs, on the ${need('corpus current items')} items whose agent result is current. The rules row gets the agent's own tools and start plan; only the decider changes.`,
+    body: () => `<div class="card">${bars([
+      { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
+      { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
+      { name: 'The agent on Forge LLM', small: 'Claude, in a loop it controls', value: need('corpus current unexplained agent'), accent: true },
+    ])}<div class="note">Items with a difference nobody has named for a person. On ServiceNow's demo catalog (${need('demo current items')} items, simpler forms) the three rows are ${need('demo current unexplained literal')}, ${need('demo current unexplained rules')} and ${need('demo current unexplained agent')}, and items publishable with no person tie on both sets (${need('demo current publishable literal')}, ${need('demo current publishable rules')}, ${need('demo current publishable agent')}; ${need('corpus current publishable literal')}, ${need('corpus current publishable rules')}, ${need('corpus current publishable agent')}).</div></div>`,
+    badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
+    caption: 'The sponsor switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.',
+  },
+  {
+    id: 'servicenow-grader',
+    headline: () => 'The ServiceNow simulator, graded against ServiceNow itself',
+    sub: () => "Every scenario is played on the instance's own Service Portal, through its own g_form, and compared variable by variable with what the simulator predicted. Nothing is submitted.",
+    body: () => `<div class="card">${meters([
+      { name: 'Sample items', small: `${need('live portal observations')} variable observations`, part: need('live portal agreed'), whole: need('live portal scenarios') },
+      { name: "ServiceNow's demo catalog", small: `${need('live portal demo observations')} variable observations`, part: need('live portal demo agreed'), whole: need('live portal demo scenarios') },
+      { name: 'Public corpus', small: `${need('live portal corpus observations')} variable observations`, part: need('live portal corpus agreed'), whole: need('live portal corpus scenarios') },
+    ])}<div class="note">Scenarios where a script or UI policy changed the form: ${need('live portal changed and agreed')} of ${need('live portal scenarios changed by scripts')}, ${need('live portal demo changed and agreed')} of ${need('live portal demo scenarios changed by scripts')} and ${need('live portal corpus changed and agreed')} of ${need('live portal corpus scenarios changed by scripts')} agree. Not counted: scenarios the simulator calls unproven because they call the server (${need('live portal unproven')}, ${need('live portal demo unproven')} and ${need('live portal corpus unproven')}); it makes no claim on them, and the item waits for a person.</div></div>`,
+    badge: 'results/live-snow-sample.json, -demo.json, -corpus.json · node tools/live-snow.js',
+    caption: 'The parity engine is only as good as its ServiceNow side, so that side is graded against the real portal.',
+  },
+  {
+    id: 'grader-corrections',
+    headline: () => 'Five platform rules the live grader caught the simulator missing',
+    sub: () => `Each was seen on the live portal, fixed in the simulator, and pinned by a test. Together they touch ${need('demo items touched by the portal corrections')} items of ServiceNow's demo catalog, and agent results recorded before the fixes are not counted on those items.`,
+    body: () => `<div class="card"><div class="rules">
+      <div class="id">A12</div><div>A Requested For variable starts on the person filling the form, and is required.<span class="where">Seen on Apple USB-C charge cable, Miro, Create/Update Plant</span></div>
+      <div class="id">A13</div><div>Making a hidden, empty variable mandatory shows it.<span class="where">Seen on Manage Knowledge Ownership Group</span></div>
+      <div class="id">A14</div><div>Choices with the same order are listed by value.</div>
+      <div class="id">A15</div><div>A checkbox default written "True" means true.</div>
+      <div class="id">A16</div><div>A select without "-- None --" cannot be emptied.</div>
+    </div></div>`,
+    badge: 'src/core/sim/snow.js (A1 to A16) · test/portal.test.js',
+    caption: 'A grader that only confirms is not a grader. This one changed the code five times.',
+  },
+  {
+    id: 'jsm-grader',
+    headline: () => 'The JSM side is graded on the customer portal too',
+    sub: () => "The grader reads each published form from the portal's own model, then answers it the way a customer does: clicks, menu picks, typing, each answer read back. Nothing is submitted.",
+    body: () => `<div class="card" style="display:flex;gap:56px;align-items:center">
+      <div><div class="hero">${need('jsm portal agreed')}<span style="color:${INK2}"> of ${need('jsm portal scenarios')}</span></div><div class="note" style="margin-top:6px">scenarios agree, on the ${need('jsm portal forms')} forms Twinform has published</div></div>
+      <div style="flex:1;font-family:'Segoe UI',sans-serif;font-size:21px;line-height:1.5">
+        <div>${need('jsm portal observations')} question observations, no disagreement.</div>
+        <div>In ${need('jsm portal scenarios changed by conditions')} scenarios a section condition changed the form; ${need('jsm portal changed and agreed')} agree.</div>
+        <div style="margin-top:14px;color:${INK2}">Not yet covered: the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} field checks, so those two kinds are not graded live.</div>
+      </div></div>`,
+    badge: 'results/live-jsm.json · node tools/live-jsm.js',
+    caption: 'Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.',
+  },
+  {
+    id: 'honesty-script',
+    headline: () => 'A script fails the build when a number in the docs stops matching the data',
+    sub: () => 'tools/check-claims.js reads every figure the README, the write-up and the sources state, computes it again from the results files, and refuses claims retired as untrue. It runs in CI on every push.',
+    body: () => {
+      const run = claimsRun();
+      if (!run.ok) throw new Error(`check-claims fails: ${run.last}`);
+      const shown = [...run.lines.filter((l) => l.startsWith('ok')).slice(-9), run.last];
+      return `<div class="term">${shown.map((l) => (l === run.last ? `<span class="pass">${esc(l)}</span>` : `<span class="ok">ok</span><span class="dim">${esc(l.slice(2, 120))}</span>`)).join('\n')}</div>`;
+    },
+    badge: 'tools/check-claims.js, tools/facts.js · run in CI on every push',
+    caption: 'The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.',
+  },
+];
+
+mkdirSync(CAPS, { recursive: true });
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1500, height: 1000 }, deviceScaleFactor: 1.2 });
+const captions = [];
+const total = SLIDES.length;
+try {
+  for (const [k, s] of SLIDES.entries()) {
+    const n = String(k + 1).padStart(2, '0');
+    const file = `${OUT}/${n}-${s.id}.png`;
+    captions.push(`## ${n}-${s.id}.png\n\n${s.caption}\n\nSource: ${s.badge}\n`);
+    if (only && only !== s.id) continue;
+    current = `${n}-${s.id}.png`;
+    used[current] = {};
+    const html = `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="slide">
+      <div class="top"><div class="brand">${MARK}Twinform</div><div>${n} / ${String(total).padStart(2, '0')}</div></div>
+      <h1>${esc(s.headline())}</h1><div class="sub">${esc(s.sub())}</div>
+      <div class="body">${s.body()}</div>
+      <div class="foot"><div class="badge"><b>SOURCE</b><span>${esc(s.badge)}</span></div><div class="cap">${esc(s.caption)}</div></div>
+    </div></body></html>`;
+    await page.setContent(html, { waitUntil: 'load' });
+    // A slide whose text runs past its frame is a broken slide, not a smaller one.
+    const over = await page.evaluate(() => document.querySelector('.slide').scrollHeight > 1000 || [...document.querySelectorAll('.card, .term')].some((e) => e.scrollWidth > e.clientWidth + 1));
+    if (over) throw new Error(`slide ${s.id}: content overflows the frame`);
+    await page.screenshot({ path: file });
+    console.log(`wrote ${file}`);
+  }
+} finally {
+  await browser.close();
+}
+writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
+writeFileSync(`${OUT}/captions.md`, `# Gallery captions\n\nWritten by tools/render_gallery.js with the slides; paste each caption with its image.\n\n${captions.join('\n')}`);
