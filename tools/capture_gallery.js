@@ -240,6 +240,85 @@ const SHOTS = {
     } finally { await page.close(); }
   },
 
+  // Twinform's latest progress comment on the same work item. It is posted as the app, so its
+  // author is Twinform; the signed-in person's name is read from Jira at run time and the crop is
+  // refused if it shows it anywhere.
+  async 'progress-comment'() {
+    const { page, cdp } = await signedInTab();
+    try {
+      await page.goto(`${SITE}/browse/ITO-9642`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForTimeout(4000);
+      // The activity list loads as it scrolls into view.
+      const deadline = Date.now() + 60000;
+      let found = false;
+      while (!found && Date.now() < deadline) {
+        found = await page.evaluate(() => {
+          for (const e of document.querySelectorAll('body *')) {
+            if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = e.scrollHeight;
+          }
+          return [...document.querySelectorAll('[data-testid$="-body"]')].some((b) => b.innerText?.trim().startsWith('Twinform update:'));
+        });
+        if (!found) await page.waitForTimeout(2000);
+      }
+      if (!found) throw new Error('no Twinform progress comment on ITO-9642');
+      await page.waitForTimeout(1500);
+      await hideFloaters(page);
+      // The newest comment: comment ids grow.
+      await page.evaluate(() => {
+        const bodies = [...document.querySelectorAll('[data-testid^="issue-comment-base.ui.comment.ak-comment."][data-testid$="-body"]')]
+          .filter((b) => b.innerText?.trim().startsWith('Twinform update:'));
+        const id = (b) => Number(b.getAttribute('data-testid').match(/ak-comment\.(\d+)-body$/)[1]);
+        const newest = bodies.sort((a, b) => id(b) - id(a))[0];
+        const c = document.querySelector(`[data-testid="issue-comment-base.ui.comment.ak-comment.${id(newest)}"]`);
+        c.setAttribute('data-tf-capture', 'comment');
+        let s = c.parentElement;
+        while (s && !(s.scrollHeight > s.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+        if (s) s.scrollTop += c.getBoundingClientRect().top - s.getBoundingClientRect().top - 200;
+        document.activeElement?.blur();
+      });
+      await page.waitForTimeout(800);
+      const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
+      if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
+      const box = await page.evaluate(() => {
+        const c = document.querySelector('[data-tf-capture="comment"]');
+        const r = c.getBoundingClientRect();
+        // Down to the end of its text: the reaction and edit buttons under it are not the message.
+        const end = c.querySelector('[data-testid$="-body"]').getBoundingClientRect().bottom;
+        const clip = { x: r.left - 12, y: r.top - 12, width: r.width + 24, height: end + 6 - (r.top - 12) };
+        const shown = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects()) {
+            if (q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height) { shown.push(n.textContent); break; }
+          }
+        }
+        // Pictures in the crop (an avatar) are named by their alt text, which says whose they are.
+        const pics = [...document.querySelectorAll('img, [role="img"]')].filter((e) => {
+          const q = e.getBoundingClientRect();
+          return q.width && q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height;
+        }).map((e) => e.getAttribute('alt') || e.getAttribute('aria-label') || '');
+        const atTop = document.elementFromPoint(r.left + 20, r.top + 4);
+        return { clip, shown: shown.join(' '), pics, inView: clip.y >= 0 && clip.y + clip.height <= window.innerHeight, topIs: c.contains(atTop) };
+      });
+      const { clip } = box;
+      if (clip.width > 1100 || clip.height > 600 || clip.height < 80) throw new Error(`the crop is ${Math.round(clip.width)} x ${Math.round(clip.height)}, not one comment`);
+      if (!box.inView || !box.topIs) throw new Error('the comment is not all on screen');
+      const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+      const seen = `${box.shown} ${box.pics.join(' ')}`.toLowerCase();
+      if (names.some((n) => seen.includes(n.toLowerCase()))) throw new Error('the crop would show the signed-in person');
+      if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
+      // Its counts, kept beside it: the slide checks they are the panel's.
+      const said = await page.evaluate(() => document.querySelector('[data-tf-capture="comment"] [data-testid$="-body"]').innerText);
+      const m = said.match(/(\d+) of (\d+) catalog items can go on the portal now\. (\d+) wait for a person.*?(\d+) (?:is|are) not explained yet/s);
+      if (!m) throw new Error('the comment does not read as a Twinform update');
+      await shot(cdp, `${OUT}/progress-comment.png`, clip);
+      writeFileSync(`${OUT}/progress-comment.json`, `${JSON.stringify({ canGoNow: +m[1], items: +m[2], waitForAPerson: +m[3], notExplainedYet: +m[4] }, null, 2)}\n`);
+      log('progress-comment', 'Jira work item ITO-9642, activity', "Twinform's newest progress comment, posted as the app; the crop is checked for the signed-in person's name and the instance address");
+    } finally { await page.close(); }
+  },
+
   // What the agent decided, on the item it brought from "differs" to "same".
   async 'agent-decisions'() {
     const { page, cdp } = await signedInTab();

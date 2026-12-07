@@ -18,7 +18,7 @@ Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.j
 
 The result lands in the system the team already uses, and the counts move as items are fixed or signed off.
 
-Source: Live capture, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel
+Source: Live captures, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel progress-comment
 
 ## 04-ablation.png
 

@@ -80,6 +80,8 @@ const CSS = `
   .shotrow img { flex: none; max-width: 930px; max-height: 600px; border-radius: 14px; border: 1.5px solid ${LINE}; background: ${CARD}; }
   .side { flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 22px; line-height: 1.5; color: ${INK}; }
   .side p + p { margin-top: 16px; }
+  .side img.inset { display: block; width: 100%; max-width: none; max-height: none; margin: 14px 0 6px; border-radius: 12px; border: 1.5px solid ${LINE}; background: ${CARD}; }
+  .side .small { font-size: 18px; color: ${INK2}; }
   .side .k { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 600; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
@@ -149,15 +151,19 @@ const SLIDES = [
     headline: () => 'What is left before ServiceNow is switched off, on the work item that tracks it',
     body: () => `${shotRow('cutover-panel', `
       <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results each time it is opened.</p>
-      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs.</p>
-      <p>The decisions waiting for a person are grouped by what has to be decided, with examples, so the owner sees what blocks the cutover instead of a list of forms. Twinform also comments on the work item each time the results change.</p>`)}`,
-    badge: () => `Live capture, Jira work item, ${capture('cutover-panel').day} · tools/capture_gallery.js cutover-panel`,
+      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Decisions are grouped by what has to be decided, so the owner sees what blocks the cutover, not a list of forms.</p>
+      <p>When the results change, Twinform says so on the same work item, as the app:</p>
+      <img class="inset" src="${capture('progress-comment').src}" alt="">`)}`,
+    badge: () => `Live captures, Jira work item, ${capture('cutover-panel').day} · tools/capture_gallery.js cutover-panel progress-comment`,
     caption: 'The result lands in the system the team already uses, and the counts move as items are fixed or signed off.',
     // The counts in the image are the ones the capture read; they must cover every item read, once.
     check: () => {
       const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
+      const said = JSON.parse(readFileSync(`${CAPS}/progress-comment.json`, 'utf8'));
       return c.items === need('demo items with variables') + need('sample items on the instance') + need('corpus items')
-        && c.ready + c.waitForAPerson + c.differs + c.unproven === c.items && c.ready === c.canGoNow;
+        && c.ready + c.waitForAPerson + c.differs + c.unproven === c.items && c.ready === c.canGoNow
+        // The comment beside it says the same counts.
+        && said.items === c.items && said.canGoNow === c.canGoNow && said.waitForAPerson === c.waitForAPerson && said.notExplainedYet === c.differs + c.unproven;
     },
   },
   {
