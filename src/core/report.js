@@ -35,9 +35,13 @@ export function reportPage({ instance, readAt, rows, adminPath, at = new Date().
   const person = rows.filter((r) => PERSON.has(r.status)).sort(byName);
   const open = rows.filter((r) => !READY.has(r.status) && !PERSON.has(r.status)).sort(byName);
   const date = (s) => (s ? String(s).slice(0, 16).replace('T', ' ') + ' UTC' : 'unknown');
+  // An unproven item has not been shown to differ: only the live check can decide it.
+  const differs = open.filter((r) => r.status === 'differs').length, live = open.length - differs;
+  const notYet = [differs && `${differs} ${differs === 1 ? 'behaves' : 'behave'} differently for a reason nobody has named`,
+    live && `${live} ${live === 1 ? 'calls' : 'call'} the ServiceNow server, so only a live check can decide ${live === 1 ? 'it' : 'them'}`].filter(Boolean).join(', and ');
   const out = [];
   out.push(`<p>Catalog read from <strong>${esc(instance)}</strong> on ${esc(date(readAt))}. Written by Twinform on ${esc(date(at))}.</p>`);
-  out.push(`<p><strong>${c.ready} of ${c.items}</strong> items can go on the Jira Service Management portal now. ${c.person} wait for a person to accept a difference that is named below. ${c.open} differ in a way nobody has explained yet. The Twinform agent has rebuilt ${c.agent} of the ${c.items} items. ${c.published} ${c.published === 1 ? 'is' : 'are'} published on the portal.</p>`);
+  out.push(`<p><strong>${c.ready} of ${c.items}</strong> items can go on the Jira Service Management portal now. ${c.person} wait for a person to accept a difference that is named below. ${c.open} ${c.open === 1 ? 'is' : 'are'} not explained yet${notYet ? `: ${notYet}` : ''}. The Twinform agent has rebuilt ${c.agent} of the ${c.items} items. ${c.published} ${c.published === 1 ? 'is' : 'are'} published on the portal.</p>`);
   out.push('<p>How this is checked: Twinform plays the same requester inputs through a stand-in of the ServiceNow form and through the JSM form, and compares what each shows, requires and submits. "Same" means every scenario matched. "Same on submit" means a value ServiceNow computed while the requester typed is filled in when the request is created. Nothing here is published until it is the same, or a person has accepted each difference by name.</p>');
   out.push(`<p>To accept a difference, open the item on the <a href="${esc(adminPath)}">Twinform admin page</a>.</p>`);
 

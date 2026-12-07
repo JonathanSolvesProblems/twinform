@@ -27,6 +27,13 @@ test('the page says "are" for more than one published item', () => {
   assert.match(reportPage({ instance: 'i', rows: two, adminPath: '/' }).body, /3 are published/);
 });
 
+test('an unproven item is not said to differ', () => {
+  const body = (rs) => reportPage({ instance: 'i', rows: rs, adminPath: '/' }).body;
+  assert.match(body(rows), /1 is not explained yet: 1 behaves differently for a reason nobody has named\./);
+  const mixed = [...rows, { ...rows[2], sysId: 'd', name: 'Lease', status: 'unproven' }, { ...rows[2], sysId: 'e', name: 'Stop', status: 'unproven' }];
+  assert.match(body(mixed), /3 are not explained yet: 1 behaves differently for a reason nobody has named, and 2 call the ServiceNow server, so only a live check can decide them\./);
+});
+
 test('the comment says what changed since the last one', () => {
   const now = countsOf(rows);
   assert.match(progressComment({ now, before: { ...now, ready: 0 }, reportUrl: 'x' }), /1 of 3 .* \(1 more than at the last update\)/);
