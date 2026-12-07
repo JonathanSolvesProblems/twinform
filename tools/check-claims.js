@@ -32,10 +32,21 @@ const PHRASINGS = [
       return [[k === 'demo' ? 'demo items with variables' : 'corpus items', +m[2]],
         [`${k} unexplained literal`, +m[3]], [`${k} unexplained rules`, +m[4]], [`${k} unexplained agent`, +m[5]]];
     } },
+  { re: /it touches (\d+) items of ServiceNow's demo catalog/g, facts: (m) => [['demo items touched by the Requested For fix', +m[1]]] },
+  // "agent results that predate the Requested For fix: demo catalog 15, public corpus 2"
+  { re: /agent results that predate the Requested For fix: demo catalog (\d+), public corpus (\d+)/g,
+    facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },
   // "on ServiceNow's own portal, 114 of 114 scenarios agree (649 variable observations; 48 changed by a script or UI policy, 48 of them agree)"
-  { re: /on ServiceNow's own portal, (\d+) of (\d+) scenarios agree \((\d+) variable observations; (\d+) changed by a script or UI policy, (\d+) of them agree\)/g,
-    facts: (m) => [['live portal agreed', +m[1]], ['live portal scenarios', +m[2]], ['live portal observations', +m[3]],
-      ['live portal scenarios changed by scripts', +m[4]], ['live portal changed and agreed', +m[5]]] },
+  // With a label for the other two runs: "on ServiceNow's own portal, its demo catalog: 812 of 820 scenarios agree (...)".
+  { re: /on ServiceNow's own portal, (?:(its demo catalog|the public corpus): )?(\d+) of (\d+) scenarios agree \((\d+) variable observations; (\d+) changed by a script or UI policy, (\d+) of them agree\)/g,
+    facts: (m) => {
+      const k = m[1] === 'its demo catalog' ? 'live portal demo ' : m[1] === 'the public corpus' ? 'live portal corpus ' : 'live portal ';
+      return [[`${k}agreed`, +m[2]], [`${k}scenarios`, +m[3]], [`${k}observations`, +m[4]],
+        [`${k}scenarios changed by scripts`, +m[5]], [`${k}changed and agreed`, +m[6]]];
+    } },
+  // "3 scenarios it calls unproven are not counted", or "... unproven on its demo catalog are not counted"
+  { re: /(\d+) scenarios? it calls unproven (?:on (its demo catalog|the public corpus) )?(?:are|is) not counted/g,
+    facts: (m) => [[m[2] === 'its demo catalog' ? 'live portal demo unproven' : m[2] === 'the public corpus' ? 'live portal corpus unproven' : 'live portal unproven', +m[1]]] },
 ];
 
 // Claims retired because they were not true, with the reason. A doc that says one again fails.

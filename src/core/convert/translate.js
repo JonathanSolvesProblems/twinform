@@ -2,13 +2,13 @@
 // types, ServiceNow conditions to JSM checks, and the default each variable starts on.
 
 import { INPUT_TYPES, LAYOUT_TYPES } from '../snow/catalog.js';
-import { choicesOf, isRequesterDefault } from '../sim/snow.js';
+import { choicesOf, isRequesterDefault, mandatoryOnPortal } from '../sim/snow.js';
 
-export { isRequesterDefault };
+export { isRequesterDefault, mandatoryOnPortal };
 
 
 export function questionFor(v) {
-  const base = { var: v.name, label: v.label, description: v.helpText || v.tooltip || '', required: v.mandatory };
+  const base = { var: v.name, label: v.label, description: v.helpText || v.tooltip || '', required: mandatoryOnPortal(v) };
   const choices = choicesOf(v);
   const fromTable = (v.lookupTable || v.choiceTable) && !v.choices.length;
   switch (v.type) {

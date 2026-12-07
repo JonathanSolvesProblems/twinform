@@ -10,8 +10,13 @@ import vm from 'node:vm';
 import { evalQuery, termsOf } from '../snow/query.js';
 import { INPUT_TYPES } from '../snow/catalog.js';
 import { REQUESTER } from '../rules/engine.js';
-// "The person filling the form", the most common default in a ServiceNow catalog.
-export const isRequesterDefault = (v) => /^javascript:\s*gs\.getUserID\(\)\s*;?\s*$/i.test(v.defaultValue || '');
+// "The person filling the form", the most common default in a ServiceNow catalog. A Requested For
+// variable with no default starts on that person too (A12).
+export const isRequesterDefault = (v) => (v.type === 'requested_for' && !v.defaultValue)
+  || /^javascript:\s*gs\.getUserID\(\)\s*;?\s*$/i.test(v.defaultValue || '');
+// Whether the portal requires the variable when the form loads: its Mandatory box, and always for
+// a Requested For variable (A12).
+export const mandatoryOnPortal = (v) => !!v.mandatory || v.type === 'requested_for';
 
 
 export const ASSUMPTIONS = {
@@ -26,13 +31,14 @@ export const ASSUMPTIONS = {
   A9: 'An "Execute if false" policy script runs only when "Reverse if false" is set.',
   A10: 'A script ServiceNow hides (protected application record, code returned empty) is not run: every scenario in which it would run is unproven.',
   A11: 'A default of gs.getUserID() is the person filling the form; both sides are compared on the same symbol for that person.',
+  A12: 'A Requested For variable with no default starts on the person filling the form (ServiceNow documents this), and the portal requires it whatever its Mandatory box says (not documented; seen on the live portal on Miro, Apple USB-C charge cable and Create/Update Plant, tools/live-snow.js).',
 };
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
 
 function initialValue(v, log) {
+  if (isRequesterDefault(v)) return REQUESTER;
   if (v.defaultValue) {
-    if (isRequesterDefault(v)) return REQUESTER;
     if (/^javascript:/i.test(v.defaultValue)) {
       log.unproven.push({ kind: 'dynamic_default', api: 'default value', in: v.name, detail: v.defaultValue.slice(0, 120) });
       return '';
@@ -369,7 +375,7 @@ export function createSnowForm(item) {
       state.set(v.name, {
         value: initialValue(v, log),
         visible: !v.hidden,
-        mandatory: v.mandatory,
+        mandatory: mandatoryOnPortal(v),
         readOnly: v.readOnly,
         label: v.label,
         options: choicesOf(v).map((c) => ({ ...c })),

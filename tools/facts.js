@@ -5,6 +5,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { ASSUMPTIONS as SNOW } from '../src/core/sim/snow.js';
 import { ASSUMPTIONS as JSM } from '../src/core/sim/jsm.js';
+import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
+
+const SAMPLE_IDS = new Set((SAMPLE_CATALOG.items || SAMPLE_CATALOG).map((i) => i.sysId));
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
 
@@ -15,13 +18,33 @@ export function loadFacts() {
   const live = read('results/live-read-catalog.json');
   const agent = existsSync('results/agent-catalog.json') ? read('results/agent-catalog.json') : null;
   const liveSnow = existsSync('results/live-snow-sample.json') ? read('results/live-snow-sample.json') : null;
+  // The same grader on ServiceNow's demo catalog and on the public corpus, when they have been run.
+  const liveOf = (k) => (existsSync(`results/live-snow-${k}.json`) ? read(`results/live-snow-${k}.json`) : null);
+  const liveFacts = (label, j) => ({
+    [`live portal ${label} scenarios`]: j?.scenarios ?? null,
+    [`live portal ${label} agreed`]: j?.agreed ?? null,
+    [`live portal ${label} observations`]: j?.fieldChecks ?? null,
+    [`live portal ${label} scenarios changed by scripts`]: j?.changedByScripts ?? null,
+    [`live portal ${label} changed and agreed`]: j?.changedAgreed ?? null,
+    [`live portal ${label} unproven`]: j?.unproven ?? null,
+  });
   const groupOf = new Map(ablation.rows.map((r) => [r.sysId, r.group]));
+  // An agent result recorded on an engine older than a change that touches its item is redone by
+  // the app (src/core/version.js); until then it is not counted as publishable with no person.
+  // results/agent-catalog.json predates the engine field: it was read on 7 Dec 2026, on engine 2.
+  const agentEngine = agent?.engine ?? 2;
+  const changesOf = new Map(ablation.rows.map((r) => [r.sysId, r.engineChanges || []]));
+  const stale = (sysId) => (changesOf.get(sysId) || []).some((v) => v > agentEngine);
   const agentAlone = {};
+  const agentStale = {};
   for (const r of agent?.rows || []) {
     const g = groupOf.get(r.sysId);
-    if (g && ALONE.has(r.status)) agentAlone[g] = (agentAlone[g] || 0) + 1;
+    if (!g) continue;
+    if (stale(r.sysId)) agentStale[g] = (agentStale[g] || 0) + 1;
+    else if (ALONE.has(r.status)) agentAlone[g] = (agentAlone[g] || 0) + 1;
   }
   // Left "differs": the item behaves differently and nothing names why. On the same items, per row.
+  // A stale agent result still counts here as recorded, so being stale never helps the agent's row.
   const agentStatus = new Map((agent?.rows || []).map((r) => [r.sysId, r.status]));
   const unexplained = (group, row) => ablation.rows.filter((r) => r.group === group
     && (row === 'agent' ? agentStatus.get(r.sysId) : r[row]?.status ?? r[row]) === 'differs').length;
@@ -29,8 +52,10 @@ export function loadFacts() {
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
     'assumptions on the JSM side': `J1 to J${Object.keys(JSM).length}`,
-    'active items in the demo catalog': live.items,
-    'demo items with variables': live.results.length,
+    // The read covers every active item; the seven sample items written for this project are on
+    // the instance too and are not ServiceNow's (all seven have variables).
+    'active items in the demo catalog': live.items - live.results.filter((r) => SAMPLE_IDS.has(r.sysId)).length,
+    'demo items with variables': live.results.filter((r) => !SAMPLE_IDS.has(r.sysId)).length,
     'demo literal': G['ServiceNow demo catalog'].literal.publishable,
     'demo rules': G['ServiceNow demo catalog'].rules.publishable,
     'demo agent': agentAlone['ServiceNow demo catalog'] ?? null,
@@ -38,6 +63,9 @@ export function loadFacts() {
     'corpus literal': G['public corpus'].literal.publishable,
     'corpus rules': G['public corpus'].rules.publishable,
     'corpus agent': agentAlone['public corpus'] ?? null,
+    'demo items touched by the Requested For fix': ablation.rows.filter((r) => r.group === 'ServiceNow demo catalog' && (r.engineChanges || []).includes(3)).length,
+    'demo agent results to redo': agent ? agentStale['ServiceNow demo catalog'] || 0 : null,
+    'corpus agent results to redo': agent ? agentStale['public corpus'] || 0 : null,
     'demo unexplained literal': unexplained('ServiceNow demo catalog', 'literal'),
     'demo unexplained rules': unexplained('ServiceNow demo catalog', 'rules'),
     'demo unexplained agent': agent ? unexplained('ServiceNow demo catalog', 'agent') : null,
@@ -50,5 +78,8 @@ export function loadFacts() {
     'live portal observations': liveSnow?.fieldChecks ?? null,
     'live portal scenarios changed by scripts': liveSnow?.changedByScripts ?? null,
     'live portal changed and agreed': liveSnow?.changedAgreed ?? null,
+    'live portal unproven': liveSnow?.unproven ?? null,
+    ...liveFacts('demo', liveOf('demo')),
+    ...liveFacts('corpus', liveOf('corpus')),
   };
 }

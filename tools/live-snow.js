@@ -12,9 +12,21 @@
 // The login comes from .env and is never printed.
 //
 //   node tools/live-snow.js                 the 7 sample items (loaded by tools/snow-load.js)
-//   node tools/live-snow.js --max 10        at most 10 scenarios per item
+//   node tools/live-snow.js --corpus        the public corpus items on the instance, read with the
+//                                           app's own reader (tools/snow-load.js loads them)
+//   node tools/live-snow.js --demo          ServiceNow's own demo catalog (active items with questions)
+//   node tools/live-snow.js --max 10        at most 10 scenarios per item, spread evenly over its list
 //   node tools/live-snow.js --headed        watch it
-// Writes results/live-snow-sample.json.
+// Writes results/live-snow-<sample|corpus|demo>.json.
+//
+// What the run does not compare, and says so in its output:
+//   - a variable that points at a table the instance does not have (the corpus items come from
+//     scoped apps that are not installed): the portal leaves it off the form, so it is left out of
+//     both sides, and an item with nothing left is skipped;
+//   - an item the portal itself cannot show (its catalog widget fails, for example on a flow the
+//     instance does not have): skipped, with the portal's error;
+//   - a scenario the stand-in calls unproven (a server call): the stand-in makes no claim on it,
+//     so its rows are listed but not counted as agreeing or disagreeing.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -24,14 +36,48 @@ import { createSnowForm } from '../src/core/sim/snow.js';
 import { play } from '../src/core/parity/run.js';
 import { scenariosFor, fillerFor } from '../src/core/parity/scenarios.js';
 import { INPUT_TYPES } from '../src/core/snow/catalog.js';
+import { REQUESTER } from '../src/core/rules/engine.js';
+import { readCatalog } from '../src/forge/servicenow.js';
+import { CORPUS_CATEGORY } from './corpus.js';
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : undefined; };
-const max = Number(opt('max')) || Infinity;
+const source = args.includes('--corpus') ? 'corpus' : args.includes('--demo') ? 'demo' : 'sample';
+const max = Number(opt('max')) || (source === 'sample' ? Infinity : 20);
 const headed = args.includes('--headed');
-const items = SAMPLE_CATALOG.items || SAMPLE_CATALOG;
-
 const conn = snowConn();
+const hasQuestions = (i) => i.variables.some((v) => INPUT_TYPES.has(v.type));
+const read = async (itemQuery) => (await readCatalog({ itemQuery, conn, fetchFn: fetch })).items.filter(hasQuestions);
+const allItems = source === 'corpus' ? await read(`category=${CORPUS_CATEGORY}`)
+  // As tools/ablation.js groups it: not the corpus, and not the seven sample items written for this project.
+  : source === 'demo' ? (await read('active=true')).filter((i) => i.category !== 'Twinform public corpus' && !(SAMPLE_CATALOG.items || SAMPLE_CATALOG).some((s) => s.sysId === i.sysId))
+  : (SAMPLE_CATALOG.items || SAMPLE_CATALOG);
+// Up to n scenarios, spread evenly over the list, so a cap does not keep only the first ones.
+const spread = (list, n) => (list.length <= n ? list : Array.from({ length: n }, (_, k) => list[Math.floor((k * list.length) / n)]));
+
+// Tables the variables point at that the instance does not have.
+const auth = `Basic ${Buffer.from(`${conn.user}:${conn.password}`).toString('base64')}`;
+const tableOf = (v) => v.reference || v.lookupTable || v.listTable || '';
+const wanted = [...new Set(allItems.flatMap((i) => i.variables.filter((v) => INPUT_TYPES.has(v.type)).map(tableOf)).filter(Boolean))];
+const present = new Set();
+for (let k = 0; k < wanted.length; k += 50) {
+  const q = `nameIN${wanted.slice(k, k + 50).join(',')}`;
+  const r = await fetch(`https://${conn.instance}/api/now/table/sys_db_object?sysparm_query=${encodeURIComponent(q)}&sysparm_fields=name&sysparm_limit=100`, { headers: { Authorization: auth, Accept: 'application/json' } });
+  if (!r.ok) throw new Error(`reading sys_db_object: ServiceNow answered ${r.status}`);
+  for (const row of (await r.json()).result) present.add(row.name);
+}
+const missingTable = (v) => INPUT_TYPES.has(v.type) && tableOf(v) && !present.has(tableOf(v));
+// The item as this instance can render it: variables on a missing table are left out of both sides.
+const leftOut = [];
+const items = [];
+for (const item of allItems) {
+  const gone = item.variables.filter(missingTable);
+  for (const v of gone) leftOut.push({ item: item.name, sysId: item.sysId, variable: v.name, table: tableOf(v) });
+  const kept = { ...item, variables: item.variables.filter((v) => !missingTable(v)) };
+  if (hasQuestions(kept)) items.push(kept);
+}
+const skipped = allItems.filter((i) => !items.some((x) => x.sysId === i.sysId)).map((i) => ({ name: i.name, sysId: i.sysId, why: 'every question points at a table this instance does not have' }));
+
 const browser = await chromium.launch({ headless: !headed });
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 await page.goto(`https://${conn.instance}/login.do`, { waitUntil: 'domcontentloaded' });
@@ -43,23 +89,40 @@ await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).cat
 const LIVE = `
   window.__tf = {
     g() { return window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm(); },
-    ready(names) { try { const f = this.g().getFieldNames(); return names.every((n) => f.includes(n)); } catch { return false; } },
+    ready() { try { return this.g().getFieldNames().length > 0; } catch { return false; } },
+    has(n) { return this.g().getFieldNames().includes(n); },
     seen(n) {
       const g = this.g();
+      if (!g.getFieldNames().includes(n)) return { visible: false, mandatory: false, readOnly: false, value: '', notOnPortal: true };
       const el = document.getElementById('sp_formfield_' + n);
       const group = el && el.closest('.form-group');
       const visible = group ? group.checkVisibility() : g.isVisible(n);
-      return { visible, mandatory: visible && g.isMandatory(n), readOnly: g.isReadOnly(n), value: String(g.getValue(n) ?? '') };
+      let value = String(g.getValue(n) ?? '');
+      // The signed-in user is the person filling the form: compared as the stand-in's symbol (A11, A12).
+      if (value && window.NOW && value === window.NOW.user_id) value = ${JSON.stringify(REQUESTER)};
+      return { visible, mandatory: visible && g.isMandatory(n), readOnly: g.isReadOnly(n), value };
+    },
+    // The options the portal offers for a choice question, or null when it is not one.
+    options(n) {
+      const f = this.g().getField(n);
+      return f && Array.isArray(f.choices) ? f.choices.map((c) => String(c.value ?? '')) : null;
     },
     set(n, v) { this.g().setValue(n, v); },
   };`;
 
 const settle = (ms = 400) => page.waitForTimeout(ms);
 
-async function openItem(item, names) {
+async function openItem(item) {
   await page.goto(`https://${conn.instance}/sp?id=sc_cat_item&sys_id=${item.sysId}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.evaluate(LIVE);
-  await page.waitForFunction((n) => window.__tf && window.__tf.ready(n), names, { timeout: 60000, polling: 250 });
+  // Either the form is ready, or the portal says its catalog widget failed (for example a flow the
+  // instance does not have): then the item cannot be shown to a requester at all.
+  await page.waitForFunction(() => (window.__tf && window.__tf.ready()) || document.body.innerText.includes('Failing widget'), null, { timeout: 60000, polling: 250 });
+  if (!(await page.evaluate(() => window.__tf.ready()))) {
+    const text = await page.evaluate(() => document.body.innerText);
+    const why = (text.match(/Error\s+([^\n]+)/) || [])[1] || 'the catalog widget failed';
+    throw Object.assign(new Error(`the portal cannot show this item: ${why.slice(0, 200)}`), { portal: true });
+  }
   await settle(1200); // onLoad scripts and UI policies
 }
 
@@ -71,6 +134,9 @@ const observeLive = async (inputs) => Object.fromEntries(await Promise.all(input
 async function fillLive(v, value) {
   const s = await seen(v.name);
   if (!s.visible || s.readOnly) return false;
+  // g_form.setValue keeps a value the list does not offer; a requester could not pick it.
+  const offered = await page.evaluate((n) => window.__tf.options(n), v.name);
+  if (offered && value !== '' && !offered.includes(String(value))) return false;
   await page.evaluate(([n, x]) => window.__tf.set(n, x), [v.name, String(value)]);
   await settle();
   if (['select', 'multiple_choice', 'yes_no', 'numeric_scale'].includes(v.type) && value !== '') {
@@ -80,7 +146,7 @@ async function fillLive(v, value) {
 }
 
 async function playLive(item, scenario, inputs) {
-  await openItem(item, inputs.map((v) => v.name));
+  await openItem(item);
   for (const v of inputs) {
     if (Object.prototype.hasOwnProperty.call(scenario.values, v.name)) await fillLive(v, scenario.values[v.name]);
   }
@@ -106,6 +172,7 @@ function disagreements(inputs, predicted, live) {
   for (const v of inputs) {
     const p = predicted[v.name];
     const l = live[v.name];
+    if (l.notOnPortal) { if (p.visible) out.push({ var: v.name, dim: 'not_on_portal', standIn: true, live: false }); continue; }
     if (p.visible !== l.visible) { out.push({ var: v.name, dim: 'visible', standIn: p.visible, live: l.visible }); continue; }
     if (!p.visible) continue;
     if (p.mandatory !== l.mandatory) out.push({ var: v.name, dim: 'mandatory', standIn: p.mandatory, live: l.mandatory });
@@ -121,8 +188,15 @@ for (const item of items) {
   const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type));
   const { scenarios } = scenariosFor(item);
   const atLoad = createSnowForm(item).observe();
+  try {
+    await openItem(item);
+  } catch (e) {
+    skipped.push({ name: item.name, sysId: item.sysId, why: e.portal ? e.message : `could not open it: ${String(e.message || e).split('\n')[0]}` });
+    console.log(`${item.name}: skipped, ${e.message}`);
+    continue;
+  }
   const rows = [];
-  for (const sc of scenarios.slice(0, max)) {
+  for (const sc of spread(scenarios, max)) {
     const form = createSnowForm(item);
     const predicted = play(form, item, sc, inputs).observed;
     // Whether a script or UI policy changed what the form shows, so agreement here is not just
@@ -138,29 +212,43 @@ for (const item of items) {
     rows.push({ scenario: sc.values, changedFromLoad, standInUnproven: form.log.unproven.length > 0, disagreements: disagreements(inputs, predicted, live) });
   }
   const ran = rows.filter((r) => !r.error);
-  const agree = ran.filter((r) => !r.disagreements.length).length;
-  console.log(`${item.name}: ${agree} of ${ran.length} scenarios agree${rows.length - ran.length ? `, ${rows.length - ran.length} could not run` : ''}`);
-  for (const r of ran.filter((x) => x.disagreements.length).slice(0, 3)) console.log(`   ${JSON.stringify(r.scenario)} -> ${r.disagreements.map((d) => `${d.var}.${d.dim}: stand-in ${JSON.stringify(d.standIn)}, live ${JSON.stringify(d.live)}`).join('; ')}`);
-  report.push({ sysId: item.sysId, name: item.name, scenarios: rows.length, agree, errors: rows.length - ran.length, rows });
+  // The stand-in claims a form only where it calls nothing it cannot run.
+  const decided = ran.filter((r) => !r.standInUnproven);
+  const agree = decided.filter((r) => !r.disagreements.length).length;
+  const notRun = rows.length - ran.length;
+  console.log(`${item.name}: ${agree} of ${decided.length} scenarios agree${ran.length - decided.length ? `, ${ran.length - decided.length} unproven` : ''}${notRun ? `, ${notRun} could not run` : ''}`);
+  for (const r of decided.filter((x) => x.disagreements.length).slice(0, 3)) console.log(`   ${JSON.stringify(r.scenario)} -> ${r.disagreements.map((d) => `${d.var}.${d.dim}: stand-in ${JSON.stringify(d.standIn)}, live ${JSON.stringify(d.live)}`).join('; ')}`);
+  report.push({ sysId: item.sysId, name: item.name, questions: inputs.length, scenariosInItem: scenarios.length, scenarios: rows.length, decided: decided.length, agree, unproven: ran.length - decided.length, errors: notRun, rows });
 }
 await browser.close();
 
-const total = report.reduce((n, r) => n + r.scenarios - r.errors, 0);
-const agreed = report.reduce((n, r) => n + r.agree, 0);
-const fieldChecks = report.reduce((n, r) => n + r.rows.filter((x) => !x.error).length * items.find((i) => i.sysId === r.sysId).variables.filter((v) => INPUT_TYPES.has(v.type)).length, 0);
-const fieldMisses = report.reduce((n, r) => n + r.rows.reduce((m, x) => m + (x.disagreements?.length || 0), 0), 0);
-const ok = (fn) => report.reduce((n, r) => n + r.rows.filter((x) => !x.error && fn(x)).length, 0);
-const changedByScripts = ok((x) => x.changedFromLoad);
-const changedAgreed = ok((x) => x.changedFromLoad && !x.disagreements.length);
-const unproven = ok((x) => x.standInUnproven);
-console.log(`\n${agreed} of ${total} scenarios: the stand-in and the live portal show the same form. ${fieldMisses} field disagreements over ${fieldChecks} variable observations.`);
-console.log(`In ${changedByScripts} of them a script or UI policy changed what the form shows; ${changedAgreed} of those agree. ${unproven} scenario(s) the stand-in calls unproven stay unproven: the instance holds the sample's catalog records, not the server code they call.`);
+const sum = (fn) => report.reduce((n, r) => n + fn(r), 0);
+const rowsWhere = (fn) => sum((r) => r.rows.filter((x) => !x.error && fn(x)).length);
+const decidedRow = (x) => !x.standInUnproven;
+const total = sum((r) => r.decided);
+const agreed = sum((r) => r.agree);
+const fieldChecks = sum((r) => r.decided * r.questions);
+const fieldMisses = sum((r) => r.rows.filter((x) => !x.error && decidedRow(x)).reduce((m, x) => m + x.disagreements.length, 0));
+const changedByScripts = rowsWhere((x) => decidedRow(x) && x.changedFromLoad);
+const changedAgreed = rowsWhere((x) => decidedRow(x) && x.changedFromLoad && !x.disagreements.length);
+const unproven = rowsWhere((x) => x.standInUnproven);
+const errors = sum((r) => r.errors);
+console.log(`
+${agreed} of ${total} scenarios: the stand-in and the live portal show the same form. ${fieldMisses} field disagreements over ${fieldChecks} variable observations.`);
+console.log(`In ${changedByScripts} of them a script or UI policy changed what the form shows; ${changedAgreed} of those agree.`);
+console.log(`Not counted: ${unproven} scenario(s) the stand-in calls unproven (it makes no claim on them), ${errors} that could not run, ${leftOut.length} question(s) on a table this instance does not have, ${skipped.length} item(s) skipped (${[...new Set(skipped.map((x) => x.why.split(':')[0]))].join('; ') || 'none'}).`);
 mkdirSync('results', { recursive: true });
-writeFileSync('results/live-snow-sample.json', `${JSON.stringify({
+const outFile = `results/live-snow-${source}.json`;
+writeFileSync(outFile, `${JSON.stringify({
   readAt: new Date().toISOString(),
   instance: '<personal developer instance>',
-  method: 'Service Portal, answers set with the portal g_form.setValue in form order, then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).',
-  unprovenNote: 'A scenario the stand-in calls unproven (a server call) is not settled by this run: the instance holds the sample catalog records, not the server code they call (for example the VendorLookup script include).',
-  scenarios: total, agreed, fieldChecks, fieldMisses, changedByScripts, changedAgreed, unproven, items: report,
-}, null, 1)}\n`);
-console.log('wrote results/live-snow-sample.json');
+  method: 'Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).',
+  source: { sample: 'sample items', corpus: 'public corpus, read from the instance', demo: 'ServiceNow demo catalog, read from the instance' }[source],
+  maxScenariosPerItem: Number.isFinite(max) ? max : null,
+  counted: 'scenarios the stand-in decides (it calls nothing it cannot run); an unproven one is listed with its rows but not counted',
+  unprovenNote: 'A scenario the stand-in calls unproven (a server call) is not settled by this run: the instance may not hold the server code it calls (for example the VendorLookup script include).',
+  scenarios: total, agreed, fieldChecks, fieldMisses, changedByScripts, changedAgreed, unproven, errors,
+  leftOut, skipped, items: report,
+}, null, 1)}
+`);
+console.log(`wrote ${outFile}`);

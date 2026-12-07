@@ -53,7 +53,9 @@ export function itemBrief(item, plan, summary) {
   const vars = item.variables.map((v) => {
     const ch = v.choices.length ? ` choices=${JSON.stringify(v.choices.map((c) => c.value)).slice(0, 300)}` : '';
     const set = v.variableSet ? ` set=${item.sets.find((s) => s.sysId === v.variableSet)?.name || ''}` : '';
-    return `- ${v.name} [${v.type}${v.columnType ? `:${v.columnType}` : ''}] "${v.label}"${v.mandatory ? ' mandatory' : ''}${v.readOnly ? ' read_only' : ''}${v.defaultValue ? ` default=${JSON.stringify(v.defaultValue)}` : ''}${v.includeNone ? ' include_none' : ''}${set}${ch}`;
+    // A Requested For variable is required and starts on the person filling the form, whatever its record says.
+    const rf = v.type === 'requested_for';
+    return `- ${v.name} [${v.type}${v.columnType ? `:${v.columnType}` : ''}] "${v.label}"${v.mandatory || rf ? ' mandatory' : ''}${v.readOnly ? ' read_only' : ''}${v.defaultValue ? ` default=${JSON.stringify(v.defaultValue)}` : rf ? ' default=(the person filling the form)' : ''}${v.includeNone ? ' include_none' : ''}${set}${ch}`;
   });
   const HIDDEN = '(code hidden: a ServiceNow protected application record; it cannot be read, run or carried over)';
   const policies = item.policies.map((p) => `- [${p.order}] "${p.name}" WHEN ${readableCondition(item, p.rawCondition)}${p.reverseIfFalse ? ' (reverse if false)' : ''}${p.onLoad ? ' (on load)' : ''}\n    ${p.actions.map(actionText).join('\n    ')}${p.runScripts ? (p.scriptsHidden ? `\n    scripts: ${HIDDEN}` : `\n    script if true: ${p.scriptTrue}\n    script if false: ${p.scriptFalse}`) : ''}`);

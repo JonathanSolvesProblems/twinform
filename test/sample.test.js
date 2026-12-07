@@ -165,8 +165,30 @@ test('an engine change marks only the agent plans it affects as stale', async ()
   const { changesSince, ENGINE } = await import('../src/core/version.js');
   const plain = byName('Developer Laptop');
   const withRequester = structuredClone(plain);
-  withRequester.variables.push({ ...plain.variables[0], sysId: 'x2', name: 'requested_for', type: 'requested_for', defaultValue: 'javascript: gs.getUserID();' });
+  withRequester.variables.push({ ...plain.variables[0], sysId: 'x2', name: 'manager', type: 'reference', defaultValue: 'javascript: gs.getUserID();' });
   assert.equal(changesSince(plain, 1).length, 0);
   assert.equal(changesSince(withRequester, 1).length, 1);
   assert.equal(changesSince(withRequester, ENGINE).length, 0);
+  // A Requested For variable with no default: touched by version 2 (it starts on the requester) and 3.
+  const withRequestedFor = structuredClone(plain);
+  withRequestedFor.variables.push({ ...plain.variables[0], sysId: 'x3', name: 'requested_for', type: 'requested_for', mandatory: false, defaultValue: '' });
+  assert.deepEqual(changesSince(withRequestedFor, 2).map((c) => c.version), [3]);
+  assert.equal(changesSince(withRequestedFor, 1).length, 2);
+});
+
+// The live portal requires a Requested For variable and fills it with the person filling the
+// form, whatever its record says (A12); the stand-in and the literal translation follow it.
+test('a Requested For variable starts on the requester and is required on the ServiceNow side', async () => {
+  const { createSnowForm, mandatoryOnPortal } = await import('../src/core/sim/snow.js');
+  const { REQUESTER } = await import('../src/core/rules/engine.js');
+  const item = structuredClone(byName('Developer Laptop'));
+  item.variables.push({ ...item.variables.find((v) => v.type !== 'label'), sysId: 'x4', name: 'requested_for', label: 'Requested for', type: 'requested_for', mandatory: false, defaultValue: '', hidden: false, readOnly: false, choices: [], order: 1 });
+  const seen = createSnowForm(item).observe().requested_for;
+  assert.equal(seen.value, REQUESTER);
+  assert.equal(seen.mandatory, true);
+  assert.equal(mandatoryOnPortal({ type: 'single_line', mandatory: false }), false);
+  const plan = baselinePlan(item);
+  assert.equal(plan.questions.find((q) => q.var === 'requested_for').required, false);
+  const flag = plan.flags.find((f) => f.kind === 'requester_default');
+  assert.match(flag.detail, /and requires it/);
 });

@@ -9,24 +9,24 @@
   },
   "literal": {
     "items": 121,
-    "publishable": 50,
-    "clean": 79,
+    "publishable": 35,
+    "clean": 63,
     "byStatus": {
-      "same_except_flagged": 25,
+      "same_except_flagged": 24,
       "unproven": 11,
-      "same": 50,
-      "differs": 25,
-      "held_for_person": 10
+      "same": 35,
+      "held_for_person": 26,
+      "differs": 25
     }
   },
   "rules": {
     "items": 121,
-    "publishable": 51,
+    "publishable": 36,
     "clean": 91,
     "byStatus": {
-      "same_except_flagged": 36,
+      "same_except_flagged": 51,
       "unproven": 6,
-      "same": 51,
+      "same": 36,
       "differs": 12,
       "held_for_person": 16
     }
@@ -34,25 +34,25 @@
   "groups": {
     "ServiceNow demo catalog": {
       "literal": {
-        "items": 83,
-        "publishable": 48,
-        "clean": 69,
+        "items": 76,
+        "publishable": 31,
+        "clean": 50,
         "byStatus": {
-          "same_except_flagged": 21,
-          "same": 48,
-          "differs": 7,
+          "same_except_flagged": 19,
+          "same": 31,
+          "held_for_person": 19,
           "unproven": 2,
-          "held_for_person": 5
+          "differs": 5
         }
       },
       "rules": {
-        "items": 83,
-        "publishable": 49,
-        "clean": 71,
+        "items": 76,
+        "publishable": 31,
+        "clean": 66,
         "byStatus": {
-          "same_except_flagged": 22,
-          "same": 49,
-          "held_for_person": 7,
+          "same_except_flagged": 35,
+          "same": 31,
+          "held_for_person": 5,
           "differs": 3,
           "unproven": 2
         }
@@ -83,6 +83,29 @@
           "held_for_person": 9
         }
       }
+    },
+    "sample": {
+      "literal": {
+        "items": 7,
+        "publishable": 2,
+        "clean": 3,
+        "byStatus": {
+          "differs": 2,
+          "same_except_flagged": 1,
+          "same": 2,
+          "held_for_person": 2
+        }
+      },
+      "rules": {
+        "items": 7,
+        "publishable": 3,
+        "clean": 5,
+        "byStatus": {
+          "same_except_flagged": 2,
+          "same": 3,
+          "held_for_person": 2
+        }
+      }
     }
   },
   "rows": [
@@ -103,8 +126,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 8
+      },
+      "engineChanges": []
     },
     {
       "sysId": "455314aedb3197008574f4eb0c961981",
@@ -123,8 +147,9 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 48377
-      }
+        "ms": 229444
+      },
+      "engineChanges": []
     },
     {
       "sysId": "ec80c13297968d1021983d1e6253af32",
@@ -144,7 +169,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "73b1bafa9752cd1021983d1e6253afb5",
@@ -164,7 +190,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "50113326979e4d1021983d1e6253af5e",
@@ -172,19 +199,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 13
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "a9d7f3790a0a0aa700f68277bf62a054",
@@ -204,7 +235,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "a9a3ae4f0a0a0aa700a24a296c2ceac4",
@@ -224,7 +256,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "e8962659137f9b806628b90a6144b045",
@@ -243,8 +276,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
-      }
+        "ms": 12
+      },
+      "engineChanges": []
     },
     {
       "sysId": "d625b9ffc0a80165010725b451ef7e4e",
@@ -264,7 +298,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "5a1efa5947520510f53d37d2846d439b",
@@ -284,7 +319,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c3044f5147920510f53d37d2846d43d8",
@@ -304,7 +340,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "88f94cd81b5514508a8a631d274bcbab",
@@ -323,8 +360,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6a2cba5547520510f53d37d2846d4310",
@@ -344,7 +382,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "da073a1e4fff0200086eeed18110c72b",
@@ -363,8 +402,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "786fc299133f9b806628b90a6144b041",
@@ -383,13 +423,14 @@
         "tried": 5,
         "kept": 0,
         "changes": 0,
-        "ms": 224
-      }
+        "ms": 936
+      },
+      "engineChanges": []
     },
     {
       "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
       "name": "Building Access Badge",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 9,
       "literal": {
         "status": "differs",
@@ -403,8 +444,9 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1682
-      }
+        "ms": 5515
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6d53a69147dec110f53d37d2846d4314",
@@ -412,19 +454,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 12
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "40c80b00ff9832102909ffffffffff48",
@@ -443,8 +489,9 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 1252
-      }
+        "ms": 3979
+      },
+      "engineChanges": []
     },
     {
       "sysId": "03e7c02c471e0950f53d37d2846d433c",
@@ -452,19 +499,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "9e6358aedb3197008574f4eb0c961936",
@@ -483,8 +534,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
-      }
+        "ms": 28
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c046006adb719700c2dff4eb0c9619eb",
@@ -503,8 +555,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 8
-      }
+        "ms": 32
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c7eb778f97d2415021983d1e6253af7b",
@@ -523,8 +576,9 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "2bc0ba9913046f406718721a6144b0be",
@@ -543,8 +597,9 @@
         "tried": 226,
         "kept": 2,
         "changes": 2,
-        "ms": 826
-      }
+        "ms": 3013
+      },
+      "engineChanges": []
     },
     {
       "sysId": "e56a7ffe41011300964ff05369414ebd",
@@ -563,8 +618,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "539797b4dba023401beaf7b51d96197e",
@@ -584,7 +640,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c568d679471102003db6d7527c9a7129",
@@ -603,8 +660,9 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 265
-      }
+        "ms": 1130
+      },
+      "engineChanges": []
     },
     {
       "sysId": "346f077643140210cf6f07dcc4b8f2df",
@@ -623,8 +681,9 @@
         "tried": 72,
         "kept": 3,
         "changes": 3,
-        "ms": 655
-      }
+        "ms": 3142
+      },
+      "engineChanges": []
     },
     {
       "sysId": "3f1dd0320a0a0b99000a53f7604a2ef9",
@@ -644,7 +703,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9531047253230010fa75ddeeff7b1262",
@@ -664,7 +724,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "efef412bc39912103ac9f0477d01311a",
@@ -673,18 +734,22 @@
       "scenarios": 7,
       "literal": {
         "status": "differs",
-        "differences": 15,
+        "differences": 16,
         "clean": false
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 4,
+        "differences": 3,
         "clean": false,
-        "tried": 3148,
-        "kept": 11,
-        "changes": 11,
-        "ms": 17616
-      }
+        "tried": 4076,
+        "kept": 13,
+        "changes": 13,
+        "ms": 71282
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "a9da93400a0a0aa70030fb3e7787e7a7",
@@ -704,7 +769,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "1bc632740a0a0b1f006acf4eae5fce32",
@@ -723,8 +789,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
-      }
+        "ms": 11
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9c63d4aedb3197008574f4eb0c96196d",
@@ -743,8 +810,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
-      }
+        "ms": 23
+      },
+      "engineChanges": []
     },
     {
       "sysId": "af36006adb719700c2dff4eb0c961951",
@@ -763,8 +831,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 9
-      }
+        "ms": 30
+      },
+      "engineChanges": []
     },
     {
       "sysId": "962967674ff38200086eeed18110c7e7",
@@ -784,12 +853,13 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "ab22ada479f5696007c7c62c68d01fe7",
       "name": "Developer Laptop",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 37,
       "literal": {
         "status": "differs",
@@ -803,8 +873,9 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 740
-      }
+        "ms": 2923
+      },
+      "engineChanges": []
     },
     {
       "sysId": "774906834fbb4200086eeed18110c737",
@@ -823,8 +894,9 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "3cecd2350a0a0a6a013a3a35a5e41c07",
@@ -844,7 +916,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "a0651a9d133f9b806628b90a6144b06f",
@@ -863,8 +936,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 12
+      },
+      "engineChanges": []
     },
     {
       "sysId": "73237ada4fff0200086eeed18110c7fc",
@@ -883,8 +957,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "752de86213fc9300f60ebccf3244b02f",
@@ -903,8 +978,9 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2618
-      }
+        "ms": 9853
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9ac2f2da13f49300f60ebccf3244b059",
@@ -923,8 +999,9 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2487
-      }
+        "ms": 9974
+      },
+      "engineChanges": []
     },
     {
       "sysId": "2b9ee6dd137f9b806628b90a6144b0a5",
@@ -943,8 +1020,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
-      }
+        "ms": 18
+      },
+      "engineChanges": []
     },
     {
       "sysId": "67e2f2da4fff0200086eeed18110c7dd",
@@ -963,8 +1041,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "26c5d7b29756cd1021983d1e6253af9e",
@@ -984,7 +1063,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "01205b180a0a0b3000b6efd641d24b75",
@@ -1003,8 +1083,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "5c637ada4fff0200086eeed18110c7fd",
@@ -1012,19 +1093,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "c6961174db0113006c8e5ec0cf9619c5",
@@ -1043,8 +1128,11 @@
         "tried": 44,
         "kept": 1,
         "changes": 1,
-        "ms": 330
-      }
+        "ms": 1072
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "aaa36fab432f31108df207dcc4b8f29c",
@@ -1063,8 +1151,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
-      }
+        "ms": 19
+      },
+      "engineChanges": []
     },
     {
       "sysId": "47a36e95137f9b806628b90a6144b0a5",
@@ -1083,8 +1172,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 20
+      },
+      "engineChanges": []
     },
     {
       "sysId": "10d69689c611227600ffeba41c664824",
@@ -1104,7 +1194,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "b7151cdfdb94e38064cb5eea4b9619fd",
@@ -1123,8 +1214,11 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 3
-      }
+        "ms": 8
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "bea4087297c2cd5021983d1e6253af6b",
@@ -1132,19 +1226,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "e8d5f2f29792cd1021983d1e6253af31",
@@ -1164,7 +1262,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c3b9cbf29716cd1021983d1e6253afad",
@@ -1184,7 +1283,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "48bcec40eb0311003623666cd206fe24",
@@ -1203,8 +1303,11 @@
         "tried": 4,
         "kept": 2,
         "changes": 2,
-        "ms": 24
-      }
+        "ms": 97
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "d0842ca2834112109822fdc6feaad300",
@@ -1224,7 +1327,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "fa0de69d137f9b806628b90a6144b02a",
@@ -1243,8 +1347,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
-      }
+        "ms": 16
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
@@ -1263,8 +1368,9 @@
         "tried": 13,
         "kept": 0,
         "changes": 0,
-        "ms": 2320
-      }
+        "ms": 9942
+      },
+      "engineChanges": []
     },
     {
       "sysId": "10f110aec611227601fbe1841e7e417c",
@@ -1284,7 +1390,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "00766c3c67271300dbfdbb2d07415ae8",
@@ -1303,8 +1410,9 @@
         "tried": 651,
         "kept": 6,
         "changes": 6,
-        "ms": 6076
-      }
+        "ms": 20076
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6c626eb297c2019021983d1e6253af48",
@@ -1312,19 +1420,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "32b19f3b9fb002002920bde8132e7024",
@@ -1343,8 +1455,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 8
+      },
+      "engineChanges": []
     },
     {
       "sysId": "4336cc2adb719700c2dff4eb0c96197e",
@@ -1363,8 +1476,9 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 78
-      }
+        "ms": 235
+      },
+      "engineChanges": []
     },
     {
       "sysId": "7463d4aedb3197008574f4eb0c9619e5",
@@ -1383,8 +1497,9 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 50
-      }
+        "ms": 236
+      },
+      "engineChanges": []
     },
     {
       "sysId": "7336006adb719700c2dff4eb0c961993",
@@ -1403,8 +1518,9 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 5060
-      }
+        "ms": 19690
+      },
+      "engineChanges": []
     },
     {
       "sysId": "766398aedb3197008574f4eb0c961982",
@@ -1423,8 +1539,9 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 5112
-      }
+        "ms": 19516
+      },
+      "engineChanges": []
     },
     {
       "sysId": "b2aed29847d20950f53d37d2846d43d3",
@@ -1432,19 +1549,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "186d917a6fab7980575967ddbb3ee4f2",
@@ -1464,7 +1585,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "51b5d9170a0a0b0c00b519afdeb51697",
@@ -1484,12 +1606,13 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9aee93249142de32d5ce2543e0a72bda",
       "name": "New Starter Kit",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 4,
       "literal": {
         "status": "same_except_flagged",
@@ -1503,8 +1626,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
-      }
+        "ms": 10
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6d3f4ed79792815021983d1e6253af67",
@@ -1524,7 +1648,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "8fd1ee7297c2019021983d1e6253af28",
@@ -1544,7 +1669,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "87ca338dc3ed921017637205e401316a",
@@ -1553,18 +1679,22 @@
       "scenarios": 3,
       "literal": {
         "status": "differs",
-        "differences": 2,
+        "differences": 4,
         "clean": false
       },
       "rules": {
         "status": "differs",
         "differences": 2,
         "clean": false,
-        "tried": 1,
-        "kept": 0,
-        "changes": 0,
-        "ms": 7
-      }
+        "tried": 8,
+        "kept": 2,
+        "changes": 2,
+        "ms": 98
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "10b44eb6c6112276005acf13b5c13274",
@@ -1583,8 +1713,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 10
+      },
+      "engineChanges": []
     },
     {
       "sysId": "10a2f5dfc6112276018db58138c7a1e0",
@@ -1604,7 +1735,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "575274511d830010f8776f77b927f284",
@@ -1612,19 +1744,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 3,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 25
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "29a39e830a0a0b27007d1e200ad52253",
@@ -1643,8 +1779,11 @@
         "tried": 1,
         "kept": 1,
         "changes": 1,
-        "ms": 1
-      }
+        "ms": 5
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "f3544017bf220100710071a7bf0739f8",
@@ -1664,7 +1803,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "07d8173e9756cd1021983d1e6253af1d",
@@ -1684,7 +1824,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "cb2a927f935002003b7a7a75e57ffb4c",
@@ -1703,8 +1844,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 3
+      },
+      "engineChanges": []
     },
     {
       "sysId": "695d41c0db902f4054ac89584b961903",
@@ -1723,8 +1865,11 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 459
-      }
+        "ms": 1603
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "c0c5b2db4fbf4200086eeed18110c718",
@@ -1743,8 +1888,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "3de213f0dba023401beaf7b51d9619bf",
@@ -1763,8 +1909,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
-      }
+        "ms": 3
+      },
+      "engineChanges": []
     },
     {
       "sysId": "7da277f8dbe023401beaf7b51d9619f6",
@@ -1783,8 +1930,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 4
+      },
+      "engineChanges": []
     },
     {
       "sysId": "68f294b1834d52102578b0d6feaad397",
@@ -1803,8 +1951,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 3
+      },
+      "engineChanges": []
     },
     {
       "sysId": "125ce63ce4001410f877ce457cda6b55",
@@ -1824,7 +1973,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "290cacdadbb6430085895845dc9619d4",
@@ -1843,8 +1993,11 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 4
-      }
+        "ms": 15
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "4ddcdc4ddbfe83005c025a6adc9619eb",
@@ -1863,8 +2016,11 @@
         "tried": 6,
         "kept": 2,
         "changes": 2,
-        "ms": 5
-      }
+        "ms": 47
+      },
+      "engineChanges": [
+        2
+      ]
     },
     {
       "sysId": "7ee6f61e4fff0200086eeed18110c784",
@@ -1872,19 +2028,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 11
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "38c1fc840a0a0b2700285921c2bf5fc8",
@@ -1903,8 +2063,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
-      }
+        "ms": 8
+      },
+      "engineChanges": []
     },
     {
       "sysId": "382676790a0a0b27003223f15c84b1d2",
@@ -1923,8 +2084,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
-      }
+        "ms": 9
+      },
+      "engineChanges": []
     },
     {
       "sysId": "b2168e1847520950f53d37d2846d434f",
@@ -1932,19 +2094,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "efb4525c47920950f53d37d2846d43bc",
@@ -1952,19 +2118,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "0317ba9d47120510f53d37d2846d43bb",
@@ -1984,7 +2154,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "10d156ecc6112276003e090fdc945083",
@@ -2004,7 +2175,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "81c887819f203100d8f8700c267fcfb5",
@@ -2024,7 +2196,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "54c9ead947dec110f53d37d2846d43ea",
@@ -2043,8 +2216,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
-      }
+        "ms": 8
+      },
+      "engineChanges": []
     },
     {
       "sysId": "011f117a9f3002002920bde8132e7020",
@@ -2063,8 +2237,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 3
+      },
+      "engineChanges": []
     },
     {
       "sysId": "e212a942c0a80165008313c59764eea1",
@@ -2084,7 +2259,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "57d6feda4fff0200086eeed18110c731",
@@ -2103,8 +2279,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 3
+      },
+      "engineChanges": []
     },
     {
       "sysId": "c78b8ca197fa811021983d1e6253af85",
@@ -2112,24 +2289,28 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 10
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "51b314ed874d5a21020aa7aa2245753b",
       "name": "Shared Mailbox",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 5,
       "literal": {
         "status": "same",
@@ -2144,7 +2325,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "1451a27297c2019021983d1e6253af13",
@@ -2152,24 +2334,28 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 9
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
       "name": "Software Purchase",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 46,
       "literal": {
         "status": "held_for_person",
@@ -2183,8 +2369,9 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 2346
-      }
+        "ms": 8920
+      },
+      "engineChanges": []
     },
     {
       "sysId": "04b7e94b4f7b4200086eeed18110c7fd",
@@ -2204,7 +2391,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6336006adb719700c2dff4eb0c961917",
@@ -2223,8 +2411,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 10
-      }
+        "ms": 35
+      },
+      "engineChanges": []
     },
     {
       "sysId": "ed6318aedb3197008574f4eb0c96198d",
@@ -2243,8 +2432,9 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 61
-      }
+        "ms": 278
+      },
+      "engineChanges": []
     },
     {
       "sysId": "135394aedb3197008574f4eb0c96192d",
@@ -2263,8 +2453,9 @@
         "tried": 18,
         "kept": 2,
         "changes": 2,
-        "ms": 67
-      }
+        "ms": 267
+      },
+      "engineChanges": []
     },
     {
       "sysId": "5f36cc2adb719700c2dff4eb0c9619cf",
@@ -2283,8 +2474,9 @@
         "tried": 12,
         "kept": 2,
         "changes": 2,
-        "ms": 11
-      }
+        "ms": 28
+      },
+      "engineChanges": []
     },
     {
       "sysId": "6db2ededdbbc445054d8ff621f9619d9",
@@ -2303,8 +2495,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1281
-      }
+        "ms": 4861
+      },
+      "engineChanges": []
     },
     {
       "sysId": "198336da4fff0200086eeed18110c7a8",
@@ -2323,8 +2516,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "5846021f9752815021983d1e6253afa5",
@@ -2343,8 +2537,9 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 5
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9e368c2adb719700c2dff4eb0c96197f",
@@ -2363,8 +2558,9 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 55310
-      }
+        "ms": 268328
+      },
+      "engineChanges": []
     },
     {
       "sysId": "5bd23ba6979e4d1021983d1e6253af96",
@@ -2372,24 +2568,28 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
       "name": "Vendor Account",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 4,
       "literal": {
         "status": "held_for_person",
@@ -2403,8 +2603,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 12
-      }
+        "ms": 35
+      },
+      "engineChanges": []
     },
     {
       "sysId": "f3937ada4fff0200086eeed18110c7f2",
@@ -2423,13 +2624,14 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "8fe1035b5c49eba4330404a22f767fdc",
       "name": "VPN Access",
-      "group": "ServiceNow demo catalog",
+      "group": "sample",
       "scenarios": 9,
       "literal": {
         "status": "same",
@@ -2444,7 +2646,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "e91336da4fff0200086eeed18110c7a3",
@@ -2463,8 +2666,9 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
-      }
+        "ms": 2
+      },
+      "engineChanges": []
     },
     {
       "sysId": "729166dc47d20950f53d37d2846d434a",
@@ -2472,19 +2676,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
-        "status": "same",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 0
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 21
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     },
     {
       "sysId": "96cbb6c7975e015021983d1e6253afc3",
@@ -2492,19 +2700,23 @@
       "group": "ServiceNow demo catalog",
       "scenarios": 1,
       "literal": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false
       },
       "rules": {
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 1
-      }
+        "tried": 3,
+        "kept": 2,
+        "changes": 2,
+        "ms": 8
+      },
+      "engineChanges": [
+        2,
+        3
+      ]
     }
   ]
 }
