@@ -30,6 +30,17 @@ const ITEM_TABLES = new Set(['sc_cat_item', 'sc_cat_item_producer', 'sc_cat_item
 const bool = (s) => s === 'true' || s === '1';
 const ord = (s) => (s === '' || s == null ? 0 : Number(s) || 0);
 
+// A price as the instance displays it ("$100.00"; a negative one is "($4.00)" there). An export
+// carries the number only, with no currency, so it is written as a number. Zero is no price.
+function money(value, display) {
+  const n = Number(value);
+  if (value === '' || value == null || !Number.isFinite(n) || n === 0) return null;
+  const text = display
+    ? display.replace(/^\((.*)\)$/, '$1').replace(/^-\s*/, '')
+    : Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return { amount: n, text };
+}
+
 function variableFrom(rec) {
   const v = rec.v;
   const type = VAR_TYPES[v.type] || `type_${v.type}`;
@@ -143,10 +154,19 @@ export function buildCatalog(records, source = {}) {
 
   const varsById = new Map();
   for (const r of all('item_option_new')) varsById.set(r.sysId, variableFrom(r));
+  // Choice prices are kept apart from the variables: they change no answer and no rule, and the
+  // form's fingerprint (what makes the nightly re-read call an item changed) reads the variables.
+  const choicePrices = new Map();
   for (const r of all('question_choice')) {
     const q = varsById.get(r.v.question);
     if (!q) continue;
     q.choices.push({ value: r.v.value || '', label: r.v.text || r.v.value || '', order: ord(r.v.order), inactive: r.v.inactive === 'true' });
+    const price = money(r.v.misc, r.dv.misc);
+    const recurring = money(r.v.rec_misc, r.dv.rec_misc);
+    if (price || recurring) {
+      if (!choicePrices.has(q.sysId)) choicePrices.set(q.sysId, {});
+      choicePrices.get(q.sysId)[r.v.value || ''] = { ...(price ? { price } : {}), ...(recurring ? { recurring } : {}) };
+    }
   }
   // Choices with the same order number are listed by value, ignoring case, as the portal lists them
   // (seen on Loaner Laptop, Request for Backup, Install Software, Create a Standalone Schema).
@@ -199,6 +219,24 @@ export function buildCatalog(records, source = {}) {
       const byOrder = (a, b) => a.order - b.order || a.name.localeCompare(b.name) || a.sysId.localeCompare(b.sysId);
       const applies = (x) => x.active && x.appliesCatalog && (
         (x.appliesTo !== 'set' && x.catItem === r.sysId) || (x.appliesTo === 'set' && setIdSet.has(x.variableSet)));
+      const prices = {};
+      if (!bool(v.omit_price)) {
+        const price = money(v.price, r.dv.price);
+        const recurring = money(v.recurring_price, r.dv.recurring_price);
+        if (price) prices.price = price;
+        if (recurring) prices.recurring = recurring;
+      }
+      const choices = {};
+      for (const q of variables) {
+        const p = choicePrices.get(q.sysId);
+        if (!p) continue;
+        const live = Object.fromEntries(q.choices.filter((c) => p[c.value]).map((c) => [c.value, p[c.value]]));
+        if (Object.keys(live).length) choices[q.name] = live;
+      }
+      if (Object.keys(choices).length) prices.choices = choices;
+      // A recurring price, on the item or a choice, is per the item's frequency ("Monthly").
+      const frequency = r.dv.recurring_frequency || (v.recurring_frequency || '').replace(/^\w/, (x) => x.toUpperCase());
+      if (frequency && (prices.recurring || Object.values(choices).some((ch) => Object.values(ch).some((x) => x.recurring)))) prices.frequency = frequency;
       items.push({
         sysId: r.sysId,
         table,
@@ -211,6 +249,7 @@ export function buildCatalog(records, source = {}) {
         variables,
         policies: policies.filter(applies).sort(byOrder),
         clientScripts: scripts.filter(applies).sort(byOrder),
+        ...(Object.keys(prices).length ? { prices } : {}),
       });
     }
   }

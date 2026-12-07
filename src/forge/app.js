@@ -6,6 +6,7 @@ import { Queue } from '@forge/events';
 import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
+import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
@@ -279,7 +280,7 @@ export async function itemDetail(sysId) {
   const result = await getJson(`result:${sysId}`);
   if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
   const published = await getJson(`published:${sysId}`);
-  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length }, result, published };
+  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result, published };
 }
 
 async function updateIndex(sysId, summary) {
@@ -530,7 +531,8 @@ export async function publishItem(sysId) {
   }
   const sd = await jsm.serviceDeskFor(settings.projectKey);
   const { requestType, created } = await jsm.ensureRequestType(sd.id, { name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
-  const { design, map } = buildFormDesign(result.plan);
+  // Prices are written into the form here, not into the plan: parity never reads them.
+  const { design, map } = buildFormDesign(withPrices(result.plan, item), { intro: itemPriceLine(item) });
   const prior = await getJson(`published:${sysId}`);
   const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
   const formId = form?.id || prior?.formId;

@@ -7,6 +7,11 @@ import { VAR_TYPES, buildCatalog } from '../core/snow/catalog.js';
 
 const TYPE_CODE = Object.fromEntries(Object.entries(VAR_TYPES).map(([code, name]) => [name, code]));
 export const sysId = (...parts) => createHash('md5').update(parts.join('|')).digest('hex');
+// 1899 -> "$1,899.00"; -4 -> "($4.00)", as the Table API displays a price.
+const dollars = (n) => {
+  const t = `$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return n < 0 ? `(${t})` : t;
+};
 
 export class SampleCatalog {
   constructor(name) {
@@ -21,11 +26,16 @@ export class SampleCatalog {
     return rec;
   }
 
-  item({ name, shortDescription = '', description = '', category = 'Hardware' }) {
+  // price, recurringPrice: numbers in dollars; frequency: ServiceNow's value, e.g. 'monthly'.
+  item({ name, shortDescription = '', description = '', category = 'Hardware', price = 0, recurringPrice = 0, frequency = '' }) {
     const id = sysId('item', name);
     // Category stays empty in the record (no such category exists on a fresh instance); the
-    // display value keeps it for the admin page.
-    this.add('sc_cat_item', { sys_id: id, name, short_description: shortDescription, description, active: 'true', category: '' }, { category });
+    // display value keeps it for the admin page. Prices are displayed as an instance in US
+    // dollars displays them.
+    this.add('sc_cat_item', {
+      sys_id: id, name, short_description: shortDescription, description, active: 'true', category: '',
+      price: String(price), recurring_price: String(recurringPrice), recurring_frequency: frequency,
+    }, { category, price: dollars(price), recurring_price: dollars(recurringPrice), ...(frequency ? { recurring_frequency: frequency.replace(/^\w/, (x) => x.toUpperCase()) } : {}) });
     const item = new SampleItem(this, id, name);
     this.items.push(item);
     return item;
@@ -57,9 +67,13 @@ class SampleItem {
     };
     if (opts.set && !this.sets.has(opts.set)) throw new Error(`variable ${name} names unknown set ${opts.set}`);
     this.cat.add('item_option_new', v);
+    // A choice is 'value', ['value', 'Label'], or ['value', 'Label', { price, recurring }] (dollars).
     (opts.choices || []).forEach((c, i) => {
-      const [value, text] = Array.isArray(c) ? c : [c, c];
-      this.cat.add('question_choice', { sys_id: sysId('choice', id, value), question: id, value, text, order: String((i + 1) * 100) });
+      const [value, text, p = {}] = Array.isArray(c) ? c : [c, c];
+      this.cat.add('question_choice', {
+        sys_id: sysId('choice', id, value), question: id, value, text, order: String((i + 1) * 100),
+        misc: String(p.price || 0), rec_misc: String(p.recurring || 0),
+      }, { misc: dollars(p.price || 0), rec_misc: dollars(p.recurring || 0) });
     });
     this.vars.set(name, id);
     return this;

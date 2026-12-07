@@ -52,13 +52,13 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 
 - **Hide Jira's Summary.** JSM asks every requester for a Summary, and its REST API cannot hide a request type's field. The app says so on every published item, with the setting a person uses and a link to it.
 - **Run server calls.** The stand-in cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
-- **Prices.** Item and choice prices are not carried over.
+- **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
 - **Approvals and routing.** Approval rules and fulfilment groups are not rebuilt yet.
 - **Some agent results are older than the grader's corrections.** They are left out of the agent's figures until the app redoes them: agent results that predate the portal corrections: demo catalog 26, public corpus 3.
 
 ## What's next
 
-Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Carry prices over. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
+Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
 
 ## Why it fits
 

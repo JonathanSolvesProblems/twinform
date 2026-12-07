@@ -96,6 +96,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
         {published && published.serviceDeskId && siteUrl ? <Link href={`${siteUrl}/servicedesk/customer/portal/${published.serviceDeskId}/create/${published.requestTypeId}`} openNewTab>Open it on the portal</Link> : null}
       </Inline>
       <Text>{count(item.variables, 'variable')}, {count(item.policies, 'UI policy', 'UI policies')}, {count(item.scripts, 'client script')}. Checked over <Strong>{result.scenarios}</Strong> requester {result.scenarios === 1 ? 'scenario' : 'scenarios'} ({result.method === 'exhaustive' ? 'every combination' : 'all pairs'}), by {result.by === 'agent' ? 'the Twinform agent' : 'the literal translation'}.</Text>
+      {item.prices ? <Text><Strong>Prices:</Strong> {[item.prices.line ? `the form opens with "${item.prices.line}"` : '', item.prices.pricedChoices ? `${count(item.prices.pricedChoices, 'choice')} ${item.prices.pricedChoices === 1 ? 'shows its' : 'show their'} price as in ServiceNow` : ''].filter(Boolean).join(', and ')}. Jira Service Management adds no order total and keeps no price on the request.</Text> : null}
 
       {job && ['queued', 'running'].includes(job.state) ? <SectionMessage appearance="information" title="The agent is working on this item"><Text>It is {job.state}. This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}</Text></SectionMessage> : null}
