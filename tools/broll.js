@@ -12,18 +12,23 @@
 //       target first (the screencast does not show the real cursor). The clip lasts until the
 //       steps end plus a short hold, or <seconds>, whichever is longer.
 //   Account avatars are hidden in every clip, so the signed-in person's photo is not filmed.
+//   [--snow "/sp?id=sc_cat_item&sys_id=<id>"] films a page of the ServiceNow instance in .env
+//       instead, in a headless browser of its own signed in through tools/env.js (the login is
+//       never printed or typed on camera; the log names the path, never the instance).
 //   node tools/broll.js timelapse <name> <minutes> <every seconds> [--refresh "<button text>"] [--url <url>] [--note "<text>"]
 //       one frame every N seconds, played back at 10 frames a second; --refresh clicks a button
 //       (for example the catalog's Refresh) before each frame so the page keeps up; --reload
 //       reloads the page instead (for a page that does not poll by itself)
 //
-// Before filming, check the page shows no secret: the recorder never types and never reads .env.
+// Before filming, check the page shows no secret: the recorder never types on camera, and reads
+// .env only for --snow, to sign in before filming starts.
 
 import { chromium } from 'playwright-core';
 import { mkdirSync, writeFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { snowConn } from './env.js';
 
 // The project's broll/ folder, wherever the command is run from.
 const OUT = fileURLToPath(new URL('../broll', import.meta.url));
@@ -57,8 +62,21 @@ async function filmWindow() {
   await page.evaluate((m) => { window.name = m; }, MARK);
   return page;
 }
-const p = await filmWindow();
-const url = opt('url');
+// ServiceNow is filmed in a headless browser of its own, signed in before filming starts.
+const snowPath = opt('snow');
+async function snowWindow() {
+  const conn = snowConn();
+  const own = await chromium.launch();
+  const page = await own.newPage({ viewport: { width: 1600, height: 1000 } });
+  await page.goto(`https://${conn.instance}/login.do`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.fill('#user_name', conn.user);
+  await page.fill('#user_password', conn.password);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), page.click('#sysverb_login')]);
+  await page.goto(`https://${conn.instance}${snowPath}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  return page;
+}
+const p = snowPath ? await snowWindow() : await filmWindow();
+const url = snowPath ? undefined : opt('url');
 if (url) {
   await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.evaluate((m) => { window.name = m; }, MARK); // a cross-site navigation can clear it
@@ -282,7 +300,7 @@ if (cmd === 'record') {
 
 const mp4 = encode(list, 30);
 rmSync(frames, { recursive: true, force: true });
-const line = `- ${started.toISOString()} \`${base}.mp4\` (${cmd}, ${a}${cmd === 'timelapse' ? ` min every ${b}s` : ' s'}) ${p.url()}${opt('note') ? `: ${opt('note')}` : ''}\n`;
+const line = `- ${started.toISOString()} \`${base}.mp4\` (${cmd}, ${a}${cmd === 'timelapse' ? ` min every ${b}s` : ' s'}) ${snowPath ? `ServiceNow ${snowPath}` : p.url()}${opt('note') ? `: ${opt('note')}` : ''}\n`;
 if (!existsSync(join(OUT, 'LOG.md'))) writeFileSync(join(OUT, 'LOG.md'), '# B-roll log\n\nOne line per clip: when it was filmed, the file, what it shows.\n\n');
 appendFileSync(join(OUT, 'LOG.md'), line);
 console.log(`saved ${mp4}`);
