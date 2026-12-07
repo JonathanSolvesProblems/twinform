@@ -1,0 +1,2318 @@
+{
+ "readAt": "2026-12-07T04:59:12.065Z",
+ "instance": "<personal developer instance>",
+ "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
+ "source": "ServiceNow demo catalog, read from the instance",
+ "maxScenariosPerItem": 20,
+ "counted": "scenarios the stand-in decides (it calls nothing it cannot run); an unproven one is listed with its rows but not counted",
+ "unprovenNote": "A scenario the stand-in calls unproven (a server call) is not settled by this run: the instance may not hold the server code it calls (for example the VendorLookup script include).",
+ "scenarios": 102,
+ "agreed": 102,
+ "fieldChecks": 423,
+ "fieldMisses": 0,
+ "changedByScripts": 17,
+ "changedAgreed": 17,
+ "unproven": 49,
+ "errors": 0,
+ "leftOut": [],
+ "skipped": [
+  {
+   "name": "Modify a Standard Change Template",
+   "sysId": "32b19f3b9fb002002920bde8132e7024",
+   "why": "the portal cannot show this item: it answers \"You are either not authorized or record is not valid\""
+  },
+  {
+   "name": "Propose a new Standard Change Template",
+   "sysId": "cb2a927f935002003b7a7a75e57ffb4c",
+   "why": "the portal cannot show this item: it answers \"You are either not authorized or record is not valid\""
+  },
+  {
+   "name": "Retire a Standard Change Template",
+   "sysId": "011f117a9f3002002920bde8132e7020",
+   "why": "the portal cannot show this item: it answers \"You are either not authorized or record is not valid\""
+  }
+ ],
+ "items": [
+  {
+   "sysId": "f0caa23e97c2019021983d1e6253af9a",
+   "name": "Add/Remove users from group",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "ec80c13297968d1021983d1e6253af32",
+   "name": "Apple iPhone 13",
+   "questions": 5,
+   "scenariosInItem": 4,
+   "scenarios": 4,
+   "decided": 4,
+   "agree": 4,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "yes"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "no"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "73b1bafa9752cd1021983d1e6253afb5",
+   "name": "Apple iPhone 13 pro",
+   "questions": 5,
+   "scenariosInItem": 4,
+   "scenarios": 4,
+   "decided": 4,
+   "agree": 4,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "yes"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "no"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "50113326979e4d1021983d1e6253af5e",
+   "name": "Apple USB-C charge cable",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "a9d7f3790a0a0aa700f68277bf62a054",
+   "name": "Application Server (Large)",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "a9a3ae4f0a0a0aa700a24a296c2ceac4",
+   "name": "Application Server (Standard)",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "d625b9ffc0a80165010725b451ef7e4e",
+   "name": "Assign Office Space",
+   "questions": 1,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "5a1efa5947520510f53d37d2846d439b",
+   "name": "AWS account request",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c3044f5147920510f53d37d2846d43d8",
+   "name": "Azure account request",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "6a2cba5547520510f53d37d2846d4310",
+   "name": "BeyondTrust",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "da073a1e4fff0200086eeed18110c72b",
+   "name": "Big Data Analysis",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "6d53a69147dec110f53d37d2846d4314",
+   "name": "Camtasia",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "40c80b00ff9832102909ffffffffff48",
+   "name": "Catalog UI Policy Actions",
+   "questions": 11,
+   "scenariosInItem": 25,
+   "scenarios": 20,
+   "decided": 0,
+   "agree": 0,
+   "unproven": 20,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "none",
+      "value_action": "ignore",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "none",
+      "value_action": "ignore",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "none",
+      "value_action": "set_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "none",
+      "value_action": "clear_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "none",
+      "value_action": "clear_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "info",
+      "value_action": "ignore",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "info",
+      "value_action": "ignore",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "info",
+      "value_action": "set_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "info",
+      "value_action": "clear_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "info",
+      "value_action": "clear_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "warning",
+      "value_action": "ignore",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "warning",
+      "value_action": "set_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "warning",
+      "value_action": "set_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "warning",
+      "value_action": "clear_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "warning",
+      "value_action": "clear_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "error",
+      "value_action": "ignore",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "error",
+      "value_action": "set_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "error",
+      "value_action": "set_value",
+      "catalog_variable": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "field_message_type": "error",
+      "value_action": "clear_value",
+      "catalog_variable": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "cleared",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sysId": "03e7c02c471e0950f53d37d2846d433c",
+   "name": "Cisco jabber softphone",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c7eb778f97d2415021983d1e6253af7b",
+   "name": "Clone group membership",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "e56a7ffe41011300964ff05369414ebd",
+   "name": "Corporate Mobile Devices - Bulk Orders",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c568d679471102003db6d7527c9a7129",
+   "name": "Create a new Export Set",
+   "questions": 8,
+   "scenariosInItem": 9,
+   "scenarios": 9,
+   "decided": 6,
+   "agree": 6,
+   "unproven": 3,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "mid_server",
+       "dim": "value",
+       "standIn": "filled",
+       "live": ""
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "is_target_reference": "yes",
+      "is_definition_reference": "yes",
+      "mid_server": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "yes",
+      "is_definition_reference": "yes",
+      "mid_server": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "yes",
+      "is_definition_reference": "no",
+      "mid_server": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "yes",
+      "is_definition_reference": "no",
+      "mid_server": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "no",
+      "is_definition_reference": "yes",
+      "mid_server": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "no",
+      "is_definition_reference": "yes",
+      "mid_server": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "mid_server",
+       "dim": "value",
+       "standIn": "sample text",
+       "live": ""
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "is_target_reference": "no",
+      "is_definition_reference": "no",
+      "mid_server": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_target_reference": "no",
+      "is_definition_reference": "no",
+      "mid_server": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "mid_server",
+       "dim": "value",
+       "standIn": "sample text",
+       "live": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sysId": "346f077643140210cf6f07dcc4b8f2df",
+   "name": "Create a Standalone Schema",
+   "questions": 4,
+   "scenariosInItem": 5,
+   "scenarios": 5,
+   "decided": 0,
+   "agree": 0,
+   "unproven": 5,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": [
+      {
+       "var": "schema_id",
+       "dim": "value",
+       "standIn": "",
+       "live": "1"
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "schema_id": "",
+      "input_source_choices": "attachment"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": "",
+      "input_source_choices": "JSON"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": "sample text",
+      "input_source_choices": "attachment"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": "sample text",
+      "input_source_choices": "JSON"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "3f1dd0320a0a0b99000a53f7604a2ef9",
+   "name": "Create Incident",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "9531047253230010fa75ddeeff7b1262",
+   "name": "Create Incident using VA",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "a9da93400a0a0aa70030fb3e7787e7a7",
+   "name": "Database Server & Oracle License",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "1bc632740a0a0b1f006acf4eae5fce32",
+   "name": "Delegate roles to group member",
+   "questions": 4,
+   "scenariosInItem": 5,
+   "scenarios": 5,
+   "decided": 0,
+   "agree": 0,
+   "unproven": 5,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "delegate_roles_group": "",
+      "delegate_roles_user": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "delegate_roles_group": "",
+      "delegate_roles_user": "ref-1"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "delegate_roles_group": "ref-1",
+      "delegate_roles_user": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "delegate_roles_group": "ref-1",
+      "delegate_roles_user": "ref-1"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "962967674ff38200086eeed18110c7e7",
+   "name": "Desk Set Up",
+   "questions": 1,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "774906834fbb4200086eeed18110c737",
+   "name": "Developer Laptop (Mac)",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "3cecd2350a0a0a6a013a3a35a5e41c07",
+   "name": "Development Laptop (PC)",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "73237ada4fff0200086eeed18110c7fc",
+   "name": "Endpoint Security",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "67e2f2da4fff0200086eeed18110c7dd",
+   "name": "Firewall Rule Change",
+   "questions": 6,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "26c5d7b29756cd1021983d1e6253af9e",
+   "name": "Galaxy Note 20",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "01205b180a0a0b3000b6efd641d24b75",
+   "name": "Grant role delegation rights within a group",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "5c637ada4fff0200086eeed18110c7fd",
+   "name": "Group Modifications",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "aaa36fab432f31108df207dcc4b8f29c",
+   "name": "Import Schema from Confluent Registry",
+   "questions": 2,
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "decided": 0,
+   "agree": 0,
+   "unproven": 3,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_subject": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_subject": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "10d69689c611227600ffeba41c664824",
+   "name": "Install Software",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "bea4087297c2cd5021983d1e6253af6b",
+   "name": "IntelliJ IDEA",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "e8d5f2f29792cd1021983d1e6253af31",
+   "name": "iPad mini",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c3b9cbf29716cd1021983d1e6253afad",
+   "name": "iPad pro",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "48bcec40eb0311003623666cd206fe24",
+   "name": "Item Designer Category Request",
+   "questions": 6,
+   "scenariosInItem": 9,
+   "scenarios": 9,
+   "decided": 0,
+   "agree": 0,
+   "unproven": 9,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "",
+      "title": "",
+      "parent": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "",
+      "title": "",
+      "parent": "ref-1"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "",
+      "title": "sample text",
+      "parent": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "",
+      "title": "sample text",
+      "parent": "ref-1"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "ref-1",
+      "title": "",
+      "parent": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "ref-1",
+      "title": "",
+      "parent": "ref-1"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "ref-1",
+      "title": "sample text",
+      "parent": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "sc_catalog": "ref-1",
+      "title": "sample text",
+      "parent": "ref-1"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "10f110aec611227601fbe1841e7e417c",
+   "name": "Loaner Laptop",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "00766c3c67271300dbfdbb2d07415ae8",
+   "name": "Manage Knowledge Ownership Group",
+   "questions": 7,
+   "scenariosInItem": 13,
+   "scenarios": 13,
+   "decided": 9,
+   "agree": 9,
+   "unproven": 4,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "",
+      "name": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "",
+      "name": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "ref-1",
+      "name": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "ref-1",
+      "name": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "",
+      "name": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "",
+      "name": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "ref-1",
+      "name": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "ref-1",
+      "name": "sample text"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "",
+      "name": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "",
+      "name": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "ref-1",
+      "name": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "ref-1",
+      "name": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "6c626eb297c2019021983d1e6253af48",
+   "name": "Miro",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "b2aed29847d20950f53d37d2846d43d3",
+   "name": "Multiport AV adapter",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "186d917a6fab7980575967ddbb3ee4f2",
+   "name": "New Email Account",
+   "questions": 1,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "51b5d9170a0a0b0c00b519afdeb51697",
+   "name": "New LDAP Server",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "6d3f4ed79792815021983d1e6253af67",
+   "name": "New virtual pc request",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "8fd1ee7297c2019021983d1e6253af28",
+   "name": "Non-standard software request",
+   "questions": 5,
+   "scenariosInItem": 5,
+   "scenarios": 5,
+   "decided": 5,
+   "agree": 5,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "windows"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "mac"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "other"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "10b44eb6c6112276005acf13b5c13274",
+   "name": "Packaging and Shipping",
+   "questions": 7,
+   "scenariosInItem": 4,
+   "scenarios": 4,
+   "decided": 4,
+   "agree": 4,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "type": "internal"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "type": "external"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "type": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "10a2f5dfc6112276018db58138c7a1e0",
+   "name": "Paper and Supplies",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "575274511d830010f8776f77b927f284",
+   "name": "Parking Sticker Request",
+   "questions": 4,
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "decided": 3,
+   "agree": 3,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "vehicle_type": "personal"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "vehicle_type": "company_leased"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "29a39e830a0a0b27007d1e200ad52253",
+   "name": "Password Reset",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "f3544017bf220100710071a7bf0739f8",
+   "name": "Password Reset Extension Script",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "07d8173e9756cd1021983d1e6253af1d",
+   "name": "Pixel 4a",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c0c5b2db4fbf4200086eeed18110c718",
+   "name": "Provision a Database",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "125ce63ce4001410f877ce457cda6b55",
+   "name": "Register a Business Application",
+   "questions": 5,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "7ee6f61e4fff0200086eeed18110c784",
+   "name": "Renew Certificate",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "38c1fc840a0a0b2700285921c2bf5fc8",
+   "name": "Report Outage",
+   "questions": 4,
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "decided": 3,
+   "agree": 3,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "failure_mode": "launch"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "failure_mode": "message"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "382676790a0a0b27003223f15c84b1d2",
+   "name": "Report Performance Problem",
+   "questions": 3,
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "decided": 3,
+   "agree": 3,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "transaction": "all"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "transaction": "specific"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "b2168e1847520950f53d37d2846d434f",
+   "name": "Request DocuSign access",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "efb4525c47920950f53d37d2846d43bc",
+   "name": "Request dropbox account",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "0317ba9d47120510f53d37d2846d43bb",
+   "name": "Request email alias",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "10d156ecc6112276003e090fdc945083",
+   "name": "Request for Backup",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "81c887819f203100d8f8700c267fcfb5",
+   "name": "Request Knowledge Base",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "54c9ead947dec110f53d37d2846d43ea",
+   "name": "Request zoom webinar",
+   "questions": 7,
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "decided": 3,
+   "agree": 3,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "requires_password": "true"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "requires_password": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "e212a942c0a80165008313c59764eea1",
+   "name": "Sales Laptop",
+   "questions": 5,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "57d6feda4fff0200086eeed18110c731",
+   "name": "Server Tuning",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "c78b8ca197fa811021983d1e6253af85",
+   "name": "Set a delegate for a direct report",
+   "questions": 8,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "1451a27297c2019021983d1e6253af13",
+   "name": "Sketch",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "04b7e94b4f7b4200086eeed18110c7fd",
+   "name": "Standard Laptop",
+   "questions": 3,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "198336da4fff0200086eeed18110c7a8",
+   "name": "Table Index",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "5846021f9752815021983d1e6253afa5",
+   "name": "Temporary group membership",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "5bd23ba6979e4d1021983d1e6253af96",
+   "name": "USB-C power adapter",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "f3937ada4fff0200086eeed18110c7f2",
+   "name": "VM Provisioning",
+   "questions": 6,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "e91336da4fff0200086eeed18110c7a3",
+   "name": "Whitelist IP",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "729166dc47d20950f53d37d2846d434a",
+   "name": "Wireless keyboard and  mouse",
+   "questions": 2,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "96cbb6c7975e015021983d1e6253afc3",
+   "name": "Zoom desk phone",
+   "questions": 4,
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "decided": 1,
+   "agree": 1,
+   "unproven": 0,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  }
+ ]
+}

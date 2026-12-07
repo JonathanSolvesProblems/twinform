@@ -148,7 +148,10 @@ export function buildCatalog(records, source = {}) {
     if (!q) continue;
     q.choices.push({ value: r.v.value || '', label: r.v.text || r.v.value || '', order: ord(r.v.order), inactive: r.v.inactive === 'true' });
   }
-  for (const q of varsById.values()) q.choices.sort((a, b) => a.order - b.order);
+  // Choices with the same order number are listed by value, ignoring case, as the portal lists them
+  // (seen on Loaner Laptop, Request for Backup, Install Software, Create a Standalone Schema).
+  const byValue = (a, b) => { const x = a.value.toLowerCase(); const y = b.value.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0; };
+  for (const q of varsById.values()) q.choices.sort((a, b) => a.order - b.order || byValue(a, b));
 
   const sets = new Map();
   for (const r of all('item_option_new_set')) {

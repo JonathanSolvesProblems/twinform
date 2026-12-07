@@ -68,7 +68,7 @@ const tally = (k, group) => {
 };
 const out = {
   what: 'Sponsor switched off: the literal translation, and the agent\'s own tools driven by fixed rules instead of Forge LLM, on the same items.',
-  source: folders.length ? folders.map((d) => d.split(/[\\/]/).pop()).join(', ') : sample ? 'bundled sample' : `${snowConn().instance} (${itemQuery})`,
+  source: folders.length ? folders.map((d) => d.split(/[\\/]/).pop()).join(', ') : sample ? 'bundled sample' : `<personal developer instance> (${itemQuery})`,
   readAt: catalog.readAt || null,
   items: rows.length,
   definitions: {

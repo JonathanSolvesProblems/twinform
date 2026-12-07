@@ -3,13 +3,41 @@
 // agent redoes the item with what Twinform now knows, instead of keeping a plan that predates it.
 // Items a change does not affect keep the agent's work.
 
-import { isRequesterDefault } from './sim/snow.js';
+import { isRequesterDefault, createSnowForm } from './sim/snow.js';
+import { scenariosFor } from './parity/scenarios.js';
+import { play } from './parity/run.js';
+import { INPUT_TYPES } from './snow/catalog.js';
 
 export const ENGINE = 3;
 
+// Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
+// is touched when one of the corrections can change what its form does:
+const touchedByPortalCorrections = (item) =>
+  // A12: a Requested For variable starts on the requester and is required.
+  item.variables.some((v) => v.type === 'requested_for')
+  // Choices with the same order number are listed by value, so the first choice may change.
+  || item.variables.some((v) => v.choices.length > 1 && v.choices.filter((c) => c.order === v.choices[0].order).length > 1)
+  // A checkbox default written "True" is the value "true".
+  || item.variables.some((v) => v.type === 'checkbox' && /^(true|false)$/i.test(v.defaultValue || '') && v.defaultValue !== v.defaultValue.toLowerCase())
+  // A13: making a hidden empty variable mandatory shows it; decided by playing the item.
+  || firesA13(item);
+// (An empty answer is no longer offered where a requester cannot give one: that removes
+// scenarios, which can only keep or improve an earlier result, so it touches nothing.)
+
+function firesA13(item) {
+  const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type));
+  if (!item.policies.some((p) => p.actions.some((a) => a.mandatory !== 'ignore')) && !item.clientScripts.some((s) => /setMandatory\s*\(/.test(s.script))) return false;
+  for (const sc of scenariosFor(item).scenarios) {
+    const form = createSnowForm(item);
+    play(form, item, sc, inputs);
+    if (form.log.platform.some((x) => x.rule === 'A13')) return true;
+  }
+  return false;
+}
+
 export const ENGINE_CHANGES = [
   { version: 2, what: 'a default of the person filling the form (gs.getUserID()) is now carried over', affects: (item) => item.variables.some(isRequesterDefault) },
-  { version: 3, what: 'a Requested For variable now starts on the person filling the form and is required, as on the live portal', affects: (item) => item.variables.some((v) => v.type === 'requested_for') },
+  { version: 3, what: 'the ServiceNow side now behaves as the live portal does: a Requested For variable starts on the requester and is required, tied choices are listed by value, and making a hidden empty variable mandatory shows it', affects: touchedByPortalCorrections },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.

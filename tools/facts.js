@@ -48,6 +48,20 @@ export function loadFacts() {
   const agentStatus = new Map((agent?.rows || []).map((r) => [r.sysId, r.status]));
   const unexplained = (group, row) => ablation.rows.filter((r) => r.group === group
     && (row === 'agent' ? agentStatus.get(r.sysId) : r[row]?.status ?? r[row]) === 'differs').length;
+  // The three rows compared on the same items: those whose agent result is current. Until the app
+  // redoes the stale ones, this is the only fair comparison (the literal and rules rows are
+  // recomputed on the current engine, a stale agent result is not).
+  const statusOf = (r, row) => (row === 'agent' ? agentStatus.get(r.sysId) : r[row]?.status ?? r[row]);
+  const currentRows = (group) => ablation.rows.filter((r) => r.group === group && agentStatus.has(r.sysId) && !stale(r.sysId));
+  const onCurrent = (k, group) => {
+    const rows = currentRows(group);
+    const out = { [`${k} current items`]: agent ? rows.length : null };
+    for (const row of ['literal', 'rules', 'agent']) {
+      out[`${k} current publishable ${row}`] = agent ? rows.filter((r) => ALONE.has(statusOf(r, row))).length : null;
+      out[`${k} current unexplained ${row}`] = agent ? rows.filter((r) => statusOf(r, row) === 'differs').length : null;
+    }
+    return out;
+  };
   const G = ablation.groups;
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
@@ -63,7 +77,7 @@ export function loadFacts() {
     'corpus literal': G['public corpus'].literal.publishable,
     'corpus rules': G['public corpus'].rules.publishable,
     'corpus agent': agentAlone['public corpus'] ?? null,
-    'demo items touched by the Requested For fix': ablation.rows.filter((r) => r.group === 'ServiceNow demo catalog' && (r.engineChanges || []).includes(3)).length,
+    'demo items touched by the portal corrections': ablation.rows.filter((r) => r.group === 'ServiceNow demo catalog' && (r.engineChanges || []).includes(3)).length,
     'demo agent results to redo': agent ? agentStale['ServiceNow demo catalog'] || 0 : null,
     'corpus agent results to redo': agent ? agentStale['public corpus'] || 0 : null,
     'demo unexplained literal': unexplained('ServiceNow demo catalog', 'literal'),
@@ -72,6 +86,8 @@ export function loadFacts() {
     'corpus unexplained literal': unexplained('public corpus', 'literal'),
     'corpus unexplained rules': unexplained('public corpus', 'rules'),
     'corpus unexplained agent': agent ? unexplained('public corpus', 'agent') : null,
+    ...onCurrent('demo', 'ServiceNow demo catalog'),
+    ...onCurrent('corpus', 'public corpus'),
     // The stand-in graded against ServiceNow's own portal (tools/live-snow.js).
     'live portal scenarios': liveSnow?.scenarios ?? null,
     'live portal agreed': liveSnow?.agreed ?? null,

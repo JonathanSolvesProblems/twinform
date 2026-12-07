@@ -17,6 +17,9 @@ export const isRequesterDefault = (v) => (v.type === 'requested_for' && !v.defau
 // Whether the portal requires the variable when the form loads: its Mandatory box, and always for
 // a Requested For variable (A12).
 export const mandatoryOnPortal = (v) => !!v.mandatory || v.type === 'requested_for';
+// A checkbox default written "True" or "FALSE" is the value "true" or "false" on the portal (seen on
+// Developer Laptop (Mac)).
+export const checkboxDefault = (v) => (v.type === 'checkbox' && /^(true|false)$/i.test(v.defaultValue || '') ? v.defaultValue.toLowerCase() : v.defaultValue);
 
 
 export const ASSUMPTIONS = {
@@ -32,6 +35,10 @@ export const ASSUMPTIONS = {
   A10: 'A script ServiceNow hides (protected application record, code returned empty) is not run: every scenario in which it would run is unproven.',
   A11: 'A default of gs.getUserID() is the person filling the form; both sides are compared on the same symbol for that person.',
   A12: 'A Requested For variable with no default starts on the person filling the form (ServiceNow documents this), and the portal requires it whatever its Mandatory box says (not documented; seen on the live portal on Miro, Apple USB-C charge cable and Create/Update Plant, tools/live-snow.js).',
+  A13: 'g_form.setMandatory(true) on a hidden variable with no value shows it, and it stays shown until something hides it again; one with a value stays hidden. A UI policy action that makes a variable mandatory and hidden at once therefore leaves an empty one shown (seen on the live portal on Manage Knowledge Ownership Group).',
+  A14: 'Choices with the same order number are listed by value, ignoring case (src/core/snow/catalog.js), so a select box without "Include none" starts on the first of them by value (seen on the live portal on Loaner Laptop, Request for Backup, Install Software, Create a Standalone Schema).',
+  A15: 'A checkbox default written "True" or "FALSE" is the value "true" or "false" (seen on the live portal on Developer Laptop (Mac)).',
+  A16: 'A requester cannot empty a select box or Yes/No without "Include none", nor a multiple choice that starts on a choice; scenarios do not offer that answer and the stand-in refuses it (seen on the live portal on Submit Tissue Request).',
 };
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
@@ -43,7 +50,7 @@ function initialValue(v, log) {
       log.unproven.push({ kind: 'dynamic_default', api: 'default value', in: v.name, detail: v.defaultValue.slice(0, 120) });
       return '';
     }
-    return v.defaultValue;
+    return checkboxDefault(v);
   }
   if (v.type === 'checkbox') return 'false';
   if (v.type === 'yes_no') return v.includeNone ? '' : 'Yes';
@@ -69,7 +76,9 @@ export function createSnowForm(item) {
   // unproven: the subset that may have changed what the form shows or holds, which makes a
   // scenario's ServiceNow side uncertain: a write after an unsupported read in the same
   // script, a callback that never ran, a dynamic default, an unreadable condition.
-  const log = { unsupported: [], unproven: [], errors: [], messages: [] };
+  // platform: a platform rule learnt from the live portal that changed the form (A13), so an
+  // engine change can tell which items it touches (src/core/version.js).
+  const log = { unsupported: [], unproven: [], errors: [], messages: [], platform: [] };
   const vars = new Map(item.variables.map((v) => [v.name, v]));
   const setByName = new Map(item.sets.map((s) => [s.name, s]));
   const setById = new Map(item.sets.map((s) => [s.sysId, s]));
@@ -143,7 +152,12 @@ export function createSnowForm(item) {
   function setMandatory(name, m) {
     const s = st(name);
     wrote(name, 'setMandatory');
-    if (s) s.mandatory = !!m;
+    if (!s) return;
+    s.mandatory = !!m;
+    if (m && s.value === '' && vars.has(name) && !s.visible) { // A13
+      s.visible = true;
+      log.platform.push({ rule: 'A13', in: name });
+    }
   }
 
   function setReadOnly(name, ro) {
@@ -401,6 +415,9 @@ export function createSnowForm(item) {
     const v = vars.get(name);
     if (v && ['select', 'multiple_choice', 'yes_no', 'numeric_scale'].includes(v.type) && value !== '' &&
         !s.options.some((o) => o.value === String(value))) return false;
+    // Empty is a requester's answer only where the list offers "-- None --" (or it is empty already).
+    if (v && ['select', 'lookup_select', 'multiple_choice', 'yes_no'].includes(v.type) && value === '' && s.value !== '' &&
+        !v.includeNone && !s.options.some((o) => o.value === '')) return false;
     setValue(name, value, true);
     return true;
   }

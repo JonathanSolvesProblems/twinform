@@ -2,7 +2,7 @@
 // types, ServiceNow conditions to JSM checks, and the default each variable starts on.
 
 import { INPUT_TYPES, LAYOUT_TYPES } from '../snow/catalog.js';
-import { choicesOf, isRequesterDefault, mandatoryOnPortal } from '../sim/snow.js';
+import { choicesOf, isRequesterDefault, mandatoryOnPortal, checkboxDefault } from '../sim/snow.js';
 
 export { isRequesterDefault, mandatoryOnPortal };
 
@@ -41,7 +41,7 @@ export function questionFor(v) {
 }
 
 export function defaultFor(v) {
-  if (v.defaultValue && !/^javascript:/i.test(v.defaultValue)) return v.defaultValue;
+  if (v.defaultValue && !/^javascript:/i.test(v.defaultValue)) return checkboxDefault(v);
   if (v.type === 'yes_no') return v.includeNone ? '' : 'Yes';
   if ((v.type === 'select' && !v.includeNone) || (v.type === 'multiple_choice' && !v.doNotSelectFirst)) return v.choices[0]?.value ?? '';
   return '';

@@ -32,9 +32,16 @@ const PHRASINGS = [
       return [[k === 'demo' ? 'demo items with variables' : 'corpus items', +m[2]],
         [`${k} unexplained literal`, +m[3]], [`${k} unexplained rules`, +m[4]], [`${k} unexplained agent`, +m[5]]];
     } },
-  { re: /it touches (\d+) items of ServiceNow's demo catalog/g, facts: (m) => [['demo items touched by the Requested For fix', +m[1]]] },
-  // "agent results that predate the Requested For fix: demo catalog 15, public corpus 2"
-  { re: /agent results that predate the Requested For fix: demo catalog (\d+), public corpus (\d+)/g,
+  // "demo catalog, the 50 items whose agent result is current, left unexplained: literal 3, rules 2, agent 2"
+  { re: /(demo catalog|public corpus), the (\d+) items whose agent result is current, (publishable with no person|left unexplained): literal (\d+), rules (\d+), agent (\d+)/g,
+    facts: (m) => {
+      const k = m[1] === 'demo catalog' ? 'demo' : 'corpus';
+      const what = m[3] === 'left unexplained' ? 'unexplained' : 'publishable';
+      return [[`${k} current items`, +m[2]], [`${k} current ${what} literal`, +m[4]], [`${k} current ${what} rules`, +m[5]], [`${k} current ${what} agent`, +m[6]]];
+    } },
+  { re: /they touch (\d+) items of ServiceNow's demo catalog/g, facts: (m) => [['demo items touched by the portal corrections', +m[1]]] },
+  // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
+  { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
     facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },
   // "on ServiceNow's own portal, 114 of 114 scenarios agree (649 variable observations; 48 changed by a script or UI policy, 48 of them agree)"
   // With a label for the other two runs: "on ServiceNow's own portal, its demo catalog: 812 of 820 scenarios agree (...)".

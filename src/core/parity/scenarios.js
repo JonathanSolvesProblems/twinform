@@ -25,12 +25,21 @@ export function triggerVariables(item) {
   return [...names].map((n) => byName.get(n)).filter((v) => v && INPUT_TYPES.has(v.type));
 }
 
+// Whether a requester can leave a choice question empty, or empty it: a select box or Yes/No only
+// with "Include none", a multiple choice only when it starts on nothing (seen on the live portal:
+// a select without "-- None --" keeps its first choice).
+export function canBeEmpty(v) {
+  if (['select', 'lookup_select', 'yes_no'].includes(v.type)) return !!v.includeNone;
+  if (v.type === 'multiple_choice') return !!v.doNotSelectFirst;
+  return !!v.includeNone || !v.mandatory;
+}
+
 export function domainOf(v, item) {
   const vals = new Set();
   const choices = choicesOf(v);
   if (choices.length) {
     for (const c of choices) vals.add(c.value);
-    if (v.type !== 'checkbox' && (v.includeNone || !v.mandatory)) vals.add('');
+    if (v.type !== 'checkbox' && canBeEmpty(v)) vals.add('');
   } else {
     vals.add('');
     for (const p of item.policies) {

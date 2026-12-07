@@ -117,10 +117,12 @@ async function openItem(item) {
   await page.evaluate(LIVE);
   // Either the form is ready, or the portal says its catalog widget failed (for example a flow the
   // instance does not have): then the item cannot be shown to a requester at all.
-  await page.waitForFunction(() => (window.__tf && window.__tf.ready()) || document.body.innerText.includes('Failing widget'), null, { timeout: 60000, polling: 250 });
+  // Or it refuses the item (one marked "Hide on Service Portal" is answered this way).
+  const REFUSED = 'You are either not authorized or record is not valid';
+  await page.waitForFunction((refused) => (window.__tf && window.__tf.ready()) || document.body.innerText.includes('Failing widget') || document.body.innerText.includes(refused), REFUSED, { timeout: 60000, polling: 250 });
   if (!(await page.evaluate(() => window.__tf.ready()))) {
     const text = await page.evaluate(() => document.body.innerText);
-    const why = (text.match(/Error\s+([^\n]+)/) || [])[1] || 'the catalog widget failed';
+    const why = text.includes(REFUSED) ? `it answers "${REFUSED}"` : (text.match(/Error\s+([^\n]+)/) || [])[1] || 'the catalog widget failed';
     throw Object.assign(new Error(`the portal cannot show this item: ${why.slice(0, 200)}`), { portal: true });
   }
   await settle(1200); // onLoad scripts and UI policies
@@ -137,6 +139,8 @@ async function fillLive(v, value) {
   // g_form.setValue keeps a value the list does not offer; a requester could not pick it.
   const offered = await page.evaluate((n) => window.__tf.options(n), v.name);
   if (offered && value !== '' && !offered.includes(String(value))) return false;
+  // Empty only where the list offers "-- None --" (its value is ''), as the stand-in's fill rule.
+  if (offered && value === '' && s.value !== '' && !offered.includes('')) return false;
   await page.evaluate(([n, x]) => window.__tf.set(n, x), [v.name, String(value)]);
   await settle();
   if (['select', 'multiple_choice', 'yes_no', 'numeric_scale'].includes(v.type) && value !== '') {
