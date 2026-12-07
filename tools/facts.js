@@ -34,7 +34,19 @@ export function loadFacts() {
   // results/agent-catalog.json predates the engine field: it was read on 7 Dec 2026, on engine 2.
   const agentEngine = agent?.engine ?? 2;
   const changesOf = new Map(ablation.rows.map((r) => [r.sysId, r.engineChanges || []]));
-  const stale = (sysId) => (changesOf.get(sysId) || []).some((v) => v > agentEngine);
+  // A read that records the engine (since 7 Dec 2026) says, per agent result, the engine it is
+  // current on. There, an item the agent has not worked on since its old result was dropped (not
+  // on the portal, and checked by the literal translation) is waiting for the agent: it is not the
+  // agent's result, so it counts as out of date. An item the literal translation already
+  // publishes is never sent to the agent, so its row is current as read.
+  const rowOf = new Map((agent?.rows || []).map((r) => [r.sysId, r]));
+  const stale = (sysId) => {
+    const changes = changesOf.get(sysId) || [];
+    const row = rowOf.get(sysId);
+    if (agent?.engine == null || !row) return changes.some((v) => v > agentEngine);
+    if (row.by === 'agent') return changes.some((v) => v > (row.currentOn ?? 1));
+    return changes.length > 0 && !ALONE.has(row.status) && row.status !== 'accepted';
+  };
   const agentAlone = {};
   const agentStale = {};
   for (const r of agent?.rows || []) {

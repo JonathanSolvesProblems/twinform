@@ -18,7 +18,7 @@ const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout
 const p = browser.contexts()[0].pages().filter((x) => !x.url().startsWith('devtools:')).pop();
 await p.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
 await p.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-const header = (await p.getByText('Agent runs on this site').first().innerText()).trim();
+const header = (await p.getByText('Agent runs on this site').first().innerText()).trim().replace(/[a-z0-9-]+\.service-now\.com/gi, '<personal developer instance>');
 await p.getByRole('tab', { name: 'Settings' }).click();
 await p.getByRole('button', { name: 'Show the results as JSON' }).click();
 const code = p.locator('code').filter({ hasText: '"sysId"' }).last();
@@ -26,7 +26,7 @@ await code.waitFor({ timeout: 60000 });
 const exported = JSON.parse(await code.innerText());
 const items = exported.items;
 
-const out = { readAt: new Date().toISOString(), page: PAGE.replace(/\/\/[^/]+/, '//<site>'), header, source: exported.source, items: items.length, agentRuns: items.filter((i) => i.by === 'agent').length, rows: items };
+const out = { readAt: new Date().toISOString(), page: PAGE.replace(/\/\/[^/]+/, '//<site>'), header, source: exported.source === 'sample' ? 'sample' : '<personal developer instance>', engine: exported.engine ?? null, items: items.length, agentRuns: items.filter((i) => i.by === 'agent').length, rows: items };
 mkdirSync('results', { recursive: true });
 writeFileSync('results/agent-catalog.json', JSON.stringify(out, null, 2));
 console.log(`${out.items} items, ${out.agentRuns} rebuilt by the agent. ${header}`);

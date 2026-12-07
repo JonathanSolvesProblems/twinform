@@ -1,8 +1,8 @@
 {
   "readAt": "2026-12-07T00:16:05.098Z",
   "page": "https://<site>/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0",
-  "header": "Source: dev12345.service-now.com. Agent runs on this site: 8 of 10 today, 8 of 30 this month (Forge LLM, today 260k tokens read, 19k written).",
-  "source": "dev12345.service-now.com",
+  "header": "Source: <personal developer instance>. Agent runs on this site: 8 of 10 today, 8 of 30 this month (Forge LLM, today 260k tokens read, 19k written).",
+  "source": "<personal developer instance>",
   "items": 121,
   "agentRuns": 71,
   "rows": [

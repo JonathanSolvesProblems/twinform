@@ -1,5 +1,5 @@
 {
-  "instance": "dev12345.service-now.com",
+  "instance": "<personal developer instance>",
   "readAt": "2026-12-05T03:05:06.910Z",
   "readMs": 4346,
   "itemQuery": "active=true",
