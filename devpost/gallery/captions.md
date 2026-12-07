@@ -20,43 +20,49 @@ The result lands in the system the team already uses, and the counts move as ite
 
 Source: Live captures, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel progress-comment
 
-## 04-mcp-answer.png
+## 04-rovo-answer.png
+
+The migration owner asks in plain words where the work already is, and the answer is the panel's counts.
+
+Source: Live capture, Rovo chat in Jira, 2026-12-07 · tools/capture_gallery.js rovo-answer
+
+## 05-mcp-answer.png
 
 Anyone who already works in Claude Code can ask the migration where it stands, without opening Jira.
 
 Source: devpost/gallery/captures/mcp-what-is-left.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js
 
-## 05-ablation.png
+## 06-ablation.png
 
 The sponsor switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.
 
 Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js
 
-## 06-servicenow-grader.png
+## 07-servicenow-grader.png
 
 The parity engine is only as good as its ServiceNow side, so that side is graded against the real portal.
 
 Source: results/live-snow-sample.json, -demo.json, -corpus.json · node tools/live-snow.js
 
-## 07-grader-corrections.png
+## 08-grader-corrections.png
 
 A grader that only confirms is not a grader. This one changed the code five times.
 
 Source: src/core/sim/snow.js (A1 to A16) · test/portal.test.js
 
-## 08-jsm-grader.png
+## 09-jsm-grader.png
 
 Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.
 
 Source: results/live-jsm.json · node tools/live-jsm.js
 
-## 09-sources.png
+## 10-sources.png
 
 The slides are drawn from these files, and tools/check-claims.js fails the build when a figure no longer matches them.
 
 Source: devpost/sources.md · every figure with the file and the command that writes it
 
-## 10-honesty-script.png
+## 11-honesty-script.png
 
 The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.
 

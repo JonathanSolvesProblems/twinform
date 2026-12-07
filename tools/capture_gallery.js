@@ -319,6 +319,144 @@ const SHOTS = {
     } finally { await page.close(); }
   },
 
+  // The Twinform Rovo agent in Jira's own Rovo chat, asked its conversation starter on the work
+  // item. This sends one question to Rovo. The chat is put in the sidebar for the capture and
+  // back to floating after. The answer and its counts are kept beside the image.
+  async 'rovo-answer'() {
+    const { page, cdp } = await signedInTab();
+    const QUESTION = 'What is left before we switch ServiceNow off?';
+    const step = (s) => { if (process.env.DEBUG) console.log('step:', s); };
+    let docked = false;
+    try {
+      await page.goto(`${SITE}/browse/ITO-9642`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      const input = page.getByText('Ask, @mention, or / for actions');
+      await page.getByTestId('platform-ai-button').waitFor({ timeout: 60000 });
+      await page.waitForTimeout(3000);
+      if (!(await input.isVisible().catch(() => false))) await page.getByTestId('platform-ai-button').click();
+      await input.waitFor({ timeout: 30000 });
+      // A new conversation, so the capture holds only this question.
+      const fresh = page.getByTestId('rovo-chat-header-new-chat-button');
+      if (await fresh.isEnabled().catch(() => false)) { await fresh.click(); await page.waitForTimeout(2000); }
+      step('sidebar');
+      await page.getByTestId('rovo-chat-header-switch-mode-button').click();
+      await page.waitForTimeout(1500);
+      // The mode menu's items carry no menu role: the visible "Sidebar" label is clicked.
+      const modeItem = async (label) => {
+        for (const l of await page.getByText(label, { exact: true }).all()) if (await l.isVisible()) return l;
+        throw new Error(`the chat's "${label}" mode is not offered`);
+      };
+      // Clicked where it is drawn: the menu's layer fails Playwright's actionability check.
+      const at = async (l) => { const b = await l.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+      await at(await modeItem('Sidebar'));
+      docked = true;
+      await page.waitForTimeout(2500);
+      step('agent');
+      // The agent, picked by name from the picker's search.
+      await page.getByTestId('agent-title-pressable').click();
+      const search = page.getByPlaceholder('Search agents');
+      await search.fill('Twinform');
+      await page.waitForTimeout(2500);
+      const s = await search.boundingBox();
+      let pick = null;
+      for (const l of await page.getByText('Twinform', { exact: true }).all()) {
+        const b = await l.boundingBox();
+        if (b && b.y > s.y + s.height && b.y < s.y + s.height + 120 && b.x >= s.x - 10 && b.x < s.x + s.width) pick = l;
+      }
+      if (!pick) throw new Error('the Twinform agent is not in the Rovo agent picker');
+      await pick.click();
+      step('question');
+      await page.getByRole('button', { name: QUESTION }).click();
+      step('waiting');
+      // Done when the chat's text has stopped changing for ten seconds and holds a number.
+      // The chat panel: up from its close button (through a shadow root if it has one) to the
+      // element that also holds the input's footnote.
+      const closeBtn = await page.getByTestId('rovo-chat-header-close-button').elementHandle();
+      const chatText = () => closeBtn.evaluate((c) => {
+        let p = c;
+        while (p && !(p.innerText || '').includes('Uses AI')) p = p.parentElement || p.getRootNode()?.host;
+        return p ? p.innerText : '';
+      });
+      let last = '', since = Date.now();
+      const deadline = Date.now() + 180000;
+      while (Date.now() < deadline) {
+        await page.waitForTimeout(2000);
+        const now = await chatText();
+        if (now !== last) { last = now; since = Date.now(); continue; }
+        if (Date.now() - since > 10000 && /\d+ of \d+|\b\d{2,}\b/.test(now.split(QUESTION).pop())) break;
+      }
+      // From the top of the conversation: the question, then the answer.
+      await closeBtn.evaluate((c) => {
+        let p = c;
+        while (p && !((p.innerText || '').includes('Uses AI') && p.getBoundingClientRect().height > 400)) p = p.parentElement || p.getRootNode()?.host;
+        for (const e of p.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 0;
+      });
+      await page.waitForTimeout(1200);
+      // Grammarly's button sits in the input box; it is not part of Jira.
+      await page.evaluate(() => { for (const e of document.querySelectorAll('[class*="grammarly"], grammarly-extension, grammarly-desktop-integration, grammarly-popups')) e.style.display = 'none'; });
+      const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
+      if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
+      const box = await closeBtn.evaluate((c) => {
+        let p = c;
+        while (p && !((p.innerText || '').includes('Uses AI') && p.getBoundingClientRect().height > 400)) p = p.parentElement || p.getRootNode()?.host;
+        const r = p.getBoundingClientRect();
+        // Down to the context bar: the input box under it is the same in every chat.
+        const ctx = [...p.querySelectorAll('*')].filter((e) => /^Context:/.test((e.innerText || '').trim())).pop();
+        const bottom = ctx ? ctx.getBoundingClientRect().top - 6 : Math.min(r.bottom, window.innerHeight);
+        const clip = { x: r.left, y: r.top, width: r.width, height: bottom - r.top };
+        const shown = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects()) {
+            if (q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height) { shown.push(n.textContent); break; }
+          }
+        }
+        const pics = [...document.querySelectorAll('img, [role="img"]')].filter((e) => {
+          const q = e.getBoundingClientRect();
+          return q.width && q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height;
+        }).map((e) => e.getAttribute('alt') || e.getAttribute('aria-label') || '');
+        return { clip, shown: shown.join(' '), pics, text: p.innerText };
+      });
+      const { clip } = box;
+      if (clip.width > 900 || clip.height < 300) throw new Error(`the crop is ${Math.round(clip.width)} x ${Math.round(clip.height)}, not the chat`);
+      const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+      // The panel's own text too: the page-wide text walk does not see inside a shadow root.
+      const seen = `${box.shown} ${box.pics.join(' ')} ${box.text}`.toLowerCase();
+      if (names.some((n) => seen.includes(n.toLowerCase()))) throw new Error('the crop would show the signed-in person');
+      if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
+      // The answer alone: after Rovo's "Sent by" line, before the feedback buttons.
+      const answer = box.text.split(QUESTION).pop().split(/\nSent by [^\n]*\n/).pop().split(/\nGood response\n/)[0].trim();
+      const num = (re, k = 1) => { const m = answer.match(re); return m ? Number(m[k]) : null; };
+      // Rovo words it differently each time: the count comes before the phrase ("57 items are
+      // waiting for a person") or after it in brackets ("waiting for a person (57 items)").
+      const either = (...res) => res.map((re) => num(re)).find((n) => n !== null) ?? null;
+      const counts = {
+        canGoNow: num(/(\d+) (?:out )?of (\d+)/), items: num(/(\d+) (?:out )?of (\d+)/, 2),
+        waitForAPerson: either(/waiting for a person \((\d+) items?\)/i, /(\d+) items? (?:are )?waiting for a person/i),
+        notExplainedYet: either(/not (?:yet )?explained(?: yet)? \((\d+) items?\)/i, /(\d+) items? (?:have differences that )?(?:are )?not (?:yet )?explained/i),
+      };
+      await shot(cdp, `${OUT}/rovo-answer.png`, clip);
+      writeFileSync(`${OUT}/rovo-answer.json`, `${JSON.stringify({ askedAt: new Date().toISOString(), agent: 'Twinform (Rovo agent, Jira)', question: QUESTION, answer, counts }, null, 2)}\n`);
+      log('rovo-answer', 'Jira work item ITO-9642, Rovo chat with the Twinform agent', 'the agent\'s answer to its own conversation starter; the crop is checked for the signed-in person\'s name and the instance address, and the answer is kept in rovo-answer.json');
+    } catch (e) {
+      // DEBUG keeps a look at the failed state in tmp/ (gitignored), never in the gallery.
+      if (process.env.DEBUG) await page.screenshot({ path: 'tmp/rovo-fail.png' }).catch(() => {});
+      throw e;
+    } finally {
+      if (docked) {
+        await page.getByTestId('rovo-chat-header-switch-mode-button').click().catch(() => {});
+        await page.waitForTimeout(1500);
+        for (const l of await page.getByText('Floating', { exact: true }).all()) {
+          const b = await l.boundingBox().catch(() => null);
+          if (b && await l.isVisible().catch(() => false)) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); break; }
+        }
+        await page.waitForTimeout(1000);
+      }
+      await page.close();
+    }
+  },
+
   // What the agent decided, on the item it brought from "differs" to "same".
   async 'agent-decisions'() {
     const { page, cdp } = await signedInTab();

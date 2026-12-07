@@ -180,6 +180,26 @@ const SLIDES = [
     },
   },
   {
+    id: 'rovo-answer',
+    layout: 'capture',
+    headline: () => 'Inside Jira, Rovo answers the same question through the Twinform agent',
+    body: () => {
+      const r = JSON.parse(readFileSync(`${CAPS}/rovo-answer.json`, 'utf8'));
+      return shotRow('rovo-answer', `
+      <p>The Twinform agent ships with the app. Its first conversation starter is the migration owner's question, asked here in Rovo chat on the work item.</p>
+      <p>The agent answers through Twinform's read actions, from the stored results: ${r.counts.canGoNow} of ${r.counts.items} items ready, ${r.counts.waitForAPerson} waiting for a person, ${r.counts.notExplainedYet} not explained yet, grouped by what has to be decided.</p>
+      <p>The same actions are Twinform's MCP tools, so Rovo, the panel and Claude Code answer from one place.</p>`);
+    },
+    badge: () => `Live capture, Rovo chat in Jira, ${capture('rovo-answer').day} · tools/capture_gallery.js rovo-answer`,
+    caption: 'The migration owner asks in plain words where the work already is, and the answer is the panel\'s counts.',
+    // The answer's counts are the panel's.
+    check: () => {
+      const r = JSON.parse(readFileSync(`${CAPS}/rovo-answer.json`, 'utf8')).counts;
+      const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
+      return r.items === c.items && r.canGoNow === c.canGoNow && r.waitForAPerson === c.waitForAPerson && r.notExplainedYet === c.differs + c.unproven;
+    },
+  },
+  {
     id: 'mcp-answer',
     headline: () => 'The same question from Claude Code, through Twinform\'s MCP server',
     sub: () => 'Claude Code was given only Twinform\'s read tools. It chose what-is-left and answered from the stored results; the counts are the ones on the work item.',

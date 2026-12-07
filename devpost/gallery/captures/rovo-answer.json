@@ -1,0 +1,12 @@
+{
+  "askedAt": "2026-12-07T10:23:05.497Z",
+  "agent": "Twinform (Rovo agent, Jira)",
+  "question": "What is left before we switch ServiceNow off?",
+  "answer": "Currently, 51 out of 121 items are ready for the portal.\n\nBefore you can switch ServiceNow off, the following work remains:\n\n57 items are waiting for a person to accept differences\n\nThe owners of these items need to review and accept specific changes. The most common decisions include:\n\nServiceNow tables with no Jira counterpart (29 items): Information is asked as text instead of being picked from a list (e.g., Add/Remove users from group, Big Data Analysis).\n\nPlatform gaps (24 items): Features that a JSM form cannot replicate (e.g., Assets, Barcode Scanning Test).\n\nHidden fields (18 items): Fields ServiceNow kept hidden are left off the JSM form (e.g., Building Access Badge, Cleanup).\n\nServer lookups (15 items): Values ServiceNow looked up while the form was being filled are now handled differently (e.g., Create/Update Plant, Help Now).\n\n13 items have differences that are not yet explained\n\nThese items are held back because their behavior differs or is unproven:\n\nUnproven (8 items): These require a live check because the form calls the ServiceNow server. For example, on Amazon Linux v1, ServiceNow accepts the form while JSM stops it because it cannot reach the server for fields like CloudAccount and Location.\n\nDiffers (5 items): The forms behave differently and need investigation. For example, on Clone group membership, JSM stops the form when it opens because a required field is blocked, while ServiceNow accepts it.\n\nYou can track the full progress and see the specific differences on the \nITO-9642: Move the ServiceNow service catalog to the IT Support portal\nOpen\n.",
+  "counts": {
+    "canGoNow": 51,
+    "items": 121,
+    "waitForAPerson": 57,
+    "notExplainedYet": 13
+  }
+}
