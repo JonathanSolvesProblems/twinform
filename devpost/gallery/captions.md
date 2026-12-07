@@ -8,35 +8,35 @@ The refusal is the product working: nothing reaches requesters until it behaves 
 
 Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js gate
 
-## 02-agent-decisions.png
+## 02-ablation.png
+
+Forge LLM switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.
+
+Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js
+
+## 03-agent-decisions.png
 
 Tool, question and reason for each change, read from the stored result, beside the parity status it led to.
 
 Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js agent-decisions
 
-## 03-cutover-panel.png
+## 04-cutover-panel.png
 
 The result lands in the system the team already uses, and the counts move as items are fixed or signed off.
 
 Source: Live captures, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel progress-comment
 
-## 04-rovo-answer.png
+## 05-rovo-answer.png
 
 The migration owner asks in plain words where the work already is, and the answer is the panel's counts.
 
 Source: Live capture, Rovo chat in Jira, 2026-12-07 · tools/capture_gallery.js rovo-answer
 
-## 05-mcp-answer.png
+## 06-mcp-answer.png
 
 Anyone who already works in Claude Code can ask the migration where it stands, without opening Jira.
 
 Source: devpost/gallery/captures/mcp-what-is-left.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js
-
-## 06-ablation.png
-
-The sponsor switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.
-
-Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js
 
 ## 07-servicenow-grader.png
 
@@ -58,7 +58,7 @@ Source: results/live-jsm.json · node tools/live-jsm.js
 
 ## 10-sources.png
 
-The slides are drawn from these files, and tools/check-claims.js fails the build when a figure no longer matches them.
+Each data set can be fetched again with the command beside it, and the public catalogs are pinned by commit.
 
 Source: devpost/sources.md · every figure with the file and the command that writes it
 

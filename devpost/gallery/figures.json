@@ -3,20 +3,7 @@
   "item Order Your Plants literal": "differs",
   "item Order Your Plants agent": "differs"
  },
- "02-agent-decisions.png": {
-  "item Developer Laptop agent": "same",
-  "item Developer Laptop literal": "differs",
-  "item Developer Laptop scenarios": 37,
-  "item Developer Laptop rules": "same"
- },
- "03-cutover-panel.png": {
-  "demo items with variables": 76,
-  "sample items on the instance": 7,
-  "corpus items": 38
- },
- "04-rovo-answer.png": {},
- "05-mcp-answer.png": {},
- "06-ablation.png": {
+ "02-ablation.png": {
   "corpus current unexplained rules": 8,
   "corpus current unexplained agent": 1,
   "corpus current items": 35,
@@ -32,6 +19,19 @@
   "corpus current publishable rules": 2,
   "corpus current publishable agent": 2
  },
+ "03-agent-decisions.png": {
+  "item Developer Laptop agent": "same",
+  "item Developer Laptop literal": "differs",
+  "item Developer Laptop scenarios": 37,
+  "item Developer Laptop rules": "same"
+ },
+ "04-cutover-panel.png": {
+  "demo items with variables": 76,
+  "sample items on the instance": 7,
+  "corpus items": 38
+ },
+ "05-rovo-answer.png": {},
+ "06-mcp-answer.png": {},
  "07-servicenow-grader.png": {
   "live portal observations": 626,
   "live portal agreed": 109,

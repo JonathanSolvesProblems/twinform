@@ -114,6 +114,9 @@ function meters(rows) {
 
 // The honesty script, run now: its last lines are the capture.
 function claimsRun() {
+  // The figures of the slides drawn so far in this run, so the check covers these slides and not
+  // the previous run's (a renumbered slide would otherwise appear under its old name).
+  writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
   const r = spawnSync(process.execPath, ['tools/check-claims.js'], { encoding: 'utf8' });
   const lines = (r.stdout || '').trim().split(/\r?\n/).map((l) => l.replace(/\\/g, '/'));
   return { ok: r.status === 0, lines, last: lines[lines.length - 1] || '' };
@@ -145,6 +148,18 @@ const SLIDES = [
     badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
     caption: 'The refusal is the product working: nothing reaches requesters until it behaves the same or a person signs off.',
     check: () => need('item Order Your Plants literal') === 'differs' && need('item Order Your Plants agent') === 'differs',
+  },
+  {
+    id: 'ablation',
+    headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
+    sub: () => `The public corpus of real ServiceNow catalogs, on the ${need('corpus current items')} items whose agent result is current. The rules row gets the agent's own tools and start plan; only the decider changes.`,
+    body: () => `<div class="card">${bars([
+      { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
+      { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
+      { name: 'The agent on Forge LLM', small: 'Claude, in a loop it controls', value: need('corpus current unexplained agent'), accent: true },
+    ])}<div class="note">Items with a difference nobody has named for a person. On ServiceNow's demo catalog (${need('demo current items')} items, simpler forms) the three rows are ${need('demo current unexplained literal')}, ${need('demo current unexplained rules')} and ${need('demo current unexplained agent')}, and items publishable with no person tie on both sets (${need('demo current publishable literal')}, ${need('demo current publishable rules')}, ${need('demo current publishable agent')}; ${need('corpus current publishable literal')}, ${need('corpus current publishable rules')}, ${need('corpus current publishable agent')}).</div></div>`,
+    badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
+    caption: 'Forge LLM switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.',
   },
   {
     id: 'agent-decisions',
@@ -225,18 +240,6 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
     },
   },
   {
-    id: 'ablation',
-    headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
-    sub: () => `The public corpus of real ServiceNow catalogs, on the ${need('corpus current items')} items whose agent result is current. The rules row gets the agent's own tools and start plan; only the decider changes.`,
-    body: () => `<div class="card">${bars([
-      { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
-      { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
-      { name: 'The agent on Forge LLM', small: 'Claude, in a loop it controls', value: need('corpus current unexplained agent'), accent: true },
-    ])}<div class="note">Items with a difference nobody has named for a person. On ServiceNow's demo catalog (${need('demo current items')} items, simpler forms) the three rows are ${need('demo current unexplained literal')}, ${need('demo current unexplained rules')} and ${need('demo current unexplained agent')}, and items publishable with no person tie on both sets (${need('demo current publishable literal')}, ${need('demo current publishable rules')}, ${need('demo current publishable agent')}; ${need('corpus current publishable literal')}, ${need('corpus current publishable rules')}, ${need('corpus current publishable agent')}).</div></div>`,
-    badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
-    caption: 'The sponsor switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.',
-  },
-  {
     id: 'servicenow-grader',
     headline: () => 'The ServiceNow simulator, graded against ServiceNow itself',
     sub: () => "Every scenario is played on the instance's own Service Portal, through its own g_form, and compared variable by variable with what the simulator predicted. Nothing is submitted.",
@@ -291,16 +294,21 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       </div></div>`;
     },
     badge: 'devpost/sources.md · every figure with the file and the command that writes it',
-    caption: 'The slides are drawn from these files, and tools/check-claims.js fails the build when a figure no longer matches them.',
+    caption: 'Each data set can be fetched again with the command beside it, and the public catalogs are pinned by commit.',
   },
   {
     id: 'honesty-script',
     headline: () => 'A script fails the build when a number in the docs stops matching the data',
-    sub: () => 'tools/check-claims.js reads every figure the README, the write-up and the sources state, computes it again from the results files, and refuses claims retired as untrue. It runs in CI on every push.',
+    sub: () => 'tools/check-claims.js reads every figure in the README, the agent\'s prompt and skill, the pages under devpost/ and these slides, computes it again from the results files, and refuses claims retired as untrue. It runs in CI on every push.',
     body: () => {
       const run = claimsRun();
       if (!run.ok) throw new Error(`check-claims fails: ${run.last}`);
-      const shown = [...run.lines.filter((l) => l.startsWith('ok')).slice(-9), run.last];
+      // A few checks from each kind of file, so the excerpt shows what is covered: three from the
+      // README, three from devpost/, and one from each of three slides.
+      const oks = run.lines.filter((l) => l.startsWith('ok'));
+      const fileOf = (l) => l.replace(/^ok\s+/, '').split(':')[0];
+      const slides = [...new Map(oks.filter((l) => fileOf(l).includes('gallery/')).map((l) => [fileOf(l), l])).values()];
+      const shown = [...oks.filter((l) => fileOf(l) === 'README.md').slice(0, 3), ...oks.filter((l) => /^devpost\/[^/]+\.md$/.test(fileOf(l))).slice(0, 3), ...slides.slice(1, 4), run.last];
       return `<div class="term">${shown.map((l) => (l === run.last ? `<span class="pass">${esc(l)}</span>` : `<span class="ok">ok</span><span class="dim">${esc(l.slice(2, 120))}</span>`)).join('\n')}</div>`;
     },
     badge: 'tools/check-claims.js, tools/facts.js · run in CI on every push',
