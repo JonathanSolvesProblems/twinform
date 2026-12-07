@@ -89,8 +89,15 @@ const SHOTS = {
       await page.waitForTimeout(1500);
       // The form's own questions and their labels: not the reporter or summary fields above them.
       await hideFloaters(page);
-      await shot(cdp, `${OUT}/jsm-form.png`, await clipOf(page, '[id^="pf-"], [id^="pf-"] + label, label[for^="pf-"], legend[id^="pf-"]', 28));
-      log('jsm-form', 'JSM customer portal, IT Support, request type 321', `${IPHONE.name} as Twinform published it, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted`);
+      // The line Twinform writes at the top of the form (the item's price) belongs in the shot too.
+      const priced = await page.evaluate(() => {
+        const p = [...document.querySelectorAll('p')].find((e) => /^Price: /.test(e.innerText.trim()));
+        if (p) p.setAttribute('data-tf-clip', '');
+        return p ? p.innerText.trim() : null;
+      });
+      if (!priced) throw new Error('the published form has no price line; publish the item again with this version');
+      await shot(cdp, `${OUT}/jsm-form.png`, await clipOf(page, '[data-tf-clip], [id^="pf-"], [id^="pf-"] + label, label[for^="pf-"], legend[id^="pf-"]', 28));
+      log('jsm-form', 'JSM customer portal, IT Support, request type 321', `${IPHONE.name} as Twinform published it: "${priced}" at the top, the priced choices labelled, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted`);
     } finally { await page.close(); }
   },
 

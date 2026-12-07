@@ -11,7 +11,7 @@ own, and nothing Twinform handles is sent to me.
 Everything below is kept in Forge hosted storage for your site, on Atlassian's platform:
 
 - **The ServiceNow catalog it imports**: each catalog item's definition (its variables, choices,
-  UI policies and client scripts), read from the ServiceNow instance your admin connects.
+  prices, UI policies and client scripts), read from the ServiceNow instance your admin connects.
 - **The parity results**: for each item, the scenarios it played through both forms, the
   differences it found, and the plan it rebuilt the form from.
 - **The ServiceNow connection**: the instance address, the user name and the password your admin
@@ -33,6 +33,14 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   parity results are sent to Forge LLM, Atlassian's hosted model service (Claude models), under
   Atlassian's terms for Forge LLM. Requests raised on the portal and requesters' answers are not
   sent to it.
+- **Rovo and MCP clients**: when a person on your site asks the Twinform Rovo agent, or an MCP
+  client they connected through Atlassian's MCP server (for example Claude Code), what is left in
+  the migration or how one item stands, Twinform answers with the catalog items' names, statuses
+  and differences, and for a difference already accepted, the Atlassian account ID of the person
+  who accepted it and the date. It sends that answer only to the agent or client that asked, under
+  Atlassian's terms for Rovo and for its MCP server. Twinform does not check Jira permissions on
+  these answers: anyone on your site who can use the Twinform agent or connect an MCP client can
+  ask.
 - **Your Jira site**: Twinform creates request types and forms in the service project you choose,
   comments on the migration work item, marks that work item so its cutover panel shows, and, on a
   new request of a rebuilt request type, fills in the values ServiceNow would have computed and
