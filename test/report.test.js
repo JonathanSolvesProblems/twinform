@@ -45,6 +45,7 @@ test('what is left groups the decisions a person makes and lists what nobody exp
   assert.equal(left.decisionsWaiting[1].decision, 'a ServiceNow table with no Jira counterpart is asked as text');
   assert.deepEqual(left.notExplained, [{ item: 'Loan', status: 'Differs', firstDifference: 'amount: value differs' }]);
   assert.equal(left.notExplainedNotListed, 0);
+  assert.deepEqual(left.notExplainedByStatus, { Differs: 1 });
   assert.equal(left.report, 'https://x/wiki/p');
 });
 

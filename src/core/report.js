@@ -120,10 +120,15 @@ export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
   const decisions = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.kind.localeCompare(b.kind))
     .map((g) => ({ kind: g.kind, decision: g.decision, itemCount: g.items.length, examples: g.items.sort().slice(0, 5) }));
   const open = rows.filter((r) => !READY.has(r.status) && !PERSON.has(r.status)).sort((a, b) => a.name.localeCompare(b.name));
+  // Counted by status for every open item, not only the listed ones, so a reader of a short
+  // list does not have to guess how the rest split.
+  const notExplainedByStatus = {};
+  for (const r of open) { const k = LABEL[r.status] || r.status; notExplainedByStatus[k] = (notExplainedByStatus[k] || 0) + 1; }
   return {
     items: c.items, canGoNow: c.ready, waitForAPerson: c.person, notExplainedYet: c.open, rebuiltByAgent: c.agent, published: c.published,
     done: c.ready === c.items,
     decisionsWaiting: decisions,
+    notExplainedByStatus,
     notExplained: open.slice(0, limit).map((r) => ({ item: r.name, status: LABEL[r.status] || r.status, firstDifference: r.firstDifference || null })),
     notExplainedNotListed: Math.max(0, open.length - limit),
     report: reportUrl,

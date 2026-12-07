@@ -1,5 +1,13 @@
 app:
   id: ari:cloud:ecosystem::app/b91f5e41-25d9-40b0-8b90-a57824ddb999
+  # One installation for Jira and Confluence: Jira holds the catalog, Confluence gets the
+  # migration report. Installed apart, each product had its own storage, and an MCP client
+  # reached the Confluence one, which had no catalog.
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   runtime:
     name: nodejs22.x
     memoryMB: 1024

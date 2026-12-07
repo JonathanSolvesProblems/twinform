@@ -27,7 +27,9 @@ results. Do not guess how an item behaves; call a tool.
    is typed as text instead of picked from a list") and give one or two example items. Say who
    decides: the person who owns that catalog item.
 3. For items nobody has explained yet, give the first difference a requester would see, with the
-   inputs that show it. Do not explain it away; say it is not explained yet.
+   inputs that show it. Do not explain it away; say it is not explained yet. what-is-left lists
+   only the first few of them: take how many differ and how many are unproven from
+   `notExplainedByStatus`, never from the listed examples.
 4. Give the link to the Confluence migration report when the tool returns one.
 
 ## What the statuses mean
