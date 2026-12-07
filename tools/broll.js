@@ -83,13 +83,20 @@ if (waitFor) await shows(waitFor, 90000);
 // MutationObserver, whose callback runs before the page paints, so no frame shows it in clear.
 const privacy = async () => {
   for (const f of p.frames()) {
-    await f.evaluate(() => {
+    await f.evaluate(async () => {
       if (window.tfPrivacy) return;
       window.tfPrivacy = true;
       const st = document.createElement('style');
       st.textContent = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); }';
       document.head.appendChild(st);
-      const RE = /[a-z0-9-]+\.service-now\.com|\bdev\d{5,}\b/i;
+      // On an Atlassian site, the signed-in person's name (and each part of it) is blurred too.
+      let names = [];
+      if (/\.atlassian\.net$/.test(location.hostname)) {
+        const me = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (me?.displayName) names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+      }
+      const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const RE = new RegExp([String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
       const scan = (root) => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const hits = [];
@@ -149,7 +156,9 @@ async function pointTo(x, y, clickIt) {
 async function target(how, what) {
   for (const f of p.frames()) {
     const tries = how === 'css' ? [f.locator(what)]
-      : [f.getByRole('button', { name: what, exact: true }), f.getByRole('link', { name: what, exact: true }), f.getByText(what, { exact: true })];
+      : [f.getByRole('button', { name: what, exact: true }), f.getByRole('link', { name: what, exact: true }), f.getByText(what, { exact: true }),
+        // A header button's name can carry a badge ("Twinform cutover DEV"): then by containing.
+        f.getByRole('button', { name: what }), f.getByRole('link', { name: what })];
     for (const l of tries) {
       const n = await l.count().catch(() => 0);
       for (let i = 0; i < n; i++) if (await l.nth(i).isVisible().catch(() => false)) return l.nth(i);
