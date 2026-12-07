@@ -40,6 +40,12 @@ const PHRASINGS = [
       return [[`${k} current items`, +m[2]], [`${k} current ${what} literal`, +m[4]], [`${k} current ${what} rules`, +m[5]], [`${k} current ${what} agent`, +m[6]]];
     } },
   { re: /they touch (\d+) items of ServiceNow's demo catalog/g, facts: (m) => [['demo items touched by the portal corrections', +m[1]]] },
+  // "38 items from 10 public GitHub repositories"
+  { re: /(\d+) (?:catalog )?items from (\d+) public GitHub repositories/g, facts: (m) => [['corpus items', +m[1]], ['corpus repositories', +m[2]]] },
+  // The write-up's headline: "Of 35 items from real public ServiceNow catalogs, a literal translation leaves 16 behaving
+  // differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1"
+  { re: /Of (\d+) items from real public ServiceNow catalogs, a literal translation leaves (\d+) behaving differently with no named cause, fixed rules with the agent's own tools leave (\d+), and the agent leaves (\d+)/g,
+    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained literal', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
   // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
   { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
     facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },

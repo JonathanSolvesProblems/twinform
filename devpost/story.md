@@ -1,0 +1,75 @@
+<!-- The Devpost project story. tools/check-claims.js checks every figure in it. -->
+
+# Twinform
+
+Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
+
+## Why I built it
+
+Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
+
+I have built ServiceNow catalogs for large companies and published a course on the ServiceNow catalog. The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
+
+## What it does
+
+Twinform is a Forge app for Jira Service Management. Priya points it at her ServiceNow instance (read-only access to the catalog tables), or loads the sample catalog, and for each catalog item Twinform:
+
+1. **Rebuilds it** as a JSM request type with a native portal form, written through the JSM Forms API.
+2. **Plays the same requester through both forms.** Every combination of answers that changes what the form does (all pairs of them when there are too many), comparing what each question shows, requires and submits.
+3. **Lets an agent rework what differs.** An agent on Forge LLM (Claude) decides, rule by rule, between a form condition, a rule the app runs when the request is created, or a difference it names for a person, with the reason. Parity runs again after each change, and the agent reads which scenarios still fail.
+4. **Holds back what does not behave the same.** "Publish to the portal" is refused unless every scenario behaves the same, or a person has accepted each named difference in their own name. That gate is code, not a prompt.
+
+Here is a real case. ServiceNow's public sample loan application has an "Income" item: 8 variables, 2 UI policies, 1 client script. Its co-borrower income section appears only when the loan case, read from the page link and looked up on the server, has a co-borrower. A JSM form can do neither, so a literal copy behaves differently from ServiceNow on this item, and nothing says why. The agent made the section always shown, flagged the page link and the server lookup as differences a person must decide, and proposed two fixes: an automation that links the request to its case after creation, or a visible "Has Co-Borrower" tick box that Twinform would then use to show the section. The item now waits for its owner with six named differences instead of differing silently.
+
+The result lands where Priya already works. A Twinform panel on the Jira work item that tracks the migration shows what is left: what can go on the portal now, what waits for a person and why, what is not explained yet. Twinform posts a progress comment there when results change. She can ask the Twinform Rovo agent "What is left before we switch ServiceNow off?", or ask the same from Claude Code over MCP.
+
+It keeps working after the first run. Every night it reads the ServiceNow catalog again and re-checks any item changed there. Every hour it starts agent runs that waited for the daily cap and brings the progress comment up to date. On every new request on a rebuilt request type, it applies the creation-time rules the agent wrote.
+
+## The result
+
+Of 35 items from real public ServiceNow catalogs, a literal translation leaves 16 behaving differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1.
+
+That is what the model adds: it turns a silent difference into one a person can decide. Fixed rules do the rest, and the page says so. Items publishable with no person tie: on the public corpus, the 35 items whose agent result is current, publishable with no person: literal 2, rules 2, agent 2. On ServiceNow's demo catalog, whose forms are simpler, the rules already do almost everything: demo catalog, the 50 items whose agent result is current, left unexplained: literal 3, rules 2, agent 2.
+
+## How I built it
+
+- **Forge:** a UI Kit admin page in Jira settings (the catalog, each item's differences, the agent's decisions, the publish gate); a `jira:issueContext` panel on the migration work item; Forge storage; an events queue for agent runs and catalog imports; a trigger on new requests; scheduled triggers for the nightly re-read and the hourly catch-up.
+- **Forge LLM:** Claude Opus 5.5 in a tool loop the app runs. Its tools are `set_visibility`, `set_question`, `add_rule`, `flag_difference` and `inspect_parity`. The app, not the model, decides whether an item behaves the same.
+- **Jira Service Management:** the REST API for request types, and the Forms API for portal forms with section conditions.
+- **Jira:** the progress comment on the migration work item, and the issue property behind the panel.
+- **Rovo:** the Twinform agent (`rovo:agent`) with five actions (`what-is-left`, `list-items`, `item-status`, `rebuild-item`, `accept-difference`) and a skill, `catalog-cutover`.
+- **Atlassian MCP:** `rovo:mcp` serves `what-is-left`, `list-items`, `item-status` and `rebuild-item` to any MCP client. The skill is a plain Agent Skills file: copied into Claude Code, it was chosen from the question alone.
+
+## How I measured it
+
+- **The model switched off.** The same items, with the agent's own tools and start plan driven by fixed rules. Only the decider changes, so the gap above is what the model added.
+- **Both sides graded on the real products.** The ServiceNow side is a stand-in that runs the catalog's UI policies and client scripts. A grader plays the scenarios on ServiceNow's own Service Portal: on ServiceNow's own portal, its demo catalog: 102 of 102 scenarios agree (423 variable observations; 17 changed by a script or UI policy, 17 of them agree); on ServiceNow's own portal, the public corpus: 58 of 58 scenarios agree (1298 variable observations; 15 changed by a script or UI policy, 15 of them agree). The JSM side is graded the same way: on the JSM customer portal, the 2 forms Twinform published: 8 of 8 scenarios agree (40 question observations; 4 changed by a section condition, 4 of them agree). The ServiceNow grader forced five corrections before those numbers held, each seen on the live portal.
+- **A script that fails when a number here stops matching the data.** `tools/check-claims.js` recomputes every figure on this page and in the README from the results files, and runs in CI on every push.
+
+The public corpus is 38 items from 10 public GitHub repositories, each pinned by commit. Every figure has its file and command in `devpost/sources.md`.
+
+## What it cannot do yet
+
+- **Hide Jira's Summary.** JSM asks every requester for a Summary, and its REST API cannot hide a request type's field. The app says so on every published item, with the setting a person uses and a link to it.
+- **Run server calls.** The stand-in cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
+- **Prices.** Item and choice prices are not carried over.
+- **Approvals and routing.** Approval rules and fulfilment groups are not rebuilt yet.
+- **Some agent results are older than the grader's corrections.** They are left out of the agent's figures until the app redoes them: agent results that predate the portal corrections: demo catalog 26, public corpus 3.
+
+## What's next
+
+Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Carry prices over. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
+
+## Why it fits
+
+**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide.
+
+- **Technological Implementation:** it reads real catalogs from a live ServiceNow instance, rebuilds them through the JSM Forms API, and its parity check is graded against both real portals.
+- **Design:** one path from catalog to portal, with the refusal, the reasons and the limits stated in the product, and the status on the work item the team already follows.
+- **Potential Impact:** every team leaving ServiceNow has to rebuild its catalog. Twinform tells them before cutover which forms are safe to switch.
+- **Innovation:** parity decides what ships, not the model. The agent's work is judged by playing the same requester through both products.
+- **Presentation:** the video follows one item from ServiceNow to the JSM portal, then the cutover panel and the Rovo answer.
+
+**Best Agents:** "apps with reusable rovo:skill and rovo:action modules that other agents can invoke as tools." Twinform ships a Rovo agent, five actions and a skill.
+
+**Best app with Atlassian MCP:** "exposes tools via the Atlassian MCP server using the rovo:mcp module. These can also be combined with open-source skill.md files which users can add to their third party agents." Twinform's skill file works unchanged in Claude Code with its MCP tools.
