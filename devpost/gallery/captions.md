@@ -56,13 +56,19 @@ Both simulators are checked against the platforms they imitate, and what is not 
 
 Source: results/live-jsm.json · node tools/live-jsm.js
 
-## 10-sources.png
+## 10-summary-limit.png
+
+A limit the product states where the person publishes, not only in the README.
+
+Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js summary-limit
+
+## 11-sources.png
 
 Each data set can be fetched again with the command beside it, and the public catalogs are pinned by commit.
 
 Source: devpost/sources.md · every figure with the file and the command that writes it
 
-## 11-honesty-script.png
+## 12-honesty-script.png
 
 The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.
 

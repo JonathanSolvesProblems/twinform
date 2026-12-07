@@ -18,7 +18,8 @@ const STATUS = {
 const PUBLISHABLE = new Set(['same', 'same_on_submit', 'accepted']);
 const Status = ({ s }) => <Lozenge appearance={(STATUS[s] || ['default'])[0]} isBold>{(STATUS[s] || [null, s])[1]}</Lozenge>;
 const inputs = (sc) => Object.entries(sc || {}).map(([k, v]) => `${k} = ${v === '' ? '(empty)' : v}`).join(', ') || 'the form as it opens';
-const shown = (x) => (typeof x === 'boolean' ? (x ? 'yes' : 'no') : x === '' || x == null ? '(empty)' : String(x));
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const shown = (x) =>(typeof x === 'boolean' ? (x ? 'yes' : 'no') : x === '' || x == null ? '(empty)' : String(x));
 // Who checked the item, or what the agent is doing with it now.
 const jobText = (i) => {
   const j = i.job;
@@ -94,7 +95,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
         {published ? <Lozenge appearance="inprogress">On the portal</Lozenge> : null}
         {published && published.serviceDeskId && siteUrl ? <Link href={`${siteUrl}/servicedesk/customer/portal/${published.serviceDeskId}/create/${published.requestTypeId}`} openNewTab>Open it on the portal</Link> : null}
       </Inline>
-      <Text>{item.variables} variables, {item.policies} UI policies, {item.scripts} client scripts. Checked over <Strong>{result.scenarios}</Strong> requester scenarios ({result.method === 'exhaustive' ? 'every combination' : 'all pairs'}), by {result.by === 'agent' ? 'the Twinform agent' : 'the literal translation'}.</Text>
+      <Text>{count(item.variables, 'variable')}, {count(item.policies, 'UI policy', 'UI policies')}, {count(item.scripts, 'client script')}. Checked over <Strong>{result.scenarios}</Strong> requester {result.scenarios === 1 ? 'scenario' : 'scenarios'} ({result.method === 'exhaustive' ? 'every combination' : 'all pairs'}), by {result.by === 'agent' ? 'the Twinform agent' : 'the literal translation'}.</Text>
 
       {job && ['queued', 'running'].includes(job.state) ? <SectionMessage appearance="information" title="The agent is working on this item"><Text>It is {job.state}. This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}</Text></SectionMessage> : null}

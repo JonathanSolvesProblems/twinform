@@ -284,6 +284,17 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
     caption: 'Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.',
   },
   {
+    id: 'summary-limit',
+    layout: 'capture',
+    headline: () => 'Where Twinform cannot finish the job, the item says so',
+    body: () => `${shotRow('summary-limit', `
+      <p>Jira asks every requester for a Summary. ServiceNow's <span class="k">Apple iPhone 13 pro</span> never did, and the JSM REST API has no way to hide a request type's field.</p>
+      <p>Parity compares the questions of the form Twinform writes, so this item reads "Same". The Summary box Jira adds above that form is outside the comparison.</p>
+      <p>So once an item is on the portal, its page names the step left to a person, the setting to use, and links to it.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('summary-limit').day} · tools/capture_gallery.js summary-limit`,
+    caption: 'A limit the product states where the person publishes, not only in the README.',
+  },
+  {
     id: 'sources',
     headline: () => 'Where the numbers come from',
     sub: () => 'Real catalogs first. The items written for this project are named as such and counted apart from ServiceNow\'s.',

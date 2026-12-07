@@ -146,6 +146,51 @@ const SHOTS = {
     } finally { await page.close(); }
   },
 
+  // A limit the product states about itself: on a published item, the step Twinform cannot do.
+  async 'summary-limit'() {
+    const { page, cdp } = await signedInTab();
+    try {
+      // A narrower window wraps the message, so the crop is tall enough to read on a slide.
+      await page.setViewportSize({ width: 1060, height: 1400 });
+      await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
+      await page.getByRole('button', { name: IPHONE.name, exact: true }).first().click();
+      await page.getByText('One step Twinform cannot do').first().waitFor({ timeout: 60000 });
+      await page.waitForTimeout(800);
+      await hideFloaters(page);
+      const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
+      if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
+      const box = await page.evaluate((name) => {
+        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === name);
+        const m = [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('One step Twinform cannot do'))[0];
+        const back = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items');
+        const links = [...document.querySelectorAll('a')].filter((e) => e.innerText.trim() === 'Open it on the portal');
+        const rs = [back, h, m, ...links].filter(Boolean).map((e) => e.getBoundingClientRect());
+        const x = Math.min(...rs.map((r) => r.left)) - 24;
+        const y = Math.min(...rs.map((r) => r.top + window.scrollY)) - 14;
+        const clip = { x, y, width: Math.max(...rs.map((r) => r.right)) + 24 - x, height: Math.max(...rs.map((r) => r.bottom + window.scrollY)) + 12 - y };
+        const shown = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects()) {
+            if (q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height) { shown.push(n.textContent); break; }
+          }
+        }
+        return { clip, found: Boolean(h && m && back), shown: shown.join(' ') };
+      }, IPHONE.name);
+      if (!box.found) throw new Error('the item heading, the message or the back button is missing');
+      const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+      const seen = box.shown.toLowerCase();
+      if (names.some((n) => seen.includes(n.toLowerCase()))) throw new Error('the crop would show the signed-in person');
+      if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
+      if (!/Use preset value and hide from portal/.test(box.shown)) throw new Error('the crop does not show the setting the message names');
+      await shot(cdp, `${OUT}/summary-limit.png`, box.clip);
+      log('summary-limit', 'Twinform admin page (Jira settings, Apps)', `${IPHONE.name}, published: the item page names the step Twinform cannot do (hide Jira's Summary) and links to the setting; nothing was changed`);
+    } finally { await page.close(); }
+  },
+
   // The cutover panel on the work item that follows the migration. Its last line names the
   // ServiceNow instance the catalog was read from, so the crop stops above it.
   async 'cutover-panel'() {

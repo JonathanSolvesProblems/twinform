@@ -65,7 +65,8 @@
   "jsm portal hide conditions": 0,
   "jsm portal field-check conditions": 0
  },
- "10-sources.png": {
+ "10-summary-limit.png": {},
+ "11-sources.png": {
   "live portal scenarios": 109,
   "live portal demo scenarios": 102,
   "live portal corpus scenarios": 58,
@@ -76,5 +77,5 @@
   "sample items on the instance": 7,
   "jsm portal scenarios": 8
  },
- "11-honesty-script.png": {}
+ "12-honesty-script.png": {}
 }
