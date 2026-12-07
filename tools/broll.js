@@ -15,10 +15,12 @@
 
 import { chromium } from 'playwright-core';
 import { mkdirSync, writeFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const OUT = resolve('broll');
+// The project's broll/ folder, wherever the command is run from.
+const OUT = fileURLToPath(new URL('../broll', import.meta.url));
 const [cmd, name, a, b, ...rest] = process.argv.slice(2);
 const opt = (k) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : undefined; };
 if (!['record', 'timelapse'].includes(cmd) || !name || !a) {
