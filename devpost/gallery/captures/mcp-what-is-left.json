@@ -1,0 +1,22 @@
+{
+  "askedAt": "2026-12-07T08:52:25.703Z",
+  "client": "Claude Code 2.1.260, claude -p",
+  "model": "claude-fable-5-1",
+  "question": "What is left before we switch ServiceNow off? Use the twinform tools, and answer in under 70 words.",
+  "calls": [
+    {
+      "tool": "what-is-left_development",
+      "input": {},
+      "isError": false,
+      "counts": {
+        "readAt": "2026-12-05T04:40:30.974Z",
+        "items": 121,
+        "canGoNow": 51,
+        "published": 2,
+        "waitForAPerson": 57,
+        "notExplainedYet": 13
+      }
+    }
+  ],
+  "answer": "Not done yet. Of 121 catalog items, 51 can go on the portal now, 57 wait for a person's decision, and 13 are not explained yet.\n\nBiggest decisions waiting: 29 items where a ServiceNow table has no Jira counterpart, 24 with a JSM platform gap, 18 with hidden fields.\n\nNot explained: 8 need a live check against the ServiceNow server, 5 differ outright.\n\nFull report: https://one-atlas-jnew.atlassian.net/browse/ITO-9642"
+}

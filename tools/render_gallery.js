@@ -73,6 +73,7 @@ const CSS = `
   .rules .where { display: block; font-size: 17px; color: ${INK2}; font-family: 'Segoe UI', sans-serif; margin-top: 4px; }
   .term { background: #121418; color: #D9DCE1; border-radius: 16px; padding: 26px 30px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 19px; line-height: 1.55; white-space: pre; overflow: hidden; }
   .term .ok { color: #7FD1AE; } .term .dim { color: #8B919B; } .term .pass { color: #FFFFFF; font-weight: 700; }
+  .term.chat { white-space: pre-wrap; font-size: 19px; line-height: 1.5; padding: 28px 36px; } .term .you { color: #FFFFFF; } .term b { color: #FFFFFF; font-weight: 600; }
   .hero { font-size: 150px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
   .note { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; color: ${INK2}; }
   .shotrow { display: flex; gap: 44px; align-items: flex-start; margin-top: 26px; }
@@ -117,6 +118,12 @@ function capture(name) {
   const file = `${CAPS}/${name}.png`;
   if (!existsSync(file)) throw new Error(`no capture ${file}: run node tools/capture_gallery.js ${name}`);
   return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toISOString().slice(0, 10) };
+}
+// The Claude Code session that asked Twinform over MCP (tools/ask_mcp.js).
+function mcpRecord() {
+  const file = `${CAPS}/mcp-what-is-left.json`;
+  if (!existsSync(file)) throw new Error(`no ${file}: run node tools/ask_mcp.js`);
+  return JSON.parse(readFileSync(file, 'utf8'));
 }
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
 
@@ -164,6 +171,31 @@ const SLIDES = [
         && c.ready + c.waitForAPerson + c.differs + c.unproven === c.items && c.ready === c.canGoNow
         // The comment beside it says the same counts.
         && said.items === c.items && said.canGoNow === c.canGoNow && said.waitForAPerson === c.waitForAPerson && said.notExplainedYet === c.differs + c.unproven;
+    },
+  },
+  {
+    id: 'mcp-answer',
+    headline: () => 'The same question from Claude Code, through Twinform\'s MCP server',
+    sub: () => 'Claude Code was given only Twinform\'s read tools. It chose what-is-left and answered from the stored results; the counts are the ones on the work item.',
+    body: () => {
+      const r = mcpRecord();
+      const n = r.calls[0].counts;
+      return `<div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
+
+${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}</b>${c.counts ? `\n  <span class="dim">⎿ ${n.items} items · ${n.canGoNow} can go now · ${n.waitForAPerson} wait for a person · ${n.notExplainedYet} not explained · ${n.published} published</span>` : ''}`).join('\n')}
+
+<span class="ok">●</span> ${esc(r.answer)}</div>`;
+    },
+    badge: () => { const r = mcpRecord(); return `devpost/gallery/captures/mcp-what-is-left.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js`; },
+    caption: 'Anyone who already works in Claude Code can ask the migration where it stands, without opening Jira.',
+    // The answer is grounded: the tool returned the panel's counts, and the answer states them.
+    check: () => {
+      const r = mcpRecord();
+      const n = r.calls.find((c) => c.tool.startsWith('what-is-left'))?.counts;
+      const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
+      return !!n && r.calls.every((x) => !x.isError) && n.items === c.items && n.canGoNow === c.canGoNow && n.waitForAPerson === c.waitForAPerson
+        && n.notExplainedYet === c.differs + c.unproven && n.published === c.published
+        && [n.items, n.canGoNow, n.waitForAPerson, n.notExplainedYet].every((x) => new RegExp(`\\b${x}\\b`).test(r.answer));
     },
   },
   {

@@ -58,6 +58,18 @@ forge install --site <your-site>.atlassian.net --product jira
 
 Then open Jira settings, Apps, Twinform. "Load the sample catalog" works without ServiceNow. To read a real catalog, add the instance on the Settings tab (read-only Table API access to the catalog tables).
 
+### Ask Twinform from Claude Code (MCP)
+
+The app is also an MCP server (Forge `rovo:mcp`) with three read tools, `what-is-left`, `list-items` and `item-status`, and `rebuild-item`, which queues the agent on one item and spends Forge LLM.
+
+```sh
+claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999
+claude mcp login twinform        # the Atlassian account of the site where Twinform is installed
+node tools/ask_mcp.js            # asks "What is left before we switch ServiceNow off?" with the read tools only
+```
+
+`ask_mcp.js` runs `claude -p` and writes the question, the tools Claude called, the counts they returned and the answer to `devpost/gallery/captures/mcp-what-is-left.json`. The tool names carry the Forge environment (`what-is-left_development`); set `TWINFORM_ENV` for another one.
+
 ### Against a real ServiceNow instance
 
 Put the instance and an admin login in a `.env` file at the repository root (it is gitignored, and no tool prints the values):
