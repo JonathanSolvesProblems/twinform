@@ -7,14 +7,14 @@ import { getAppContext } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
-import { reportPage, progressComment, countsOf, whatIsLeft, firstDifferenceOf } from '../core/report.js';
+import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { ENGINE, changesSince } from '../core/version.js';
 import { rebuildItem } from '../agent/rebuild.js';
 import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
 import { readCatalog, testConnection } from './servicenow.js';
 import * as jsm from './jsm.js';
-import * as confluence from './confluence.js';
+import * as workitem from './workitem.js';
 import { putJson, getJson, listJson, getValue, setValue, setSecret } from './store.js';
 import { SAMPLE_CATALOG } from '../sample/catalog.js';
 
@@ -62,9 +62,33 @@ const capMessage = (s, r) => (r.limitedBy === 'month'
   : `Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`);
 
 export async function saveSettings(patch) {
-  const s = { ...(await getSettings()), ...patch };
+  const before = await getSettings();
+  const s = { ...before, ...patch };
+  // The saved migration work item gets the cutover panel (Jira says so if the key does not exist,
+  // before anything is saved), saved again or not, and one it replaces loses it.
+  if (patch.workItemKey !== undefined) {
+    if (s.workItemKey) await workitem.markWorkItem(s.workItemKey);
+    if (before.workItemKey && before.workItemKey !== s.workItemKey) await workitem.unmarkWorkItem(before.workItemKey).catch(() => {});
+    const last = await getValue('report:last');
+    if (last) await setValue('report:last', { ...last, marked: s.workItemKey || null });
+  }
   await setValue('settings', s);
   return s;
+}
+
+// The cutover panel on the migration work item: the same state the Rovo agent and the MCP tools
+// answer from. Any other work item that still carries the mark says so instead.
+export async function cutoverPanel(issueKey) {
+  const s = await getSettings();
+  if (!s.workItemKey || issueKey !== s.workItemKey) return { isMigrationItem: false, workItemKey: s.workItemKey || null };
+  const ctx = getAppContext();
+  const last = await getValue('report:last');
+  return {
+    isMigrationItem: true,
+    left: await whatIsLeftNow(),
+    adminPath: `/jira/settings/apps/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}`,
+    commentedAt: last?.at || null,
+  };
 }
 
 export async function connectServiceNow({ instance, user, password }) {
@@ -409,9 +433,9 @@ export async function runRebuild(sysId, token) {
 
 const firstDifference = firstDifferenceOf;
 
-// The migration report: a Confluence page for the catalog's owners, and a progress comment on
-// the work item that asked for the migration. Written after an import, by the hourly trigger
-// when results changed since the last report, and on demand. Each destination is optional.
+// The migration report lives on the work item that asked for the migration: the cutover panel
+// beside it reads the current state whenever it is opened, and a progress comment is written
+// after an import, by the hourly trigger when results changed since the last one, and on demand.
 //
 // Storage reads are billed by the byte, and the items and results are the large records. So
 // whether anything changed is decided from the small per-item summaries (a run, an import and
@@ -453,13 +477,16 @@ export async function whatIsLeftNow() {
   const listed = await listItems();
   if (!listed.items.length) return null;
   const { rows } = await rowsFor(listed);
-  const last = await getValue('report:last');
-  return { source: listed.source?.instance || 'the sample catalog', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl: last?.url?.startsWith('http') ? last.url : null }) };
+  // The report is the migration work item itself (its panel and its comments), so the link is
+  // built from the settings: a stored one could still name an earlier work item.
+  const s = await getSettings();
+  const reportUrl = s.workItemKey && s.siteUrl ? `${s.siteUrl.replace(/\/$/, '')}/browse/${s.workItemKey}` : null;
+  return { source: listed.source?.instance || 'the sample catalog', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl }) };
 }
 
 export async function writeReport({ force = false } = {}) {
   const s = await getSettings();
-  if (!s.reportSpaceId && !s.workItemKey) return { skipped: 'Choose a Confluence space or a work item on the settings tab first.' };
+  if (!s.workItemKey) return { skipped: 'Name the work item that asked for the migration on the settings tab first.' };
   let rev = await getValue('rev');
   if (!rev) { rev = new Date().toISOString(); await setValue('rev', rev); }
   const last = await getValue('report:last');
@@ -471,24 +498,21 @@ export async function writeReport({ force = false } = {}) {
     return { unchanged: true, url: last.url };
   }
   const { rows, hash } = await rowsFor(listed);
-  const source = listed.source;
   const now = countsOf(rows);
-  const ctx = getAppContext();
-  const adminPath = `/jira/settings/apps/${ctx.appAri.appId}/${ctx.environmentAri.environmentId}`;
-  // Links leave the app, so they need the site's address. The admin page saves it; the hourly
-  // trigger may run before anyone opens that page, so ask Jira when it is missing.
-  const site = s.siteUrl || (await confluence.siteUrl().catch(() => ''));
-  let url = last?.url?.startsWith('http') ? last.url : null;
-  let pageId = last?.spaceId === s.reportSpaceId ? last?.pageId : null;
-  if (s.reportSpaceId) {
-    const linked = rows.map((r) => ({ ...r, portalPath: r.portalPath ? `${site}${r.portalPath}` : null }));
-    const { title, body } = reportPage({ instance: source?.instance || 'the sample catalog', readAt: source?.readAt, rows: linked, adminPath: `${site}${adminPath}` });
-    const page = await confluence.writePage({ spaceId: s.reportSpaceId, pageId, title, body });
-    pageId = page.pageId;
-    url = site ? `${site}${page.url}` : null;
+  // A comment that would repeat the last one on the same work item word for word is not posted,
+  // asked for or not: results can change (a rerun) without any count changing.
+  if (last?.marked === s.workItemKey && sameCounts(last.counts, now)) {
+    await setValue('report:last', { ...last, rev, hash });
+    return { unchanged: true, url: last.url };
   }
-  if (s.workItemKey) await confluence.commentOnWorkItem(s.workItemKey, progressComment({ now, before: last?.counts, reportUrl: url }), url);
-  await setValue('report:last', { hash, rev, counts: now, at: new Date().toISOString(), pageId, spaceId: s.reportSpaceId || null, url });
+  // The link leaves the app, so it needs the site's address. The admin page saves it; the hourly
+  // trigger may run before anyone opens that page, so ask Jira when it is missing.
+  const site = s.siteUrl || (await workitem.siteUrl().catch(() => ''));
+  if (site && !s.siteUrl) await saveSettings({ siteUrl: site });
+  const url = site ? `${site}/browse/${s.workItemKey}` : null;
+  if (last?.marked !== s.workItemKey) await workitem.markWorkItem(s.workItemKey);
+  await workitem.commentOnWorkItem(s.workItemKey, progressComment({ now, before: last?.counts }));
+  await setValue('report:last', { hash, rev, counts: now, at: new Date().toISOString(), marked: s.workItemKey, url });
   return { written: true, url, counts: now };
 }
 

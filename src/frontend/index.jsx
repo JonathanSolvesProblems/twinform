@@ -223,12 +223,9 @@ function Settings({ state, refresh }) {
   const [exported, setExported] = useState(null);
   const followImport = useCallback(async () => { const r = await call('job', { sysId: 'import' }); if (r.ok) setImportJob(r.data); }, []);
   const [desksErr, setDesksErr] = useState(null);
-  const [spaces, setSpaces] = useState([]);
-  const [spacesErr, setSpacesErr] = useState(null);
   const [workItem, setWorkItem] = useState(state.settings.workItemKey || '');
   useEffect(() => {
     call('serviceDesks').then((r) => (r.ok ? setDesks(r.data) : setDesksErr(r)));
-    call('confluenceSpaces').then((r) => (r.ok ? setSpaces(r.data) : setSpacesErr(r)));
     followImport();
   }, [followImport]);
   // A live import runs in the background; poll until it is done, then refresh the catalog.
@@ -241,7 +238,6 @@ function Settings({ state, refresh }) {
   const run = async (label, name, payload) => { setBusy(label); const r = await call(name, payload); setBusy(''); setMsg(r.ok ? { ok: true, label, data: r.data } : r); refresh(); };
   const startImport = async () => { setBusy('Imported'); const r = await call('import', { source: 'servicenow', itemQuery: query }); setBusy(''); setMsg(r.ok ? null : r); followImport(); };
   const options = desks.map((d) => ({ label: `${d.projectName} (${d.projectKey})`, value: d.projectKey }));
-  const spaceOptions = spaces.map((x) => ({ label: `${x.name} (${x.key})`, value: x.id }));
   const counts = importJob?.counts ? Object.entries(importJob.counts).map(([s, n]) => `${n} ${(STATUS[s] || [null, s])[1].toLowerCase()}`).join(', ') : '';
 
   return (
@@ -254,16 +250,13 @@ function Settings({ state, refresh }) {
         {!desksErr && !desks.length ? <Text>No service project is visible to Twinform on this site yet. Create one (Jira Service Management), then come back to this tab.</Text> : null}
       </Stack>
       <Stack space="space.100">
-        <Heading size="small">Where the migration report goes</Heading>
-        <Text>Twinform keeps one Confluence page up to date with every item and what a person needs to decide, and comments on the work item that asked for the migration each time results change.</Text>
-        <Label labelFor="space">Confluence space</Label>
-        <Select inputId="space" options={spaceOptions} value={spaceOptions.find((o) => o.value === state.settings.reportSpaceId) || null} onChange={(o) => run('Saved', 'saveSettings', { reportSpaceId: o.value })} />
-        {spacesErr ? <Problem r={spacesErr} /> : null}
+        <Heading size="small">Where the migration is followed</Heading>
+        <Text>The work item that asked for the migration gets a Twinform cutover panel: what can go on the portal now, the decisions waiting for a person, and what nobody has explained yet, read whenever it is opened. Twinform also comments on it each time results change.</Text>
         <Label labelFor="wi">Work item that asked for the migration (key, e.g. ITS-12)</Label>
         <Textfield id="wi" value={workItem} onChange={(e) => setWorkItem(e.target.value)} />
         <Inline space="space.100">
           <LoadingButton isLoading={busy === 'Saved work item'} onClick={() => run('Saved work item', 'saveSettings', { workItemKey: workItem })}>Save the work item</LoadingButton>
-          <LoadingButton isLoading={busy === 'Report written'} onClick={() => run('Report written', 'writeReport', {})}>Write the report now</LoadingButton>
+          <LoadingButton isLoading={busy === 'Report written'} onClick={() => run('Report written', 'writeReport', {})}>Comment on it now</LoadingButton>
         </Inline>
       </Stack>
       <Stack space="space.100">
@@ -284,7 +277,7 @@ function Settings({ state, refresh }) {
         {importJob?.state === 'failed' ? <SectionMessage appearance="error" title="The import did not finish"><Text>{importJob.error}</Text></SectionMessage> : null}
       </Stack>
       <Problem r={msg} />
-      {msg && msg.ok && msg.label === 'Report written' ? <SectionMessage appearance="success" title={msg.data?.written ? 'Report written' : 'Nothing to write'}><Text>{msg.data?.url ? <Link href={msg.data.url} openNewTab>Open the migration report</Link> : (msg.data?.skipped || 'The work item has a new comment.')}</Text></SectionMessage> : null}
+      {msg && msg.ok && msg.label === 'Report written' ? <SectionMessage appearance="success" title={msg.data?.written ? 'Comment written' : msg.data?.skipped ? 'Nothing written' : 'Nothing changed since the last comment'}><Text>{msg.data?.skipped || (msg.data?.url ? <Link href={msg.data.url} openNewTab>Open the work item</Link> : 'Open the work item to see its cutover panel.')}</Text></SectionMessage> : null}
       {msg && msg.ok && msg.label !== 'Report written' ? <SectionMessage appearance="success" title={msg.label}><Text>{JSON.stringify(msg.data)}</Text></SectionMessage> : null}
       <Stack space="space.100">
         <Heading size="small">Results</Heading>

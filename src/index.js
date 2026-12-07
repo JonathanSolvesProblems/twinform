@@ -3,7 +3,6 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks } from './forge/jsm.js';
-import { spaces } from './forge/confluence.js';
 import { lossesOf } from './core/parity/run.js';
 import { getJson, setValue } from './forge/store.js';
 
@@ -26,11 +25,9 @@ ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalo
 ui.define('serviceDesks', safe(() => serviceDesks()));
 ui.define('saveSettings', safe((p) => app.saveSettings({
   ...(p.projectKey !== undefined ? { projectKey: p.projectKey } : {}),
-  ...(p.reportSpaceId !== undefined ? { reportSpaceId: String(p.reportSpaceId || '') } : {}),
   ...(p.workItemKey !== undefined ? { workItemKey: String(p.workItemKey || '').trim().toUpperCase() } : {}),
   ...(p.siteUrl ? { siteUrl: String(p.siteUrl).replace(/\/$/, '') } : {}),
 })));
-ui.define('confluenceSpaces', safe(() => spaces()));
 ui.define('writeReport', safe(() => app.writeReport({ force: true })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
@@ -42,6 +39,12 @@ ui.define('exportResults', safe(() => app.exportResults()));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();
+
+// The cutover panel on the migration work item is seen by anyone who can open that work item, so
+// it gets a resolver of its own that can only read: none of the admin page's actions are here.
+const panel = new Resolver();
+panel.define('cutover', safe((_, ctx) => app.cutoverPanel(ctx?.extension?.issue?.key)));
+export const panelResolver = panel.getDefinitions();
 
 // Queue consumer (@forge/events v2+): one agent run, or one live catalog import, per event;
 // the data is event.body.

@@ -1,13 +1,12 @@
 app:
   id: ari:cloud:ecosystem::app/b91f5e41-25d9-40b0-8b90-a57824ddb999
-  # One installation for Jira and Confluence: Jira holds the catalog, Confluence gets the
-  # migration report. Installed apart, each product had its own storage, and an MCP client
-  # reached the Confluence one, which had no catalog.
+  # Jira only, on purpose: an app declared for Jira and Confluence can be listed on Marketplace
+  # only as a paid app, and a second, separate Confluence installation gets its own empty
+  # storage, which an external MCP client then reached instead of the catalog. Jira stays
+  # declared as the required app because Forge refuses to change that once installed.
   compatibility:
     jira:
       required: true
-    confluence:
-      required: false
   runtime:
     name: nodejs22.x
     memoryMB: 1024
@@ -21,6 +20,21 @@ modules:
       resource: cockpit
       resolver:
         function: resolver
+
+  # The migration report: a panel beside the work item that asked for the migration, and only
+  # that one (Twinform sets the issue property when the work item is saved in its settings).
+  jira:issueContext:
+    - key: twinform-cutover
+      title: Twinform cutover
+      label: ServiceNow cutover
+      render: native
+      resource: panel
+      resolver:
+        function: panel-resolver
+      displayConditions:
+        entityPropertyExists:
+          entity: issue
+          propertyKey: twinform-migration
 
   llm:
     - key: twinform-llm
@@ -91,7 +105,7 @@ modules:
       actionVerb: GET
       description: 'Summary of the whole cutover ("what is left before we switch
         ServiceNow off?"): items that can go on the portal now, decisions waiting
-        for a person, items not explained yet, report link. For every item use
+        for a person, items not explained yet, the work item link. For all items,
         list-items; for one named item, item-status.'
     - key: list-items
       name: List catalog items
@@ -157,6 +171,8 @@ modules:
   function:
     - key: resolver
       handler: index.resolver
+    - key: panel-resolver
+      handler: index.panelResolver
     - key: rebuild-worker
       handler: index.rebuildWorker
       timeoutSeconds: 900
@@ -182,6 +198,8 @@ modules:
 resources:
   - key: cockpit
     path: src/frontend/index.jsx
+  - key: panel
+    path: src/frontend/panel.jsx
   - key: twinform-prompts
     path: prompts
 
@@ -193,9 +211,6 @@ permissions:
     - manage:jira-configuration
     - read:jira-user
     - read:servicedesk-request
-    - read:space:confluence
-    - read:page:confluence
-    - write:page:confluence
     - write:servicedesk-request
     - manage:servicedesk-customer
     - read:requesttype:jira-service-management
