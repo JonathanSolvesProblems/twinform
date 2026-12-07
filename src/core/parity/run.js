@@ -22,7 +22,8 @@ import { scenariosFor, fillerFor } from './scenarios.js';
 
 const norm = (v, isCheckbox) => (isCheckbox && (v === 'false' || v === '') ? '' : v ?? '');
 
-function play(form, item, scenario, inputs) {
+// Exported for tools/live-snow.js, which plays the same requester on the live portal.
+export function play(form, item, scenario, inputs) {
   const filled = {};
   for (const v of inputs) {
     if (Object.prototype.hasOwnProperty.call(scenario.values, v.name)) filled[v.name] = form.fill(v.name, scenario.values[v.name]);

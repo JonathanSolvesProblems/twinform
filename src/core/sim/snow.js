@@ -1,7 +1,7 @@
 // A stand-in for a ServiceNow catalog form on the Service Portal: variable defaults,
 // catalog UI policies, and catalog client scripts run against a g_form stand-in.
 //
-// It is graded against the live ServiceNow portal (tools/parity/live). Every semantic choice
+// It is graded against the live ServiceNow portal (tools/live-snow.js, results/live-snow-sample.json). Every semantic choice
 // it makes that the platform documentation does not pin down is listed in ASSUMPTIONS, and
 // anything it cannot execute (server calls, DOM access, unknown APIs) is recorded in
 // log.unsupported so a result that depends on it is reported as unproven, never as a pass.

@@ -1,0 +1,1154 @@
+{
+ "readAt": "2026-12-07T02:39:07.438Z",
+ "instance": "<personal developer instance>",
+ "method": "Service Portal, answers set with the portal g_form.setValue in form order, then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
+ "unprovenNote": "A scenario the stand-in calls unproven (a server call) is not settled by this run: the instance holds the sample catalog records, not the server code they call (for example the VendorLookup script include).",
+ "scenarios": 114,
+ "agreed": 114,
+ "fieldChecks": 649,
+ "fieldMisses": 0,
+ "changedByScripts": 48,
+ "changedAgreed": 48,
+ "unproven": 3,
+ "items": [
+  {
+   "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
+   "name": "Building Access Badge",
+   "scenarios": 9,
+   "agree": 9,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "true",
+      "access_level": "standard"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "true",
+      "access_level": "after_hours"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "true",
+      "access_level": "lab"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "true",
+      "access_level": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "false",
+      "access_level": "standard"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "false",
+      "access_level": "after_hours"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "false",
+      "access_level": "lab"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "restricted_area": "false",
+      "access_level": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "ab22ada479f5696007c7c62c68d01fe7",
+   "name": "Developer Laptop",
+   "scenarios": 37,
+   "agree": 37,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "Yes",
+      "employment": "",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "No",
+      "employment": "",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "employee",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "contractor",
+      "operating_system": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "macos"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "windows"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": "linux"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "admin_rights": "",
+      "employment": "",
+      "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "9aee93249142de32d5ce2543e0a72bda",
+   "name": "New Starter Kit",
+   "scenarios": 4,
+   "agree": 4,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "works_remote": "Yes"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "works_remote": "No"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "works_remote": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "51b314ed874d5a21020aa7aa2245753b",
+   "name": "Shared Mailbox",
+   "scenarios": 5,
+   "agree": 5,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "team"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "project"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "external"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
+   "name": "Software Purchase",
+   "scenarios": 46,
+   "agree": 46,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "250000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "250000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "250000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "40000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "40000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "figma",
+      "seats": "40000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "250000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "250000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "250000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "40000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "40000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "jetbrains",
+      "seats": "40000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "250000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "250000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "250000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "40000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "40000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "acrobat",
+      "seats": "40000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "",
+      "unit_price": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "250000",
+      "unit_price": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "250000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "250000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "40000",
+      "unit_price": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "40000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "other",
+      "seats": "40000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "250000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "250000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "250000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "40000",
+      "unit_price": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "40000",
+      "unit_price": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "product": "",
+      "seats": "40000",
+      "unit_price": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
+   "name": "Vendor Account",
+   "scenarios": 4,
+   "agree": 4,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "tax_number": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "tax_number": "250000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "tax_number": "40000"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "sysId": "8fe1035b5c49eba4330404a22f767fdc",
+   "name": "VPN Access",
+   "scenarios": 9,
+   "agree": 9,
+   "errors": 0,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "corporate"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "engineering"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "finance"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": ""
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "corporate"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "engineering"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "finance"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "disagreements": []
+    }
+   ]
+  }
+ ]
+}

@@ -14,6 +14,7 @@ export function loadFacts() {
   const ablation = read('results/ablation-no-llm.json');
   const live = read('results/live-read-catalog.json');
   const agent = existsSync('results/agent-catalog.json') ? read('results/agent-catalog.json') : null;
+  const liveSnow = existsSync('results/live-snow-sample.json') ? read('results/live-snow-sample.json') : null;
   const groupOf = new Map(ablation.rows.map((r) => [r.sysId, r.group]));
   const agentAlone = {};
   for (const r of agent?.rows || []) {
@@ -43,5 +44,11 @@ export function loadFacts() {
     'corpus unexplained literal': unexplained('public corpus', 'literal'),
     'corpus unexplained rules': unexplained('public corpus', 'rules'),
     'corpus unexplained agent': agent ? unexplained('public corpus', 'agent') : null,
+    // The stand-in graded against ServiceNow's own portal (tools/live-snow.js).
+    'live portal scenarios': liveSnow?.scenarios ?? null,
+    'live portal agreed': liveSnow?.agreed ?? null,
+    'live portal observations': liveSnow?.fieldChecks ?? null,
+    'live portal scenarios changed by scripts': liveSnow?.changedByScripts ?? null,
+    'live portal changed and agreed': liveSnow?.changedAgreed ?? null,
   };
 }

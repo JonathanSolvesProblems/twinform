@@ -32,6 +32,10 @@ const PHRASINGS = [
       return [[k === 'demo' ? 'demo items with variables' : 'corpus items', +m[2]],
         [`${k} unexplained literal`, +m[3]], [`${k} unexplained rules`, +m[4]], [`${k} unexplained agent`, +m[5]]];
     } },
+  // "on ServiceNow's own portal, 114 of 114 scenarios agree (649 variable observations; 48 changed by a script or UI policy, 48 of them agree)"
+  { re: /on ServiceNow's own portal, (\d+) of (\d+) scenarios agree \((\d+) variable observations; (\d+) changed by a script or UI policy, (\d+) of them agree\)/g,
+    facts: (m) => [['live portal agreed', +m[1]], ['live portal scenarios', +m[2]], ['live portal observations', +m[3]],
+      ['live portal scenarios changed by scripts', +m[4]], ['live portal changed and agreed', +m[5]]] },
 ];
 
 // Claims retired because they were not true, with the reason. A doc that says one again fails.
