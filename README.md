@@ -70,6 +70,8 @@ node tools/ask_mcp.js            # asks "What is left before we switch ServiceNo
 
 `ask_mcp.js` runs `claude -p` and writes the question, the tools Claude called, the counts they returned and the answer to `devpost/gallery/captures/mcp-what-is-left.json`. The tool names carry the Forge environment (`what-is-left_development`); set `TWINFORM_ENV` for another one.
 
+The Rovo agent's skill, [`skills/catalog-cutover/SKILL.md`](skills/catalog-cutover/SKILL.md), is a plain Agent Skills file, so any agent that reads skills can use it with the MCP tools. For Claude Code, copy the folder into `.claude/skills/` of a project (or `~/.claude/skills/`). `node tools/ask_mcp.js --skill` does that in an empty folder, asks the question without naming Twinform, and records in `devpost/gallery/captures/mcp-skill.json` whether Claude chose the skill.
+
 ### Against a real ServiceNow instance
 
 Put the instance and an admin login in a `.env` file at the repository root (it is gitignored, and no tool prints the values):

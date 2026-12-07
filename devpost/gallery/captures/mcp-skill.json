@@ -1,0 +1,26 @@
+{
+  "askedAt": "2026-12-07T11:28:21.234Z",
+  "client": "Claude Code 2.1.260, claude -p",
+  "model": "claude-fable-5-1",
+  "question": "What is left before we switch ServiceNow off? Answer in under 70 words.",
+  "skill": {
+    "loaded": true,
+    "invoked": true
+  },
+  "calls": [
+    {
+      "tool": "what-is-left_development",
+      "input": {},
+      "isError": false,
+      "counts": {
+        "readAt": "2026-12-05T04:40:30.974Z",
+        "items": 121,
+        "canGoNow": 51,
+        "published": 2,
+        "waitForAPerson": 57,
+        "notExplainedYet": 13
+      }
+    }
+  ],
+  "answer": "**51 of 121 items** can go on the portal now.\n\n**57 wait for their item owners** to accept a named difference, mostly a ServiceNow table asked as text (29 items, e.g. Add/Remove users from group).\n\n**13 are not explained yet**: 5 differ (Clone group membership: JSM blocks the group field) and 8 need a live check.\n\nServiceNow stays on. Report: https://one-atlas-jnew.atlassian.net/browse/ITO-9642"
+}

@@ -34,9 +34,9 @@ Source: Live capture, Rovo chat in Jira, 2026-12-07 · tools/capture_gallery.js 
 
 ## 06-mcp-answer.png
 
-Anyone who already works in Claude Code can ask the migration where it stands, without opening Jira.
+One open skill file serves the Rovo agent and Claude Code alike; here Claude Code picked it from the question alone.
 
-Source: devpost/gallery/captures/mcp-what-is-left.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js
+Source: devpost/gallery/captures/mcp-skill.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
 
 ## 07-servicenow-grader.png
 

@@ -129,9 +129,9 @@ function capture(name) {
   return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toISOString().slice(0, 10) };
 }
 // The Claude Code session that asked Twinform over MCP (tools/ask_mcp.js).
-function mcpRecord() {
-  const file = `${CAPS}/mcp-what-is-left.json`;
-  if (!existsSync(file)) throw new Error(`no ${file}: run node tools/ask_mcp.js`);
+function mcpRecord(name) {
+  const file = `${CAPS}/${name}.json`;
+  if (!existsSync(file)) throw new Error(`no ${file}: run node tools/ask_mcp.js${name === 'mcp-skill' ? ' --skill' : ''}`);
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
@@ -216,25 +216,29 @@ const SLIDES = [
   },
   {
     id: 'mcp-answer',
-    headline: () => 'The same question from Claude Code, through Twinform\'s MCP server',
-    sub: () => 'Claude Code was given only Twinform\'s read tools. It chose what-is-left and answered from the stored results; the counts are the ones on the work item.',
+    headline: () => 'The same question from Claude Code, through the same skill and Twinform\'s MCP server',
+    sub: () => 'The question does not name Twinform. Claude Code had skills/catalog-cutover, the SKILL.md the Rovo agent uses, and Twinform\'s read tools: it chose the skill, then what-is-left. The counts are the ones on the work item.',
     body: () => {
-      const r = mcpRecord();
-      const n = r.calls[0].counts;
+      const r = mcpRecord('mcp-skill');
+      const n = r.calls.find((c) => c.counts)?.counts;
+      // The answer's markdown bold, drawn as bold.
+      const answer = esc(r.answer).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       return `<div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
 
+<span class="ok">●</span> <b>Skill · catalog-cutover</b>  <span class="dim">skills/catalog-cutover/SKILL.md</span>
 ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}</b>${c.counts ? `\n  <span class="dim">⎿ ${n.items} items · ${n.canGoNow} can go now · ${n.waitForAPerson} wait for a person · ${n.notExplainedYet} not explained · ${n.published} published</span>` : ''}`).join('\n')}
 
-<span class="ok">●</span> ${esc(r.answer)}</div>`;
+<span class="ok">●</span> ${answer}</div>`;
     },
-    badge: () => { const r = mcpRecord(); return `devpost/gallery/captures/mcp-what-is-left.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js`; },
-    caption: 'Anyone who already works in Claude Code can ask the migration where it stands, without opening Jira.',
-    // The answer is grounded: the tool returned the panel's counts, and the answer states them.
+    badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js --skill`; },
+    caption: 'One open skill file serves the Rovo agent and Claude Code alike; here Claude Code picked it from the question alone.',
+    // The skill was chosen, and the answer is grounded: the tool returned the panel's counts, and
+    // the answer states them.
     check: () => {
-      const r = mcpRecord();
+      const r = mcpRecord('mcp-skill');
       const n = r.calls.find((c) => c.tool.startsWith('what-is-left'))?.counts;
       const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
-      return !!n && r.calls.every((x) => !x.isError) && n.items === c.items && n.canGoNow === c.canGoNow && n.waitForAPerson === c.waitForAPerson
+      return r.skill?.invoked === true && !!n && r.calls.every((x) => !x.isError) && n.items === c.items && n.canGoNow === c.canGoNow && n.waitForAPerson === c.waitForAPerson
         && n.notExplainedYet === c.differs + c.unproven && n.published === c.published
         && [n.items, n.canGoNow, n.waitForAPerson, n.notExplainedYet].every((x) => new RegExp(`\\b${x}\\b`).test(r.answer));
     },

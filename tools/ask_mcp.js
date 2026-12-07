@@ -2,8 +2,13 @@
 // record for the gallery: the question, the Twinform tools Claude chose to call, the counts the
 // tool returned and Claude's answer.
 //
-//   node tools/ask_mcp.js
-// Writes devpost/gallery/captures/mcp-what-is-left.json.
+//   node tools/ask_mcp.js           writes devpost/gallery/captures/mcp-what-is-left.json
+//   node tools/ask_mcp.js --skill   writes devpost/gallery/captures/mcp-skill.json
+//
+// With --skill the question does not name Twinform: the folder holds skills/catalog-cutover as a
+// Claude Code project skill (the same file the Rovo agent uses), and the record shows whether
+// Claude picked the skill and the tools from the question alone. That is the skill working for a
+// third-party agent.
 //
 // It runs `claude -p` (print mode: no dialog is shown, so nothing is answered on anyone's behalf
 // and no saved setting changes) from an empty folder, with the Twinform MCP server already added
@@ -16,13 +21,15 @@
 // that, and the record is refused if Claude's answer names the instance or an email address.
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = fileURLToPath(new URL('../devpost/gallery/captures/mcp-what-is-left.json', import.meta.url));
-const QUESTION = 'What is left before we switch ServiceNow off? Use the twinform tools, and answer in under 70 words.';
+const SKILL = process.argv.includes('--skill');
+const OUT = fileURLToPath(new URL(`../devpost/gallery/captures/${SKILL ? 'mcp-skill' : 'mcp-what-is-left'}.json`, import.meta.url));
+const QUESTION = SKILL ? 'What is left before we switch ServiceNow off? Answer in under 70 words.'
+  : 'What is left before we switch ServiceNow off? Use the twinform tools, and answer in under 70 words.';
 // Forge puts the environment in each tool's name.
 const TOOLS = ['what-is-left', 'list-items', 'item-status'].map((t) => `mcp__twinform__${t}_${process.env.TWINFORM_ENV || 'development'}`);
 const PRIVATE = /service-now\.com|dev\d{5,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/i;
@@ -31,8 +38,13 @@ const env = { ...process.env };
 delete env.ANTHROPIC_API_KEY;
 const exe = process.env.CLAUDE_EXE || (process.platform === 'win32' ? 'claude.cmd' : 'claude');
 // The question goes in on stdin, so no argument holds a space and no shell quoting is needed.
-const args = ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'default', '--allowedTools', TOOLS.join(',')];
-const opts = { cwd: mkdtempSync(join(tmpdir(), 'twinform-ask-')), env, stdio: ['pipe', 'pipe', 'inherit'] };
+const args = ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'default', '--allowedTools', [...TOOLS, ...(SKILL ? ['Skill'] : [])].join(',')];
+const cwd = mkdtempSync(join(tmpdir(), 'twinform-ask-'));
+if (SKILL) {
+  mkdirSync(join(cwd, '.claude', 'skills', 'catalog-cutover'), { recursive: true });
+  copyFileSync(fileURLToPath(new URL('../skills/catalog-cutover/SKILL.md', import.meta.url)), join(cwd, '.claude', 'skills', 'catalog-cutover', 'SKILL.md'));
+}
+const opts = { cwd, env, stdio: ['pipe', 'pipe', 'inherit'] };
 // On Windows claude is a .cmd script, which only a shell runs; the arguments hold no space or
 // shell character, so they are passed as one command line.
 const child = process.platform === 'win32' && !process.env.CLAUDE_EXE ? spawn([exe, ...args].join(' '), { ...opts, shell: true }) : spawn(exe, args, opts);
@@ -67,6 +79,9 @@ if (!calls.length) throw new Error('Claude answered without calling a Twinform t
 const answer = final.result.trim();
 if (PRIVATE.test(answer)) throw new Error('the answer names the ServiceNow instance or an email address; nothing was written');
 
-const record = { askedAt: new Date().toISOString(), client: `Claude Code ${init.claude_code_version}, claude -p`, model: init.model, question: QUESTION, calls, answer };
+// With --skill: whether Claude Code loaded the skill, and whether Claude chose it.
+const skillCalls = events.filter((e) => e.type === 'assistant').flatMap((e) => e.message.content.filter((c) => c.type === 'tool_use' && c.name === 'Skill')).map((c) => c.input?.skill || c.input?.command || '');
+const skill = SKILL ? { loaded: (init.skills || init.slash_commands || []).some((s) => String(s.name || s).includes('catalog-cutover')), invoked: skillCalls.some((s) => s.includes('catalog-cutover')) } : undefined;
+const record = { askedAt: new Date().toISOString(), client: `Claude Code ${init.claude_code_version}, claude -p`, model: init.model, question: QUESTION, skill, calls, answer };
 writeFileSync(OUT, `${JSON.stringify(record, null, 2)}\n`);
-console.log(`wrote ${OUT}: ${calls.map((c) => c.tool).join(', ')}`);
+console.log(`wrote ${OUT}: ${calls.map((c) => c.tool).join(', ')}${skill ? `; skill loaded ${skill.loaded}, invoked ${skill.invoked}` : ''}`);
