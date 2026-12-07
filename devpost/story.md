@@ -8,7 +8,7 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
 
-I have built ServiceNow catalogs for large companies and published a course on the ServiceNow catalog. The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
+This is my field. I am a ServiceNow Certified System Administrator and Certified Application Developer, with ITIL 4 Foundation. I spent two years at Cirque du Soleil rolling out ServiceNow, where I modernized catalog items with automated approvals and order guides, and a year at IBM on ServiceNow integrations. I also teach the catalog in a Udemy course, "ServiceNow: Real Client Catalog, Flow Designer & Now Assist". The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
 
 ## What it does
 
