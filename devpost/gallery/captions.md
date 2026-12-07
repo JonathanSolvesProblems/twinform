@@ -52,9 +52,9 @@ Source: src/core/sim/snow.js (A1 to A16) · test/portal.test.js
 
 ## 09-jsm-grader.png
 
-Both simulators are checked against the platforms they imitate, and what is not covered yet is stated, not hidden.
+Both simulators are checked against the platforms they imitate, and the JSM grader changed the code once.
 
-Source: results/live-jsm.json · node tools/live-jsm.js
+Source: results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)
 
 ## 10-summary-limit.png
 

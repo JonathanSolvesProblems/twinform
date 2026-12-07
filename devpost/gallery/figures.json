@@ -56,14 +56,14 @@
   "demo items touched by the portal corrections": 26
  },
  "09-jsm-grader.png": {
-  "jsm portal agreed": 8,
-  "jsm portal scenarios": 8,
-  "jsm portal forms": 2,
-  "jsm portal observations": 40,
-  "jsm portal scenarios changed by conditions": 4,
-  "jsm portal changed and agreed": 4,
+  "jsm portal agreed": 45,
+  "jsm portal scenarios": 45,
+  "jsm portal forms": 3,
+  "jsm portal observations": 262,
+  "jsm portal scenarios changed by conditions": 22,
+  "jsm portal changed and agreed": 22,
   "jsm portal hide conditions": 0,
-  "jsm portal field-check conditions": 0
+  "jsm portal field-check conditions": 2
  },
  "10-summary-limit.png": {},
  "11-sources.png": {
@@ -75,7 +75,7 @@
   "corpus items": 38,
   "corpus repositories": 10,
   "sample items on the instance": 7,
-  "jsm portal scenarios": 8
+  "jsm portal scenarios": 45
  },
  "12-honesty-script.png": {}
 }

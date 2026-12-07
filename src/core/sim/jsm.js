@@ -10,7 +10,9 @@ export const ASSUMPTIONS = {
   J2: 'An answer inside a hidden section counts as empty, for other conditions and on submit.',
   J3: 'Field checks compare text exactly for EQUAL_TO / DOES_NOT_EQUAL and case-insensitively for CONTAINS / DOES_NOT_CONTAIN.',
   J4: 'A required question blocks submission only while its section is shown.',
-  J5: 'A section with no condition is always shown; a section with a "sh" condition is shown when it is met; a "hide" condition hides it when met.',
+  J5: 'A section with no condition is always shown; a section with a "sh" condition is shown when it is met.',
+  J6: 'A "hide" condition is not applied: the section stays shown (seen on the live portal, 7 Dec 2026). Twinform writes every hide as a show of its negation (src/core/jsm/forms.js showOf).',
+  J7: 'A NONE_OF check is met by an empty answer (it has none of the listed choices).',
 };
 
 const num = (x) => (x === '' || x == null || Number.isNaN(Number(x)) ? null : Number(x));
@@ -74,7 +76,7 @@ export function createJsmForm(published) {
           if (!c) continue;
           const met = conditionMet(c.i, effective);
           if (c.o.t === 'sh' && !met) shown = false;
-          if (c.o.t === 'hide' && met) shown = false;
+          // J6: a "hide" condition is not applied by the portal.
         }
         if (shown) next.add(sid);
       }

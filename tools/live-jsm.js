@@ -125,8 +125,14 @@ const READ = (qid) => {
   const mandatory = shown.some((e) => e.required || e.getAttribute('aria-required') === 'true');
   const picked = shown.filter((e) => (e.type === 'radio' || e.type === 'checkbox') && e.checked).map((e) => e.id.split('-option-')[1]);
   const box = shown.find((e) => /-singleSelect-|-multiSelect-/.test(e.id));
+  const datePicker = shown.find((e) => /-date-\d+$/.test(e.id));
   let text = '';
-  if (box) {
+  if (datePicker) {
+    // The date picker keeps the chosen date, as YYYY-MM-DD, in a hidden input beside the text box.
+    let wrap = datePicker;
+    for (let k = 0; k < 8 && wrap && !wrap.querySelector('input[type="hidden"]'); k++) wrap = wrap.parentElement;
+    text = wrap?.querySelector('input[type="hidden"]')?.value || '';
+  } else if (box) {
     const ctl = box.closest('[class*="control"]') || box.parentElement;
     text = ctl ? ctl.innerText.trim() : '';
   } else {
@@ -151,7 +157,33 @@ function valueOf(m, q, seen) {
   return cids.map((c) => inv[c]).join(',');
 }
 
-const NOT_SETTABLE = new Set(['at', 'us', 'um', 'ob', 'cc', 'da', 'dt', 'ti']);
+const NOT_SETTABLE = new Set(['at', 'us', 'um', 'ob', 'cc', 'dt', 'ti']);
+
+// A date is typed as the portal's own hint shows one ("e.g. 12/7/2026" is month/day/year), then
+// Enter picks it; the read-back compares the YYYY-MM-DD the picker stores.
+async function typeDate(field, iso) {
+  if (iso === '') {
+    await field.click({ force: true });
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Escape');
+    return;
+  }
+  const [y, mo, d] = iso.split('-').map(Number);
+  const hint = await field.evaluate((e) => {
+    let wrap = e;
+    for (let k = 0; k < 8 && wrap && !/e\.g\./.test(wrap.innerText || ''); k++) wrap = wrap.parentElement;
+    return ((wrap?.innerText || '').match(/e\.g\.\s*([\d./-]+)/) || [])[1] || '';
+  });
+  const now = new Date();
+  const dayFirst = hint === `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}` && now.getDate() !== now.getMonth() + 1;
+  await field.click({ force: true });
+  await settle(300);
+  await page.keyboard.type(dayFirst ? `${d}/${mo}/${y}` : `${mo}/${d}/${y}`);
+  await settle(300);
+  await page.keyboard.press('Enter');
+  await settle(300);
+  await page.keyboard.press('Escape');
+}
 
 // The same answering rule as the stand-in's fill(): only a question on the form, only a choice it offers.
 async function fillLive(design, map, name, value) {
@@ -186,6 +218,8 @@ async function fillLive(design, map, name, value) {
         await settle(300);
       }
     }
+  } else if (m.type === 'da') {
+    await typeDate(page.locator(`[id$="-${seen.kind}-${m.qid}"]`), want);
   } else {
     const field = page.locator(`[id$="-${seen.kind}-${m.qid}"]`);
     await field.fill(want);
