@@ -97,5 +97,19 @@ export function loadFacts() {
     'live portal unproven': liveSnow?.unproven ?? null,
     ...liveFacts('demo', liveOf('demo')),
     ...liveFacts('corpus', liveOf('corpus')),
+    // The JSM stand-in graded against the customer portal (tools/live-jsm.js).
+    ...(() => {
+      const j = existsSync('results/live-jsm.json') ? read('results/live-jsm.json') : null;
+      return {
+        'jsm portal forms': j?.graded ?? null,
+        'jsm portal scenarios': j?.scenarios ?? null,
+        'jsm portal agreed': j?.agreed ?? null,
+        'jsm portal observations': j?.fieldChecks ?? null,
+        'jsm portal scenarios changed by conditions': j?.changedByConditions ?? null,
+        'jsm portal changed and agreed': j?.changedAgreed ?? null,
+        'jsm portal hide conditions': j?.conditionsCovered?.hide ?? null,
+        'jsm portal field-check conditions': j?.conditionsCovered?.fieldChecks ?? null,
+      };
+    })(),
   };
 }

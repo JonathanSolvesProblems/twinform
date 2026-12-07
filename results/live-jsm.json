@@ -1,0 +1,111 @@
+{
+ "readAt": "2026-12-07T06:02:40.763Z",
+ "site": "<Jira site>",
+ "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required.",
+ "maxScenariosPerItem": null,
+ "published": 2,
+ "graded": 2,
+ "scenarios": 8,
+ "agreed": 8,
+ "fieldChecks": 40,
+ "fieldMisses": 0,
+ "changedByConditions": 4,
+ "changedAgreed": 4,
+ "notRun": 0,
+ "conditionsCovered": {
+  "sh": 2,
+  "hide": 0,
+  "fieldChecks": 0
+ },
+ "skipped": [],
+ "items": [
+  {
+   "name": "Apple iPhone 13",
+   "sysId": "ec80c13297968d1021983d1e6253af32",
+   "requestTypeId": "320",
+   "formUpdated": "2026-12-05T03:24:34.932694334Z",
+   "questions": 5,
+   "conditions": {
+    "sh": 1,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 4,
+   "scenarios": 4,
+   "ran": 4,
+   "agree": 4,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "yes"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "no"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Apple iPhone 13 pro",
+   "sysId": "73b1bafa9752cd1021983d1e6253afb5",
+   "requestTypeId": "321",
+   "formUpdated": "2026-12-07T01:55:03.774884616Z",
+   "questions": 5,
+   "conditions": {
+    "sh": 1,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 4,
+   "scenarios": 4,
+   "ran": 4,
+   "agree": 4,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "yes"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": "no"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  }
+ ]
+}

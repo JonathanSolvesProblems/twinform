@@ -51,6 +51,13 @@ const PHRASINGS = [
       return [[`${k}agreed`, +m[2]], [`${k}scenarios`, +m[3]], [`${k}observations`, +m[4]],
         [`${k}scenarios changed by scripts`, +m[5]], [`${k}changed and agreed`, +m[6]]];
     } },
+  // "on the JSM customer portal, the 2 forms Twinform published: 8 of 8 scenarios agree (40 question observations; 4 changed by a section condition, 4 of them agree)"
+  { re: /on the JSM customer portal, the (\d+) forms? Twinform published: (\d+) of (\d+) scenarios agree \((\d+) question observations; (\d+) changed by a section condition, (\d+) of them agree\)/g,
+    facts: (m) => [['jsm portal forms', +m[1]], ['jsm portal agreed', +m[2]], ['jsm portal scenarios', +m[3]], ['jsm portal observations', +m[4]],
+      ['jsm portal scenarios changed by conditions', +m[5]], ['jsm portal changed and agreed', +m[6]]] },
+  // "none of them has a "hide" condition (0) or a field check (0)"
+  { re: /none of them has a "hide" condition \((\d+)\) or a field check \((\d+)\)/g,
+    facts: (m) => [['jsm portal hide conditions', +m[1]], ['jsm portal field-check conditions', +m[2]]] },
   // "3 scenarios it calls unproven are not counted", or "... unproven on its demo catalog are not counted"
   { re: /(\d+) scenarios? it calls unproven (?:on (its demo catalog|the public corpus) )?(?:are|is) not counted/g,
     facts: (m) => [[m[2] === 'its demo catalog' ? 'live portal demo unproven' : m[2] === 'the public corpus' ? 'live portal corpus unproven' : 'live portal unproven', +m[1]]] },
