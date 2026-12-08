@@ -6,7 +6,7 @@ Written by tools/render_gallery.js with the slides; paste each caption with its 
 
 A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.
 
-Source: Live captures, 2026-12-08 · results/live-snow-demo.json, results/live-jsm.json
+Source: Live captures, 2026-12-08 · results/live-snow-sample.json, results/live-jsm.json
 
 ## 02-gate.png
 

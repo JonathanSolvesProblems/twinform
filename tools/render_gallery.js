@@ -193,7 +193,7 @@ const SLIDES = [
         <div><div class="head"><span class="chip on">JSM</span>customer portal, as Twinform published it</div><div class="frame">${formPiece(J, price ? price.label : first, last, z)}</div></div>
       </div><div class="note">"${esc(hidden)}" is hidden on both.${priceNote}</div>`;
     },
-    badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-demo.json, results/live-jsm.json`,
+    badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-sample.json, results/live-jsm.json`,
     caption: 'A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.',
     check: () => need(`item ${HERO.name} literal`) === 'differs' && need(`item ${HERO.name} agent`) === 'same'
       && need(`item ${HERO.name} servicenow portal agreed`) === need(`item ${HERO.name} servicenow portal scenarios`)
