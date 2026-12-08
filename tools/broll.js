@@ -6,7 +6,7 @@
 //   (every command also takes --wait-for "<text>": start filming once the page shows that text)
 //   node tools/broll.js record <name> <seconds> [--scroll <px per second>] [--url <url>] [--note "<text>"]
 //       a live clip at the page's own pace; --scroll moves down the page while filming
-//       [--steps "click Apple iPhone 13 pro; wait 3; scrollto What the agent decided; wait 2"]
+//       [--steps "click Developer Laptop; wait 3; scrollto What the agent decided; wait 2"]
 //       acts on the page while filming: click <visible text>, css <selector> (clicks it),
 //       scrollto <visible text>, scroll <px>, wait <seconds>. A drawn pointer glides to each
 //       target first (the screencast does not show the real cursor). The clip lasts until the
