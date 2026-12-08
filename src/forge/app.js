@@ -335,6 +335,9 @@ async function updateIndex(sysId, summary) {
 export async function requestRebuild(sysId) {
   const known = await findItem(sysId);
   if (!known || known.sysId !== sysId) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  // A second press (or a Rovo request) while a run is queued or running starts nothing and
+  // spends nothing: the page already refreshes on its own.
+  if (isLive(await getValue(`job:${sysId}`))) return { queued: true, already: true };
   const s = await getSettings();
   const r = await runRoom(s);
   if (!r.room) throw new AppError(capMessage(s, r), 'business');
