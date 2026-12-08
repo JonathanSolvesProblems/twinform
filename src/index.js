@@ -165,7 +165,7 @@ export async function rovoItemStatus(payload) {
 // for them, so the caller's own permission is checked first, as that user.
 const adminOnly = async (what) => {
   const r = await callerIsJiraAdmin();
-  return r.ok ? null : `Only a Jira administrator can ${what} (${r.reason}). An administrator can do it from Twinform's admin page: Jira settings, Apps, Twinform.`;
+  return r.ok ? null : `Only a Jira administrator can ${what} (${r.reason}). An administrator can do it from Twinform's admin page: Settings, Marketplace apps, Twinform.`;
 };
 
 export async function rovoRebuildItem(payload) {

@@ -6,7 +6,7 @@ Written by tools/render_gallery.js with the slides; paste each caption with its 
 
 A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.
 
-Source: Live captures, 2026-12-07 · results/live-snow-demo.json, results/live-jsm.json
+Source: Live captures, 2026-12-08 · results/live-snow-demo.json, results/live-jsm.json
 
 ## 02-gate.png
 
@@ -66,7 +66,7 @@ Source: results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)
 
 A limit the product states where the person publishes, not only in the README.
 
-Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js summary-limit
+Source: Live capture, Twinform admin page, 2026-12-08 · tools/capture_gallery.js summary-limit
 
 ## 12-sources.png
 

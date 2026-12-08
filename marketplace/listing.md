@@ -65,7 +65,7 @@ Each scope is the one Atlassian's REST documentation lists for the calls in `src
 |---|---|
 | `read:jira-work` | Reading forms on requests and form templates (Forms API); the issue-created trigger. |
 | `write:jira-work` | Writing computed values into a new request's form; the progress comment and the issue property on the migration work item. |
-| `manage:jira-project` | Creating and saving form templates on the service project (Forms API). |
+| `manage:jira-project` | Creating and saving form templates on the service space (Forms API). |
 | `read:servicedesk-request` | Listing service desks and request types; reading a new request and its request type. |
 | `write:servicedesk-request` | The internal comment on a request saying which values Twinform filled in. |
 | `read:requesttype:jira-service-management`, `write:requesttype:jira-service-management` | Creating the rebuilt request type (Atlassian lists both for "Create request type"). |

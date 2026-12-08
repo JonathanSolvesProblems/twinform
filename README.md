@@ -56,7 +56,7 @@ forge deploy
 forge install --site <your-site>.atlassian.net --product jira
 ```
 
-Then open Jira settings, Apps, Twinform. "Load the sample catalog" works without ServiceNow. To read a real catalog, add the instance on the Settings tab (read-only Table API access to the catalog tables).
+Then open Settings (the gear), Marketplace apps, Twinform. "Load the sample catalog" works without ServiceNow. To read a real catalog, add the instance on the Settings tab (read-only Table API access to the catalog tables).
 
 ### Ask Twinform from Claude Code (MCP)
 
@@ -107,7 +107,7 @@ Each item is written for this project and built on a pattern found in a real pub
 
 ## What Twinform cannot do
 
-A request type published to JSM also asks for a Summary, which the ServiceNow item never did: the issue type requires it, and the JSM REST API only reads a request type's fields (`GET .../requesttype/{id}/field`); I found no endpoint that hides one. A person hides it in the request type's settings: open Summary and choose "Use preset value and hide from portal" (offered on the site on 7 Dec 2026, although Atlassian's page on customizing a request type still says Summary cannot be hidden). The app says this on every published item, with a link to that page.
+A request type published to JSM also asks for a Summary, which the ServiceNow item never did: the issue type requires it, and the JSM REST API only reads a request type's fields (`GET .../requesttype/{id}/field`); I found no endpoint that hides one. A person hides it in the request type's settings: open Summary, tick "Use preset value and hide from portal" and type a default text, which Jira requires (offered on the site on 7 Dec 2026, although Atlassian's page on customizing a request type still says Summary cannot be hidden). The app says this on every published item, with a link to that page.
 
 Prices are shown, not totalled. A choice that costs more carries its price in its label, as the Service Portal shows it ("256 GB [add $100.00]"), and the form opens with the item's price ("Price: $999.00 + $45.00 Monthly"). JSM adds no order total and keeps no price on the request, so nothing sums them, and the app says so on every item that has a price. An exported application carries the amount without its currency, so a catalog read from files shows the number alone. Prices change no answer, so parity never reads them, and changing one in ServiceNow does not send an item back to the agent.
 

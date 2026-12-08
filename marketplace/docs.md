@@ -4,8 +4,8 @@ Twinform is a Forge app for Jira Service Management. It reads a ServiceNow servi
 
 ## Before you start
 
-- A Jira site with Jira Service Management and a service project to publish to.
-- A Jira administrator to install the app and open its page (Jira settings, Apps, Twinform).
+- A Jira site with Jira Service Management and a service space to publish to.
+- A Jira administrator to install the app and open its page (Settings, the gear at the top right, then Marketplace apps, Twinform).
 - To read a real catalog: a ServiceNow instance and a user that can read these tables through the Table API: `sc_cat_item`, `item_option_new`, `item_option_new_set`, `io_set_item`, `question_choice`, `catalog_ui_policy`, `catalog_ui_policy_action`, `catalog_script_client`, `sys_db_object` and `sys_choice`, plus any table a lookup select variable reads its choices from. Twinform only reads; it never writes to ServiceNow.
 - Without ServiceNow, "Load the sample catalog" gives you seven items to try every step on.
 
@@ -13,7 +13,7 @@ Twinform is a Forge app for Jira Service Management. It reads a ServiceNow servi
 
 On the **Settings** tab:
 
-1. Choose the service project rebuilt items are published to.
+1. Choose the service space rebuilt items are published to.
 2. Enter the ServiceNow instance (for example `dev12345.service-now.com`), the user and the password, and press **Connect and test**. The password is kept in Forge secret storage.
 3. Optionally narrow the items with an encoded query on `sc_cat_item` (the default is `active=true`), and press **Import from ServiceNow**. A large catalog takes a minute or two; the page follows the import.
 
@@ -44,8 +44,8 @@ Agent runs are limited to 10 a day and 30 a month on each site. Runs over the li
 ## 4. Decide and publish
 
 - A difference waiting for a person shows what differs and what the agent proposes. **Accept in my name** records your Atlassian account and the date on it.
-- **Publish to the portal** creates the request type and its form in your service project. It is refused for an item that does not behave the same, with the difference that blocks it.
-- After publishing, hide Jira's Summary on the request type: open the request type's settings, open Summary and choose **Use preset value and hide from portal**. The item's page links to that setting. ServiceNow never asked for a Summary, and the JSM API cannot hide it.
+- **Publish to the portal** creates the request type and its form in your service space. It is refused for an item that does not behave the same, with the difference that blocks it.
+- After publishing, hide Jira's Summary on the request type: open the request type's settings, open Summary, tick **Use preset value and hide from portal** and type a default text (Jira does not save it empty). The item's page links to that setting. ServiceNow never asked for a Summary, and the JSM API cannot hide it.
 
 ## 5. Follow the migration where you already work
 

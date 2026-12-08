@@ -21,7 +21,10 @@ import { snowConn } from './env.js';
 const SITE = 'https://one-atlas-jnew.atlassian.net';
 const ADMIN = `${SITE}/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0`;
 const OUT = 'devpost/gallery/captures';
-const IPHONE = { name: 'Apple iPhone 13 pro', sysId: '73b1bafa9752cd1021983d1e6253afb5', portal: 1, requestType: 321, question: 'is_this_a_replacement_for_a_lost_or_broken_iphone' };
+// The item the form captures show: one written for this project (src/sample/catalog.js), loaded
+// into the instance with the same sys_id, published on the dev site as request type 322. Linux is
+// picked on both portals, so its client script (ServiceNow) and its condition (JSM) hide the dock.
+const HERO_ITEM = { name: 'Developer Laptop', sysId: 'ab22ada479f5696007c7c62c68d01fe7', portal: 1, requestType: 322, question: 'operating_system', value: 'linux', label: 'Operating system', option: 'Linux' };
 const only = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 
@@ -130,10 +133,15 @@ async function signedInTab(width = 1400) {
 async function jsmForm(name, width) {
   const { page, cdp } = await signedInTab(width);
   try {
-    await page.goto(`${SITE}/servicedesk/customer/portal/${IPHONE.portal}/create/${IPHONE.requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(`${SITE}/servicedesk/customer/portal/${HERO_ITEM.portal}/create/${HERO_ITEM.requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('[id^="pf-"]', { timeout: 60000 });
     await page.waitForTimeout(2500);
-    await page.locator('[id$="-radio-1-option-1"]').click({ force: true });
+    // The answer, picked as a customer picks it: open the question's list, click the option.
+    const forId = await page.evaluate((l) => [...document.querySelectorAll('label[for^="pf-"]')].find((e) => e.innerText.replace(/\s*\*\s*$/, '').trim() === l)?.getAttribute('for') || null, HERO_ITEM.label);
+    if (!forId) throw new Error(`no question labelled "${HERO_ITEM.label}" on the published form`);
+    await page.locator(`[id="${forId}"]`).click({ force: true });
+    await page.waitForTimeout(500);
+    await page.getByRole('option', { name: HERO_ITEM.option, exact: true }).first().click();
     await page.waitForTimeout(1500);
     // The form's own questions and their labels: not the reporter or summary fields above them.
     await hideFloaters(page);
@@ -143,7 +151,8 @@ async function jsmForm(name, width) {
       if (p) p.setAttribute('data-tf-clip', '');
       return p ? p.innerText.trim() : null;
     });
-    if (!priced) throw new Error('the published form has no price line; publish the item again with this version');
+    // The instance's copy of the hero item carries no price (price 0), so no line is expected for it.
+    if (!priced && HERO_ITEM.priced) throw new Error('the published form has no price line; publish the item again with this version');
     const clip = await clipOf(page, '[data-tf-clip], [id^="pf-"], [id^="pf-"] + label, label[for^="pf-"], legend[id^="pf-"]', 28);
     await shot(cdp, `${OUT}/${name}.png`, clip);
     await questionMap(page, clip, `${OUT}/${name}.png`, () => {
@@ -161,7 +170,7 @@ async function jsmForm(name, width) {
       }
       return [...out, ...by.values()].map((g) => ({ label: g.label, rects: window.__tfBox(g.els) }));
     }, `${OUT}/${name}.json`);
-    log(name, `JSM customer portal, IT Support, request type 321, ${width} px wide`, `${IPHONE.name} as Twinform published it: "${priced}" at the top, the priced choices labelled, "Yes" picked on the replacement question so the section it shows is open; questions only, nothing submitted`);
+    log(name, `JSM customer portal, IT Support, request type ${HERO_ITEM.requestType}, ${width} px wide`, `${HERO_ITEM.name} as Twinform published it: ${priced ? `"${priced}" at the top, the priced choices labelled, ` : ''}"${HERO_ITEM.option}" picked, so the question its condition hides is gone; questions only, nothing submitted`);
   } finally { await page.close(); }
 }
 
@@ -175,10 +184,10 @@ async function snowForm(name, width) {
     await page.fill('#user_name', conn.user);
     await page.fill('#user_password', conn.password);
     await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }).catch(() => {}), page.click('#sysverb_login')]);
-    await page.goto(`https://${conn.instance}/sp?id=sc_cat_item&sys_id=${IPHONE.sysId}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.goto(`https://${conn.instance}/sp?id=sc_cat_item&sys_id=${HERO_ITEM.sysId}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.waitForFunction(() => { try { return window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().getFieldNames().length > 0; } catch { return false; } }, null, { timeout: 60000, polling: 250 });
     await page.waitForTimeout(1500);
-    await page.evaluate((q) => window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().setValue(q, 'yes'), IPHONE.question);
+    await page.evaluate(([q, v]) => window.angular.element(document.querySelector('sp-variable-layout')).scope().getGlideForm().setValue(q, v), [HERO_ITEM.question, HERO_ITEM.value]);
     await page.waitForTimeout(1500);
     // The portal scrolls inside its own containers: put them back at the top before measuring.
     await page.evaluate(() => { window.scrollTo(0, 0); for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; });
@@ -192,7 +201,7 @@ async function snowForm(name, width) {
         const l = g.querySelector('label, legend');
         return { label: (l ? l.innerText : '').replace(/^\s*\*\s*/, '').trim(), rects: window.__tfBox([g]) };
       }), `${OUT}/${name}.json`);
-    log(name, `ServiceNow Service Portal of the personal developer instance, ${width} px wide`, `${IPHONE.name}, ServiceNow's own demo item, the same "yes" given through the portal's g_form; the variables only, nothing submitted`);
+    log(name, `ServiceNow Service Portal of the personal developer instance, ${width} px wide`, `${HERO_ITEM.name}, the sample item loaded into the instance, the same "${HERO_ITEM.value}" given through the portal's g_form, so its client script hides the dock; the variables only, nothing submitted`);
   } finally { await browser.close(); }
 }
 
@@ -230,7 +239,7 @@ const SHOTS = {
       });
       await hideFloaters(page);
       await shot(cdp, `${OUT}/gate.png`, box);
-      log('gate', 'Twinform admin page (Jira settings, Apps)', 'Order Your Plants: "Publish to the portal" clicked, the app refuses and names the first difference; nothing was written');
+      log('gate', 'Twinform admin page (Settings, Marketplace apps)', 'Order Your Plants: "Publish to the portal" clicked, the app refuses and names the first difference; nothing was written');
     } finally { await page.close(); }
   },
 
@@ -242,7 +251,7 @@ const SHOTS = {
       await page.setViewportSize({ width: 1060, height: 1400 });
       await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: IPHONE.name, exact: true }).first().click();
+      await page.getByRole('button', { name: HERO_ITEM.name, exact: true }).first().click();
       await page.getByText('One step Twinform cannot do').first().waitFor({ timeout: 60000 });
       await page.waitForTimeout(800);
       await hideFloaters(page);
@@ -267,7 +276,7 @@ const SHOTS = {
           }
         }
         return { clip, found: Boolean(h && m && back), shown: shown.join(' ') };
-      }, IPHONE.name);
+      }, HERO_ITEM.name);
       if (!box.found) throw new Error('the item heading, the message or the back button is missing');
       const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
       const seen = box.shown.toLowerCase();
@@ -275,7 +284,7 @@ const SHOTS = {
       if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
       if (!/Use preset value and hide from portal/.test(box.shown)) throw new Error('the crop does not show the setting the message names');
       await shot(cdp, `${OUT}/summary-limit.png`, box.clip);
-      log('summary-limit', 'Twinform admin page (Jira settings, Apps)', `${IPHONE.name}, published: the item page names the step Twinform cannot do (hide Jira's Summary) and links to the setting; nothing was changed`);
+      log('summary-limit', 'Twinform admin page (Settings, Marketplace apps)', `${HERO_ITEM.name}, published: the item page names the step Twinform cannot do (hide Jira's Summary) and links to the setting; nothing was changed`);
     } finally { await page.close(); }
   },
 
@@ -612,7 +621,7 @@ const SHOTS = {
       });
       await hideFloaters(page);
       await shot(cdp, `${OUT}/agent-decisions.png`, box);
-      log('agent-decisions', 'Twinform admin page (Jira settings, Apps)', 'Developer Laptop: the item header and the agent\'s decisions, each tool call with its reason');
+      log('agent-decisions', 'Twinform admin page (Settings, Marketplace apps)', 'Developer Laptop: the item header and the agent\'s decisions, each tool call with its reason');
     } finally { await page.close(); }
   },
 };

@@ -16,7 +16,7 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   differences it found, and the plan it rebuilt the form from.
 - **The ServiceNow connection**: the instance address, the user name and the password your admin
   enters, kept in Forge secret storage.
-- **Settings**: the JSM service project to publish to, the key of the work item that follows the
+- **Settings**: the JSM service space to publish to, the key of the work item that follows the
   migration, the site address, and the agent run counters for the day and the month.
 - **Who accepted a difference**: when a person accepts a difference by name, Twinform keeps their
   Atlassian account ID and the date on that difference. This is the only personal data it keeps.
@@ -41,7 +41,7 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   Atlassian's terms for Rovo and for its MCP server. Anyone on your site who can use the Twinform agent or
   connect an MCP client can ask these questions. Starting an agent run or accepting a difference
   through Rovo or MCP is refused unless the person asking is a Jira administrator.
-- **Your Jira site**: Twinform creates request types and forms in the service project you choose,
+- **Your Jira site**: Twinform creates request types and forms in the service space you choose,
   comments on the migration work item, marks that work item so its cutover panel shows, and, on a
   new request of a rebuilt request type, fills in the values ServiceNow would have computed and
   says so in an internal comment on the request.
