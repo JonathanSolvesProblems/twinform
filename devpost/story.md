@@ -1,7 +1,7 @@
 <!--
 Draft of the Devpost project story, 7 Dec 2026. tools/check-claims.js checks every figure in it.
 Open before submitting:
-- "Why I built it" quotes Jonathan himself, as the builder and a certified practitioner, labelled as such (his choice, 8 Dec 2026: "you can quote me"); it uses only what jonathanandrei.com states publicly, plus the Jira-tracked client project he allows without the client's name. Jonathan to confirm the exact wording. An outside ServiceNow person stays optional (0 of 37 Codegeist winners quoted anyone outside their team).
+- "Why I built it" quotes Jonathan himself, as the builder and a certified practitioner, labelled as such (his choice, 8 Dec 2026: "you can quote me"); it uses only what jonathanandrei.com states publicly, plus the Jira-tracked client project he allows without the client's name. Confirmed by Jonathan on 8 Dec 2026, then put in his voice. An outside ServiceNow person stays optional (0 of 37 Codegeist winners quoted anyone outside their team).
 - the agent redo of the out-of-date results (the figures cover current results only)
 - the video link, the installation link, and the Marketplace link if the listing is submitted
 - the Presentation line describes the video in devpost/demo-script.md; check it against the cut
@@ -15,7 +15,9 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
 
-> "I have built ServiceNow catalogs for a living: two years rolling ServiceNow out at Cirque du Soleil, where I modernized catalog items with automated approvals and order guides, a year on ServiceNow integrations at IBM, and today a ServiceNow project for a client that is tracked in Jira. A catalog's behaviour lives in UI policies and client scripts that nobody has read in years. Copying the fields is the easy part. What a migration team cannot see today is which forms still behave the same before anyone files a request. That is the check I wanted, so I built it."
+> "I have built ServiceNow catalogs for a living: two years rolling ServiceNow out at Cirque du Soleil, where I modernized catalog items with automated approvals and order guides, then a year on integrations at IBM. Right now I work on a client's ServiceNow project, tracked in Jira.
+>
+> Copying the fields is the easy part. The behaviour lives in UI policies and client scripts nobody has opened in years, and you find out a form changed when the requests come in wrong. I wanted to know before cutover, so I built the check."
 >
 > Jonathan Andrei, who built Twinform. ServiceNow Certified System Administrator and Certified Application Developer, ITIL 4 Foundation, and author of the Udemy course "ServiceNow: Real Client Catalog, Flow Designer & Now Assist".
 
