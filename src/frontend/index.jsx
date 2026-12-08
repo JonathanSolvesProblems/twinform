@@ -37,6 +37,15 @@ async function call(name, payload) {
   return r || { ok: false, error: 'No answer from the app.' };
 }
 
+// What a settings action did, in a sentence: the stored settings are not shown as data.
+function savedText({ label, data }) {
+  const d = data || {};
+  if (label === 'Connected') return `Twinform can read ${d.instance}: ${d.activeItems} active catalog item(s).`;
+  if (label === 'Saved work item') return d.workItemKey ? `${d.workItemKey} now shows the Twinform cutover panel. Open it to see what is left.` : 'No work item is followed now.';
+  if (label === 'Saved') return d.projectKey ? `Rebuilt items are published to the service space ${d.projectKey}.` : 'Saved.';
+  return 'Done.';
+}
+
 function Problem({ r }) {
   if (!r || r.ok) return null;
   const held = r.error && r.error.startsWith('Held back');
@@ -298,7 +307,7 @@ function Settings({ state, refresh }) {
       </Stack>
       <Problem r={msg} />
       {msg && msg.ok && msg.label === 'Report written' ? <SectionMessage appearance="success" title={msg.data?.written ? 'Comment written' : msg.data?.skipped ? 'Nothing written' : 'Nothing changed since the last comment'}><Text>{msg.data?.skipped || (msg.data?.url ? <Link href={msg.data.url} openNewTab>Open the work item</Link> : 'Open the work item to see its cutover panel.')}</Text></SectionMessage> : null}
-      {msg && msg.ok && msg.label !== 'Report written' ? <SectionMessage appearance="success" title={msg.label}><Text>{JSON.stringify(msg.data)}</Text></SectionMessage> : null}
+      {msg && msg.ok && msg.label !== 'Report written' ? <SectionMessage appearance="success" title={msg.label}><Text>{savedText(msg)}</Text></SectionMessage> : null}
       <Stack space="space.100">
         <Heading size="small">Results</Heading>
         <Text>Every item's last parity result as stored here, by ServiceNow sys_id, for anyone who wants to check the numbers.</Text>
