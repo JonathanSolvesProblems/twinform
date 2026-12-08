@@ -1,15 +1,16 @@
 // The public pages the Marketplace listing and the installation link point to: the user guide,
 // the privacy policy and the terms of use, written from marketplace/docs.md, privacy.md and
 // terms.md so the pages cannot drift from them.
-//   node tools/build-site.js [--support <url or mailto:>]
-// Writes marketplace/site/index.html, privacy.html and terms.html: static, no script, no
+//   node tools/build-site.js [--support <url or mailto:>] [--out <dir>]
+// Writes index.html, privacy.html and terms.html to marketplace/site (or --out, such as a clone of
+// the public twinform-docs repo that GitHub Pages serves): static, no script, no
 // tracking, no external font or image.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const support = arg('--support');
-const OUT = 'marketplace/site';
+const OUT = arg('--out') || 'marketplace/site';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (s) => esc(s)
