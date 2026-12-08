@@ -29,7 +29,7 @@ The **Catalog** tab lists every item with its status:
 | Same on submit | The forms differ while being filled in, but the request created is the same (Twinform computes a value when the request is created). |
 | Accepted by a person | It differed, and a person accepted each named difference in their own name. |
 | Waits for a person | It behaves the same, but something was lost on the way (for example a read-only field) and a person must accept it. |
-| Held for a person | Every difference is named; a person must accept them before it can be published. |
+| Held for a person | It behaves differently, but every difference is named; a person must accept each one before it can be published. |
 | Unproven | The ServiceNow form calls the server (GlideAjax, GlideRecord), which Twinform cannot run, so it cannot prove the item is the same. |
 | Differs | It behaves differently and nobody has explained why yet. |
 
