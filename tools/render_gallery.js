@@ -197,7 +197,7 @@ const SLIDES = [
       </div><div class="note">The price line is Twinform's: ServiceNow shows the price in an order box beside the form, and JSM has none.</div>`;
     },
     badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-demo.json, results/live-jsm.json`,
-    caption: 'The made thing: a ServiceNow item and the JSM form Twinform built from it, the same answer given on each.',
+    caption: 'A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.',
     check: () => need(`item ${HERO.name} literal`) === 'same'
       && need(`item ${HERO.name} servicenow portal agreed`) === need(`item ${HERO.name} servicenow portal scenarios`)
       && need(`item ${HERO.name} jsm portal agreed`) === need(`item ${HERO.name} jsm portal scenarios`),
@@ -211,7 +211,7 @@ const SLIDES = [
       <p>Parity had played every scenario: in JSM the plant list would be empty, so every request is blocked while ServiceNow accepts it. The app refuses and names that difference.</p>
       <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same, or a person has accepted each difference in their own name.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
-    caption: 'The refusal is the product working: nothing reaches requesters until it behaves the same or a person signs off.',
+    caption: 'Nothing reaches requesters until it behaves the same, or a person signs off by name.',
     check: () => need('item Order Your Plants literal') === 'differs' && need('item Order Your Plants agent') === 'differs',
   },
   {
@@ -332,7 +332,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       <div class="id">A16</div><div>A select without "-- None --" cannot be emptied.</div>
     </div></div>`,
     badge: 'src/core/sim/snow.js (A1 to A16) · test/portal.test.js',
-    caption: 'A grader that only confirms is not a grader. This one changed the code five times.',
+    caption: 'The live grader found five rules the simulator missed; each became code with a test.',
   },
   {
     id: 'jsm-grader',
@@ -343,7 +343,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       <div style="flex:1;font-family:'Segoe UI',sans-serif;font-size:21px;line-height:1.5">
         <div>${need('jsm portal observations')} question observations, no disagreement.</div>
         <div>In ${need('jsm portal scenarios changed by conditions')} scenarios a section condition changed the form; ${need('jsm portal changed and agreed')} agree.</div>
-        <div style="margin-top:14px">It corrected the stand-in once: the portal does not apply a "hide" condition, though the Forms API stores one. Linux still showed the docking station. Twinform now writes each hide as "show when not" (J6), so the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} with field checks.</div>
+        <div style="margin-top:14px">It corrected the simulator once: the portal does not apply a "hide" condition, though the Forms API stores one. Linux still showed the docking station. Twinform now writes each hide as "show when not" (J6), so the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} with field checks.</div>
       </div></div>`,
     badge: 'results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)',
     caption: 'Both simulators are checked against the platforms they imitate, and the JSM grader changed the code once.',
@@ -370,7 +370,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
         ${row("ServiceNow's demo catalog", "ServiceNow's own", true, `${need('active items in the demo catalog')} active items as ServiceNow ships them on a personal developer instance; the ${need('demo items with variables')} that have variables are compared.`, 'results/live-read-catalog.json · node tools/snow-read.js "active=true"')}
         ${row('Public catalogs', 'public, pinned', true, `${need('corpus items')} catalog items from ${need('corpus repositories')} public GitHub repositories, each pinned by commit, loaded into the instance and read back exactly as exported.`, 'tools/fetch-fixtures.sh · results/live-read-corpus.json')}
         ${row('Sample catalog', 'written for this project', false, `${need('sample items on the instance')} items written to cover each kind of rule. They are on the instance too, and never counted as ServiceNow's.`, 'src/sample/catalog.js')}
-        ${row('The live portals', 'graders', true, `Both stand-ins are graded on the platform they imitate: ServiceNow's own Service Portal (${snowScenarios} scenarios) and the JSM customer portal (${need('jsm portal scenarios')}).`, 'results/live-snow-*.json · results/live-jsm.json')}
+        ${row('The live portals', 'graders', true, `Both simulators are graded on the platform they imitate: ServiceNow's own Service Portal (${snowScenarios} scenarios) and the JSM customer portal (${need('jsm portal scenarios')}).`, 'results/live-snow-*.json · results/live-jsm.json')}
       </div></div>`;
     },
     badge: 'devpost/sources.md · every figure with the file and the command that writes it',

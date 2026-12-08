@@ -4,13 +4,13 @@ Written by tools/render_gallery.js with the slides; paste each caption with its 
 
 ## 01-hero.png
 
-The made thing: a ServiceNow item and the JSM form Twinform built from it, the same answer given on each.
+A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.
 
 Source: Live captures, 2026-12-07 · results/live-snow-demo.json, results/live-jsm.json
 
 ## 02-gate.png
 
-The refusal is the product working: nothing reaches requesters until it behaves the same or a person signs off.
+Nothing reaches requesters until it behaves the same, or a person signs off by name.
 
 Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js gate
 
@@ -52,7 +52,7 @@ Source: results/live-snow-sample.json, -demo.json, -corpus.json · node tools/li
 
 ## 09-grader-corrections.png
 
-A grader that only confirms is not a grader. This one changed the code five times.
+The live grader found five rules the simulator missed; each became code with a test.
 
 Source: src/core/sim/snow.js (A1 to A16) · test/portal.test.js
 
