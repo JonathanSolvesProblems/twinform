@@ -120,15 +120,21 @@ const privacy = async () => {
       if (/\.atlassian\.net$/.test(location.hostname)) {
         const me = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
         if (me?.displayName) names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+        // Every other person on the site too, by full name: an assignee, a portal customer (the demo
+        // site's customers are film characters and a whiskey brand). Single words would blur Jira's
+        // own text ("Grant", "Banner"). App accounts, bots and "Former user" stay readable.
+        const people = await fetch('/rest/api/3/users/search?maxResults=200', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+        for (const u of people) if (u.accountType !== 'app' && /\s/.test(u.displayName || '') && !/former user|bot\b|bitbucket|twinform/i.test(u.displayName)) names.push(u.displayName);
       }
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       // ServiceNow's demo catalog names other companies' products ("Apple iPhone 13", "Amazon Linux
       // v1"): the rules forbid third-party trademarks in the video, so any text naming one is
-      // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026.
+      // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026. A field
+      // name counts too ("Amazon_Linux_v1_KeyName"): an underscore beside the brand still matches.
       const BRANDS = ['AWS', 'Amazon', 'Apple', 'iPhone', 'iPad', 'Azure', 'BeyondTrust', 'Camtasia', 'Cisco', 'jabber', 'Oracle', 'Confluent', 'Galaxy Note', 'IntelliJ', 'Miro', 'DocuSign', 'dropbox', 'zoom', 'Pixel 4a', 'Sketch'];
       // Any email address, first: the portal's "on behalf of" shows "Name (address)", and the address
       // must blur from its first character, not only where a name part appears inside it.
-      const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
+      const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `(?<![a-z0-9])${esc(n)}(?![a-z0-9])`)].join('|'), 'i');
       // The page and every open shadow root in it (Rovo's chat draws inside one) get the style,
       // a first scan and an observer of their own: a document's style and observer stop at a
       // shadow boundary.
@@ -150,14 +156,17 @@ const privacy = async () => {
           if (n.nodeType === 1) { if (n.shadowRoot) attach(n.shadowRoot); continue; }
           if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur')) hits.push(n);
         }
-        for (const n of hits) {
-          const m = n.textContent.match(RE);
-          const mid = n.splitText(m.index);
-          mid.splitText(m[0].length);
-          const s = document.createElement('span');
-          s.className = 'tf-blur';
-          mid.replaceWith(s);
-          s.appendChild(mid);
+        // Every match in the node, not only the first: "Amazon Linux v1 ... Amazon Linux v1 KeyName"
+        // left the second one readable on 8 Dec.
+        for (let n of hits) {
+          for (let m = n.textContent.match(RE); m; m = n.textContent.match(RE)) {
+            const mid = n.splitText(m.index);
+            n = mid.splitText(m[0].length);
+            const s = document.createElement('span');
+            s.className = 'tf-blur';
+            mid.replaceWith(s);
+            s.appendChild(mid);
+          }
         }
       }
       attach(document);

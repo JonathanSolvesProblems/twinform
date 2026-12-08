@@ -555,7 +555,7 @@ export async function whatIsLeftNow() {
   // built from the settings: a stored one could still name an earlier work item.
   const s = await getSettings();
   const reportUrl = s.workItemKey && s.siteUrl ? `${s.siteUrl.replace(/\/$/, '')}/browse/${s.workItemKey}` : null;
-  return { source: listed.source?.instance || 'the sample catalog', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl }) };
+  return { source: listed.source?.instance || 'the sample catalog bundled with Twinform', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl }) };
 }
 
 export async function writeReport({ force = false } = {}) {
