@@ -35,3 +35,10 @@ figures it knows against the files on every push.
 | Observation | How to see it |
 |---|---|
 | The ServiceNow Table API accepts `catalog_ui_policy_action.ui_policy`, `catalog_variable` and `catalog_script_client.cat_variable` on a write and leaves them empty, even for an admin | `node tools/snow-load.js` writes them through the Table API, reads them back, and reports each one it had to set with a server script instead |
+
+## Published, quoted in the write-up
+
+| Quote or figure | Source | Read |
+|---|---|---|
+| "Specifically, with the catalog, I am trying to replicate the ServiceNow workflows"; the accepted answer "do not offer the thing you ask... It can be done, but it need custom work" | Atlassian Community, "Switching from ServiceNow to Jira Service Management", asked by thorngje on 19 Oct 2021, answered by Alex Koxaras (Community Champion): https://community.atlassian.com/forums/discussion/1838973/switching-from-servicenow-to-jira-service-management | 8 Dec 2026, in a browser (the page needs JavaScript) |
+| 150,000 tickets; "a bit concerned about handling such a large volume on my own" | Atlassian Community, "Migrating ServiceNow => JSM", 29 Sep 2025: https://community.atlassian.com/forums/Jira-Service-Management/Migrating-ServiceNow-gt-JSM/qaq-p/3119770 | 8 Dec 2026, in a browser |

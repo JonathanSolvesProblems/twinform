@@ -8,7 +8,11 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
 
-This is my field. I am a ServiceNow Certified System Administrator and Certified Application Developer, with ITIL 4 Foundation. I spent two years at Cirque du Soleil rolling out ServiceNow, where I modernized catalog items with automated approvals and order guides, and a year at IBM on ServiceNow integrations. I also teach the catalog in a Udemy course, "ServiceNow: Real Client Catalog, Flow Designer & Now Assist". The hard part of leaving was never the fields. It is the logic, and knowing which forms still behave the same before anyone files a request.
+> "I have built ServiceNow catalogs for a living: two years rolling ServiceNow out at Cirque du Soleil, where I modernized catalog items with automated approvals and order guides, a year on ServiceNow integrations at IBM, and today a ServiceNow project for a client that is tracked in Jira. A catalog's behaviour lives in UI policies and client scripts that nobody has read in years. Copying the fields is the easy part. What a migration team cannot see today is which forms still behave the same before anyone files a request. That is the check I wanted, so I built it."
+>
+> Jonathan Andrei, who built Twinform. ServiceNow Certified System Administrator and Certified Application Developer, ITIL 4 Foundation, and author of the Udemy course "ServiceNow: Real Client Catalog, Flow Designer & Now Assist".
+
+It is not only my experience. Admins planning the move ask about the catalog first: "Specifically, with the catalog, I am trying to replicate the ServiceNow workflows" ([thorngje, Atlassian Community, October 2021](https://community.atlassian.com/forums/discussion/1838973/switching-from-servicenow-to-jira-service-management)). The accepted answer, from a Community Champion: JSM's out-of-the-box workflows "do not offer the thing you ask... It can be done, but it need custom work." And the moves continue: in September 2025 another admin asked how to bring [150,000 tickets from ServiceNow to JSM](https://community.atlassian.com/forums/Jira-Service-Management/Migrating-ServiceNow-gt-JSM/qaq-p/3119770), "a bit concerned about handling such a large volume on my own". Twinform takes on the form side of that work, the questions and the logic between them; the fulfilment workflow is in "What it cannot do yet".
 
 ## What it does
 
@@ -53,7 +57,7 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 - **Hide Jira's Summary.** JSM asks every requester for a Summary, and its REST API cannot hide a request type's field. The app says so on every published item, with the setting a person uses and a link to it.
 - **Run server calls.** The simulator cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
 - **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
-- **Approvals and routing.** Approval rules and fulfilment groups are not rebuilt yet.
+- **Approvals, routing and fulfilment workflows.** Approval rules, fulfilment groups and the task sequence behind an item are not rebuilt yet.
 - **Some agent results are older than the grader's corrections.** They are left out of the agent's figures until the app redoes them: agent results that predate the portal corrections: demo catalog 26, public corpus 3.
 
 ## What's next
