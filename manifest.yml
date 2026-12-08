@@ -140,9 +140,10 @@ modules:
       name: Rebuild one item
       function: rovo-rebuild
       actionVerb: TRIGGER
-      description: Queues a fresh rebuild of one catalog item - read from ServiceNow,
-        translated, reworked by the Twinform agent, and checked for parity. Use
-        when the user asks to rebuild, retry or re-check an item.
+      description: Queues a paid agent run on one item (limit 10 a day, 30 a month)
+        that reworks its JSM form and checks it again. Use only when the user asks
+        for the agent to rebuild an item; to see where an item stands, use Explain
+        one item.
       inputs:
         item:
           title: Item name
@@ -163,10 +164,11 @@ modules:
           required: true
           description: The catalog item name.
         flag:
-          title: Flag number
+          title: Flag id
           type: string
           required: true
-          description: The number of the flag as listed by Explain one item (1, 2, ...).
+          description: The flag's id as listed by Explain one item, for example f1x2y3z.
+            Not a number. To accept several flags, call this once for each id.
 
   function:
     - key: resolver

@@ -3,8 +3,8 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks } from './forge/jsm.js';
-import { lossesOf } from './core/parity/run.js';
-import { getJson, setValue } from './forge/store.js';
+import { lossesOf, flagId } from './core/parity/run.js';
+import { getJson, getValue, setValue } from './forge/store.js';
 
 // Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
 const Resolver = resolverPkg.default?.default ?? resolverPkg.default;
@@ -21,7 +21,7 @@ const safe = (fn) => async (req) => {
 const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId || payload?.context?.accountId || 'unknown';
 
 const ui = new Resolver();
-ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday(), activeJobs: await app.activeJobs() })));
+ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday(), activeJobs: await app.activeJobs(), resync: (await getValue('resync:last')) || null })));
 ui.define('serviceDesks', safe(() => serviceDesks()));
 ui.define('saveSettings', safe((p) => app.saveSettings({
   ...(p.projectKey !== undefined ? { projectKey: p.projectKey } : {}),
@@ -37,7 +37,7 @@ ui.define('rebuildAll', safe(() => app.requestRebuildAll()));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
 ui.define('exportResults', safe(() => app.exportResults()));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
-ui.define('accept', safe(({ sysId, index }, ctx) => app.acceptLoss(sysId, Number(index), accountOf(ctx))));
+ui.define('accept', safe(({ sysId, id, index }, ctx) => app.acceptLoss(sysId, typeof id === 'string' && id ? id : Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();
 
 // The cutover panel on the migration work item is seen by anyone who can open that work item, so
@@ -63,7 +63,7 @@ export async function rebuildWorker(event) {
   const { sysId, next, token } = event?.body || {};
   if (!sysId) return;
   try {
-    if (await app.isCurrentJob(sysId, token)) await app.runRebuild(sysId, token);
+    if (await app.jobToRun(sysId, token)) await app.runRebuild(sysId, token);
   } catch (e) {
     console.error(`rebuild ${sysId}: ${e.name} ${e.message}`);
     await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', token });
@@ -110,9 +110,17 @@ export async function startWaiting() {
   }
 }
 
+// Each step runs whatever the other does: a ServiceNow instance that is asleep must not stop
+// stalled runs from resuming. The outcome is kept (resync:last) for the admin page.
 export async function resync() {
-  const r = await app.resync();
-  console.log(`resync: ${JSON.stringify(r)}`);
+  try {
+    const r = await app.resync();
+    console.log(`resync: ${JSON.stringify(r)}`);
+    await setValue('resync:last', { ok: true, at: new Date().toISOString(), changed: r.changed?.length || 0 });
+  } catch (e) {
+    console.error(`resync: ${e.status || ''} ${e.message}`);
+    await setValue('resync:last', { ok: false, at: new Date().toISOString(), error: String(e.message || e).slice(0, 300) });
+  }
   const s = await app.resumeStalled();
   if (s.resumed) console.log(`resumed ${s.resumed} stalled agent run(s)`);
 }
@@ -146,7 +154,7 @@ export async function rovoItemStatus(payload) {
   return {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
-    flagsWaitingForAPerson: open.map((f, n) => ({ number: n + 1, kind: f.kind, variables: f.variables, what: [f.detail, ...(f.notes || []).map((x) => x.detail)].join(' '), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
+    flagsWaitingForAPerson: open.map((f) => ({ id: flagId(f), kind: f.kind, variables: f.variables, what: [f.detail, ...(f.notes || []).map((x) => x.detail)].join(' '), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
   };
@@ -166,11 +174,13 @@ export async function rovoRebuildItem(payload) {
 export async function rovoAcceptDifference(payload, context) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
-  const n = parseInt(payload?.flag, 10);
-  if (!(n >= 1)) return 'Give the flag number as listed by "Explain one item" (1, 2, ...).';
+  // Only an id: a number would name whatever flag sits at that place now, which moves up each
+  // time one is accepted.
+  const id = String(payload?.flag || '').trim();
+  if (!/^f[0-9a-z]+$/.test(id)) return 'Give the flag\'s id as "Explain one item" lists it (for example f1x2y3z). Numbers are not accepted, because they change after each acceptance.';
   try {
-    const r = await app.acceptLoss(hit.sysId, n - 1, accountOf(context, payload));
-    return `Accepted flag ${n} on "${hit.name}" in your name. The item is now: ${LABEL[r.status] || r.status}. ${r.openLosses} flag(s) still wait for a person.`;
+    const r = await app.acceptLoss(hit.sysId, id, accountOf(context, payload));
+    return `Accepted flag ${id} on "${hit.name}" in your name. The item is now: ${LABEL[r.status] || r.status}. ${r.openLosses} flag(s) still wait for a person.`;
   } catch (e) {
     return String(e.message || e);
   }

@@ -71,6 +71,72 @@ export function choicesOf(v) {
   return v.choices.map((c) => ({ value: c.value, label: c.label }));
 }
 
+// Runs once inside each form's context and builds, there, every global a catalog script can
+// see. `call` is the only way out; it stays in this closure, where no script can name it.
+// Arguments cross as JSON of plain values: undefined {u}, a number {n} (as text, so NaN
+// survives), another plain value {v}, a function {f} or an object {o} with the text String()
+// gives it (an inert stub gives '', as ServiceNow scripts expect of a missing value).
+const INSTALL = `(function (call) {
+  'use strict';
+  var G = globalThis, parse = JSON.parse, stringify = JSON.stringify, toPrim = Symbol.toPrimitive;
+  function text(a) { try { return String(a); } catch (e) { return ''; } }
+  function enc(args) {
+    var out = [];
+    for (var i = 0; i < args.length; i++) {
+      var a = args[i], t = typeof a;
+      if (a === undefined) out.push({ u: 1 });
+      else if (t === 'number') out.push({ n: String(a) });
+      else if (a === null || t === 'string' || t === 'boolean') out.push({ v: a });
+      else if (t === 'function') out.push({ f: text(a) });
+      else out.push({ o: text(a) });
+    }
+    return stringify(out);
+  }
+  function dec(s) {
+    var x = parse(s);
+    if ('e' in x) throw new Error(x.e);
+    return 'u' in x ? undefined : 'n' in x ? Number(x.n) : x.v;
+  }
+  function describe(args) {
+    var parts = [], fn = false;
+    for (var i = 0; i < args.length; i++) {
+      var t = typeof args[i];
+      parts.push(t === 'string' ? args[i] : t);
+      if (t === 'function') fn = true;
+    }
+    return { detail: parts.join(', ').slice(0, 120), fn: fn };
+  }
+  function inert(api) {
+    var proxy;
+    var fn = function () { var d = describe(arguments); call('call', api, d.detail, d.fn); return proxy; };
+    proxy = new Proxy(fn, {
+      get: function (t, prop) { return prop === toPrim ? function () { return ''; } : prop === 'then' ? undefined : inert(api + '.' + String(prop)); },
+      construct: function (t, args) { call('new', 'new ' + api, describe(args).detail); return proxy; },
+    });
+    return proxy;
+  }
+  G.g_form = new Proxy({}, {
+    get: function (t, prop) {
+      if (typeof prop === 'symbol') return undefined;
+      return function () { return dec(call('g_form', prop, enc(arguments))); };
+    },
+  });
+  G.g_user = inert('g_user');
+  G.g_scratchpad = {};
+  G.g_service_catalog = inert('g_service_catalog');
+  G.GlideAjax = inert('GlideAjax');
+  G.GlideRecord = inert('GlideRecord');
+  G.GlideDateTime = inert('GlideDateTime');
+  G.spModal = inert('spModal');
+  G.top = inert('top'); G.window = inert('window'); G.document = inert('document');
+  G.jQuery = inert('jQuery'); G.$ = inert('$'); G.$j = inert('$j');
+  G.alert = inert('alert'); G.confirm = inert('confirm');
+  G.getMessage = function (m) { return String(m); };
+  G.setTimeout = function () { call('timer'); return 0; };
+  var none = function () {};
+  G.console = { log: none, info: none, warn: none, error: none, debug: none };
+})`;
+
 export function createSnowForm(item) {
   // unsupported: everything the stand-in could not run (informational).
   // unproven: the subset that may have changed what the form shows or holds, which makes a
@@ -226,50 +292,46 @@ export function createSnowForm(item) {
     getControl: (f) => { unsupported('g_form.getControl', String(f)); return null; },
     getElement: (f) => { unsupported('g_form.getElement', String(f)); return null; },
   };
-  const gFormProxy = new Proxy(gForm, {
-    get(target, prop) {
-      if (prop in target) return target[prop];
-      if (typeof prop === 'symbol') return undefined;
-      return () => unsupported(`g_form.${String(prop)}`);
-    },
-  });
-
-  // Anything that reaches the server or the page is recorded, and returns an inert stub.
-  const inert = (api) => {
-    const fn = function (...args) {
-      unsupported(api, args.map((a) => (typeof a === 'string' ? a : typeof a)).join(', ').slice(0, 120));
-      if (args.some((a) => typeof a === 'function')) {
-        log.unproven.push({ kind: 'callback_skipped', api, detail: 'a callback passed here never runs in the stand-in', in: current });
+  // The scripts are ServiceNow's, written by whoever can edit the catalog, so they are run as
+  // untrusted code. node:vm is not a security boundary when the script can reach an object made
+  // outside it: any such object's constructor chain leads to this process's Function, and from
+  // there to `process`. So no object of this side ever enters the context. The context's global
+  // has no prototype, g_form and the stubs are built inside the context (INSTALL below), and they
+  // reach this side through one function, `bridge`, that only takes and returns strings,
+  // numbers and booleans, and never throws into the context. Known limit: a promise callback
+  // runs after the script, outside the 200 ms limit (Node's microtaskMode 'afterEvaluate' would
+  // bring it inside, but a timeout there aborts the process when async hooks are on), so a script
+  // that loops forever in one holds the invocation until Forge stops it. None of the 305 scripts
+  // of ServiceNow's demo catalog uses a promise, async or await.
+  const decodeArg = (x) => ('u' in x ? undefined : 'v' in x ? x.v : 'n' in x ? Number(x.n)
+    : 'f' in x ? Object.assign(function stub() {}, { toString: () => x.f }) : { toString: () => x.o });
+  const encodeResult = (r) => JSON.stringify(r === undefined ? { u: 1 } : typeof r === 'number' ? { n: String(r) } : { v: r });
+  function bridge(kind, api, a, b) {
+    try {
+      if (kind === 'g_form') {
+        const method = String(api);
+        if (!Object.hasOwn(gForm, method)) return encodeResult(unsupported(`g_form.${method}`));
+        return encodeResult(gForm[method](...JSON.parse(a).map(decodeArg)));
       }
-      return proxy;
-    };
-    const proxy = new Proxy(fn, {
-      get: (_t, prop) => (prop === Symbol.toPrimitive ? () => '' : prop === 'then' ? undefined : inert(`${api}.${String(prop)}`)),
-      construct: (_t, args) => {
-        unsupported(`new ${api}`, args.map((a) => (typeof a === 'string' ? a : typeof a)).join(', ').slice(0, 120));
-        return proxy;
-      },
-    });
-    return proxy;
-  };
+      // Anything that reaches the server or the page is recorded, and returns an inert stub.
+      if (kind === 'call' || kind === 'new') {
+        unsupported(String(api), String(a));
+        if (kind === 'call' && b === true) {
+          log.unproven.push({ kind: 'callback_skipped', api: String(api), detail: 'a callback passed here never runs in the stand-in', in: current });
+        }
+        return undefined;
+      }
+      if (kind === 'timer') { unsupported('setTimeout'); return 0; }
+      return undefined;
+    } catch (e) {
+      return JSON.stringify({ e: String(e && e.message ? e.message : e) });
+    }
+  }
 
-  const sandbox = {
-    g_form: gFormProxy,
-    g_user: inert('g_user'),
-    g_scratchpad: {},
-    g_service_catalog: inert('g_service_catalog'),
-    GlideAjax: inert('GlideAjax'),
-    GlideRecord: inert('GlideRecord'),
-    GlideDateTime: inert('GlideDateTime'),
-    spModal: inert('spModal'),
-    top: inert('top'), window: inert('window'), document: inert('document'),
-    jQuery: inert('jQuery'), $: inert('$'), $j: inert('$j'),
-    alert: inert('alert'), confirm: inert('confirm'), getMessage: (m) => String(m),
-    setTimeout: (fn) => { unsupported('setTimeout'); return 0; },
-    console: { log: () => {}, info: () => {}, warn: () => {}, error: () => {}, debug: () => {} },
-    __a: [],
-  };
+  const sandbox = Object.create(null);
+  sandbox.__a = '[]';
   const ctx = vm.createContext(sandbox);
+  vm.runInContext(INSTALL, ctx, { timeout: 200 })(bridge);
   const compiled = new Map();
 
   function runScript(src, fnName, args, label) {
@@ -278,7 +340,10 @@ export function createSnowForm(item) {
     let script = compiled.get(key);
     if (!script) {
       try {
-        script = new vm.Script(`(function(){\n${src}\n;if (typeof ${fnName} !== 'function') return '__nofn__';\nreturn ${fnName}.apply(null, __a);\n})()`);
+        // The inner function is the script exactly as before; the outer one turns whatever it
+        // throws or returns into a string or false inside the context, so no object of the
+        // script's reaches this side (where a getter could run outside the time limit).
+        script = new vm.Script(`(function(){try{var __r=(function(){\n${src}\n;if (typeof ${fnName} !== 'function') return '__nofn__';\nreturn ${fnName}.apply(null, JSON.parse(__a));\n})();return __r==='__nofn__'?__r:__r===false?false:undefined;}catch(__e){var __m;try{__m=String(__e&&__e.message?__e.message:__e);}catch(__x){__m='error';}return '__err__'+__m;}})()`);
       } catch (e) {
         log.errors.push({ in: label, error: `syntax: ${e.message}` });
         compiled.set(key, null);
@@ -290,13 +355,15 @@ export function createSnowForm(item) {
     const prev = current;
     current = label;
     frames.push({ label, sawUnsupported: false });
-    sandbox.__a = args;
+    sandbox.__a = JSON.stringify(args);
     try {
       const r = script.runInContext(ctx, { timeout: 200 });
+      if (typeof r === 'string' && r.startsWith('__err__')) throw { scriptMessage: r.slice(7) };
       return r === '__nofn__' ? undefined : r;
     } catch (e) {
-      log.errors.push({ in: label, error: String(e && e.message ? e.message : e).slice(0, 200) });
-      log.unproven.push({ kind: 'script_error', api: label, detail: String(e && e.message ? e.message : e).slice(0, 200), in: label });
+      const msg = e && typeof e.scriptMessage === 'string' ? e.scriptMessage : String(e && e.message ? e.message : e);
+      log.errors.push({ in: label, error: msg.slice(0, 200) });
+      log.unproven.push({ kind: 'script_error', api: label, detail: msg.slice(0, 200), in: label });
       return undefined;
     } finally {
       frames.pop();
