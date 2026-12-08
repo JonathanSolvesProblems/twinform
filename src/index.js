@@ -174,7 +174,8 @@ export async function rovoRebuildItem(payload) {
   const refused = await adminOnly('start an agent run');
   if (refused) return refused;
   try {
-    await app.requestRebuild(hit.sysId);
+    const r = await app.requestRebuild(hit.sysId);
+    if (r.already) return `"${hit.name}" is already being rebuilt; nothing new was started. Ask for its status in a minute or two.`;
     return `Queued a rebuild of "${hit.name}". It usually takes one to three minutes; ask for its status after that.`;
   } catch (e) {
     return String(e.message || e);

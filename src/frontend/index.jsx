@@ -126,7 +126,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
       ) : null}
 
       <Inline space="space.100">
-        <LoadingButton appearance="primary" isLoading={busy === 'Rebuild'} onClick={() => act('rebuild', { sysId }, 'Rebuild')}>Rebuild with the agent</LoadingButton>
+        <LoadingButton appearance="primary" isLoading={busy === 'Rebuild'} isDisabled={!!job && ['queued', 'running'].includes(job.state)} onClick={() => act('rebuild', { sysId }, 'Rebuild')}>Rebuild with the agent</LoadingButton>
         <LoadingButton appearance={PUBLISHABLE.has(result.status) ? 'primary' : 'default'} isLoading={busy === 'Published'} onClick={() => act('publish', { sysId }, 'Published')}>Publish to the portal</LoadingButton>
       </Inline>
 
