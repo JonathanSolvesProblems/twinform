@@ -273,6 +273,11 @@ export async function jobStatus(sysId) {
   if (sysId === 'import' && job && ['queued', 'running'].includes(job.state) && Date.now() - Date.parse(job.at) > 16 * 60 * 1000) {
     return { ...job, state: 'failed', error: 'The import stopped without finishing: it ran past the 15 minutes Forge allows, or the app was updated meanwhile. Start it again.', category: 'transient', retryable: true };
   }
+  // The same for an agent run, on the clock requestRebuild uses (isLive): past it, the page
+  // offers the button again instead of polling a run that will never report.
+  if (sysId !== 'import' && job && ['queued', 'running'].includes(job.state) && !isLive(job)) {
+    return { ...job, state: 'failed', error: 'The agent run stopped without reporting (the app was updated or the run was cut off). Press Rebuild with the agent to start it again.', category: 'transient', retryable: true };
+  }
   return job;
 }
 
