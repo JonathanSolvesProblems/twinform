@@ -46,9 +46,15 @@ export const monthCap = (env = process.env) => {
   return Number.isInteger(n) && n > 0 && n <= 200 ? n : RUNS_PER_MONTH;
 };
 
+// The developer's off switch for every agent run in one Forge environment, on every site, without
+// a code change: forge variables set -e production TWINFORM_AGENT off, then deploy. A single run
+// asked for while it is off is refused; a batch or the nightly check leaves its items waiting,
+// and they start once runs are on again. Everything else keeps working.
+export const agentOff = (env = process.env) => String(env.TWINFORM_AGENT || '').toLowerCase() === 'off';
+
 export async function getSettings() {
   const s = (await getValue('settings')) || { projectKey: '', model: DEFAULT_MODEL };
-  return { ...s, dailyRuns: Math.min(s.dailyRuns || RUNS_PER_DAY, RUNS_PER_DAY), monthlyRuns: monthCap() };
+  return { ...s, dailyRuns: Math.min(s.dailyRuns || RUNS_PER_DAY, RUNS_PER_DAY), monthlyRuns: monthCap(), agentOff: agentOff() };
 }
 
 // How many more agent runs this site may start now, and which cap binds.
@@ -57,6 +63,7 @@ async function runRoom(s) {
   const mon = (await getValue(`runs:${month()}`)) || 0;
   const leftToday = s.dailyRuns - day;
   const leftMonth = s.monthlyRuns - mon;
+  if (s.agentOff) return { room: 0, day, mon, limitedBy: 'off' };
   return { room: Math.max(0, Math.min(leftToday, leftMonth)), day, mon, limitedBy: leftMonth <= leftToday ? 'month' : 'day' };
 }
 
@@ -74,7 +81,9 @@ async function refundRun() {
   }
 }
 
-const capMessage = (s, r) => (r.limitedBy === 'month'
+const capMessage = (s, r) => (r.limitedBy === 'off'
+  ? 'Agent runs are paused for this app by its developer. Everything else works.'
+  : r.limitedBy === 'month'
   ? `This month's limit of ${s.monthlyRuns} agent runs on this site is reached; it resets on the first of next month (UTC).`
   : `Today's limit of ${s.dailyRuns} agent runs on this site is reached; it resets at midnight UTC.`);
 

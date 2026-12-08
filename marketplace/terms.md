@@ -1,6 +1,6 @@
 # Twinform terms of use
 
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
 These terms cover the use of Twinform, a Forge app for Jira Service Management made by
 JonathanSolvesProblems (Jonathan Andrei, Ontario, Canada). By installing it on a site, the site's
@@ -21,8 +21,9 @@ admin accepts them for that site.
 - **Your ServiceNow connection.** You connect a ServiceNow instance you are allowed to read, with
   credentials you are allowed to use. Twinform only reads from it.
 - **Who can use the app on your site.** The admin page is for Jira admins. The Rovo agent and the
-  MCP tools answer anyone on the site who can use them, without checking Jira permissions (the
-  privacy policy says what they answer).
+  MCP tools answer questions for anyone on the site who can use them (the privacy policy says what
+  they answer); starting an agent run or accepting a difference through them needs a Jira
+  administrator.
 - **Who starts agent runs.** The agent runs on Forge LLM, capped at 10 runs a day and 30 a month
   on each site. Runs over the limit wait and start on their own when it resets.
 

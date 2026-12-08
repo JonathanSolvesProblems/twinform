@@ -51,7 +51,7 @@ Agent runs are limited to 10 a day and 30 a month on each site. Runs over the li
 
 On the **Settings** tab, enter the key of the Jira work item that tracks the migration. It gets a Twinform cutover panel (what can go on the portal now, what waits for whom, what is not explained yet), and Twinform comments on it when results change.
 
-Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off?", or connect an MCP client such as Claude Code to Twinform's MCP tools through Atlassian's MCP server.
+Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off?", or connect an MCP client such as Claude Code to Twinform's MCP tools through Atlassian's MCP server. Anyone who can use them can ask; starting an agent run or accepting a difference through them needs a Jira administrator.
 
 ## What Twinform does not do
 
