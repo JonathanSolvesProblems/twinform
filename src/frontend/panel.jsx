@@ -42,7 +42,7 @@ function Cutover({ left, adminPath, commentedAt }) {
         </Stack>
       ) : null}
 
-      <Text>Catalog read from {left.source} on {date(left.readAt)}.{commentedAt ? ` Last progress comment ${date(commentedAt)}.` : ''} A Jira admin accepts each difference by name on the <Link href={adminPath}>Twinform admin page</Link>; nothing is published until it behaves the same or a person has accepted it.</Text>
+      <Text>{left.readAt ? `Catalog read from ${left.source} on ${date(left.readAt)}.` : `Catalog: ${left.source}.`}{commentedAt ? ` Last progress comment ${date(commentedAt)}.` : ''} A Jira admin accepts each difference by name on the <Link href={adminPath}>Twinform admin page</Link>; nothing is published until it behaves the same or a person has accepted it.</Text>
     </Stack>
   );
 }
