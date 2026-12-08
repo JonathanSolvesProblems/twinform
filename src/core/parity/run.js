@@ -123,12 +123,23 @@ export function lossesOf(item, plan) {
   return losses;
 }
 
-// A person accepts open loss number `index` (as lossesOf lists the open ones). The loss is
-// stamped on its flag, or added as a flag when it was computed (a script, a removed field).
-// Returns the accepted loss, or null when there is no such open loss.
-export function acceptLossInPlan(item, plan, index, stamp) {
+// A loss's id, from what it is (kind, script, variables, detail): it stays the same while other
+// losses are accepted around it, where a position in the open list moves up. A person, or Rovo
+// between two calls, accepts by id the loss they were shown, never the one that moved into its
+// place (FNV-1a, 32 bits, in base 36).
+export function flagId(f) {
+  const s = `${f.kind}|${f.script || ''}|${f.detail || ''}|${JSON.stringify(f.variables || [])}`;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return `f${h.toString(36)}`;
+}
+
+// A person accepts one open loss, named by its id (flagId) or by its position in the open list
+// as lossesOf gives it. The loss is stamped on its flag, or added as a flag when it was computed
+// (a script, a removed field). Returns the accepted loss, or null when there is no such open loss.
+export function acceptLossInPlan(item, plan, ref, stamp) {
   const open = lossesOf(item, plan).filter((f) => !f.acceptedBy);
-  const target = open[index];
+  const target = typeof ref === 'string' ? open.find((f) => flagId(f) === ref) : open[ref];
   if (!target) return null;
   const same = (f) => f === target || (f.kind === target.kind && f.script === target.script && f.detail === target.detail && JSON.stringify(f.variables) === JSON.stringify(target.variables));
   const existing = (plan.flags || []).find(same);

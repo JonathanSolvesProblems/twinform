@@ -61,14 +61,22 @@ async function issueTypeFor(serviceDeskId, existing) {
   throw new JsmError('The service project has no request type to take an issue type from; add one request type by hand first.', { category: 'validation' });
 }
 
-export async function ensureRequestType(serviceDeskId, { name, description, helpText }) {
+// id: the request type Twinform made for this item before, if any; it is found again by its id,
+// so a rename in JSM or a name over 60 characters does not make a second one. A request type of
+// the same name that Twinform did not make is not taken over: its fields would sit beside the
+// rebuilt form.
+export async function ensureRequestType(serviceDeskId, { id, name, description, helpText }) {
   const existing = await requestTypes(serviceDeskId);
-  const found = existing.find((rt) => rt.name === name);
-  if (found) return { requestType: found, created: false };
+  const mine = id ? existing.find((rt) => String(rt.id) === String(id)) : null;
+  if (mine) return { requestType: mine, created: false };
+  const shortName = name.slice(0, 60);
+  if (existing.some((rt) => rt.name === shortName)) {
+    throw new JsmError(`The service project already has a request type named "${shortName}" that Twinform did not make, so Twinform will not put its form on it. Rename that request type, or publish to another service project.`, { category: 'business' });
+  }
   const issueTypeId = await issueTypeFor(serviceDeskId, existing);
   const rt = await call(route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {
     method: 'POST',
-    body: { issueTypeId, name: name.slice(0, 60), description: (description || '').slice(0, 250), helpText: (helpText || '').slice(0, 250) },
+    body: { issueTypeId, name: shortName, description: (description || '').slice(0, 250), helpText: (helpText || '').slice(0, 250) },
   });
   return { requestType: rt, created: true };
 }
@@ -104,13 +112,18 @@ const userObjects = (answers) => Object.fromEntries(Object.entries(answers).map(
 
 export async function saveIssueFormAnswers(issueKey, formId, answers, { wasSubmitted }) {
   if (wasSubmitted) await call(route`/forms/issue/${issueKey}/form/${formId}/action/reopen`, { method: 'PUT' });
+  // The form is submitted again whatever the write does: a refused answer must not leave the
+  // requester's form open for editing.
   try {
-    await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers } });
-  } catch (e) {
-    if (!Object.values(answers).some((a) => a.users)) throw e;
-    await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers: userObjects(answers) } });
+    try {
+      await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers } });
+    } catch (e) {
+      if (!Object.values(answers).some((a) => a.users)) throw e;
+      await call(route`/forms/issue/${issueKey}/form/${formId}`, { method: 'PUT', body: { answers: userObjects(answers) } });
+    }
+  } finally {
+    if (wasSubmitted) await call(route`/forms/issue/${issueKey}/form/${formId}/action/submit`, { method: 'PUT' });
   }
-  if (wasSubmitted) await call(route`/forms/issue/${issueKey}/form/${formId}/action/submit`, { method: 'PUT' });
 }
 
 export async function internalComment(issueKey, text) {

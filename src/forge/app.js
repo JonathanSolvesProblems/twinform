@@ -7,7 +7,7 @@ import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf, flagId } from '../core/parity/run.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { remember, dueForReport, eraseAccountIn } from '../core/privacy.js';
@@ -64,6 +64,14 @@ async function spendRuns(r, n) {
   if (!n) return;
   await setValue(`runs:${today()}`, r.day + n);
   await setValue(`runs:${month()}`, r.mon + n);
+}
+
+// A run that never reached the model is given back (see runRebuild).
+async function refundRun() {
+  for (const k of [`runs:${today()}`, `runs:${month()}`]) {
+    const n = (await getValue(k)) || 0;
+    if (n > 0) await setValue(k, n - 1);
+  }
 }
 
 const capMessage = (s, r) => (r.limitedBy === 'month'
@@ -222,17 +230,24 @@ export async function resync() {
   }
   await putJson('index', { ...idx, resyncedAt: new Date().toISOString() });
   if (changed.length) await touch();
+  // Past the cap, the rest are kept as waiting (their agent work was just replaced by the new
+  // form's literal result), and the hourly trigger starts them when the cap allows.
   const queued = [];
+  const waiting = [];
   for (const item of changed) {
+    if (waiting.length) { waiting.push(item); continue; }
     try {
-      await requestRebuild(item.sysId, 'nightly-resync');
+      await requestRebuild(item.sysId);
       queued.push(item.name);
     } catch (e) {
-      if (e instanceof AppError) break; // the daily cap; the rest wait for tomorrow
-      throw e;
+      if (e instanceof AppError && e.errorCategory === 'business') waiting.push(item);
+      else throw e;
     }
   }
-  return { changed: changed.map((i) => i.name), queued };
+  const at = new Date().toISOString();
+  for (const item of waiting) await setValue(`job:${item.sysId}`, { state: 'waiting', at });
+  if (waiting.length) await setValue('waiting:any', true);
+  return { changed: changed.map((i) => i.name), queued, waiting: waiting.map((i) => i.name) };
 }
 
 export async function findItem(nameOrId) {
@@ -243,7 +258,13 @@ export async function findItem(nameOrId) {
 }
 
 export async function jobStatus(sysId) {
-  return (await getValue(`job:${sysId}`)) || null;
+  const job = (await getValue(`job:${sysId}`)) || null;
+  // An import still queued or running after the consumer's 15-minute limit was stopped from
+  // outside (a timeout, an app update); without this its button would stay busy for good.
+  if (sysId === 'import' && job && ['queued', 'running'].includes(job.state) && Date.now() - Date.parse(job.at) > 16 * 60 * 1000) {
+    return { ...job, state: 'failed', error: 'The import stopped without finishing: it ran past the 15 minutes Forge allows, or the app was updated meanwhile. Start it again.', category: 'transient', retryable: true };
+  }
+  return job;
 }
 
 // Agent runs queued or running now (the import job is not one). A run "running" for over 20
@@ -290,7 +311,8 @@ export async function itemDetail(sysId) {
   const result = await getJson(`result:${sysId}`);
   if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
   const published = await getJson(`published:${sysId}`);
-  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result, published };
+  const withIds = { ...result, losses: (result.losses || []).map((l) => ({ ...l, id: flagId(l) })) };
+  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
 }
 
 async function updateIndex(sysId, summary) {
@@ -302,6 +324,8 @@ async function updateIndex(sysId, summary) {
 // Queue an agent run, inside the site's daily and monthly caps (see RUNS_PER_DAY).
 // Who asked is not kept: an account ID is personal data, and the run does not need it.
 export async function requestRebuild(sysId) {
+  const known = await findItem(sysId);
+  if (!known || known.sysId !== sysId) throw new AppError('Unknown item; import the catalog first.', 'validation');
   const s = await getSettings();
   const r = await runRoom(s);
   if (!r.room) throw new AppError(capMessage(s, r), 'business');
@@ -410,10 +434,22 @@ export async function continueLane(next, token) {
   if (next && next.length) await queue.push({ body: { sysId: next[0], next: next.slice(1), token } });
 }
 
-// Whether this event is the job's current one (not superseded by a later request).
-export async function isCurrentJob(sysId, token) {
-  const job = await getValue(`job:${sysId}`);
-  return !job?.token || job.token === token;
+// What a queue event for an agent run should do. 'superseded': a later request replaced it.
+// 'retried': the job is still marked running under this event's token, so its first delivery was
+// stopped by Forge's 15-minute limit and Forge delivered the event again; a second run would
+// spend Forge LLM that no cap counted, so it is not started. Otherwise 'run'.
+export function jobDecision(job, token) {
+  if (job?.token && job.token !== token) return 'superseded';
+  if (job?.state === 'running' && job.token === token) return 'retried';
+  return 'run';
+}
+
+export async function jobToRun(sysId, token) {
+  const decision = jobDecision(await getValue(`job:${sysId}`), token);
+  if (decision === 'retried') {
+    await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: 'The agent run did not finish within the 15 minutes Forge allows. It was not started again, so no further run was used.', category: 'transient', token });
+  }
+  return decision === 'run';
 }
 
 async function pickModel(preferred) {
@@ -436,6 +472,22 @@ export async function runRebuild(sysId, token) {
   // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
   // always recorded and its lane always continues.
   const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30, budgetMs: 11 * 60 * 1000 });
+  // No model turn at all (Forge LLM refused every call, for example where it is not available):
+  // nothing was decided, so the item keeps its previous result and the run is given back.
+  if (r.outcome === 'model_error' && !(r.usage.input_tokens > 0)) {
+    await refundRun();
+    const why = r.trace.find((t) => t.error)?.error || 'no answer';
+    throw new AppError(`The agent could not reach Forge LLM (${why}). Nothing was changed, and this run was not counted.`, 'transient', true);
+  }
+  // While it ran, the item may have changed in ServiceNow (an import, the nightly check) or a
+  // person may have asked for a new run. Its result was checked against the old form, so it is
+  // not written over the newer state.
+  const jobNow = await getValue(`job:${sysId}`);
+  const itemNow = await getJson(`item:${sysId}`);
+  if ((jobNow?.token && jobNow.token !== token) || !itemNow || fingerprint(itemNow) !== fingerprint(item)) {
+    if (jobNow?.token === token) await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: 'superseded', token });
+    return null;
+  }
   const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
   await putJson(`result:${sysId}`, record);
   await updateIndex(sysId, { ...summaryOf(item, r.parity), currentOn: ENGINE });
@@ -534,16 +586,20 @@ export async function publishItem(sysId) {
   const settings = await getSettings();
   if (!settings.projectKey) throw new AppError('Choose the JSM service project on the settings tab first.', 'validation');
   const item = await getJson(`item:${sysId}`);
-  const result = await getJson(`result:${sysId}`);
+  const stored = await getJson(`result:${sysId}`);
+  if (!item || !stored) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  // The gate is decided again here, on the form as stored now and the plan that will be
+  // published, not on the stored status alone, which an older write could have left behind.
+  const result = { ...stored, ...parityForItem(item, stored.plan), plan: stored.plan };
   if (!PUBLISHABLE.has(result.status)) {
     const why = firstDifference(result);
     throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${why}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
   }
+  const prior = await getJson(`published:${sysId}`);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
-  const { requestType, created } = await jsm.ensureRequestType(sd.id, { name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
+  const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
   // Prices are written into the form here, not into the plan: parity never reads them.
   const { design, map } = buildFormDesign(withPrices(result.plan, item), { intro: itemPriceLine(item) });
-  const prior = await getJson(`published:${sysId}`);
   const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
   const formId = form?.id || prior?.formId;
   // The portal id of a service project is its service desk id; the page builds the link with the site URL.
@@ -555,13 +611,15 @@ export async function publishItem(sysId) {
 }
 
 // A person accepts one open loss by its number in the list; it becomes an accepted flag.
-export async function acceptLoss(sysId, index, accountId) {
+// ref: the loss's id (flagId), or its position in the open list (the page's older form).
+export async function acceptLoss(sysId, ref, accountId) {
   if (!accountId || accountId === 'unknown') throw new AppError('Twinform could not tell who you are, so it cannot record the acceptance in your name.', 'permission');
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
+  if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
   const at = new Date().toISOString();
-  const target = acceptLossInPlan(item, result.plan, index, { accountId, at });
-  if (!target) throw new AppError(`There is no open difference number ${index + 1}.`, 'validation');
+  const target = acceptLossInPlan(item, result.plan, ref, { accountId, at });
+  if (!target) throw new AppError(typeof ref === 'string' ? `There is no open difference with id ${ref} on this item (it may be accepted already). Ask for the item's flags again.` : `There is no open difference number ${ref + 1}.`, 'validation');
   const r = parityForItem(item, result.plan);
   await putJson(`result:${sysId}`, { ...result, ...r, plan: result.plan });
   await updateIndex(sysId, summaryOf(item, r));

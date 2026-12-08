@@ -139,7 +139,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
           rows={open.map((f, i) => ({ key: `f${i}`, cells: [
             { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: [f.detail, ...(f.notes || []).map((n) => n.detail)].join(' ') },
             { key: 'p', content: [f.proposal, ...(f.notes || []).map((n) => n.proposal)].filter(Boolean).join(' ') },
-            { key: 'a', content: <LoadingButton isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton> },
+            { key: 'a', content: <LoadingButton isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, id: f.id, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton> },
           ] }))}
         />
       ) : <Text>Nothing.</Text>}
@@ -205,6 +205,11 @@ function Catalog({ state, onOpen, refresh }) {
         {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
       </Inline>
       <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs on this site: ${state.usage.runs} of ${state.usage.cap} today, ${state.usage.month} of ${state.usage.monthCap} this month (Forge LLM, today ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
+      {state.resync && !state.resync.ok && state.catalog.kind === 'servicenow' ? (
+        <SectionMessage appearance="warning" title="The nightly check against ServiceNow did not run">
+          <Text>{`On ${state.resync.at.slice(0, 10)} Twinform could not read the catalog again: ${String(state.resync.error).replace(/\.?\s*$/, '.')} Until it can, a form changed in ServiceNow is not picked up. Check the connection on the Settings tab.`}</Text>
+        </SectionMessage>
+      ) : null}
       {waitingCount || active || tomorrow ? (
         <Inline space="space.100" alignBlock="center">
           {waitingCount ? <LoadingButton appearance="primary" isLoading={busy} onClick={rebuildAll}>{`Let the agent work on the ${waitingCount} item(s) it has not seen that cannot go on the portal yet`}</LoadingButton> : null}

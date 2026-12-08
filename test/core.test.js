@@ -84,6 +84,45 @@ test('client script writes through g_form and server calls mark the scenario unp
   assert.equal(f.log.unproven[0].kind, 'callback_skipped');
 });
 
+// A catalog script is code anyone with catalog rights in ServiceNow can write. Each payload
+// below tries a known way out of node:vm to this process; the script writes what it reached.
+test('a catalog script cannot reach the app process through any object it is given', () => {
+  const ways = [
+    "g_form.getValue.constructor('return process')()",
+    "this.constructor.constructor('return process')()",
+    "Object.getPrototypeOf(GlideAjax).constructor('return process')()",
+    "g_scratchpad.constructor.constructor('return process')()",
+    "console.log.constructor('return process')()",
+    "getMessage.constructor('return process')()",
+    "g_form.getFieldNames().constructor.constructor('return process')()",
+    "(function(){ try { g_form.setValue({ get toString() { throw 1; } }); } catch (e) { return e.constructor.constructor('return process')(); } })()",
+    "(function(){ try { null.x; } catch (e) { return e.constructor.constructor('return process')(); } })()",
+    "new GlideAjax('X').constructor.constructor('return process')()",
+  ];
+  for (const way of ways) {
+    const item = laptopItem();
+    item.variables.push(v('cost', 'single_line'), v('leak', 'single_line'));
+    item.clientScripts = [{ name: 'try', type: 'onChange', variable: 'cost', uiType: '10', appliesTo: 'item',
+      script: `function onChange(c,o,n,l){ if (l) return; var p; try { p = ${way}; } catch (e) { p = null; } g_form.setValue('leak', p && typeof p.pid === 'number' ? 'process ' + p.pid : 'none'); }` }];
+    const f = createSnowForm(item);
+    f.fill('cost', '1');
+    assert.equal(f.observe().leak.value, 'none', way);
+  }
+});
+
+test('a catalog script that never ends is stopped and recorded', () => {
+  const item = laptopItem();
+  item.variables.push(v('cost', 'single_line'), v('total', 'single_line'));
+  item.clientScripts = [
+    { name: 'loop', type: 'onChange', variable: 'cost', uiType: '10', appliesTo: 'item', script: 'function onChange(c,o,n,l){ if (l) return; for(;;){} }' },
+  ];
+  const f = createSnowForm(item);
+  const t0 = Date.now();
+  f.fill('cost', '1');
+  assert.ok(Date.now() - t0 < 2000);
+  assert.ok(f.log.errors.some((e) => /timed out/i.test(e.error)));
+});
+
 test('a choice whose label contains a comma round-trips through the JSM form', () => {
   const item = fixTerms({
     sysId: 'i', name: 'x', table: 'sc_cat_item', sets: [], clientScripts: [], policies: [],

@@ -10,7 +10,7 @@ import { toUnloadXml } from '../src/sample/unload.js';
 import { recordsFromXml } from '../src/core/snow/records.js';
 import { buildCatalog } from '../src/core/snow/catalog.js';
 import { baselinePlan } from '../src/core/convert/baseline.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf } from '../src/core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf, flagId } from '../src/core/parity/run.js';
 import { agentStartPlan } from '../src/agent/rebuild.js';
 import { createSession, runTool } from '../src/agent/tools.js';
 
@@ -191,4 +191,22 @@ test('a Requested For variable starts on the requester and is required on the Se
   assert.equal(plan.questions.find((q) => q.var === 'requested_for').required, false);
   const flag = plan.flags.find((f) => f.kind === 'requester_default');
   assert.match(flag.detail, /and requires it/);
+});
+
+// Accepting by id names the loss a person was shown: after one acceptance, the id of the loss
+// that was second still finds that loss, where its old position now holds a different one.
+test('a loss accepted by id is the one named, even after others moved up the list', () => {
+  const item = byName('Software Purchase');
+  const plan = structuredClone(baselinePlan(item));
+  const open = () => lossesOf(item, plan).filter((f) => !f.acceptedBy);
+  const before = open();
+  assert.ok(before.length >= 2, 'needs two open losses');
+  const ids = before.map(flagId);
+  assert.equal(new Set(ids).size, ids.length, 'ids are distinct');
+  const stamp = { accountId: 'test-owner', at: '2026-12-08T00:00:00Z' };
+  assert.ok(acceptLossInPlan(item, plan, ids[0], stamp));
+  const second = acceptLossInPlan(item, plan, ids[1], stamp);
+  assert.equal(flagId(second), ids[1]);
+  assert.equal(acceptLossInPlan(item, plan, ids[1], stamp), null, 'an accepted loss is not open any more');
+  assert.equal(acceptLossInPlan(item, plan, 'fnosuch', stamp), null);
 });

@@ -59,7 +59,14 @@ export async function rebuildItem(item, transport, { maxTurns = 40, budgetMs = I
         const name = call.function.name;
         let args = call.function.arguments;
         if (typeof args === 'string') { try { args = JSON.parse(args); } catch { args = null; } }
-        const result = args ? runTool(session, name, args) : { isError: true, errorCategory: 'validation', isRetryable: true, description: 'Arguments were not valid JSON.' };
+        // A malformed call (a string where the schema wants an array) is the model's to fix, so
+        // it comes back as a tool error instead of ending a run whose turns are already paid.
+        let result;
+        try {
+          result = args ? runTool(session, name, args) : { isError: true, errorCategory: 'validation', isRetryable: true, description: 'Arguments were not valid JSON.' };
+        } catch (e) {
+          result = { isError: true, errorCategory: 'validation', isRetryable: true, description: `These arguments could not be used (${String(e.message || e).slice(0, 160)}). Check each field's type against the tool's schema and call it again.` };
+        }
         trace.push({ turn, tool: name, ok: !result.isError, ms: Date.now() - t0, status: session.parity.status });
         log(`  turn ${turn} ${name}${result.isError ? ` ERROR ${result.description}` : ''} -> ${session.parity.status}`);
         messages.push({ role: 'tool', tool_call_id: call.id, name, content: JSON.stringify(result), is_error: !!result.isError });
