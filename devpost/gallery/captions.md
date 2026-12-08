@@ -40,7 +40,7 @@ Source: Live capture, Rovo chat in Jira, 2026-12-07 · tools/capture_gallery.js 
 
 ## 07-mcp-answer.png
 
-One open skill file serves the Rovo agent and Claude Code alike; here Claude Code picked it from the question alone.
+One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer's site, which holds ServiceNow's demo catalog, not the seven-item sample.
 
 Source: devpost/gallery/captures/mcp-skill.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
 

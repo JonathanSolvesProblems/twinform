@@ -38,7 +38,7 @@ Each site may start 10 agent runs a day and 30 a month. A run over the limit wai
 
 ## 5. Accept a difference in your name
 
-Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill a read-only price per seat and a total as the requester types, which a JSM form cannot compute while it is being filled in. Each difference is listed with what the agent proposes. **Accept in my name** records your Atlassian account and the date on it; once every difference is accepted, its status becomes **Accepted by a person** and it can be published. Twinform never accepts a difference for anyone.
+Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill a read-only price per seat and a total as the requester types, which a JSM form cannot compute while it is being filled in. Each difference is listed with what the agent proposes. **Accept in my name** records your Atlassian account and the date on it; once every difference is accepted, its status becomes **Accepted by a person** and it can be published. Twinform never accepts a difference by itself: a person does, in their own name, here or through the Rovo agent after confirming its card.
 
 ## 6. Follow the migration on a work item
 
