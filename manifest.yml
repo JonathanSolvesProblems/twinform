@@ -11,6 +11,15 @@ app:
     name: nodejs22.x
     memoryMB: 1024
     architecture: arm64
+  # Required with rovo:mcp from 5 Jan 2027: how agents find the app and its tools.
+  rovo:
+    tag: twinform
+    description: Rebuilds ServiceNow catalog items as JSM request types and says what is left before cutover.
+    keywords:
+      - servicenow
+      - catalog
+      - migration
+      - jsm
 
 modules:
   jira:adminPage:
