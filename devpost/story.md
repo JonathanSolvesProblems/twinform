@@ -29,7 +29,7 @@ Twinform keeps checking after the first run. Every night it reads the ServiceNow
 
 Of 35 items from real public ServiceNow catalogs, a literal translation leaves 16 behaving differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1.
 
-That is what the model adds: it turns a silent difference into one a person can decide. Fixed rules do the rest, and the page says so. Items publishable with no person tie: on the public corpus, the 35 items whose agent result is current, publishable with no person: literal 2, rules 2, agent 2. On ServiceNow's demo catalog, whose forms are simpler, the rules already do almost everything: demo catalog, the 50 items whose agent result is current, left unexplained: literal 3, rules 2, agent 2.
+That is what the model adds: it turns a silent difference into one a person can decide. It does not publish more by itself: on those 35 items, 2 can go on the portal with nobody deciding, whichever of the three does the work. On ServiceNow's demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 50 items whose agent result is current, the literal translation leaves 3 unexplained, the rules 2 and the agent 2. The page says which of the three did the work on each item.
 
 ## How I built it
 

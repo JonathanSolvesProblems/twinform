@@ -283,8 +283,9 @@ const SLIDES = [
     body: () => {
       const r = mcpRecord('mcp-skill');
       const n = r.calls.find((c) => c.counts)?.counts;
-      // The answer's markdown bold, drawn as bold.
-      const answer = esc(r.answer).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      // The answer's markdown bold, drawn as bold. A link to the work item is drawn as its key: the
+      // developer's site address means nothing to a judge, who cannot open it.
+      const answer = esc(r.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1')).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       return `<div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
 
 <span class="ok">●</span> <b>Skill · catalog-cutover</b>  <span class="dim">skills/catalog-cutover/SKILL.md</span>
@@ -293,7 +294,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
 <span class="ok">●</span> ${answer}</div>`;
     },
     badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js --skill`; },
-    caption: 'One open skill file serves the Rovo agent and Claude Code alike; here Claude Code picked it from the question alone.',
+    caption: 'One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer\'s site, which holds ServiceNow\'s demo catalog, not the seven-item sample.',
     // The skill was chosen, and the answer is grounded: the tool returned the panel's counts, and
     // the answer states them.
     check: () => {
