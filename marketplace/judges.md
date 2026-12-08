@@ -1,6 +1,8 @@
 # Testing Twinform
 
-These steps take a fresh Jira Service Management site from nothing to a rebuilt catalog item on the portal, in about 15 minutes. No ServiceNow instance is needed: Twinform bundles a sample catalog of seven items. Agent runs are paid by the developer, not by you.
+These steps take a fresh Jira Service Management site from nothing to a rebuilt catalog item on the portal, in about 20 minutes (sections 1 to 4). No ServiceNow instance is needed: Twinform bundles a sample catalog of seven items. Agent runs are paid by the developer, not by you.
+
+What it writes to your site: a request type with its form in the space you choose, each time you publish an item, and comments on the one work item you name in section 6. Nothing else, and it never writes to ServiceNow.
 
 ## What you need
 
@@ -18,12 +20,12 @@ These steps take a fresh Jira Service Management site from nothing to a rebuilt 
 2. On Twinform's **Settings** tab, choose your service space under **Service space**.
 3. On the **Catalog** tab, press **Load the sample catalog**.
 
-Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result. You should see two items **Same** (Shared Mailbox, VPN Access), one that **waits for a person** (New Starter Kit), two **held for a person** (Software Purchase, Vendor Account) and two that **differ** (Developer Laptop, Building Access Badge). Open any item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
+Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result (the [user guide](index.html) explains each status). You should see two items **Same** (Shared Mailbox, VPN Access), one that **waits for a person** (New Starter Kit), two **held for a person** (Software Purchase, Vendor Account) and two that **differ** (Developer Laptop, Building Access Badge). Open any item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
 
 ## 3. Let the agent rework an item
 
 1. Open **Developer Laptop**. It differs: in ServiceNow a client script hides the docking station question when Linux is chosen, and the literal JSM form always shows it.
-2. Press **Rebuild with the agent**. The agent runs on Forge LLM; it takes one to three minutes, and the page follows it.
+2. Press **Rebuild with the agent**. The agent runs on Forge LLM; it takes one to three minutes. The page says the agent is working and refreshes on its own: there is no need to press the button again.
 3. The item should now be **Same**. Its page lists what the agent changed and why (here, the script became a condition on the form).
 
 Each site may start 10 agent runs a day and 30 a month. A run over the limit waits and starts on its own when the limit resets.
@@ -31,12 +33,12 @@ Each site may start 10 agent runs a day and 30 a month. A run over the limit wai
 ## 4. Publish it and try it on the portal
 
 1. On **Developer Laptop**, press **Publish to the portal**. Twinform creates the request type and its form in your service space. It refuses an item that does not behave the same, and says which difference blocks it.
-2. One step Twinform cannot do through the API: hide Jira's Summary field, which ServiceNow never asked for. Press **Open the request type's settings**, open **Summary**, tick **Use preset value and hide from portal**, type a **Default text** (the item's name will do; Jira refuses to save it empty), and press **Save changes**.
+2. One step Twinform cannot do through the API: hide Jira's Summary field, which ServiceNow never asked for. Press **Open the request type's settings**, open **Summary**, tick **Use preset value and hide from portal**, type a **Default text** (the item's name will do; Jira refuses to save it empty), and press **Save changes**. Skipping this only leaves an extra Summary box at the top of the portal form.
 3. Press **Open it on the portal**. Choose Linux as the operating system: the docking station question disappears, as it does in ServiceNow.
 
 ## 5. Accept a difference in your name
 
-Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill a read-only price per seat and a total as the requester types, which a JSM form cannot compute while it is being filled in. Each difference is listed with what the agent proposes. **Accept in my name** records your Atlassian account and the date on it; once every difference is accepted, the item can be published. Twinform never accepts a difference for anyone.
+Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill a read-only price per seat and a total as the requester types, which a JSM form cannot compute while it is being filled in. Each difference is listed with what the agent proposes. **Accept in my name** records your Atlassian account and the date on it; once every difference is accepted, its status becomes **Accepted by a person** and it can be published. Twinform never accepts a difference for anyone.
 
 ## 6. Follow the migration on a work item
 
@@ -46,7 +48,7 @@ Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill
 
 ## 7. Ask Rovo (if Rovo is on for your site)
 
-Open Rovo chat, choose the **Twinform** agent, and ask "What is left before we switch ServiceNow off?" or "Why is Software Purchase held back?". It answers from Twinform's stored results. Asking it to rebuild an item (a paid agent run) or to accept a difference shows a card to confirm first, and needs a Jira administrator.
+Open Rovo chat, choose the **Twinform** agent, and ask "What is left before we switch ServiceNow off?" or "Why is Software Purchase held back?". It answers from Twinform's stored results. Asking it to rebuild an item (a paid agent run) or to accept a difference shows a card to confirm first, and needs a Jira administrator. If your site has no Rovo, skip this section: nothing else needs it.
 
 ## 8. Use the MCP tools from Claude Code (optional)
 
