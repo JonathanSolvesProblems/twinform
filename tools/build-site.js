@@ -2,7 +2,7 @@
 // the privacy policy and the terms of use, written from marketplace/docs.md, privacy.md and
 // terms.md so the pages cannot drift from them.
 //   node tools/build-site.js [--support <url or mailto:>] [--out <dir>]
-// Writes index.html, privacy.html and terms.html to marketplace/site (or --out, such as a clone of
+// Writes index.html, judges.html (the testing guide), privacy.html and terms.html to marketplace/site (or --out, such as a clone of
 // the public twinform-docs repo that GitHub Pages serves): static, no script, no
 // tracking, no external font or image.
 
@@ -65,7 +65,7 @@ footer{margin-top:48px;font-size:14px;color:#5A5F68}`;
 const page = (title, body) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><style>${CSS}</style></head>
-<body><main><nav><a href="index.html">User guide</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></nav>
+<body><main><nav><a href="index.html">User guide</a><a href="judges.html">Testing guide</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></nav>
 ${body}
 <footer>Twinform, a Forge app for Jira Service Management, by JonathanSolvesProblems.</footer></main></body></html>
 `;
@@ -77,7 +77,7 @@ const fill = (md) => {
 };
 
 mkdirSync(OUT, { recursive: true });
-for (const [src, file, title] of [['marketplace/docs.md', 'index.html', 'Twinform user guide'], ['marketplace/privacy.md', 'privacy.html', 'Twinform privacy policy'], ['marketplace/terms.md', 'terms.html', 'Twinform terms of use']]) {
+for (const [src, file, title] of [['marketplace/docs.md', 'index.html', 'Twinform user guide'], ['marketplace/judges.md', 'judges.html', 'Testing Twinform'], ['marketplace/privacy.md', 'privacy.html', 'Twinform privacy policy'], ['marketplace/terms.md', 'terms.html', 'Twinform terms of use']]) {
   const md = fill(readFileSync(src, 'utf8'));
   if (/SUPPORT (ADDRESS|CONTACT)/.test(md)) console.log(`${src}: the support address is still a placeholder; pass --support`);
   writeFileSync(`${OUT}/${file}`, page(title, toHtml(md)));

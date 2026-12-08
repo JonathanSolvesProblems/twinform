@@ -1,0 +1,67 @@
+# Testing Twinform
+
+These steps take a fresh Jira Service Management site from nothing to a rebuilt catalog item on the portal, in about 15 minutes. No ServiceNow instance is needed: Twinform bundles a sample catalog of seven items. Agent runs are paid by the developer, not by you.
+
+## What you need
+
+- A Jira Service Management Cloud site where you are a site administrator. A free site works.
+- One service space (service project) to publish to. If the site has none: **Spaces**, **Create space**, **Service management**, the **IT service management** template, any name.
+
+## 1. Install
+
+1. Open the installation link given with the submission.
+2. Choose your site and press **Install**. Twinform is a Jira app; it asks for access to Jira and JSM work and request types, its own storage, and outbound calls to `*.service-now.com` (used only if you connect a ServiceNow instance).
+
+## 2. Load the sample catalog
+
+1. Open **Jira settings** (the gear), **Apps**, then **Twinform** in the left menu.
+2. On the **Settings** tab, choose your service space under **Service project**.
+3. On the **Catalog** tab, press **Load the sample catalog**.
+
+Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result. You should see two items **Same** (Shared Mailbox, VPN Access), one that **waits for a person** (New Starter Kit), two **held for a person** (Software Purchase, Vendor Account) and two that **differ** (Developer Laptop, Building Access Badge). Open any item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
+
+## 3. Let the agent rework an item
+
+1. Open **Developer Laptop**. It differs: in ServiceNow a client script hides the docking station question when Linux is chosen, and the literal JSM form always shows it.
+2. Press **Rebuild with the agent**. The agent runs on Forge LLM; it takes one to three minutes, and the page follows it.
+3. The item should now be **Same**. Its page lists what the agent changed and why (here, the script became a condition on the form).
+
+Each site may start 10 agent runs a day and 30 a month. A run over the limit waits and starts on its own when the limit resets.
+
+## 4. Publish it and try it on the portal
+
+1. On **Developer Laptop**, press **Publish to the portal**. Twinform creates the request type and its form in your service space. It refuses an item that does not behave the same, and says which difference blocks it.
+2. One step Twinform cannot do through the API: hide Jira's Summary field, which ServiceNow never asked for. Press **Open the request type's settings**, open **Summary**, choose **Use preset value and hide from portal**, and save.
+3. Press **Open it on the portal**. Choose Linux as the operating system: the docking station question disappears, as it does in ServiceNow.
+
+## 5. Accept a difference in your name
+
+Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill a read-only price per seat and a total as the requester types, which a JSM form cannot compute while it is being filled in. Each difference is listed with what the agent proposes. **Accept in my name** records your Atlassian account and the date on it; once every difference is accepted, the item can be published. Twinform never accepts a difference for anyone.
+
+## 6. Follow the migration on a work item
+
+1. Create a work item in any space (for example "Move the catalog off ServiceNow"), or pick one.
+2. On the **Settings** tab, enter its key under **Work item that asked for the migration** and press **Save the work item**.
+3. Open the work item: the **Twinform cutover** panel shows what can go on the portal now, what waits for whom, and what is not explained yet. Twinform comments on the work item when results change.
+
+## 7. Ask Rovo (if Rovo is on for your site)
+
+Open Rovo chat, choose the **Twinform** agent, and ask "What is left before we switch ServiceNow off?" or "Why is Software Purchase held back?". It answers from Twinform's stored results.
+
+## 8. Use the MCP tools from Claude Code (optional)
+
+1. Turn on the app's MCP tools: [admin.atlassian.com](https://admin.atlassian.com), **Apps**, **Sites**, your site, **Connected apps**, **Twinform**, then enable its tools.
+2. In a terminal with Claude Code installed:
+   `claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999`
+3. In Claude Code, run `/mcp`, choose **twinform** and sign in with the Atlassian account of your site.
+4. Ask "What is left before we switch ServiceNow off?".
+
+The skill file the Rovo agent uses, [catalog-cutover/SKILL.md](https://github.com/JonathanSolvesProblems/twinform-docs/blob/main/skills/catalog-cutover/SKILL.md), works with any agent that reads skills: copy its folder into `.claude/skills/` of a project.
+
+## 9. Your own ServiceNow catalog (optional)
+
+On the **Settings** tab, enter an instance (for example `dev12345.service-now.com`; a free personal developer instance from [developer.servicenow.com](https://developer.servicenow.com) works), a user and its password, press **Connect and test**, then **Import from ServiceNow**. Twinform only reads, through the Table API; the tables it needs are in the [user guide](index.html). The password is kept in Forge secret storage.
+
+## If something does not work
+
+Open an issue at SUPPORT ADDRESS. Do not paste passwords or tokens.
