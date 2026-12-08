@@ -8,7 +8,8 @@
 //       a live clip at the page's own pace; --scroll moves down the page while filming
 //       [--steps "click Developer Laptop; wait 3; scrollto What the agent decided; wait 2"]
 //       acts on the page while filming: click <visible text>, css <selector> (clicks it),
-//       scrollto <visible text>, scroll <px>, wait <seconds>. A drawn pointer glides to each
+//       scrollto <visible text>, scroll <px>, wait <seconds>, type <plain text> (into the focused
+//       box; never a secret), pick <JSM question label> = <option>. A drawn pointer glides to each
 //       target first (the screencast does not show the real cursor). The clip lasts until the
 //       steps end plus a short hold, or <seconds>, whichever is longer.
 //       [--prep rovo-twinform] before filming: Rovo chat open on a new conversation with the
@@ -91,7 +92,10 @@ async function shows(text, timeout) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
     for (const f of p.frames()) {
-      if (await f.getByText(text, { exact: false }).first().isVisible().catch(() => false)) return true;
+      // Any visible match: the first one in the page can be a hidden copy (a title, a live region).
+      const all = f.getByText(text, { exact: false });
+      const n = await all.count().catch(() => 0);
+      for (let i = 0; i < n; i++) if (await all.nth(i).isVisible().catch(() => false)) return true;
     }
     await p.waitForTimeout(1000);
   }
@@ -122,7 +126,9 @@ const privacy = async () => {
       // v1"): the rules forbid third-party trademarks in the video, so any text naming one is
       // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026.
       const BRANDS = ['AWS', 'Amazon', 'Apple', 'iPhone', 'iPad', 'Azure', 'BeyondTrust', 'Camtasia', 'Cisco', 'jabber', 'Oracle', 'Confluent', 'Galaxy Note', 'IntelliJ', 'Miro', 'DocuSign', 'dropbox', 'zoom', 'Pixel 4a', 'Sketch'];
-      const RE = new RegExp([String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
+      // Any email address, first: the portal's "on behalf of" shows "Name (address)", and the address
+      // must blur from its first character, not only where a name part appears inside it.
+      const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
       // The page and every open shadow root in it (Rovo's chat draws inside one) get the style,
       // a first scan and an observer of their own: a document's style and observer stop at a
       // shadow boundary.
@@ -197,6 +203,7 @@ async function pointTo(x, y, clickIt) {
 async function target(how, what) {
   for (const f of p.frames()) {
     const tries = how === 'css' ? [f.locator(what)]
+      : how === 'option' ? [f.getByRole('option', { name: what, exact: true })]
       : [f.getByRole('button', { name: what, exact: true }), f.getByRole('link', { name: what, exact: true }), f.getByText(what, { exact: true }),
         // A header button's name can carry a badge ("Twinform cutover DEV"): then by containing.
         f.getByRole('button', { name: what }), f.getByRole('link', { name: what })];
@@ -215,9 +222,24 @@ async function runSteps(steps) {
     const [, verb, arg] = s.match(/^(\w+)\s*(.*)$/) || [];
     if (verb === 'wait') await p.waitForTimeout(Number(arg) * 1000);
     else if (verb === 'scroll') { await p.mouse.wheel(0, Number(arg)); await p.waitForTimeout(600); }
-    else if (['click', 'css', 'scrollto'].includes(verb)) {
+    // type <text>: types into whatever has focus, at a reading pace. Only plain visible text (a
+    // default value), never a password or token: the step and its text are in the command line.
+    else if (verb === 'type') { await p.keyboard.type(arg, { delay: 70 }); await p.waitForTimeout(500); await privacy(); }
+    // pick <question label> = <option>: a JSM portal question's list, opened and chosen the way a
+    // customer does (the label's "for" names the field to click), as two ordinary click steps.
+    else if (verb === 'pick') {
+      const [label, option] = arg.split('=').map((x) => x.trim());
+      let forId = null;
+      for (const f of p.frames()) {
+        forId = await f.evaluate((l) => [...document.querySelectorAll('label[for]')].find((e) => e.innerText.replace(/\s*\*\s*$/, '').trim() === l)?.getAttribute('for') || null, label).catch(() => null);
+        if (forId) break;
+      }
+      if (!forId) throw new Error(`no question labelled "${label}"`);
+      await runSteps([`css [id="${forId}"]`, 'wait 0.8', `option ${option}`]);
+    }
+    else if (['click', 'css', 'scrollto', 'option'].includes(verb)) {
       if (verb !== 'scrollto' && NEVER.test(arg)) throw new Error(`refused: a clip never clicks "${arg}" (it spends Forge LLM or accepts a difference in someone's name)`);
-      const el = await target(verb === 'css' ? 'css' : 'text', arg);
+      const el = await target(verb === 'css' ? 'css' : verb === 'option' ? 'option' : 'text', arg);
       await el.evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' }));
       await p.waitForTimeout(900);
       const box = await el.boundingBox();
