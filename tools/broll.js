@@ -130,11 +130,13 @@ const privacy = async () => {
       // ServiceNow's demo catalog names other companies' products ("Apple iPhone 13", "Amazon Linux
       // v1"): the rules forbid third-party trademarks in the video, so any text naming one is
       // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026. A field
-      // name counts too ("Amazon_Linux_v1_KeyName"): an underscore beside the brand still matches.
+      // name counts too ("Amazon_Linux_v1_KeyName"): an underscore beside the brand still matches,
+      // and so does a plural ("iPhones"). Names go longest first, so "Jonathan Lee" is blurred
+      // whole rather than stopping at the shorter "Jonathan".
       const BRANDS = ['AWS', 'Amazon', 'Apple', 'iPhone', 'iPad', 'Azure', 'BeyondTrust', 'Camtasia', 'Cisco', 'jabber', 'Oracle', 'Confluent', 'Galaxy Note', 'IntelliJ', 'Miro', 'DocuSign', 'dropbox', 'zoom', 'Pixel 4a', 'Sketch'];
       // Any email address, first: the portal's "on behalf of" shows "Name (address)", and the address
       // must blur from its first character, not only where a name part appears inside it.
-      const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `(?<![a-z0-9])${esc(n)}(?![a-z0-9])`)].join('|'), 'i');
+      const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.sort((x, y) => y.length - x.length).map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `(?<![a-z0-9])${esc(n)}(?:e?s)?(?![a-z0-9])`)].join('|'), 'i');
       // The page and every open shadow root in it (Rovo's chat draws inside one) get the style,
       // a first scan and an observer of their own: a document's style and observer stop at a
       // shadow boundary.
