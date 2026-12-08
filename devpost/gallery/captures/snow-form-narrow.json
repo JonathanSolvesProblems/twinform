@@ -1,42 +1,28 @@
 {
  "scale": 2,
  "width": 942,
- "height": 1052,
+ "height": 510,
  "questions": [
   {
-   "label": "Is this a replacement for a lost or broken iPhone?",
+   "label": "Are you an employee or a contractor?",
    "top": 50,
-   "bottom": 186,
-   "left": 67,
-   "right": 633
-  },
-  {
-   "label": "What was the original phone number?",
-   "top": 230,
-   "bottom": 346,
-   "left": 48,
-   "right": 894
-  },
-  {
-   "label": "Monthly data allowance",
-   "top": 378,
-   "bottom": 474,
+   "bottom": 146,
    "left": 66,
-   "right": 345
+   "right": 500
   },
   {
-   "label": "Choose the colour",
-   "top": 526,
-   "bottom": 812,
-   "left": 67,
-   "right": 279
+   "label": "Operating system",
+   "top": 198,
+   "bottom": 294,
+   "left": 66,
+   "right": 271
   },
   {
-   "label": "Choose the storage",
-   "top": 856,
-   "bottom": 992,
-   "left": 67,
-   "right": 540
+   "label": "Do you need local administrator rights?",
+   "top": 346,
+   "bottom": 442,
+   "left": 48,
+   "right": 504
   }
  ]
 }

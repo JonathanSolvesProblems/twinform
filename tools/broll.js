@@ -107,7 +107,10 @@ const privacy = async () => {
       if (window.tfPrivacy) return;
       window.tfPrivacy = true;
       // Grammarly draws its button inside input boxes; it is a browser extension, not the product.
-      const CSS = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); } [class*="grammarly"], grammarly-extension, grammarly-desktop-integration, grammarly-popups { display: none !important; }';
+      // On a ServiceNow portal the header carries ServiceNow's logo, a banner naming its product and
+      // the admin's photo: the video shows no third party's mark, so the header is hidden whole.
+      const SNOW = /\.service-now\.com$/.test(location.hostname) ? ' .announcement-wrapper, sp-announcement { display: none !important; } .navbar-brand, .navbar-brand-logo, header img, .navbar img, [class*="avatar"] { visibility: hidden !important; }' : '';
+      const CSS = 'img[src*="avatar"], [data-testid*="avatar"] img { visibility: hidden !important; } .tf-blur { filter: blur(7px); } [class*="grammarly"], grammarly-extension, grammarly-desktop-integration, grammarly-popups { display: none !important; }' + SNOW;
       // On an Atlassian site, the signed-in person's name (and each part of it) is blurred too.
       let names = [];
       if (/\.atlassian\.net$/.test(location.hostname)) {

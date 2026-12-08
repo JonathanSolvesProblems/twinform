@@ -119,11 +119,12 @@ export function loadFacts() {
       return [[`item ${name} literal`, r?.literal.status ?? null], [`item ${name} rules`, r?.rules.status ?? null],
         [`item ${name} agent`, a?.by === 'agent' ? a.status : null], [`item ${name} scenarios`, a?.scenarios ?? null]];
     })),
-    // The hero slide's item: its parity row, and what each live grader saw of it.
+    // The hero slide's item (one written for this project, so the slide shows no third party's
+    // product): its parity row, and what each live grader saw of it.
     ...(() => {
-      const name = 'Apple iPhone 13 pro';
+      const name = 'Developer Laptop';
       const r = ablation.rows.find((x) => x.name === name);
-      const sn = liveOf('demo')?.items?.find((x) => x.name === name);
+      const sn = liveOf('sample')?.items?.find((x) => x.name === name);
       const jm = existsSync('results/live-jsm.json') ? read('results/live-jsm.json').items?.find((x) => x.name === name) : null;
       return {
         [`item ${name} literal`]: r?.literal.status ?? null,

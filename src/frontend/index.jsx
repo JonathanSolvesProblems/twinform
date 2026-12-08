@@ -111,7 +111,7 @@ function ItemDetail({ sysId, onBack, onChanged }) {
       {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live on the portal.</Text></SectionMessage> : null}
       {published ? (
         <SectionMessage appearance="warning" title="One step Twinform cannot do: hide the Summary">
-          <Text>Jira asks every requester for a Summary, which this ServiceNow item never asked for, and the JSM REST API has no way to hide a request type's field. Until a person hides it, the portal form starts with a Summary box. In the request type's settings, open Summary and choose <Strong>Use preset value and hide from portal</Strong>.</Text>
+          <Text>Jira asks every requester for a Summary, which this ServiceNow item never asked for, and the JSM REST API has no way to hide a request type's field. Until a person hides it, the portal form starts with a Summary box. In the request type's settings, open Summary, tick <Strong>Use preset value and hide from portal</Strong> and type a default text (the item's name will do; Jira does not save it empty).</Text>
           {published.projectKey && published.requestTypeId && siteUrl ? <Link href={`${siteUrl}/jira/servicedesk/projects/${published.projectKey}/settings/request-types/request-type/${published.requestTypeId}/request-form`} openNewTab>Open the request type's settings</Link> : null}
         </SectionMessage>
       ) : null}
@@ -264,10 +264,10 @@ function Settings({ state, refresh }) {
     <Stack space="space.300">
       <Stack space="space.100">
         <Heading size="small">Where rebuilt items are published</Heading>
-        <Label labelFor="project">Service project</Label>
+        <Label labelFor="project">Service space</Label>
         <Select inputId="project" options={options} value={options.find((o) => o.value === state.settings.projectKey) || null} onChange={(o) => run('Saved', 'saveSettings', { projectKey: o.value })} />
         {desksErr ? <Problem r={desksErr} /> : null}
-        {!desksErr && !desks.length ? <Text>No service project is visible to Twinform on this site yet. Create one (Jira Service Management), then come back to this tab.</Text> : null}
+        {!desksErr && !desks.length ? <Text>No service space is visible to Twinform on this site yet. Create one (Spaces, Create space, Service management), then come back to this tab.</Text> : null}
       </Stack>
       <Stack space="space.100">
         <Heading size="small">Where the migration is followed</Heading>

@@ -51,7 +51,7 @@ export async function serviceDesks() {
 export async function serviceDeskFor(projectKey) {
   const r = await call(route`/rest/servicedeskapi/servicedesk?limit=100`);
   const sd = (r.values || []).find((x) => x.projectKey === projectKey);
-  if (!sd) throw new JsmError(`No service project with key ${projectKey}.`, { category: 'validation' });
+  if (!sd) throw new JsmError(`No service space with key ${projectKey}.`, { category: 'validation' });
   return sd;
 }
 
@@ -71,7 +71,7 @@ async function issueTypeFor(serviceDeskId, existing) {
   for (const rt of existing) counts.set(rt.issueTypeId, (counts.get(rt.issueTypeId) || 0) + 1);
   const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   if (best) return best[0];
-  throw new JsmError('The service project has no request type to take an issue type from; add one request type by hand first.', { category: 'validation' });
+  throw new JsmError('The service space has no request type to take an issue type from; add one request type by hand first.', { category: 'validation' });
 }
 
 // id: the request type Twinform made for this item before, if any; it is found again by its id,
@@ -84,7 +84,7 @@ export async function ensureRequestType(serviceDeskId, { id, name, description, 
   if (mine) return { requestType: mine, created: false };
   const shortName = name.slice(0, 60);
   if (existing.some((rt) => rt.name === shortName)) {
-    throw new JsmError(`The service project already has a request type named "${shortName}" that Twinform did not make, so Twinform will not put its form on it. Rename that request type, or publish to another service project.`, { category: 'business' });
+    throw new JsmError(`The service space already has a request type named "${shortName}" that Twinform did not make, so Twinform will not put its form on it. Rename that request type, or publish to another service space.`, { category: 'business' });
   }
   const issueTypeId = await issueTypeFor(serviceDeskId, existing);
   const rt = await call(route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {

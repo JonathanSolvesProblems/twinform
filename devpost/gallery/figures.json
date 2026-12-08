@@ -1,10 +1,11 @@
 {
  "01-hero.png": {
-  "item Apple iPhone 13 pro literal": "same",
-  "item Apple iPhone 13 pro servicenow portal agreed": 4,
-  "item Apple iPhone 13 pro servicenow portal scenarios": 4,
-  "item Apple iPhone 13 pro jsm portal agreed": 4,
-  "item Apple iPhone 13 pro jsm portal scenarios": 4
+  "item Developer Laptop literal": "differs",
+  "item Developer Laptop agent": "same",
+  "item Developer Laptop servicenow portal agreed": 37,
+  "item Developer Laptop servicenow portal scenarios": 37,
+  "item Developer Laptop jsm portal agreed": 37,
+  "item Developer Laptop jsm portal scenarios": 37
  },
  "02-gate.png": {
   "item Order Your Plants literal": "differs",

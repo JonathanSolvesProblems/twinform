@@ -165,40 +165,37 @@ function formPiece(name, from, to, z) {
   const k = z / map.scale;
   return `<div class="piece" style="width:${Math.round((x1 - x0) * k)}px;height:${Math.round((y1 - y0) * k)}px;background-image:url(${capture(name).src});background-size:${Math.round(map.width * k)}px auto;background-position:${-Math.round(x0 * k)}px ${-Math.round(y0 * k)}px"></div>`;
 }
-// The labels of the questions strictly between two, on one capture.
-function between(name, from, to) {
-  const ls = questionsOf(name).questions.map((q) => q.label);
-  return ls.slice(ls.indexOf(from) + 1, ls.indexOf(to));
-}
 
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
 
-const HERO = { name: 'Apple iPhone 13 pro', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', first: 'Is this a replacement for a lost or broken iPhone?', opened: 'What was the original phone number?', priced: 'Choose the storage' };
+// An item written for this project (src/sample/catalog.js), so the slide shows no third party's
+// product. Linux is picked on both portals: the docking station question is hidden on each.
+const HERO = { name: 'Developer Laptop', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', first: 'Are you an employee or a contractor?', last: 'Do you need local administrator rights?', hidden: 'Include a docking station' };
 
 const SLIDES = [
   {
     id: 'hero',
-    headline: () => "ServiceNow's own item, rebuilt in JSM",
-    sub: () => `${HERO.name}, from ServiceNow's demo catalog, "Yes" picked on both portals. Parity finds every scenario the same; replayed on the live portals, ${need(`item ${HERO.name} servicenow portal agreed`)} of ${need(`item ${HERO.name} servicenow portal scenarios`)} agree on ServiceNow's and ${need(`item ${HERO.name} jsm portal agreed`)} of ${need(`item ${HERO.name} jsm portal scenarios`)} on JSM's.`,
+    headline: () => 'A ServiceNow form and its JSM rebuild, given the same answer',
+    sub: () => `${HERO.name}: a client script hides the docking station question when Linux is chosen. The literal JSM copy always showed it; the rebuilt form hides it too. Linux is picked on both portals below. Replayed live, ${need(`item ${HERO.name} servicenow portal agreed`)} of ${need(`item ${HERO.name} servicenow portal scenarios`)} scenarios agree on ServiceNow's portal and ${need(`item ${HERO.name} jsm portal agreed`)} of ${need(`item ${HERO.name} jsm portal scenarios`)} on JSM's.`,
     body: () => {
       const z = 1.3;
-      const { snow: S, jsm: J, first, opened, priced } = HERO;
+      const { snow: S, jsm: J, first, last, hidden } = HERO;
       // The slide sets two forms side by side as the same form: it refuses if they are not.
       const labelsS = questionsOf(S).questions.map((q) => q.label);
       const labelsJ = questionsOf(J).questions.map((q) => q.label).filter((l) => !/^Price: /.test(l));
       if (labelsS.join('|') !== labelsJ.join('|')) throw new Error(`hero: the two captures do not ask the same questions in the same order (${labelsS.join(', ')} / ${labelsJ.join(', ')})`);
-      const skipped = between(S, opened, priced);
-      const skip = `<div class="skip">${skipped.length} questions not shown here: ${skipped.map(esc).join(', ')}</div>`;
+      if (labelsS.includes(hidden)) throw new Error(`hero: "${hidden}" is still shown on ServiceNow; pick the answer that hides it`);
       const price = questionsOf(J).questions.find((q) => /^Price: /.test(q.label));
-      if (!price) throw new Error('hero: the JSM capture has no price line');
+      // The instance's copy of the item may carry no price; then neither portal shows one.
+      const priceNote = price ? " The price line is Twinform's: ServiceNow shows the price in an order box beside the form, and JSM has none." : '';
       return `<div class="pair">
-        <div><div class="head"><span class="chip">ServiceNow</span>Service Portal, the item as ServiceNow ships it</div><div class="frame">${formPiece(S, first, opened, z)}${skip}${formPiece(S, priced, priced, z)}</div></div>
-        <div><div class="head"><span class="chip on">JSM</span>customer portal, as Twinform published it</div><div class="frame">${formPiece(J, price.label, opened, z)}${skip}${formPiece(J, priced, priced, z)}</div></div>
-      </div><div class="note">The price line is Twinform's: ServiceNow shows the price in an order box beside the form, and JSM has none.</div>`;
+        <div><div class="head"><span class="chip">ServiceNow</span>Service Portal, the item in ServiceNow</div><div class="frame">${formPiece(S, first, last, z)}</div></div>
+        <div><div class="head"><span class="chip on">JSM</span>customer portal, as Twinform published it</div><div class="frame">${formPiece(J, price ? price.label : first, last, z)}</div></div>
+      </div><div class="note">"${esc(hidden)}" is hidden on both.${priceNote}</div>`;
     },
     badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-demo.json, results/live-jsm.json`,
     caption: 'A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.',
-    check: () => need(`item ${HERO.name} literal`) === 'same'
+    check: () => need(`item ${HERO.name} literal`) === 'differs' && need(`item ${HERO.name} agent`) === 'same'
       && need(`item ${HERO.name} servicenow portal agreed`) === need(`item ${HERO.name} servicenow portal scenarios`)
       && need(`item ${HERO.name} jsm portal agreed`) === need(`item ${HERO.name} jsm portal scenarios`),
   },
@@ -325,7 +322,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
     headline: () => 'Five platform rules the live grader caught the simulator missing',
     sub: () => `Each was seen on the live portal, fixed in the simulator, and pinned by a test. Together they touch ${need('demo items touched by the portal corrections')} items of ServiceNow's demo catalog, and agent results recorded before the fixes are not counted on those items.`,
     body: () => `<div class="card"><div class="rules">
-      <div class="id">A12</div><div>A Requested For variable starts on the person filling the form, and is required.<span class="where">Seen on Apple USB-C charge cable, Miro, Create/Update Plant</span></div>
+      <div class="id">A12</div><div>A Requested For variable starts on the person filling the form, and is required.<span class="where">Seen on two items of ServiceNow's demo catalog and on Create/Update Plant</span></div>
       <div class="id">A13</div><div>Making a hidden, empty variable mandatory shows it.<span class="where">Seen on Manage Knowledge Ownership Group</span></div>
       <div class="id">A14</div><div>Choices with the same order are listed by value.</div>
       <div class="id">A15</div><div>A checkbox default written "True" means true.</div>
@@ -353,7 +350,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
     layout: 'capture',
     headline: () => 'Where Twinform cannot finish the job, the item says so',
     body: () => `${shotRow('summary-limit', `
-      <p>Jira asks every requester for a Summary. ServiceNow's <span class="k">Apple iPhone 13 pro</span> never did, and the JSM REST API has no way to hide a request type's field.</p>
+      <p>Jira asks every requester for a Summary. <span class="k">Developer Laptop</span> never did in ServiceNow, and the JSM REST API has no way to hide a request type's field.</p>
       <p>Parity compares the questions of the form Twinform writes, so this item reads "Same". The Summary box Jira adds above that form is outside the comparison.</p>
       <p>So once an item is on the portal, its page names the step left to a person, the setting to use, and links to it.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('summary-limit').day} · tools/capture_gallery.js summary-limit`,

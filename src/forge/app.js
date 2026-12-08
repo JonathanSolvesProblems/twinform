@@ -593,7 +593,7 @@ export async function writeReport({ force = false } = {}) {
 // The gate. A refusal names what the requester would see differently, with the inputs.
 export async function publishItem(sysId) {
   const settings = await getSettings();
-  if (!settings.projectKey) throw new AppError('Choose the JSM service project on the settings tab first.', 'validation');
+  if (!settings.projectKey) throw new AppError('Choose the JSM service space on the Settings tab first.', 'validation');
   const item = await getJson(`item:${sysId}`);
   const stored = await getJson(`result:${sysId}`);
   if (!item || !stored) throw new AppError('Unknown item; import the catalog first.', 'validation');

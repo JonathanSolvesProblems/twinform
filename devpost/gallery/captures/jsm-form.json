@@ -1,0 +1,28 @@
+{
+ "scale": 2.5,
+ "width": 2645,
+ "height": 790,
+ "questions": [
+  {
+   "label": "Are you an employee or a contractor?",
+   "top": 70,
+   "bottom": 195,
+   "left": 75,
+   "right": 623
+  },
+  {
+   "label": "Operating system",
+   "top": 305,
+   "bottom": 430,
+   "left": 75,
+   "right": 342
+  },
+  {
+   "label": "Do you need local administrator rights?",
+   "top": 550,
+   "bottom": 713,
+   "left": 75,
+   "right": 632
+  }
+ ]
+}

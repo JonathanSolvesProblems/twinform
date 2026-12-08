@@ -1,49 +1,28 @@
 {
  "scale": 2.5,
  "width": 1745,
- "height": 1649,
+ "height": 790,
  "questions": [
   {
-   "label": "Price: $999.00 + $45.00 Monthly",
-   "top": 76,
-   "bottom": 122,
+   "label": "Are you an employee or a contractor?",
+   "top": 70,
+   "bottom": 195,
    "left": 0,
-   "right": 496
+   "right": 548
   },
   {
-   "label": "Is this a replacement for a lost or broken iPhone?",
-   "top": 170,
-   "bottom": 333,
+   "label": "Operating system",
+   "top": 305,
+   "bottom": 430,
    "left": 0,
-   "right": 709
+   "right": 267
   },
   {
-   "label": "What was the original phone number?",
-   "top": 435,
-   "bottom": 579,
+   "label": "Do you need local administrator rights?",
+   "top": 550,
+   "bottom": 713,
    "left": 0,
    "right": 557
-  },
-  {
-   "label": "Monthly data allowance",
-   "top": 679,
-   "bottom": 804,
-   "left": 0,
-   "right": 358
-  },
-  {
-   "label": "Choose the colour",
-   "top": 914,
-   "bottom": 1257,
-   "left": 0,
-   "right": 274
-  },
-  {
-   "label": "Choose the storage",
-   "top": 1349,
-   "bottom": 1572,
-   "left": 0,
-   "right": 400
   }
  ]
 }

@@ -5,7 +5,7 @@ These steps take a fresh Jira Service Management site from nothing to a rebuilt 
 ## What you need
 
 - A Jira Service Management Cloud site where you are a site administrator. A free site works.
-- One service space (service project) to publish to. If the site has none: **Spaces**, **Create space**, **Service management**, the **IT service management** template, any name.
+- One service space to publish to. A new site opens on "Welcome to Service Collection" with a **Create space** button; otherwise **Spaces**, **Create space**. Choose **Service management**, the **Basic IT service management** template, **Use template**, any name, **Create space**.
 
 ## 1. Install
 
@@ -14,8 +14,8 @@ These steps take a fresh Jira Service Management site from nothing to a rebuilt 
 
 ## 2. Load the sample catalog
 
-1. Open **Jira settings** (the gear), **Apps**, then **Twinform** in the left menu.
-2. On the **Settings** tab, choose your service space under **Service project**.
+1. Open **Settings** (the gear at the top right), **Marketplace apps**, then **Twinform** in the left menu.
+2. On Twinform's **Settings** tab, choose your service space under **Service space**.
 3. On the **Catalog** tab, press **Load the sample catalog**.
 
 Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result. You should see two items **Same** (Shared Mailbox, VPN Access), one that **waits for a person** (New Starter Kit), two **held for a person** (Software Purchase, Vendor Account) and two that **differ** (Developer Laptop, Building Access Badge). Open any item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
@@ -31,7 +31,7 @@ Each site may start 10 agent runs a day and 30 a month. A run over the limit wai
 ## 4. Publish it and try it on the portal
 
 1. On **Developer Laptop**, press **Publish to the portal**. Twinform creates the request type and its form in your service space. It refuses an item that does not behave the same, and says which difference blocks it.
-2. One step Twinform cannot do through the API: hide Jira's Summary field, which ServiceNow never asked for. Press **Open the request type's settings**, open **Summary**, choose **Use preset value and hide from portal**, and save.
+2. One step Twinform cannot do through the API: hide Jira's Summary field, which ServiceNow never asked for. Press **Open the request type's settings**, open **Summary**, tick **Use preset value and hide from portal**, type a **Default text** (the item's name will do; Jira refuses to save it empty), and press **Save changes**.
 3. Press **Open it on the portal**. Choose Linux as the operating system: the docking station question disappears, as it does in ServiceNow.
 
 ## 5. Accept a difference in your name
