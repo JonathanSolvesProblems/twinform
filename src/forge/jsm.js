@@ -30,6 +30,19 @@ async function call(path, { method = 'GET', body, asUser: asUserCall = false } =
   return text ? JSON.parse(text) : null;
 }
 
+// Whether the person calling (a Rovo or MCP request, run as that user) is a Jira administrator,
+// the people who can open Twinform's admin page. ok is false, with the reason, when it cannot be
+// confirmed: the caller then gets a refusal, never the action.
+export async function callerIsJiraAdmin() {
+  try {
+    const r = await call(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, { asUser: true });
+    return r?.permissions?.ADMINISTER?.havePermission === true ? { ok: true } : { ok: false, reason: 'not a Jira administrator' };
+  } catch (e) {
+    console.error(`permission check: ${e.status || ''} ${String(e.message || e).slice(0, 200)}`);
+    return { ok: false, reason: 'Twinform could not check your permissions' };
+  }
+}
+
 export async function serviceDesks() {
   const r = await call(route`/rest/servicedeskapi/servicedesk?limit=100`);
   return (r.values || []).map((x) => ({ id: String(x.id), projectKey: x.projectKey, projectName: x.projectName }));

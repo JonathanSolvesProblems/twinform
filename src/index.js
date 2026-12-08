@@ -2,7 +2,7 @@
 
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
-import { serviceDesks } from './forge/jsm.js';
+import { serviceDesks, callerIsJiraAdmin } from './forge/jsm.js';
 import { lossesOf, flagId } from './core/parity/run.js';
 import { getJson, getValue, setValue } from './forge/store.js';
 
@@ -160,9 +160,19 @@ export async function rovoItemStatus(payload) {
   };
 }
 
+// Starting a paid agent run and accepting a difference are decisions for the people who can open
+// Twinform's admin page (Jira administrators). Anyone who can use Rovo or the MCP tools can ask
+// for them, so the caller's own permission is checked first, as that user.
+const adminOnly = async (what) => {
+  const r = await callerIsJiraAdmin();
+  return r.ok ? null : `Only a Jira administrator can ${what} (${r.reason}). An administrator can do it from Twinform's admin page: Jira settings, Apps, Twinform.`;
+};
+
 export async function rovoRebuildItem(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
+  const refused = await adminOnly('start an agent run');
+  if (refused) return refused;
   try {
     await app.requestRebuild(hit.sysId);
     return `Queued a rebuild of "${hit.name}". It usually takes one to three minutes; ask for its status after that.`;
@@ -178,6 +188,8 @@ export async function rovoAcceptDifference(payload, context) {
   // time one is accepted.
   const id = String(payload?.flag || '').trim();
   if (!/^f[0-9a-z]+$/.test(id)) return 'Give the flag\'s id as "Explain one item" lists it (for example f1x2y3z). Numbers are not accepted, because they change after each acceptance.';
+  const refused = await adminOnly('accept a difference');
+  if (refused) return refused;
   try {
     const r = await app.acceptLoss(hit.sysId, id, accountOf(context, payload));
     return `Accepted flag ${id} on "${hit.name}" in your name. The item is now: ${LABEL[r.status] || r.status}. ${r.openLosses} flag(s) still wait for a person.`;
