@@ -65,7 +65,7 @@ The full guide: https://jonathansolvesproblems.github.io/twinform-docs/judges.ht
 4. Open Developer Laptop (it differs: in ServiceNow a script hides the docking station question for Linux). Press "Rebuild with the agent". After one to three minutes it reads Same, and the page lists what the agent changed and why. Agent runs are paid by me, not you, and capped at 10 a day and 30 a month per site; a run past the cap waits and starts on its own when the cap resets.
 5. Press "Publish to the portal". Then do the one step Jira's API does not allow an app to do (the item's page says so): press "Open the request type's settings", open Summary, tick "Use preset value and hide from portal", type a Default text (Jira refuses to save it empty) and press Save changes.
 6. Press "Open it on the portal" and choose Linux: the docking station question disappears, as it does in ServiceNow.
-7. Optional: Software Purchase lists differences you can accept in your own name. A work item key on the Settings tab adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
+7. Optional: Building Access Badge differs for another reason; the agent reworks it from its own form the same way. Software Purchase lists differences you can accept in your own name. A work item key on the Settings tab adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
 
 What it writes to your site: one request type with its form per item you publish, and comments on the one work item you name. It never writes to ServiceNow.
 ```
