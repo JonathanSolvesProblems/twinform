@@ -118,7 +118,11 @@ const privacy = async () => {
         if (me?.displayName) names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
       }
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const RE = new RegExp([String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
+      // ServiceNow's demo catalog names other companies' products ("Apple iPhone 13", "Amazon Linux
+      // v1"): the rules forbid third-party trademarks in the video, so any text naming one is
+      // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026.
+      const BRANDS = ['AWS', 'Amazon', 'Apple', 'iPhone', 'iPad', 'Azure', 'BeyondTrust', 'Camtasia', 'Cisco', 'jabber', 'Oracle', 'Confluent', 'Galaxy Note', 'IntelliJ', 'Miro', 'DocuSign', 'dropbox', 'zoom', 'Pixel 4a', 'Sketch'];
+      const RE = new RegExp([String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `\\b${esc(n)}\\b`)].join('|'), 'i');
       // The page and every open shadow root in it (Rovo's chat draws inside one) get the style,
       // a first scan and an observer of their own: a document's style and observer stop at a
       // shadow boundary.
@@ -330,6 +334,8 @@ if (cmd === 'record') {
     if (rest.includes('--reload') && i > 0) {
       await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
       if (waitFor) await shows(waitFor, 60000).catch(() => {});
+      // A reload drops the blur and its observer: put them back before the frame is taken.
+      await privacy().catch(() => {});
       await p.waitForTimeout(1500);
     } else if (refresh) {
       const btn = p.getByRole('button', { name: new RegExp(refresh, 'i') }).first();
