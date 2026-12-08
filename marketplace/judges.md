@@ -42,11 +42,11 @@ Open **Software Purchase**. It is held for a person: in ServiceNow, scripts fill
 
 1. Create a work item in any space (for example "Move the catalog off ServiceNow"), or pick one.
 2. On the **Settings** tab, enter its key under **Work item that asked for the migration** and press **Save the work item**.
-3. Open the work item: the **Twinform cutover** panel shows what can go on the portal now, what waits for whom, and what is not explained yet. Twinform comments on the work item when results change.
+3. Open the work item and expand **Twinform cutover** in its right-hand column. It shows what can go on the portal now, what waits for whom, and what is not explained yet. Twinform comments on the work item when results change.
 
 ## 7. Ask Rovo (if Rovo is on for your site)
 
-Open Rovo chat, choose the **Twinform** agent, and ask "What is left before we switch ServiceNow off?" or "Why is Software Purchase held back?". It answers from Twinform's stored results.
+Open Rovo chat, choose the **Twinform** agent, and ask "What is left before we switch ServiceNow off?" or "Why is Software Purchase held back?". It answers from Twinform's stored results. Asking it to rebuild an item (a paid agent run) or to accept a difference shows a card to confirm first, and needs a Jira administrator.
 
 ## 8. Use the MCP tools from Claude Code (optional)
 
