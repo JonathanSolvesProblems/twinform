@@ -37,7 +37,7 @@ That is what the model adds: it turns a silent difference into one a person can 
 - **Forge LLM:** Claude Opus 5.5 in a tool loop the app runs. Its tools are `set_visibility`, `set_question`, `add_rule`, `flag_difference` and `inspect_parity`. The app, not the model, decides whether an item behaves the same.
 - **Jira Service Management:** the REST API for request types, and the Forms API for portal forms with section conditions.
 - **Jira:** the progress comment on the migration work item, and the issue property behind the panel.
-- **Rovo:** the Twinform agent (`rovo:agent`) with five actions (`what-is-left`, `list-items`, `item-status`, `rebuild-item`, `accept-difference`) and a skill, `catalog-cutover`.
+- **Rovo:** the Twinform agent (`rovo:agent`) with five actions (`what-is-left`, `list-items`, `item-status`, `rebuild-item`, `accept-difference`) and a skill, `catalog-cutover`. Anyone who can use Rovo can ask; starting a paid run or accepting a difference needs a Jira administrator, checked as the person asking.
 - **Atlassian MCP:** `rovo:mcp` serves `what-is-left`, `list-items`, `item-status` and `rebuild-item` to any MCP client. The skill is a plain Agent Skills file: copied into Claude Code, it was chosen from the question alone.
 
 ## How I measured it
@@ -72,4 +72,4 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 
 **Best Agents:** "apps with reusable rovo:skill and rovo:action modules that other agents can invoke as tools." Twinform ships a Rovo agent, five actions and a skill.
 
-**Best app with Atlassian MCP:** "exposes tools via the Atlassian MCP server using the rovo:mcp module. These can also be combined with open-source skill.md files which users can add to their third party agents." Twinform's skill file works unchanged in Claude Code with its MCP tools.
+**Best app with Atlassian MCP:** "exposes tools via the Atlassian MCP server using the rovo:mcp module. These can also be combined with open-source skill.md files which users can add to their third party agents." Twinform's skill file is open source (MIT, in the [public docs repository](https://github.com/JonathanSolvesProblems/twinform-docs/tree/main/skills/catalog-cutover)) and works unchanged in Claude Code with its MCP tools.
