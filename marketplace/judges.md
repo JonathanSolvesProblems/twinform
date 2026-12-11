@@ -6,8 +6,8 @@ What it writes to your site: a request type with its form in the space you choos
 
 ## What you need
 
-- A Jira Service Management Cloud site where you are a site administrator. A free site works.
-- One service space to publish to. A new site opens on "Welcome to Service Collection" with a **Create space** button; otherwise **Spaces**, **Create space**. Choose **Service management**, the **Basic IT service management** template, **Use template**, any name, **Create space**.
+- A Jira Service Management Cloud site where you are a site administrator. Your Codegeist development site (from `forge site provision`) is the best fit: it has Rovo, which section 7 needs, and service spaces already. Any other site, a free one included, works for everything else.
+- One service space to publish to. Any existing service space will do. A new site opens on "Welcome to Service Collection" with a **Create space** button; otherwise **Spaces**, **Create space**. Choose **Service management**, the **Basic IT service management** template, **Use template**, any name, **Create space**.
 
 ## 1. Install
 
