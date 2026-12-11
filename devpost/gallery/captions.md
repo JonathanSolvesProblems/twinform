@@ -44,37 +44,43 @@ One open skill file serves the Rovo agent and Claude Code alike; in this recorde
 
 Source: devpost/gallery/captures/mcp-skill.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
 
-## 08-servicenow-grader.png
+## 08-built-on-forge.png
+
+Everything Twinform does runs on Forge, its model included, and Rovo and MCP clients answer from the same stored results as the panel.
+
+Source: manifest.yml · read by tools/render_gallery.js when the slide is drawn
+
+## 09-servicenow-grader.png
 
 The parity engine is only as good as its ServiceNow side, so that side is graded against the real portal.
 
 Source: results/live-snow-sample.json, -demo.json, -corpus.json · node tools/live-snow.js
 
-## 09-grader-corrections.png
+## 10-grader-corrections.png
 
 The live grader found five rules the simulator missed; each became code with a test.
 
 Source: src/core/sim/snow.js (A1 to A16) · test/portal.test.js
 
-## 10-jsm-grader.png
+## 11-jsm-grader.png
 
 Both simulators are checked against the platforms they imitate, and the JSM grader changed the code once.
 
 Source: results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)
 
-## 11-summary-limit.png
+## 12-summary-limit.png
 
 A limit the product states where the person publishes, not only in the README.
 
 Source: Live capture, Twinform admin page, 2026-12-08 · tools/capture_gallery.js summary-limit
 
-## 12-sources.png
+## 13-sources.png
 
 Each data set can be fetched again with the command beside it, and the public catalogs are pinned by commit.
 
 Source: devpost/sources.md · every figure with the file and the command that writes it
 
-## 13-honesty-script.png
+## 14-honesty-script.png
 
 The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.
 
