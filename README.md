@@ -107,6 +107,8 @@ Each item is written for this project and built on a pattern found in a real pub
 
 ## What Twinform cannot do
 
+Twinform compares the form a requester fills in. Approvals, routing and fulfilment (what happens after the request is submitted) are not compared or rebuilt, so "can go on the portal" means the form behaves the same, not that the item's whole process has moved. The app says so beside every ready count: on the admin page, on the cutover panel and in what `what-is-left` returns to the Rovo agent and MCP clients (`NOT_COMPARED` in `src/core/report.js`).
+
 A request type published to JSM also asks for a Summary, which the ServiceNow item never did: the issue type requires it, and the JSM REST API only reads a request type's fields (`GET .../requesttype/{id}/field`); I found no endpoint that hides one. A person hides it in the request type's settings: open Summary, tick "Use preset value and hide from portal" and type a default text, which Jira requires (offered on the site on 7 Dec 2026, although Atlassian's page on customizing a request type still says Summary cannot be hidden). The app says this on every published item, with a link to that page.
 
 Prices are shown, not totalled. A choice that costs more carries its price in its label, as the Service Portal shows it ("256 GB [add $100.00]"), and the form opens with the item's price ("Price: $999.00 + $45.00 Monthly"). JSM adds no order total and keeps no price on the request, so nothing sums them, and the app says so on every item that has a price. An exported application carries the amount without its currency, so a catalog read from files shows the number alone. Prices change no answer, so parity never reads them, and changing one in ServiceNow does not send an item back to the agent.
