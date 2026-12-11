@@ -214,7 +214,7 @@ const SLIDES = [
   {
     id: 'ablation',
     headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
-    sub: () => `The public corpus of real ServiceNow catalogs, on the ${need('corpus current items')} items whose agent result is current. The rules row gets the agent's own tools and start plan; only the decider changes.`,
+    sub: () => `The public corpus of real ServiceNow catalogs, ${need('corpus current items') === need('corpus items') ? `all ${need('corpus items')} items` : `on the ${need('corpus current items')} items whose agent result is current`}. The rules row gets the agent's own tools and start plan; only the decider changes.`,
     body: () => `<div class="card">${bars([
       { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
       { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
