@@ -88,6 +88,11 @@ const firstDifferenceShown = (r) => {
 
 // "What is left before we switch ServiceNow off?": the counts, the decisions waiting for a
 // person grouped by kind (most items first), and the items nobody has explained yet.
+// "Can go on the portal" is about the form a requester fills in. What happens after the request is
+// submitted is outside the comparison, and every reader of this result is told so: the panel, the
+// Rovo agent and any MCP client.
+export const NOT_COMPARED = 'Twinform compares the form a requester fills in. Approvals, routing and fulfilment (what happens after the request is submitted) are not compared or rebuilt: set them up in Jira Service Management before ServiceNow is switched off.';
+
 export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
   const c = countsOf(rows);
   const groups = new Map();
@@ -112,6 +117,7 @@ export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
     notExplainedByStatus,
     notExplained: open.slice(0, limit).map((r) => ({ item: r.name, status: LABEL[r.status] || r.status, firstDifference: firstDifferenceShown(r) })),
     notExplainedNotListed: Math.max(0, open.length - limit),
+    notCompared: NOT_COMPARED,
     report: reportUrl,
   };
 }

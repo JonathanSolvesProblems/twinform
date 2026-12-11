@@ -14,6 +14,7 @@ function Cutover({ left, adminPath, commentedAt }) {
     <Stack space="space.200">
       <Stack space="space.050">
         <Text><Strong>{left.canGoNow} of {left.items}</Strong> catalog items can go on the portal now. {left.published} {left.published === 1 ? 'is' : 'are'} published.</Text>
+        {left.notCompared ? <Text size="small">{left.notCompared}</Text> : null}
         <ProgressBar value={left.items ? left.canGoNow / left.items : 0} appearance={left.done ? 'success' : 'default'} ariaLabel={`${left.canGoNow} of ${left.items} ready`} />
         <Inline space="space.100" shouldWrap>
           <Lozenge appearance="success">Ready {left.canGoNow}</Lozenge>

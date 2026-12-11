@@ -51,6 +51,8 @@ test('what is left groups the decisions a person makes and lists what nobody exp
   assert.equal(left.notExplainedNotListed, 0);
   assert.deepEqual(left.notExplainedByStatus, { Differs: 1 });
   assert.equal(left.report, 'https://x/wiki/p');
+  // Every reader is told what "can go on the portal" does not cover.
+  assert.match(left.notCompared, /Approvals, routing and fulfilment .* are not compared/);
 });
 
 test('a kind the agent records has its own decision, and an unknown one the generic wording', () => {

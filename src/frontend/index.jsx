@@ -5,6 +5,9 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
 import { summaryParts } from './summary.js';
+// The same sentence the cutover panel, the Rovo agent and MCP clients get (src/core/report.js has
+// no imports, so it bundles into the page as is).
+import { NOT_COMPARED } from '../core/report.js';
 
 const STATUS = {
   same: ['success', 'Same'],
@@ -213,6 +216,7 @@ function Catalog({ state, onOpen, refresh }) {
         <Text><Strong>{ready} of {items.length}</Strong> items can go on the portal now.</Text>
         {Object.entries(counts).map(([s, n]) => <Inline key={s} space="space.050"><Status s={s} /><Badge>{n}</Badge></Inline>)}
       </Inline>
+      <Text size="small">{NOT_COMPARED}</Text>
       <Text>{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs on this site: ${state.usage.runs} of ${state.usage.cap} today, ${state.usage.month} of ${state.usage.monthCap} this month (Forge LLM, today ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>
       {state.resync && !state.resync.ok && state.catalog.kind === 'servicenow' ? (
         <SectionMessage appearance="warning" title="The nightly check against ServiceNow did not run">
