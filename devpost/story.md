@@ -33,9 +33,9 @@ Twinform keeps checking after the first run. Every night it reads the ServiceNow
 
 ## The result
 
-Of 35 items from real public ServiceNow catalogs, a literal translation leaves 16 behaving differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1.
+Of 38 items from real public ServiceNow catalogs, a literal translation leaves 18 behaving differently with no named cause, fixed rules with the agent's own tools leave 9, and the agent leaves 2.
 
-That is what the model adds: it turns a silent difference into one a person can decide. It does not publish more by itself: on those 35 items, 2 can go on the portal with nobody deciding, whichever of the three does the work. On ServiceNow's demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 50 items whose agent result is current, the literal translation leaves 3 unexplained, the rules 2 and the agent 2. The page says which of the three did the work on each item.
+That is what the model adds: it turns a silent difference into one a person can decide. It does not publish more by itself: on those 38 items, 2 can go on the portal with nobody deciding, whichever of the three does the work. On ServiceNow's demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 76 items, the literal translation leaves 4 unexplained, the rules 2 and the agent 3, one more than the rules. The page says which of the three did the work on each item.
 
 ## How I built it
 
@@ -44,7 +44,7 @@ That is what the model adds: it turns a silent difference into one a person can 
 - **Jira Service Management:** the REST API for request types, and the Forms API for portal forms with section conditions.
 - **Jira:** the progress comment on the migration work item, and the issue property behind the panel.
 - **Rovo:** the Twinform agent (`rovo:agent`) with five actions (`what-is-left`, `list-items`, `item-status`, `rebuild-item`, `accept-difference`) and a skill, `catalog-cutover`. Anyone who can use Rovo can ask; starting a paid run or accepting a difference needs a Jira administrator, checked as the person asking.
-- **Atlassian MCP:** `rovo:mcp` serves `what-is-left`, `list-items`, `item-status` and `rebuild-item` to any MCP client. The skill is a plain Agent Skills file: copied into Claude Code, it was chosen from the question alone.
+- **Atlassian MCP:** `rovo:mcp` serves `what-is-left`, `list-items`, `item-status` and `rebuild-item` to any MCP client. The skill is a plain Agent Skills file: copied into Claude Code, it was chosen from the question alone in the recorded run.
 
 ## How I measured it
 
@@ -60,8 +60,6 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 - **Run server calls.** The simulator cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
 - **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
 - **Approvals, routing and fulfilment workflows.** Approval rules, fulfilment groups and the task sequence behind an item are not rebuilt yet.
-- **Some agent results are older than the grader's corrections.** They are left out of the agent's figures until the app redoes them: agent results that predate the portal corrections: demo catalog 26, public corpus 3.
-
 ## What's next
 
 Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.

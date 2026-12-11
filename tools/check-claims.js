@@ -45,7 +45,7 @@ const PHRASINGS = [
   // literal translation leaves 3 unexplained, the rules 2 and the agent 2".
   { re: /[Oo]n those (\d+) items, (\d+) can go on the portal with nobody deciding, whichever of the three does the work/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current publishable literal', +m[2]], ['corpus current publishable rules', +m[2]], ['corpus current publishable agent', +m[2]]] },
-  { re: /demo catalog, whose forms are simpler, fixed rules already do almost everything: of the (\d+) items whose agent result is current, the literal translation leaves (\d+) unexplained, the rules (\d+) and the agent (\d+)/g,
+  { re: /demo catalog, whose forms are simpler, fixed rules already do almost everything: of the (\d+) items(?: whose agent result is current)?, the literal translation leaves (\d+) unexplained, the rules (\d+) and the agent (\d+)/g,
     facts: (m) => [['demo current items', +m[1]], ['demo current unexplained literal', +m[2]], ['demo current unexplained rules', +m[3]], ['demo current unexplained agent', +m[4]]] },
   { re: /they touch (\d+) items of ServiceNow's demo catalog/g, facts: (m) => [['demo items touched by the portal corrections', +m[1]]] },
   // "38 items from 10 public GitHub repositories"
