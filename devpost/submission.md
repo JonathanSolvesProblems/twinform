@@ -59,7 +59,7 @@ devpost/story.md, from "## Why I built it" to the end (the HTML comment and the 
 ```
 The full guide: https://jonathansolvesproblems.github.io/twinform-docs/judges.html
 
-1. You need a Jira Service Management Cloud site where you are a site administrator (a free site works) and one service space. On a new site, "Welcome to Service Collection" has a Create space button; otherwise Spaces, Create space. Choose Service management, the "Basic IT service management" template, Use template, any name, Create space.
+1. You need a Jira Service Management Cloud site where you are a site administrator, and one service space. Your Codegeist development site (forge site provision) is the best fit: it has Rovo and service spaces already. Any other site works for everything but step 7's Rovo agent. On a new site, "Welcome to Service Collection" has a Create space button; otherwise Spaces, Create space. Choose Service management, the "Basic IT service management" template, Use template, any name, Create space.
 2. Open the installation link and install Twinform on that site.
 3. Open Settings (the gear at the top right), Marketplace apps, then Twinform in the left menu. On Twinform's Settings tab, choose your service space. On the Catalog tab, press "Load the sample catalog". No ServiceNow instance is needed.
 4. Open Developer Laptop (it differs: in ServiceNow a script hides the docking station question for Linux). Press "Rebuild with the agent". After one to three minutes it reads Same, and the page lists what the agent changed and why. Agent runs are paid by me, not you, and capped at 10 a day and 30 a month per site; a run past the cap waits and starts on its own when the cap resets.
