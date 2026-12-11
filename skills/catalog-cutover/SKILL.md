@@ -32,6 +32,9 @@ results. Do not guess how an item behaves; call a tool.
    `notExplainedByStatus`, never from the listed examples.
 4. When what-is-left returns a `report` link, give it: it is the Jira work item that asked for
    the migration, and its Twinform cutover panel shows the same state.
+5. When the question is whether ServiceNow can be switched off, add what `notCompared` says in
+   one short sentence: approvals, routing and fulfilment are not compared, so they are still left
+   to set up even when every form is ready.
 
 ## What the statuses mean
 
