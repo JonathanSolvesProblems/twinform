@@ -1,0 +1,35 @@
+{
+ "scale": 2.5,
+ "width": 1745,
+ "height": 985,
+ "questions": [
+  {
+   "label": "Are you an employee or a contractor?",
+   "top": 70,
+   "bottom": 195,
+   "left": 0,
+   "right": 548
+  },
+  {
+   "label": "Operating system",
+   "top": 305,
+   "bottom": 430,
+   "left": 0,
+   "right": 267
+  },
+  {
+   "label": "Include a docking station",
+   "top": 540,
+   "bottom": 650,
+   "left": 0,
+   "right": 458
+  },
+  {
+   "label": "Do you need local administrator rights?",
+   "top": 745,
+   "bottom": 908,
+   "left": 0,
+   "right": 557
+  }
+ ]
+}
