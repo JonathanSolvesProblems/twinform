@@ -41,7 +41,8 @@
  },
  "06-rovo-answer.png": {},
  "07-mcp-answer.png": {},
- "08-servicenow-grader.png": {
+ "08-built-on-forge.png": {},
+ "09-servicenow-grader.png": {
   "live portal observations": 626,
   "live portal agreed": 109,
   "live portal scenarios": 109,
@@ -61,10 +62,10 @@
   "live portal demo unproven": 49,
   "live portal corpus unproven": 145
  },
- "09-grader-corrections.png": {
+ "10-grader-corrections.png": {
   "demo items touched by the portal corrections": 26
  },
- "10-jsm-grader.png": {
+ "11-jsm-grader.png": {
   "jsm portal agreed": 45,
   "jsm portal scenarios": 45,
   "jsm portal forms": 3,
@@ -74,8 +75,8 @@
   "jsm portal hide conditions": 0,
   "jsm portal field-check conditions": 2
  },
- "11-summary-limit.png": {},
- "12-sources.png": {
+ "12-summary-limit.png": {},
+ "13-sources.png": {
   "live portal scenarios": 109,
   "live portal demo scenarios": 102,
   "live portal corpus scenarios": 58,
@@ -86,5 +87,5 @@
   "sample items on the instance": 7,
   "jsm portal scenarios": 45
  },
- "13-honesty-script.png": {}
+ "14-honesty-script.png": {}
 }

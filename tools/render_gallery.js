@@ -14,6 +14,7 @@
 import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync, readdirSync, unlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
+import { parse as parseYaml } from 'yaml';
 import { loadFacts } from './facts.js';
 
 const OUT = 'devpost/gallery';
@@ -96,6 +97,16 @@ const CSS = `
   .pair .frame { background: ${CARD}; border: 1.5px solid ${LINE}; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
   .piece { background-repeat: no-repeat; }
   .skip { font-family: 'Segoe UI', sans-serif; font-size: 16px; color: ${INK2}; border-top: 1.5px dashed ${LINE}; border-bottom: 1.5px dashed ${LINE}; padding: 5px 0; }
+  .mods { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; margin-top: 12px; }
+  .mods .nm { white-space: nowrap; }
+  .mods .card { padding: 20px 26px 12px; }
+  .mods h2 { font-size: 24px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
+  .mods .tag { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: ${ACCENT}; color: #fff; font-weight: 400; }
+  .mods .row { display: grid; grid-template-columns: 210px 1fr; column-gap: 18px; padding: 9px 0; border-top: 1.5px solid ${LINE}; }
+  .mods h2 + .row { border-top: 0; }
+  .mods code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 17px; font-weight: 600; }
+  .mods .key { display: block; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13.5px; color: ${INK2}; margin-top: 3px; overflow-wrap: anywhere; }
+  .mods .what { font-family: 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.4; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
 
@@ -135,6 +146,13 @@ function capture(name) {
   return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toISOString().slice(0, 10) };
 }
 // The Claude Code session that asked Twinform over MCP (tools/ask_mcp.js).
+// The app's own manifest, so the stack slide says what is deployed, not what was planned.
+let manifestCache;
+function manifest() {
+  manifestCache ||= parseYaml(readFileSync('manifest.yml', 'utf8'));
+  return manifestCache;
+}
+
 function mcpRecord(name) {
   const file = `${CAPS}/${name}.json`;
   if (!existsSync(file)) throw new Error(`no ${file}: run node tools/ask_mcp.js${name === 'mcp-skill' ? ' --skill' : ''}`);
@@ -305,6 +323,49 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
         && n.notExplainedYet === c.differs + c.unproven && n.published === c.published
         && [n.items, n.canGoNow, n.waitForAPerson, n.notExplainedYet].every((x) => new RegExp(`\\b${x}\\b`).test(r.answer));
     },
+  },
+  {
+    id: 'built-on-forge',
+    headline: () => 'One Forge app, with no server of its own',
+    sub: () => {
+      const m = manifest();
+      return `Drawn from manifest.yml: ${Object.keys(m.modules).filter((k) => k !== 'function').length} kinds of Forge module. The only address outside Atlassian it may call is the customer's own ServiceNow instance (${m.permissions.external.fetch.backend.map((b) => b.address).join(', ')}).`;
+    },
+    body: () => {
+      const m = manifest();
+      const one = (type) => {
+        const list = m.modules[type];
+        if (!list?.length) throw new Error(`slide built-on-forge: manifest.yml has no ${type} module`);
+        return list;
+      };
+      const fn = (key) => m.modules.function.find((f) => f.key === key);
+      const row = (type, key, what) => `<div class="row"><div><code>${esc(type)}</code><span class="key">${esc(key)}</span></div><div class="what">${what}</div></div>`;
+      const queue = one('consumer')[0];
+      const runMinutes = Math.round((fn(queue.function)?.timeoutSeconds || 0) / 60);
+      const sched = one('scheduledTrigger');
+      const agent = one('rovo:agent')[0];
+      const tools = one('rovo:mcp')[0].tools;
+      const skill = one('rovo:skill')[0];
+      if (!m.permissions.scopes.includes('storage:app')) throw new Error('slide built-on-forge: manifest.yml no longer asks for storage:app');
+      return `<div class="mods">
+        <div class="card"><h2>Forge</h2>
+          ${row('jira:adminPage', one('jira:adminPage')[0].key, 'The admin page in Jira settings: import the catalog, rebuild, compare, publish.')}
+          ${row('jira:issueContext', one('jira:issueContext')[0].key, 'The cutover panel, shown only on the work item that tracks the migration.')}
+          ${row('llm', one('llm')[0].model.join(', '), 'The agent\'s model, on Forge LLM. Runs are paid by the developer and capped per site.')}
+          ${row('consumer', `queue ${queue.queue}`, `Agent runs, off the page, each up to ${runMinutes} minutes.`)}
+          ${row('trigger', one('trigger')[0].events.join(', '), 'On each new request, computes what ServiceNow\'s scripts computed and writes it into the form.')}
+          ${row('scheduledTrigger', sched.map((s) => s.interval).join(', '), 'Each day, reads ServiceNow again so the copy does not drift. Each hour, starts runs that waited for the cap.')}
+          ${row('storage', 'storage:app', 'Every result, agent decision and acceptance, in the app\'s own storage.')}
+        </div>
+        <div class="card"><h2>Rovo <span class="tag">Agents and MCP bonus prizes</span></h2>
+          ${row('rovo:agent', agent.name, `${agent.actions.length} actions: ${agent.actions.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}. Rebuilding or accepting shows a card to confirm first.`)}
+          ${row('rovo:skill', skill.key, `${esc(skill.source.dir)}/SKILL.md, open source (MIT): the same file works in any agent that reads skills.`)}
+          ${row('rovo:mcp', one('rovo:mcp')[0].name, `${tools.length} tools for any MCP client: ${tools.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}.`)}
+        </div>
+      </div>`;
+    },
+    badge: 'manifest.yml · read by tools/render_gallery.js when the slide is drawn',
+    caption: 'Everything Twinform does runs on Forge, its model included, and Rovo and MCP clients answer from the same stored results as the panel.',
   },
   {
     id: 'servicenow-grader',
