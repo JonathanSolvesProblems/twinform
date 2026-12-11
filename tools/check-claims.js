@@ -65,6 +65,13 @@ const PHRASINGS = [
       return [[`${k}agreed`, +m[2]], [`${k}scenarios`, +m[3]], [`${k}observations`, +m[4]],
         [`${k}scenarios changed by scripts`, +m[5]], [`${k}changed and agreed`, +m[6]]];
     } },
+  // The same two runs once the portal is named: "for its demo catalog, 102 of 102 scenarios agree (...)".
+  { re: /for (its demo catalog|the public corpus), (\d+) of (\d+) scenarios agree \((\d+) variable observations; (\d+) changed by a script or UI policy, (\d+) of them agree\)/g,
+    facts: (m) => {
+      const k = m[1] === 'its demo catalog' ? 'live portal demo ' : 'live portal corpus ';
+      return [[`${k}agreed`, +m[2]], [`${k}scenarios`, +m[3]], [`${k}observations`, +m[4]],
+        [`${k}scenarios changed by scripts`, +m[5]], [`${k}changed and agreed`, +m[6]]];
+    } },
   // "on the JSM customer portal, the 2 forms Twinform published: 8 of 8 scenarios agree (40 question observations; 4 changed by a section condition, 4 of them agree)"
   { re: /on the JSM customer portal, the (\d+) forms? Twinform published: (\d+) of (\d+) scenarios agree \((\d+) question observations; (\d+) changed by a section condition, (\d+) of them agree\)/g,
     facts: (m) => [['jsm portal forms', +m[1]], ['jsm portal agreed', +m[2]], ['jsm portal scenarios', +m[3]], ['jsm portal observations', +m[4]],
