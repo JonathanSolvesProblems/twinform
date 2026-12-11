@@ -10,6 +10,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { blurBrands } from './brands.js';
 
 const src = process.argv[2] || 'devpost/gallery/captures/mcp-skill.json';
 const rec = JSON.parse(readFileSync(src, 'utf8'));
@@ -20,7 +21,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const question = rec.question.replace(/\s*Answer in under \d+ words\.?$/, '');
 // A link in the answer is shown as the work item key it points at, not the site's address.
 const answer = rec.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1');
-const paras = answer.split(/\n\s*\n/).map((p) => esc(p).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b([A-Z][A-Z0-9]+-\d+)\b/g, '<u>$1</u>'));
+const paras = answer.split(/\n\s*\n/).map((p) => blurBrands(esc(p)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b([A-Z][A-Z0-9]+-\d+)\b/g, '<u>$1</u>'));
 const counts = rec.calls.map((c) => c.counts || {});
 const when = new Date(rec.askedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
@@ -47,6 +48,7 @@ const html = `<!DOCTYPE html>
   .call b { color: #FFFFFF; } .dot { display: inline-block; width: 12px; height: 12px; border-radius: 6px; background: #0F8A5F; margin-right: 12px; vertical-align: 2px; }
   .result { color: #9AA0A8; padding-left: 26px; }
   .answer p { margin-bottom: 10px; font-family: 'Segoe UI', sans-serif; font-size: 25px; line-height: 1.42; color: #E8E6E1; }
+  .tf-blur { filter: blur(7px); }
   .answer b { color: #FFFFFF; } .answer u { text-decoration-color: #0F8A5F; text-underline-offset: 4px; }
   .err { color: #E5484D; }
   .cursor { display: inline-block; width: 12px; height: 26px; background: #E8E6E1; vertical-align: -4px; animation: blink 1s steps(1) infinite; }

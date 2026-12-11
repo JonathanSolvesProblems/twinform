@@ -15,6 +15,7 @@ import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync, readdirSy
 import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
+import { blurBrands } from './brands.js';
 import { loadFacts } from './facts.js';
 
 const OUT = 'devpost/gallery';
@@ -99,6 +100,7 @@ const CSS = `
   .skip { font-family: 'Segoe UI', sans-serif; font-size: 16px; color: ${INK2}; border-top: 1.5px dashed ${LINE}; border-bottom: 1.5px dashed ${LINE}; padding: 5px 0; }
   .mods { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; margin-top: 12px; }
   .mods .nm { white-space: nowrap; }
+  .tf-blur { filter: blur(7px); }
   .mods .card { padding: 20px 26px 12px; }
   .mods h2 { font-size: 24px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
   .mods .tag { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; background: ${ACCENT}; color: #fff; font-weight: 400; }
@@ -303,7 +305,9 @@ const SLIDES = [
       const n = r.calls.find((c) => c.counts)?.counts;
       // The answer's markdown bold, drawn as bold. A link to the work item is drawn as its key: the
       // developer's site address means nothing to a judge, who cannot open it.
-      const answer = esc(r.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1')).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      // Another company's product name in the answer (ServiceNow's demo catalog has several) is
+      // blurred, as in the video.
+      const answer = blurBrands(esc(r.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1'))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       return `<div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
 
 <span class="ok">●</span> <b>Skill · catalog-cutover</b>  <span class="dim">skills/catalog-cutover/SKILL.md</span>

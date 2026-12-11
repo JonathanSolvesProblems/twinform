@@ -32,6 +32,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { snowConn } from './env.js';
+import { BRANDS } from './brands.js';
 
 // The project's broll/ folder, wherever the command is run from.
 const OUT = fileURLToPath(new URL('../broll', import.meta.url));
@@ -107,7 +108,7 @@ if (waitFor) await shows(waitFor, 90000);
 // MutationObserver, whose callback runs before the page paints, so no frame shows it in clear.
 const privacy = async () => {
   for (const f of p.frames()) {
-    await f.evaluate(async () => {
+    await f.evaluate(async (BRANDS) => {
       if (window.tfPrivacy) return;
       window.tfPrivacy = true;
       // Grammarly draws its button inside input boxes; it is a browser extension, not the product.
@@ -127,13 +128,10 @@ const privacy = async () => {
         for (const u of people) if (u.accountType !== 'app' && /\s/.test(u.displayName || '') && !/former user|bot\b|bitbucket|twinform/i.test(u.displayName)) names.push(u.displayName);
       }
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      // ServiceNow's demo catalog names other companies' products ("Apple iPhone 13", "Amazon Linux
-      // v1"): the rules forbid third-party trademarks in the video, so any text naming one is
-      // blurred like a name. The list is every brand in the demo catalog read on 7 Dec 2026. A field
-      // name counts too ("Amazon_Linux_v1_KeyName"): an underscore beside the brand still matches,
-      // and so does a plural ("iPhones"). Names go longest first, so "Jonathan Lee" is blurred
-      // whole rather than stopping at the shorter "Jonathan".
-      const BRANDS = ['AWS', 'Amazon', 'Apple', 'iPhone', 'iPad', 'Azure', 'BeyondTrust', 'Camtasia', 'Cisco', 'jabber', 'Oracle', 'Confluent', 'Galaxy Note', 'IntelliJ', 'Miro', 'DocuSign', 'dropbox', 'zoom', 'Pixel 4a', 'Sketch'];
+      // Other companies' product names (BRANDS, from tools/brands.js, passed in) are blurred like a
+      // name; the pattern is brands.js's brandPattern, written out here because this runs in the
+      // page. Names go longest first, so "Jonathan Lee" is blurred whole rather than stopping at
+      // the shorter "Jonathan".
       // Any email address, first: the portal's "on behalf of" shows "Name (address)", and the address
       // must blur from its first character, not only where a name part appears inside it.
       const RE = new RegExp([String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`, String.raw`[a-z0-9-]+\.service-now\.com`, String.raw`\bdev\d{5,}\b`, ...names.sort((x, y) => y.length - x.length).map((n) => `\\b${esc(n)}\\b`), ...BRANDS.map((n) => `(?<![a-z0-9])${esc(n)}(?:e?s)?(?![a-z0-9])`)].join('|'), 'i');
@@ -156,7 +154,8 @@ const privacy = async () => {
         const hits = [];
         for (let n = walk.nextNode(); n; n = walk.nextNode()) {
           if (n.nodeType === 1) { if (n.shadowRoot) attach(n.shadowRoot); continue; }
-          if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur')) hits.push(n);
+          // Never inside a style or script: "zoom" is a brand and a CSS property.
+          if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur, style, script, noscript, textarea')) hits.push(n);
         }
         // Every match in the node, not only the first: "Amazon Linux v1 ... Amazon Linux v1 KeyName"
         // left the second one readable on 8 Dec.
@@ -172,7 +171,7 @@ const privacy = async () => {
         }
       }
       attach(document);
-    }).catch(() => {});
+    }, BRANDS).catch(() => {});
   }
 };
 await privacy();

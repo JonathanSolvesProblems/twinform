@@ -1,7 +1,7 @@
 {
-  "askedAt": "2026-12-07T11:28:21.234Z",
+  "askedAt": "2026-12-11T20:28:04.129Z",
   "client": "Claude Code 2.1.260, claude -p",
-  "model": "claude-fable-5-1",
+  "model": "claude-opus-5[1m]",
   "question": "What is left before we switch ServiceNow off? Answer in under 70 words.",
   "skill": {
     "loaded": true,
@@ -13,14 +13,14 @@
       "input": {},
       "isError": false,
       "counts": {
-        "readAt": "2026-12-05T04:40:30.974Z",
+        "readAt": "2026-12-07T22:53:50.386Z",
         "items": 121,
-        "canGoNow": 51,
-        "published": 2,
-        "waitForAPerson": 57,
+        "canGoNow": 37,
+        "published": 3,
+        "waitForAPerson": 71,
         "notExplainedYet": 13
       }
     }
   ],
-  "answer": "**51 of 121 items** can go on the portal now.\n\n**57 wait for their item owners** to accept a named difference, mostly a ServiceNow table asked as text (29 items, e.g. Add/Remove users from group).\n\n**13 are not explained yet**: 5 differ (Clone group membership: JSM blocks the group field) and 8 need a live check.\n\nServiceNow stays on. Report: https://one-atlas-jnew.atlassian.net/browse/ITO-9642"
+  "answer": "**37 of 121 items can go on the portal now** (3 published).\n\n**71 wait for a person.** Largest group: a ServiceNow table with no Jira counterpart asked as text (29 items, e.g. Big Data Analysis). Each item's owner accepts, on the Twinform admin page.\n\n**13 unexplained:** 8 unproven, needing a live check (Amazon Linux v1), 5 differ (Order Your Plants requires requested_for in ServiceNow, not JSM).\n\nhttps://one-atlas-jnew.atlassian.net/browse/ITO-9642"
 }
