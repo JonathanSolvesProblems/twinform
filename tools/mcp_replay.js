@@ -17,8 +17,9 @@ const rec = JSON.parse(readFileSync(src, 'utf8'));
 const OUT = fileURLToPath(new URL('../devpost/gallery/mcp-replay.html', import.meta.url));
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-// The question as asked, without the length instruction added for the record.
-const question = rec.question.replace(/\s*Answer in under \d+ words\.?$/, '');
+// The question exactly as asked, its length instruction included: this is labelled a replay of
+// the recorded run, and slide 07 shows the same words.
+const question = rec.question;
 // A link in the answer is shown as the work item key it points at, not the site's address.
 const answer = rec.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1');
 const paras = answer.split(/\n\s*\n/).map((p) => blurBrands(esc(p)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b([A-Z][A-Z0-9]+-\d+)\b/g, '<u>$1</u>'));
