@@ -104,7 +104,10 @@ async function questionMap(page, clip, png, groups, file) {
 // Small fixed-position things (a chat button, a help bubble) float over whatever a clip takes.
 // It also puts the page back at the top: the clips are measured from there. And another company's
 // product name in the page (ServiceNow's demo catalog has several, tools/brands.js) is blurred, as
-// in the video: wrapped in a span, so the layout and the measured clip do not move.
+// in the video, by wrapping it in a span. In running text that leaves the layout as it was; a text
+// node that is the direct child of a flex or grid box, or SVG text, could move or vanish, so look
+// at each capture after a change. The page and every open shadow root in it are searched (Rovo's
+// chat draws inside one).
 const hideFloaters = (page) => page.evaluate((pattern) => {
   window.scrollTo(0, 0);
   for (const e of document.querySelectorAll('body *')) {
@@ -114,10 +117,16 @@ const hideFloaters = (page) => page.evaluate((pattern) => {
     if (r.width < 240 && r.height < 240) e.style.visibility = 'hidden';
   }
   const RE = new RegExp(pattern, 'i');
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const hits = [];
-  // Never inside a style or script: "zoom" is a brand and a CSS property.
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur, style, script, noscript, textarea')) hits.push(n);
+  const search = (root) => {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.nodeType === 1) { if (n.shadowRoot) search(n.shadowRoot); continue; }
+      // Never inside a style or script: "zoom" is a brand and a CSS property.
+      if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur, style, script, noscript, textarea')) hits.push(n);
+    }
+  };
+  search(document.body);
   for (let n of hits) {
     for (let m = n.textContent.match(RE); m; m = n.textContent.match(RE)) {
       const mid = n.splitText(m.index);
