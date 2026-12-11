@@ -17,6 +17,7 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { snowConn } from './env.js';
+import { brandPattern } from './brands.js';
 
 const SITE = 'https://one-atlas-jnew.atlassian.net';
 const ADMIN = `${SITE}/jira/settings/apps/b91f5e41-25d9-40b0-8b90-a57824ddb999/9810222f-16e9-452e-b7c8-958ed6ba68a0`;
@@ -101,8 +102,10 @@ async function questionMap(page, clip, png, groups, file) {
 }
 
 // Small fixed-position things (a chat button, a help bubble) float over whatever a clip takes.
-// It also puts the page back at the top: the clips are measured from there.
-const hideFloaters = (page) => page.evaluate(() => {
+// It also puts the page back at the top: the clips are measured from there. And another company's
+// product name in the page (ServiceNow's demo catalog has several, tools/brands.js) is blurred, as
+// in the video: wrapped in a span, so the layout and the measured clip do not move.
+const hideFloaters = (page) => page.evaluate((pattern) => {
   window.scrollTo(0, 0);
   for (const e of document.querySelectorAll('body *')) {
     const s = getComputedStyle(e);
@@ -110,7 +113,23 @@ const hideFloaters = (page) => page.evaluate(() => {
     const r = e.getBoundingClientRect();
     if (r.width < 240 && r.height < 240) e.style.visibility = 'hidden';
   }
-});
+  const RE = new RegExp(pattern, 'i');
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const hits = [];
+  // Never inside a style or script: "zoom" is a brand and a CSS property.
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) if (RE.test(n.textContent) && !n.parentElement?.closest('.tf-blur, style, script, noscript, textarea')) hits.push(n);
+  for (let n of hits) {
+    for (let m = n.textContent.match(RE); m; m = n.textContent.match(RE)) {
+      const mid = n.splitText(m.index);
+      n = mid.splitText(m[0].length);
+      const s = document.createElement('span');
+      s.className = 'tf-blur';
+      s.style.filter = 'blur(6px)';
+      mid.replaceWith(s);
+      s.appendChild(mid);
+    }
+  }
+}, brandPattern());
 
 // Chrome's own capture at twice the pixels, so text stays sharp when a slide scales it (Playwright
 // captures an attached Chrome at CSS scale).

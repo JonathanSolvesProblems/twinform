@@ -30,19 +30,19 @@ Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.j
 
 The result lands in the system the team already uses, and the counts move as items are fixed or signed off.
 
-Source: Live captures, Jira work item, 2026-12-07 · tools/capture_gallery.js cutover-panel progress-comment
+Source: Live captures, Jira work item, 2026-12-11 · tools/capture_gallery.js cutover-panel progress-comment
 
 ## 06-rovo-answer.png
 
 The migration owner asks in plain words where the work already is, and the answer is the panel's counts.
 
-Source: Live capture, Rovo chat in Jira, 2026-12-07 · tools/capture_gallery.js rovo-answer
+Source: Live capture, Rovo chat in Jira, 2026-12-11 · tools/capture_gallery.js rovo-answer
 
 ## 07-mcp-answer.png
 
 One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer's site, which holds ServiceNow's demo catalog, not the seven-item sample.
 
-Source: devpost/gallery/captures/mcp-skill.json, 2026-12-07, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
+Source: devpost/gallery/captures/mcp-skill.json, 2026-12-11, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
 
 ## 08-built-on-forge.png
 
