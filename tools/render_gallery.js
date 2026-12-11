@@ -109,6 +109,9 @@ const CSS = `
   .mods code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 17px; font-weight: 600; }
   .mods .key { display: block; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13.5px; color: ${INK2}; margin-top: 3px; overflow-wrap: anywhere; }
   .mods .what { font-family: 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.4; }
+  .ring { position: absolute; border: 3px solid #C9372C; border-radius: 10px; }
+  .ring span { position: absolute; right: -8px; top: 50%; transform: translate(100%, -50%); padding-left: 14px; font-family: 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.3; color: #C9372C; font-weight: 600; width: 190px; }
+  .pair .chip.off { border-color: #C9372C; color: #C9372C; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
 
@@ -168,7 +171,8 @@ function questionsOf(name) {
 }
 // One piece of a form capture, from the question labelled `from` to the one labelled `to`, at `z`
 // times the size the portal draws it (CSS pixels), cut where the questions' text and controls end.
-function formPiece(name, from, to, z) {
+// mark: the label of one question in the piece to outline, with a note beside it.
+function formPiece(name, from, to, z, mark = null) {
   const map = questionsOf(name);
   const at = (label) => {
     const i = map.questions.findIndex((q) => q.label === label);
@@ -183,18 +187,50 @@ function formPiece(name, from, to, z) {
   const x0 = Math.max(0, Math.min(...map.questions.map((q) => q.left)) - pad);
   const x1 = Math.min(map.width, Math.max(...qs.map((q) => q.right)) + pad);
   const k = z / map.scale;
-  return `<div class="piece" style="width:${Math.round((x1 - x0) * k)}px;height:${Math.round((y1 - y0) * k)}px;background-image:url(${capture(name).src});background-size:${Math.round(map.width * k)}px auto;background-position:${-Math.round(x0 * k)}px ${-Math.round(y0 * k)}px"></div>`;
+  let ring = '';
+  if (mark) {
+    const q = qs.find((x) => x.label === mark.label);
+    if (!q) throw new Error(`${name}: no question "${mark.label}" to mark between "${from}" and "${to}"`);
+    const r = (v) => Math.round(v * k);
+    ring = `<div class="ring" style="left:${r(q.left - x0) - 8}px;top:${r(q.top - y0) - 6}px;width:${r(q.right - q.left) + 16}px;height:${r(q.bottom - q.top) + 12}px"><span>${esc(mark.note)}</span></div>`;
+  }
+  return `<div class="piece" style="position:relative;width:${Math.round((x1 - x0) * k)}px;height:${Math.round((y1 - y0) * k)}px;background-image:url(${capture(name).src});background-size:${Math.round(map.width * k)}px auto;background-position:${-Math.round(x0 * k)}px ${-Math.round(y0 * k)}px">${ring}</div>`;
 }
 
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
 
 // An item written for this project (src/sample/catalog.js), so the slide shows no third party's
 // product. Linux is picked on both portals: the docking station question is hidden on each.
-const HERO = { name: 'Developer Laptop', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', first: 'Are you an employee or a contractor?', last: 'Do you need local administrator rights?', hidden: 'Include a docking station' };
+// The literal copy is tools/literal-copy.js's: the same questions field for field, no rules, put on
+// the portal for comparison only (Twinform's own publish refuses it).
+const HERO = { name: 'Developer Laptop', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', literal: 'jsm-literal-form-narrow', first: 'Are you an employee or a contractor?', last: 'Do you need local administrator rights?', hidden: 'Include a docking station' };
 
 const SLIDES = [
   {
     id: 'hero',
+    headline: () => 'Copied field for field, the form still asks Linux users about a docking station. Twinform\'s rebuild does not.',
+    sub: () => `${HERO.name} on the JSM customer portal, Linux picked on both. In ServiceNow a client script hides that question for Linux; a literal copy has no such rule. Twinform's agent carried the script over as a form condition, and parity then played all ${need(`item ${HERO.name} scenarios`)} scenarios the same.`,
+    body: () => {
+      const z = 1.2;
+      const { literal: L, jsm: J, first, last, hidden } = HERO;
+      const labelsL = questionsOf(L).questions.map((q) => q.label);
+      const labelsJ = questionsOf(J).questions.map((q) => q.label).filter((l) => !/^Price: /.test(l));
+      // The two are the same form but for the one question: the slide refuses anything else.
+      if (!labelsL.includes(hidden)) throw new Error(`hero: the literal copy does not show "${hidden}"; capture it with Linux picked`);
+      if (labelsJ.includes(hidden)) throw new Error(`hero: Twinform's form still shows "${hidden}"`);
+      if (labelsL.filter((l) => l !== hidden).join('|') !== labelsJ.join('|')) throw new Error(`hero: the two forms differ in more than "${hidden}" (${labelsL.join(', ')} / ${labelsJ.join(', ')})`);
+      return `<div class="pair">
+        <div><div class="head"><span class="chip off">Literal copy</span>field for field, no rules</div><div class="frame">${formPiece(L, first, last, z, { label: hidden, note: 'Shown for Linux. ServiceNow hides it.' })}</div></div>
+        <div><div class="head"><span class="chip on">Twinform</span>rebuilt by the agent, as published</div><div class="frame">${formPiece(J, first, last, z)}</div></div>
+      </div>`;
+    },
+    badge: () => `Live captures, JSM customer portal, ${capture(HERO.literal).day} · tools/literal-copy.js (the literal copy, for comparison only), results/live-jsm.json`,
+    caption: 'The same item rebuilt two ways and opened on the real portal: the literal copy keeps a question ServiceNow hides, Twinform\'s rebuild does not.',
+    check: () => need(`item ${HERO.name} literal`) === 'differs' && need(`item ${HERO.name} agent`) === 'same'
+      && JSON.parse(readFileSync(`${CAPS}/literal-copy.json`, 'utf8')).literalStatus === 'differs',
+  },
+  {
+    id: 'same-answer',
     headline: () => 'A ServiceNow form and its JSM rebuild, given the same answer',
     sub: () => `${HERO.name}: a client script hides the docking station question when Linux is chosen. The literal JSM copy always showed it; the rebuilt form hides it too. Linux is picked on both portals below. Replayed live, ${need(`item ${HERO.name} servicenow portal agreed`)} of ${need(`item ${HERO.name} servicenow portal scenarios`)} scenarios agree on ServiceNow's portal and ${need(`item ${HERO.name} jsm portal agreed`)} of ${need(`item ${HERO.name} jsm portal scenarios`)} on JSM's.`,
     body: () => {

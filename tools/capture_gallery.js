@@ -25,7 +25,7 @@ const OUT = 'devpost/gallery/captures';
 // The item the form captures show: one written for this project (src/sample/catalog.js), loaded
 // into the instance with the same sys_id, published on the dev site as request type 322. Linux is
 // picked on both portals, so its client script (ServiceNow) and its condition (JSM) hide the dock.
-const HERO_ITEM = { name: 'Developer Laptop', sysId: 'ab22ada479f5696007c7c62c68d01fe7', portal: 1, requestType: 322, question: 'operating_system', value: 'linux', label: 'Operating system', option: 'Linux' };
+const HERO_ITEM = { name: 'Developer Laptop', sysId: 'ab22ada479f5696007c7c62c68d01fe7', portal: 1, requestType: 322, question: 'operating_system', value: 'linux', label: 'Operating system', option: 'Linux', hidden: 'Include a docking station' };
 const only = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 
@@ -158,10 +158,14 @@ async function signedInTab(width = 1400) {
 }
 
 // The rebuilt item on the JSM customer portal, with the conditional question shown.
-async function jsmForm(name, width) {
+// literal: the literal copy tools/literal-copy.js put beside the rebuild for comparison (its request
+// type is read from captures/literal-copy.json); the shot is refused unless the question the
+// rebuild hides still shows on it.
+async function jsmForm(name, width, { literal = false } = {}) {
+  const requestType = literal ? JSON.parse(readFileSync(`${OUT}/literal-copy.json`, 'utf8')).requestTypeId : HERO_ITEM.requestType;
   const { page, cdp } = await signedInTab(width);
   try {
-    await page.goto(`${SITE}/servicedesk/customer/portal/${HERO_ITEM.portal}/create/${HERO_ITEM.requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(`${SITE}/servicedesk/customer/portal/${HERO_ITEM.portal}/create/${requestType}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForSelector('[id^="pf-"]', { timeout: 60000 });
     await page.waitForTimeout(2500);
     // The answer, picked as a customer picks it: open the question's list, click the option.
@@ -171,6 +175,11 @@ async function jsmForm(name, width) {
     await page.waitForTimeout(500);
     await page.getByRole('option', { name: HERO_ITEM.option, exact: true }).first().click();
     await page.waitForTimeout(1500);
+    if (literal) {
+      // A checkbox question is labelled by a legend, not a label[for].
+      const shown = await page.evaluate((q) => [...document.querySelectorAll('label[for^="pf-"], label[id^="pf-"], legend[id^="pf-"]')].some((e) => e.checkVisibility() && e.innerText.includes(q)), HERO_ITEM.hidden);
+      if (!shown) throw new Error(`the literal copy hides "${HERO_ITEM.hidden}" too, so it shows no failure`);
+    }
     // The form's own questions and their labels: not the reporter or summary fields above them.
     await hideFloaters(page);
     // The line Twinform writes at the top of the form (the item's price) belongs in the shot too.
@@ -198,7 +207,7 @@ async function jsmForm(name, width) {
       }
       return [...out, ...by.values()].map((g) => ({ label: g.label, rects: window.__tfBox(g.els) }));
     }, `${OUT}/${name}.json`);
-    log(name, `JSM customer portal, IT Support, request type ${HERO_ITEM.requestType}, ${width} px wide`, `${HERO_ITEM.name} as Twinform published it: ${priced ? `"${priced}" at the top, the priced choices labelled, ` : ''}"${HERO_ITEM.option}" picked, so the question its condition hides is gone; questions only, nothing submitted`);
+    log(name, `JSM customer portal, IT Support, request type ${requestType}, ${width} px wide`, literal ? `${HERO_ITEM.name}, the literal copy (tools/literal-copy.js, for comparison, not published by Twinform): "${HERO_ITEM.option}" picked, and "${HERO_ITEM.hidden}" still shows; questions only, nothing submitted` : `${HERO_ITEM.name} as Twinform published it: ${priced ? `"${priced}" at the top, the priced choices labelled, ` : ''}"${HERO_ITEM.option}" picked, so the question its condition hides is gone; questions only, nothing submitted`);
   } finally { await page.close(); }
 }
 
@@ -240,6 +249,7 @@ const NARROW = { jsm: 640, snow: 480 };
 const SHOTS = {
   'jsm-form': () => jsmForm('jsm-form', 1400),
   'jsm-form-narrow': () => jsmForm('jsm-form-narrow', NARROW.jsm),
+  'jsm-literal-form-narrow': () => jsmForm('jsm-literal-form-narrow', NARROW.jsm, { literal: true }),
   'snow-form': () => snowForm('snow-form', 1400),
   'snow-form-narrow': () => snowForm('snow-form-narrow', NARROW.snow),
 
