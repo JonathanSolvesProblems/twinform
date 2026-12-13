@@ -64,7 +64,7 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 - **Approvals, routing and fulfilment workflows.** Approval rules, fulfilment groups and the task sequence behind an item are not compared or rebuilt yet. The product says so beside every ready count: on the admin page, on the cutover panel, and in what the Rovo agent and MCP clients get back.
 ## What's next
 
-Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving.
+Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving. I have asked ServiceRocket, an Atlassian partner, whether catalog logic is rebuilt by hand when a customer leaves ServiceNow, and how long it takes: that is the number Twinform has to beat.
 
 ## Why it fits
 
