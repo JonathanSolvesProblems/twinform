@@ -16,13 +16,19 @@ So:
 - **Twinform** (app id `b91f5e41-25d9-40b0-8b90-a57824ddb999`) stays shared by installation link,
   for the judges. It is the app the demo, the MCP endpoint and the measurements use.
 - **A second registration of the same code** is the one submitted for listing. Its production
-  deploy uses a copy of `manifest.yml` with the other app id; nothing else differs.
+  deploy uses a copy of `manifest.yml` with the other app id and without the
+  `compatibility` block (a free listing may not declare a required product; the judges' app keeps
+  it because Forge will not change it once installed); nothing else differs.
   Registered 13 Dec 2026 as app `ace1639b-b055-4097-b27c-4ed8c124d1aa` in the same developer space,
   deployed to production (2.0.0) from a clean checkout whose `manifest.yml` carries that id, and
   shared with the same company, support, privacy, terms and personal-data answers as the judges'
   app. Its production environment sets `TWINFORM_RUNS_PER_MONTH=10`, so a site that installs it
   from the Marketplace can start at most 10 paid agent runs a month (`forge variables set -e
   production TWINFORM_AGENT off`, then a deploy, turns them off everywhere).
+- **Submitted for listing 13 Dec 2026** as Marketplace app 3819631770 (key
+  `com.jonathansolvesproblems.twinform`, version 2.1.0), review ticket
+  https://ecosystem.atlassian.net/browse/ECOHELP-197031. Listing page once approved:
+  https://marketplace.atlassian.com/apps/3819631770.
 
 ## How a Forge app gets listed
 
@@ -53,11 +59,12 @@ So:
   item shows what can go on the portal now, the decisions waiting for a person and what nobody has
   explained yet. Progress comments land on the same work item, and a Rovo agent and MCP tools
   answer "what is left before we switch ServiceNow off?"
-- **Category**: IT & helpdesk (Jira Service Management).
+- **Categories**: IT support and service; Administrative tools. **Keywords**: Migration, IT Support,
+  Import/Export, Artificial Intelligence.
 - **Pricing**: free.
 - **Support**: https://github.com/JonathanSolvesProblems/twinform-docs/issues. **Documentation**: https://jonathansolvesproblems.github.io/twinform-docs/.
-  **Privacy policy**: https://jonathansolvesproblems.github.io/twinform-docs/privacy.html (the text is `marketplace/privacy.md`). **End user terms**: Atlassian's standard
-  customizable end-user agreement.
+  **Privacy policy**: https://jonathansolvesproblems.github.io/twinform-docs/privacy.html (the text is `marketplace/privacy.md`). **End user terms**: Twinform's own
+  terms, https://jonathansolvesproblems.github.io/twinform-docs/terms.html (the text is `marketplace/terms.md`). **Supported**: no; questions go to the support address above.
 - **Screenshots** (1840 x 900): the cutover panel on a work item; an item's parity result with
   its scenarios; a held item's refusal with the answers that show the difference; the Rovo agent
   answering "what is left"; the admin catalog.

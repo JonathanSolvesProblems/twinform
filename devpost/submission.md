@@ -6,9 +6,8 @@ third-party trademarks, an installation link, instructions for every configurati
 description, how the project meets the main technology requirement, the category and bonus prizes,
 and a write-up for each bonus selected.
 
-Not final yet, so not below: the video link (after the cut), the Marketplace listing or review
-ticket link (only if the listing is submitted), and the installation link itself, which goes only
-into the form's private installation and testing fields.
+Not final yet, so not below: the video link (after the cut), and the installation link itself,
+which goes only into the form's private installation and testing fields.
 
 ## Project name
 
@@ -33,6 +32,7 @@ Apps for Business Teams
 ```
 Best Agents - Rovo/Assignable agents
 Best app with Atlassian MCP
+Best Marketplace published app
 ```
 
 ## Built with
@@ -87,4 +87,10 @@ Twinform ships a Rovo agent with five actions (what-is-left, list-items, item-st
 
 ```
 Twinform exposes what-is-left, list-items, item-status and rebuild-item through Atlassian's MCP server with the rovo:mcp module, so any MCP client can ask what is left before cutover. Its skill file, catalog-cutover/SKILL.md, is open source under MIT: https://github.com/JonathanSolvesProblems/twinform-docs/tree/main/skills/catalog-cutover. Copied into Claude Code, Claude chose the skill from the question alone and answered through Twinform's MCP tools.
+```
+
+## Best Marketplace published app write-up
+
+```
+Twinform is submitted for listing on the Atlassian Marketplace as a free app, waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (listing: https://marketplace.atlassian.com/apps/3819631770). The listed app is the same code under a second app registration, because an app submitted for listing can no longer be shared by installation link, and judging needs one. It caps the paid agent runs a site can start each day and each month, and it says beside every ready count what it does not compare yet: approvals, routing and fulfilment.
 ```
