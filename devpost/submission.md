@@ -7,8 +7,8 @@ description, how the project meets the main technology requirement, the category
 and a write-up for each bonus selected.
 
 Not final yet, so not below: the video link (after the cut), the Marketplace listing or review
-ticket link (only if the listing is submitted), and the installation link itself, which is in
-`devpost/install-link.md` and goes only into the form's private installation and testing fields.
+ticket link (only if the listing is submitted), and the installation link itself, which goes only
+into the form's private installation and testing fields.
 
 ## Project name
 

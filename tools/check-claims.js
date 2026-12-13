@@ -91,7 +91,7 @@ const RETIRED = [
   { re: /fully automatic|no human (?:needed|involved)/i, why: 'every difference Twinform cannot remove waits for a person by design' },
 ];
 
-// The docs a reader sees. PHASE0.md is the plan as written on day one, kept as a record.
+// The docs a reader sees: the README, the skill, the agent prompt and every write-up file in devpost/.
 const DOCS = ['README.md', 'skills/catalog-cutover/SKILL.md', 'prompts/agent-prompt.md',
   ...(existsSync('devpost') ? readdirSync('devpost').filter((f) => f.endsWith('.md')).map((f) => join('devpost', f)) : [])];
 

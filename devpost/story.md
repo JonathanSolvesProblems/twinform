@@ -1,9 +1,5 @@
 <!--
-Draft of the Devpost project story, 7 Dec 2026. tools/check-claims.js checks every figure in it.
-Open before submitting:
-- "Why I built it" quotes Jonathan himself, as the builder and a certified practitioner, labelled as such (his choice, 8 Dec 2026: "you can quote me"); it uses only what jonathanandrei.com states publicly, plus the Jira-tracked client project he allows without the client's name. Confirmed by Jonathan on 8 Dec 2026, then put in his voice. An outside ServiceNow person stays optional (0 of 37 Codegeist winners quoted anyone outside their team).
-- the video link, the installation link, and the Marketplace link if the listing is submitted
-- the Presentation line describes the video in devpost/demo-script.md; check it against the cut
+The Devpost project story. tools/check-claims.js checks every figure in it.
 -->
 
 # Twinform
