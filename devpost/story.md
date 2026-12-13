@@ -1,4 +1,6 @@
-<!-- The Devpost project story. tools/check-claims.js checks every figure in it. -->
+<!--
+The Devpost project story. tools/check-claims.js checks every figure in it.
+-->
 
 # Twinform
 

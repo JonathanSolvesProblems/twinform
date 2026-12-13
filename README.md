@@ -6,6 +6,17 @@ Twinform is a Forge app for Jira Service Management. It reads a ServiceNow servi
 
 Status: in development for Codegeist 2026. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 91 active items, 76 with variables; the instance also holds the seven sample items below, which are counted apart), and publishes rebuilt items to the JSM portal.
 
+## For the judges
+
+- Try it on your own site: the testing guide is at [twinform-docs/judges.html](https://jonathansolvesproblems.github.io/twinform-docs/judges.html); the installation link is in the submission's testing instructions.
+- The publish gate is code: `publishItem` in [src/forge/app.js](src/forge/app.js) runs parity again and refuses any status outside `PUBLISHABLE` ([src/core/parity/run.js](src/core/parity/run.js)).
+- What the model adds, against a literal copy and against fixed rules with the agent's own tools: [results/ablation-no-llm.json](results/ablation-no-llm.json), per item in [results/agent-catalog.json](results/agent-catalog.json).
+- The parity check graded by the two real portals: [results/live-snow-demo.json](results/live-snow-demo.json), [results/live-snow-corpus.json](results/live-snow-corpus.json) (ServiceNow's Service Portal) and [results/live-jsm.json](results/live-jsm.json) (the JSM portal).
+- The Rovo agent, its actions and the MCP tools: [manifest.yml](manifest.yml); the skill other agents load: [skills/catalog-cutover/SKILL.md](skills/catalog-cutover/SKILL.md).
+- Every figure in this README and the write-up is recomputed by [tools/check-claims.js](tools/check-claims.js), which CI runs on every push ([.github/workflows/check.yml](.github/workflows/check.yml)).
+
+Five minutes, no account: run the commands below, then open `results/ablation-no-llm.json`.
+
 ## How to run it
 
 Requirements: Node.js 22 or later, npm.
