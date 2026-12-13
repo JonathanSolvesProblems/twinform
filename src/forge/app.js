@@ -610,7 +610,7 @@ export async function publishItem(sysId) {
   const result = { ...stored, ...parityForItem(item, stored.plan), plan: stored.plan };
   if (!PUBLISHABLE.has(result.status)) {
     const why = firstDifference(result);
-    throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${why}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
+    throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${String(why).replace(/[.\s]+$/, '')}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
   }
   const prior = await getJson(`published:${sysId}`);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
