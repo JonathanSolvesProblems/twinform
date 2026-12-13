@@ -66,4 +66,4 @@ See the [privacy policy](privacy.html). Twinform keeps the imported catalog, its
 
 ## Support
 
-Ask a question or report a problem: SUPPORT ADDRESS.
+Ask a question or report a problem: [https://github.com/JonathanSolvesProblems/twinform-docs/issues](https://github.com/JonathanSolvesProblems/twinform-docs/issues).

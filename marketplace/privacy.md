@@ -67,4 +67,4 @@ Forge storage after it is uninstalled, under its Forge data deletion terms.
 
 ## Contact
 
-Questions or requests about this policy: SUPPORT CONTACT (to be chosen by Jonathan before publishing).
+Questions or requests about this policy: [https://github.com/JonathanSolvesProblems/twinform-docs/issues](https://github.com/JonathanSolvesProblems/twinform-docs/issues).

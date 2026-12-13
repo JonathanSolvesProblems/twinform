@@ -1,7 +1,7 @@
 # Devpost submission, field by field
 
 Pasted into the "Enter a Submission" form. One field per block, final values only. Required by the
-rules (tmp/pages/rules.txt, "Submission Requirements"): a video under 5 minutes on YouTube with no
+rules ("Submission Requirements"): a video under 5 minutes on YouTube with no
 third-party trademarks, an installation link, instructions for every configuration step, a text
 description, how the project meets the main technology requirement, the category and bonus prizes,
 and a write-up for each bonus selected.
