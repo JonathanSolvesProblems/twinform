@@ -71,4 +71,4 @@ The code, the tests and the script that recomputes every figure in the write-up 
 
 ## If something does not work
 
-Open an issue at SUPPORT ADDRESS. Do not paste passwords or tokens.
+Open an issue at [https://github.com/JonathanSolvesProblems/twinform-docs/issues](https://github.com/JonathanSolvesProblems/twinform-docs/issues). Do not paste passwords or tokens.

@@ -44,4 +44,4 @@ These terms are governed by the laws of Ontario, Canada.
 
 ## Contact
 
-SUPPORT ADDRESS
+[https://github.com/JonathanSolvesProblems/twinform-docs/issues](https://github.com/JonathanSolvesProblems/twinform-docs/issues)

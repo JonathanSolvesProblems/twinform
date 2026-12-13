@@ -24,17 +24,16 @@ So:
   from the Marketplace can start at most 10 paid agent runs a month (`forge variables set -e
   production TWINFORM_AGENT off`, then a deploy, turns them off everywhere).
 
-## Steps, in order
+## How a Forge app gets listed
 
-1. Jonathan: publish the developer space "JonathanSolvesProblems" (developer console, the space's
-   Settings, "Make public on Marketplace", accept the Marketplace Partner Agreement). It makes the
-   space name and the contact email public and cannot be undone.
-2. Register the second app, deploy it to production, and enable sharing on it (the listing form
-   only offers apps that are deployed to production and shared).
-3. Fill in the distribution details of both apps: company, support contact, privacy policy,
+1. The developer space is made public on the Marketplace (developer console, the space's
+   Settings, "Make public on Marketplace", which accepts the Marketplace Partner Agreement). It
+   makes the space name and the contact email public and cannot be undone.
+2. The listed app is deployed to production and shared; the listing form only offers apps that
+   are.
+3. Both apps carry the same distribution details: company, support contact, privacy policy,
    terms, "stores personal data: yes".
-4. Create the listing with the text below, submit it, and keep the review ticket link for the
-   Devpost form (the bonus accepts "submitted for listing" with that link).
+4. The listing is created with the text below and submitted for review.
 
 ## Listing text
 
@@ -56,8 +55,8 @@ So:
   answer "what is left before we switch ServiceNow off?"
 - **Category**: IT & helpdesk (Jira Service Management).
 - **Pricing**: free.
-- **Support**: SUPPORT CONTACT. **Documentation**: DOCS ADDRESS. **Privacy policy**:
-  PRIVACY ADDRESS (the text is `marketplace/privacy.md`). **End user terms**: Atlassian's standard
+- **Support**: https://github.com/JonathanSolvesProblems/twinform-docs/issues. **Documentation**: https://jonathansolvesproblems.github.io/twinform-docs/.
+  **Privacy policy**: https://jonathansolvesproblems.github.io/twinform-docs/privacy.html (the text is `marketplace/privacy.md`). **End user terms**: Atlassian's standard
   customizable end-user agreement.
 - **Screenshots** (1840 x 900): the cutover panel on a work item; an item's parity result with
   its scenarios; a held item's refusal with the answers that show the difference; the Rovo agent
