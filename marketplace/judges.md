@@ -65,6 +65,10 @@ The skill file the Rovo agent uses, [catalog-cutover/SKILL.md](https://github.co
 
 On the **Settings** tab, enter an instance (for example `dev12345.service-now.com`; a free personal developer instance from [developer.servicenow.com](https://developer.servicenow.com) works), a user and its password, press **Connect and test**, then **Import from ServiceNow**. Twinform only reads, through the Table API; the tables it needs are in the [user guide](index.html). The password is kept in Forge secret storage.
 
+## The source
+
+The code, the tests and the script that recomputes every figure in the write-up are at [github.com/JonathanSolvesProblems/twinform](https://github.com/JonathanSolvesProblems/twinform). `npm install`, `npm test` and `node tools/check-claims.js` run without an account.
+
 ## If something does not work
 
 Open an issue at SUPPORT ADDRESS. Do not paste passwords or tokens.
