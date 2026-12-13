@@ -17,6 +17,12 @@ So:
   for the judges. It is the app the demo, the MCP endpoint and the measurements use.
 - **A second registration of the same code** is the one submitted for listing. Its production
   deploy uses a copy of `manifest.yml` with the other app id; nothing else differs.
+  Registered 13 Dec 2026 as app `ace1639b-b055-4097-b27c-4ed8c124d1aa` in the same developer space,
+  deployed to production (2.0.0) from a clean checkout whose `manifest.yml` carries that id, and
+  shared with the same company, support, privacy, terms and personal-data answers as the judges'
+  app. Its production environment sets `TWINFORM_RUNS_PER_MONTH=10`, so a site that installs it
+  from the Marketplace can start at most 10 paid agent runs a month (`forge variables set -e
+  production TWINFORM_AGENT off`, then a deploy, turns them off everywhere).
 
 ## Steps, in order
 
