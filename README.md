@@ -4,7 +4,7 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries the client scripts it can over as form conditions and creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
 
-Status: in development for Codegeist 2026. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 91 active items, 76 with variables; the instance also holds the seven sample items below, which are counted apart), and publishes rebuilt items to the JSM portal.
+Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Marketplace. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 91 active items, 76 with variables; the instance also holds the seven sample items below, which are counted apart), and publishes rebuilt items to the JSM portal.
 
 ## For the judges
 
