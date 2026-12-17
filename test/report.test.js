@@ -1,7 +1,7 @@
 // The cutover state says only what the stored results say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { progressComment, countsOf, sameCounts, notExplainedSentence, whatIsLeft, firstDifferenceOf } from '../src/core/report.js';
+import { progressComment, countsOf, sameCounts, notExplainedSentence, whatIsLeft, firstDifferenceOf, lastReportOn } from '../src/core/report.js';
 
 const rows = [
   { sysId: 'a', name: 'Laptop <Pro>', status: 'same', by: 'agent', scenarios: 12, differences: 0, published: true, portalPath: '/servicedesk/customer/portal/1/create/7', flags: [], firstDifference: '' },
@@ -76,4 +76,12 @@ test('the first difference skips one that is the same once submitted', () => {
   assert.match(firstDifferenceOf({ diffs: [result.diffs[0]] }), /^requested_for: while the form is filled in it shows "@requester" in ServiceNow and \(empty\) in JSM, when the form opens$/);
   assert.equal(firstDifferenceOf({ diffs: [{ var: '(form)', dim: 'submit', example: { scenario: { a: 'x' }, snow: 'accepted', jsm: 'blocked: b' } }] }), 'ServiceNow accepts the form, JSM stops it (blocked: b), when a = x');
   assert.equal(firstDifferenceOf({ diffs: [], losses: [{ detail: 'a script was not carried over' }] }), 'a script was not carried over');
+});
+
+test('a comment on an earlier work item does not count as the new one\'s last comment', () => {
+  const last = { marked: 'ITO-1', counts: { same: 1 }, rev: 'r1', url: 'https://x.atlassian.net/browse/ITO-1' };
+  assert.equal(lastReportOn(last, 'ITO-1'), last);
+  assert.equal(lastReportOn(last, 'ITO-2'), null, 'the new work item gets its own first comment and link');
+  assert.equal(lastReportOn(last, ''), null);
+  assert.equal(lastReportOn(null, 'ITO-1'), null);
 });

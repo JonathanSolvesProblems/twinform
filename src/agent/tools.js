@@ -238,33 +238,32 @@ export function runTool(session, name, input) {
       return { ok: true, parity: paritySummary(session.rerun()) };
     }
     case 'set_question': {
-      let q = qs.get(input.variable);
-      if (input.remove === false) {
-        const back = session.removed.get(input.variable);
-        if (!back) return err('validation', `${input.variable} was not removed.`);
+      // Every check comes before the first change, so a refused call leaves the form as it was:
+      // the model is told nothing happened, and nothing did.
+      const back = input.remove === false ? session.removed.get(input.variable) : null;
+      if (input.remove === false && !back) return err('validation', `${input.variable} was not removed.`);
+      const q = back ? back.q : qs.get(input.variable);
+      if (!q) return err('validation', `${input.variable} is not a question on this form.`);
+      if (input.default_value !== undefined && input.default_value !== '' && CHOICE_TYPES.has(q.type) && !q.checkbox && !(q.choices || []).some((c) => c.value === input.default_value)) {
+        return err('validation', `${input.default_value} is not a choice value of ${q.var}.`);
+      }
+      if (input.remove === true) {
+        const dependents = plan.questions.filter((x) => x.cond && plan.conditions[x.cond]?.dnf.some((g) => g.some((c) => c.var === q.var)));
+        if (dependents.length) return err('business', `Other questions' conditions read ${q.var}: ${dependents.map((d) => d.var).join(', ')}. Change those first.`);
+      }
+      if (back) {
         plan.questions.splice(Math.min(back.index, plan.questions.length), 0, back.q);
         session.removed.delete(input.variable);
         plan.carried = (plan.carried || []).filter((c) => !(c.variable === input.variable && c.via === 'removed'));
-        q = back.q;
       }
-      if (!q) return err('validation', `${input.variable} is not a question on this form.`);
       if (input.remove === true) {
         const index = plan.questions.indexOf(q);
-        const dependents = plan.questions.filter((x) => x.cond && plan.conditions[x.cond]?.dnf.some((g) => g.some((c) => c.var === q.var)));
-        if (dependents.length) return err('business', `Other questions' conditions read ${q.var}: ${dependents.map((d) => d.var).join(', ')}. Change those first.`);
         plan.questions.splice(index, 1);
         session.removed.set(q.var, { q, index });
       }
       if (typeof input.required === 'boolean') q.required = input.required;
-      if (input.default_value !== undefined) {
-        if (input.default_value === '') delete q.defaultValue;
-        else {
-          if (CHOICE_TYPES.has(q.type) && !q.checkbox && !(q.choices || []).some((c) => c.value === input.default_value)) {
-            return err('validation', `${input.default_value} is not a choice value of ${q.var}.`);
-          }
-          q.defaultValue = input.default_value;
-        }
-      }
+      if (input.default_value === '') delete q.defaultValue;
+      else if (input.default_value !== undefined) q.defaultValue = input.default_value;
       if (input.source) carry(plan, input.source, input.variable, input.remove ? 'removed' : 'question');
       record({ variables: [input.variable], required: input.required, default_value: input.default_value, remove: input.remove, source: input.source, reason: input.reason });
       return { ok: true, parity: paritySummary(session.rerun()) };

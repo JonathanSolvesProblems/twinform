@@ -10,16 +10,24 @@ export const CYCLE_MS = 7 * 24 * 60 * 60 * 1000;
 // Atlassian APIs can answer "unknown" for an account; it is never stored as a person or reported.
 const isAccount = (id) => typeof id === 'string' && id.length > 0 && id !== 'unknown';
 
-// Returns how many acceptances lost their person. The date of the acceptance is kept.
-export function eraseAccountIn(plan, accountId) {
-  let erased = 0;
-  for (const f of plan?.flags || []) {
-    if (f.acceptedBy?.accountId === accountId) {
-      f.acceptedBy = { accountId: null, closedAccount: true, at: f.acceptedBy.at };
-      erased++;
+// A stored result keeps copies of each acceptance besides its plan's (flags, losses,
+// acceptedLosses), so every copy anywhere in the record is erased. Returns how many acceptances
+// lost their person, each counted once however many copies it had. The date of the acceptance
+// is kept.
+export function eraseAccountIn(record, accountId) {
+  const erased = new Set();
+  const seen = new Set();
+  const walk = (v) => {
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    if (v.acceptedBy?.accountId === accountId) {
+      erased.add(JSON.stringify([v.kind, v.script, v.detail, v.variables, v.acceptedBy.at]));
+      v.acceptedBy = { accountId: null, closedAccount: true, at: v.acceptedBy.at };
     }
-  }
-  return erased;
+    for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x);
+  };
+  walk(record);
+  return erased.size;
 }
 
 // index: { [accountId]: { storedAt, reportedAt } }. An account is due when it was never reported,

@@ -71,6 +71,21 @@ test('a bad tool call comes back as a structured validation error and the loop g
   assert.ok(r.parity.losses.some((l) => l.kind === 'client_script'), 'an unported script stays a loss');
 });
 
+test('a refused set_question leaves the form as it was', async () => {
+  const withInsured = () => { const item = loanItem(); item.variables.push(v('insured', 'yes_no')); return item; };
+  const untouched = (await rebuildItem(withInsured(), scripted([{ text: 'Nothing to do.' }]))).plan.questions;
+  const model = scripted([
+    // A bad default must not let the removal or the required change through before it is refused.
+    { calls: [['set_question', { variable: 'insured', remove: true, default_value: 'Maybe', reason: 'r' }]] },
+    { calls: [['set_question', { variable: 'insured', required: true, default_value: 'Maybe', reason: 'r' }]] },
+    { text: 'Stopping.' },
+  ]);
+  const r = await rebuildItem(withInsured(), model);
+  assert.deepEqual(r.trace.map((t) => t.ok), [false, false]);
+  assert.deepEqual(r.plan.questions, untouched);
+  assert.equal(r.decisions.length, 0);
+});
+
 test('a flagged script is held for a person, not published', async () => {
   const model = scripted([
     { calls: [['flag_difference', { variables: ['loan_amount'], script: 'onChange Down Payment', kind: 'value_after_submit', what_differs: 'Loan amount is not computed.', proposal: 'Owner decides.' }]] },
