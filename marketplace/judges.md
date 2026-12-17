@@ -25,7 +25,7 @@ Twinform checks each item by playing the same requester answers through the Serv
 ## 3. Let the agent rework an item
 
 1. Open **Developer Laptop**. It differs: in ServiceNow a client script hides the docking station question when Linux is chosen, and the literal JSM form always shows it.
-2. Press **Rebuild with the agent**. The agent runs on Forge LLM. The run in the demo video took about 20 seconds; allow up to three minutes. The page says the agent is working and refreshes on its own: there is no need to press the button again.
+2. Press **Rebuild with the agent**. The agent runs on Forge LLM. In testing, runs on this item took 14 to 21 seconds (14 in the demo video); allow up to three minutes. The page says the agent is working and refreshes on its own: there is no need to press the button again.
 3. The item should now be **Same**. Its page lists what the agent changed and why (here, the script became a condition on the form).
 4. Nothing in Twinform is written for Developer Laptop alone: **Building Access Badge** differs too, for another reason (a field ServiceNow hides and saves on every request). Rebuild it the same way; the agent works it out from that item's own form and names what it cannot carry over for a person to accept.
 
