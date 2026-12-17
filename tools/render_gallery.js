@@ -17,6 +17,7 @@ import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { blurBrands } from './brands.js';
 import { loadFacts } from './facts.js';
+import { writePreview } from './preview.js';
 
 const OUT = 'devpost/gallery';
 const CAPS = `${OUT}/captures`;
@@ -139,6 +140,7 @@ function claimsRun() {
   // The figures of the slides drawn so far in this run, so the check covers these slides and not
   // the previous run's (a renumbered slide would otherwise appear under its old name).
   writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
+  writePreview(); // the README's copies of the slides drawn so far, which the check compares
   const r = spawnSync(process.execPath, ['tools/check-claims.js'], { encoding: 'utf8' });
   const lines = (r.stdout || '').trim().split(/\r?\n/).map((l) => l.replace(/\\/g, '/'));
   return { ok: r.status === 0, lines, last: lines[lines.length - 1] || '' };
@@ -537,4 +539,5 @@ if (!only) {
   for (const x of readdirSync(OUT)) if (/^\d\d-.+\.png$/.test(x) && !keep.has(x)) unlinkSync(`${OUT}/${x}`);
 }
 writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
+writePreview();
 writeFileSync(`${OUT}/captions.md`, `# Gallery captions\n\nWritten by tools/render_gallery.js with the slides; paste each caption with its image.\n\n${captions.join('\n')}`);

@@ -2,6 +2,8 @@
 
 Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
 
+[![Developer Laptop on the JSM customer portal with Linux picked: the literal copy still asks about a docking station, Twinform's rebuild does not](preview/01-rebuild-vs-literal-copy.png)](preview/01-rebuild-vs-literal-copy.png)
+
 Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries the client scripts it can over as form conditions and creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
 
 Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Marketplace. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 91 active items, 76 with variables; the instance also holds the seven sample items below, which are counted apart), and publishes rebuilt items to the JSM portal.
@@ -16,6 +18,23 @@ Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Ma
 - Every figure in this README and the write-up is recomputed by [tools/check-claims.js](tools/check-claims.js), which CI runs on every push ([.github/workflows/check.yml](.github/workflows/check.yml)).
 
 Five minutes, no account: run the commands below, then open `results/ablation-no-llm.json`. Under `groups`, `public corpus`, the `byStatus.differs` of `literal` and of `rules` is how many items each tier without the model leaves behaving differently with no named cause; the agent's result for each item is in `results/agent-catalog.json`, and `node tools/check-claims.js` prints each figure as it checks it.
+
+## Preview
+
+<table>
+<tr>
+<td width="25%"><a href="preview/02-publish-gate.png"><img src="preview/02-publish-gate.png" alt="The publish gate refusing Order Your Plants"></a><br><sub>The publish gate refuses a form that behaves differently</sub></td>
+<td width="25%"><a href="preview/03-what-the-model-adds.png"><img src="preview/03-what-the-model-adds.png" alt="Items left unexplained by a literal copy, fixed rules and the agent"></a><br><sub>What the model adds, on 38 public catalog items</sub></td>
+<td width="25%"><a href="preview/04-agent-decisions.png"><img src="preview/04-agent-decisions.png" alt="Developer Laptop on the admin page with the agent's changes"></a><br><sub>Every change the agent makes, beside its result</sub></td>
+<td width="25%"><a href="preview/05-cutover-panel.png"><img src="preview/05-cutover-panel.png" alt="The Twinform cutover panel on the migration work item"></a><br><sub>What is left, on the migration work item</sub></td>
+</tr>
+<tr>
+<td width="25%"><a href="preview/06-rovo-agent.png"><img src="preview/06-rovo-agent.png" alt="The Twinform agent answering in Rovo chat"></a><br><sub>The Twinform agent in Rovo chat</sub></td>
+<td width="25%"><a href="preview/07-mcp.png"><img src="preview/07-mcp.png" alt="An MCP client asking Twinform what is left"></a><br><sub>The same question over MCP</sub></td>
+<td width="25%"><a href="preview/08-built-on-forge.png"><img src="preview/08-built-on-forge.png" alt="The Forge and Rovo modules Twinform uses"></a><br><sub>One Forge app, no server of its own</sub></td>
+<td width="25%"><sub>All 15 slides, each with its source: <a href="devpost/gallery/">devpost/gallery/</a>. The images in <code>preview/</code> are copies the claims check compares with the slides (<a href="tools/preview.js">tools/preview.js</a>).</sub></td>
+</tr>
+</table>
 
 ## How to run it
 
