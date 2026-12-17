@@ -74,7 +74,7 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 - **Design:** one path from catalog to portal, with the refusal, the reasons and the limits stated in the product, and the status on the work item the team already follows.
 - **Potential Impact:** every team leaving ServiceNow has to rebuild its catalog. Twinform tells them before cutover which forms are safe to switch.
 - **Innovation:** parity decides what ships, not the model. The agent's work is judged by playing the same requester through both products.
-- **Presentation:** the video follows one item from ServiceNow to the JSM portal, then the cutover panel and the Rovo answer.
+- **Presentation:** the video follows one item from ServiceNow to the JSM portal, with the agent run shown in real time on the production build, then the cutover panel and the Rovo and MCP answers.
 
 **Best Agents:** "apps with reusable rovo:skill and rovo:action modules that other agents can invoke as tools." Twinform ships a Rovo agent, five actions and a skill.
 
