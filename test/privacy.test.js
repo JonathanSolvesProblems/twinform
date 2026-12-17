@@ -42,3 +42,14 @@ test('a closed account is erased from its acceptances, and the acceptances stay'
   assert.equal(eraseAccountIn(plan, CLOSED), 0);
   assert.equal(eraseAccountIn({}, CLOSED), 0);
 });
+
+test('a stored result loses the closed account from every copy of the acceptance', () => {
+  // Stored as JSON, a result's flags, losses and acceptedLosses are copies of its plan's flags.
+  const flag = { kind: 'reference', variables: ['manager'], detail: 'd', acceptedBy: { accountId: CLOSED, at: '2026-12-02T00:00:00.000Z' } };
+  const result = JSON.parse(JSON.stringify({ plan: { flags: [flag] }, flags: [flag], losses: [flag], acceptedLosses: [flag] }));
+  assert.equal(eraseAccountIn(result, CLOSED), 1, 'one acceptance, however many copies');
+  assert.ok(!JSON.stringify(result).includes(CLOSED));
+  for (const copy of [result.plan.flags[0], result.flags[0], result.losses[0], result.acceptedLosses[0]]) {
+    assert.deepEqual(copy.acceptedBy, { accountId: null, closedAccount: true, at: '2026-12-02T00:00:00.000Z' });
+  }
+});

@@ -24,6 +24,10 @@ export function countsOf(rows) {
   return c;
 }
 // Whether two sets of counts would give the same progress comment (every count it states).
+// The last comment counts only on the work item it was posted on. When the migration's work item
+// changes, the new one gets its own first comment and its own link, never the old item's.
+export const lastReportOn = (last, workItemKey) => (last && workItemKey && last.marked === workItemKey ? last : null);
+
 export const sameCounts = (a, b) => !!a && !!b
   && ['items', 'ready', 'person', 'open', 'differs', 'unproven', 'agent'].every((k) => a[k] === b[k]);
 

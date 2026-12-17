@@ -12,7 +12,7 @@ What it writes to your site: a request type with its form in the space you choos
 ## 1. Install
 
 1. Open the installation link given with the submission.
-2. Choose your site and press **Install**. Twinform is a Jira app; it asks for access to Jira and JSM work and request types, its own storage, and outbound calls to `*.service-now.com` (used only if you connect a ServiceNow instance).
+2. Choose your site and press **Install**. Twinform is a Jira app; it asks for access to Jira and JSM work and request types, its own storage, and outbound calls to `*.service-now.com` and `*.servicenow.com` (used only if you connect a ServiceNow instance).
 
 ## 2. Load the sample catalog
 
@@ -29,7 +29,7 @@ Twinform checks each item by playing the same requester answers through the Serv
 3. The item should now be **Same**. Its page lists what the agent changed and why (here, the script became a condition on the form).
 4. Nothing in Twinform is written for Developer Laptop alone: **Building Access Badge** differs too, for another reason (a field ServiceNow hides and saves on every request). Rebuild it the same way; the agent works it out from that item's own form and names what it cannot carry over for a person to accept.
 
-Each site may start 10 agent runs a day and 30 a month. A run over the limit waits and starts on its own when the limit resets.
+Each site may start 10 agent runs a day and 30 a month. Past the limit, **Rebuild with the agent** says so and when the limit resets; items picked by the catalog's agent button wait instead, and start on their own when it resets.
 
 ## 4. Publish it and try it on the portal
 

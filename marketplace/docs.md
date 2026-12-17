@@ -37,9 +37,9 @@ Open an item to see the scenarios played, each difference with the answers that 
 
 ## 3. Let the agent rework what differs
 
-**Rebuild with the agent** on an item, or **Let the agent work on the items it has not seen** on the catalog, starts an agent on Forge LLM. It changes the form (conditions, questions, rules that run when a request is created) or names a difference for a person, and Twinform checks the result again after every change. Its decisions and reasons are kept on the item.
+**Rebuild with the agent** on an item, or **Let the agent work on the N item(s) it has not seen that cannot go on the portal yet** on the catalog, starts an agent on Forge LLM. It changes the form (conditions, questions, rules that run when a request is created) or names a difference for a person, and Twinform checks the result again after every change. Its decisions and reasons are kept on the item.
 
-Agent runs are limited to 10 a day and 30 a month on each site. Runs over the limit wait and start on their own when it resets.
+Agent runs are limited to 10 a day and 30 a month on each site. Past the limit, **Rebuild with the agent** says so and when the limit resets; items picked by the catalog button wait instead, and start on their own when it resets.
 
 ## 4. Decide and publish
 
@@ -49,7 +49,7 @@ Agent runs are limited to 10 a day and 30 a month on each site. Runs over the li
 
 ## 5. Follow the migration where you already work
 
-On the **Settings** tab, enter the key of the Jira work item that tracks the migration. It gets a Twinform cutover panel (what can go on the portal now, what waits for whom, what is not explained yet), and Twinform comments on it when results change.
+On the **Settings** tab, enter the key of the Jira work item that tracks the migration and press **Save the work item**. It gets a Twinform cutover panel (what can go on the portal now, what waits for whom, what is not explained yet), and Twinform comments on it when results change.
 
 Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off?", or connect an MCP client such as Claude Code to Twinform's MCP tools through Atlassian's MCP server. Anyone who can use them can ask; starting an agent run or accepting a difference through them needs a Jira administrator.
 

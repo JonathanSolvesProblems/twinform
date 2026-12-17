@@ -8,7 +8,7 @@ import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
 import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf, flagId } from '../core/parity/run.js';
-import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf } from '../core/report.js';
+import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { remember, dueForReport, eraseAccountIn } from '../core/privacy.js';
 import { ENGINE, changesSince } from '../core/version.js';
@@ -95,8 +95,6 @@ export async function saveSettings(patch) {
   if (patch.workItemKey !== undefined) {
     if (s.workItemKey) await workitem.markWorkItem(s.workItemKey);
     if (before.workItemKey && before.workItemKey !== s.workItemKey) await workitem.unmarkWorkItem(before.workItemKey).catch(() => {});
-    const last = await getValue('report:last');
-    if (last) await setValue('report:last', { ...last, marked: s.workItemKey || null });
   }
   await setValue('settings', s);
   return s;
@@ -108,7 +106,7 @@ export async function cutoverPanel(issueKey) {
   const s = await getSettings();
   if (!s.workItemKey || issueKey !== s.workItemKey) return { isMigrationItem: false, workItemKey: s.workItemKey || null };
   const ctx = getAppContext();
-  const last = await getValue('report:last');
+  const last = lastReportOn(await getValue('report:last'), s.workItemKey);
   return {
     isMigrationItem: true,
     left: await whatIsLeftNow(),
@@ -571,7 +569,7 @@ export async function writeReport({ force = false } = {}) {
   if (!s.workItemKey) return { skipped: 'Name the work item that asked for the migration on the settings tab first.' };
   let rev = await getValue('rev');
   if (!rev) { rev = new Date().toISOString(); await setValue('rev', rev); }
-  const last = await getValue('report:last');
+  const last = lastReportOn(await getValue('report:last'), s.workItemKey);
   if (!force && last?.rev === rev) return { unchanged: true, url: last.url };
   const listed = await listItems();
   if (!listed.items.length) return { skipped: 'No catalog has been imported yet.' };
@@ -681,7 +679,7 @@ export async function reportPersonalData({ now = Date.now() } = {}) {
   let erased = 0;
   if (closed.length) {
     await eachResult(async (sysId, result) => {
-      const n = closed.reduce((sum, id) => sum + eraseAccountIn(result.plan, id), 0);
+      const n = closed.reduce((sum, id) => sum + eraseAccountIn(result, id), 0);
       if (n) { erased += n; await putJson(`result:${sysId}`, result); }
     });
     for (const id of closed) delete index[id];
