@@ -11,6 +11,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadFacts } from './facts.js';
+import { previewChecks } from './preview.js';
 
 // ---- Facts, from the results files and the code (tools/facts.js) --------------------------
 const FACTS = loadFacts();
@@ -124,6 +125,9 @@ if (existsSync(FIGURES)) {
     }
   }
 }
+
+// The README's preview images: each must still be its gallery slide (tools/preview.js).
+checks.push(...previewChecks());
 
 const failed = checks.filter((c) => !c.ok);
 if (process.argv.includes('--json')) {

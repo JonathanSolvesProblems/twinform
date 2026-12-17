@@ -137,4 +137,4 @@ Forge let one app hold an admin page, a work item panel, a queue, triggers, stor
 ## AI tools used
 
 ```
-Claude Code (Anthropic's coding agent) was my pair programmer for the whole build: it wrote most of the code and tests from my direction, and I reviewed the results and checked them on the live sites. Inside the product, the agent that reworks each form runs on Forge LLM (Claude Opus 5.5), and the Twinform agent in Rovo chat runs on Rovo.
+In the product: the agent that reworks each form runs on Forge LLM (Claude Opus 5.5), and the Twinform agent in Rovo chat runs on Rovo. During development: Claude Code as a coding assistant.
