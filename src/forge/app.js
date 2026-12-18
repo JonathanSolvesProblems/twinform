@@ -596,6 +596,16 @@ export async function writeReport({ force = false } = {}) {
   return { written: true, url, counts: now };
 }
 
+// The refusal's first sentence. An item whose scenarios all match, held only by a decision the
+// scenarios cannot see, says so: "does not behave the same" would contradict its own result.
+export function heldBackMessage(name, result, why) {
+  const open = (result.losses || []).length;
+  const head = result.status === 'same_except_flagged' && open
+    ? `"${name}" behaves the same in every scenario, but ${open === 1 ? 'one decision waits' : `${open} decisions wait`} for a person`
+    : `"${name}" does not behave the same yet`;
+  return `Held back: ${head}. ${String(why).replace(/[.\s]+$/, '')}.`;
+}
+
 // The gate. A refusal names what the requester would see differently, with the inputs.
 export async function publishItem(sysId) {
   const settings = await getSettings();
@@ -607,8 +617,7 @@ export async function publishItem(sysId) {
   // published, not on the stored status alone, which an older write could have left behind.
   const result = { ...stored, ...parityForItem(item, stored.plan), plan: stored.plan };
   if (!PUBLISHABLE.has(result.status)) {
-    const why = firstDifference(result);
-    throw new AppError(`Held back: "${item.name}" does not behave the same yet. ${String(why).replace(/[.\s]+$/, '')}.`, 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
+    throw new AppError(heldBackMessage(item.name, result, firstDifference(result)), 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
   }
   const prior = await getJson(`published:${sysId}`);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
