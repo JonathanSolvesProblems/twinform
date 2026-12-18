@@ -6,8 +6,8 @@ third-party trademarks, an installation link, instructions for every configurati
 description, how the project meets the main technology requirement, the category and bonus prizes,
 and a write-up for each bonus selected.
 
-Not final yet, so not below: the video link (after the upload), and the installation link itself,
-which goes only into the form's private installation and testing fields. The survey questions and
+Not below: the installation link itself, which goes only into the form's private installation and
+testing fields. The survey questions and
 the eligibility checkboxes are answered in the form itself.
 
 ## Project name
@@ -64,6 +64,12 @@ Best Marketplace published app
 
 ```
 forge, forge-llm, ui-kit, rovo, mcp, jira-service-management, jira, claude, javascript, node.js
+```
+
+## Video demo link
+
+```
+https://www.youtube.com/watch?v=TOnZjrhbwEc
 ```
 
 ## Try it out links
