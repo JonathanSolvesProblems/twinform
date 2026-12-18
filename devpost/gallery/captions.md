@@ -18,7 +18,7 @@ Source: Live captures, 2026-12-11 · results/live-snow-sample.json, results/live
 
 Nothing reaches requesters until it behaves the same, or a person signs off by name.
 
-Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js gate
+Source: Live capture, Twinform admin page, 2026-12-18 · tools/capture_gallery.js gate
 
 ## 04-ablation.png
 
@@ -30,7 +30,7 @@ Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/a
 
 Tool, question and reason for each change, read from the stored result, beside the parity status it led to.
 
-Source: Live capture, Twinform admin page, 2026-12-07 · tools/capture_gallery.js agent-decisions
+Source: Live capture, Twinform admin page, 2026-12-18 · tools/capture_gallery.js agent-decisions
 
 ## 06-cutover-panel.png
 

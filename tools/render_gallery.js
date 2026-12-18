@@ -263,7 +263,7 @@ const SLIDES = [
     headline: () => 'Twinform will not publish a form that behaves differently',
     body: () => `${shotRow('gate', `
       <p>"Publish to the portal" was clicked on <span class="k">Order Your Plants</span>, from a real public ServiceNow catalog.</p>
-      <p>Parity had played every scenario: in JSM the plant list would be empty, so every request is blocked while ServiceNow accepts it. The app refuses and names that difference.</p>
+      <p>Parity had played every scenario and found differences: in JSM the plant list would be empty, so every request is blocked while ServiceNow accepts it. The app refuses and names the first difference, with the inputs that show it.</p>
       <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same, or a person has accepted each difference in their own name.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
     caption: 'Nothing reaches requesters until it behaves the same, or a person signs off by name.',
