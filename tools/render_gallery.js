@@ -297,7 +297,7 @@ const SLIDES = [
   {
     id: 'cutover-panel',
     layout: 'capture',
-    headline: () => 'What is left before ServiceNow is switched off, on the work item that tracks it',
+    headline: () => 'What is left before cutover, on the Jira work item that tracks it',
     body: () => `${shotRow('cutover-panel', `
       <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results.</p>
       <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Of the ${panelCounts().differs + panelCounts().unproven} not explained yet, ${panelCounts().differs} have a difference nobody has named and ${panelCounts().unproven} call ServiceNow's server, which only the live check can decide.</p>

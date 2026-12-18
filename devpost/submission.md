@@ -19,7 +19,7 @@ Twinform | ServiceNow forms rebuilt and proven in JSM
 ## Elevator pitch
 
 ```
-Twinform rebuilds ServiceNow catalog items in Jira Service Management, proves each one behaves the same, and names every difference it cannot remove for the person who decides.
+Copied field for field into JSM, 18 of 38 real ServiceNow forms behave differently with no named cause. Twinform leaves 2 and names every other difference for the person who decides.
 ```
 
 ## Category
@@ -79,6 +79,11 @@ https://jonathansolvesproblems.github.io/twinform-docs/judges.html
 https://jonathansolvesproblems.github.io/twinform-docs/
 https://github.com/JonathanSolvesProblems/twinform
 https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/
+```
+
+## Describe your contribution
+```
+Solo entry. I built the Forge app, the parity engine and its form simulator, the agent loop on Forge LLM, the graders that answer both live portals, the docs, the gallery and the video.
 ```
 
 ## About the project
