@@ -55,6 +55,10 @@ const PHRASINGS = [
   // differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1"
   { re: /Of (\d+) items from real public ServiceNow catalogs, a literal translation leaves (\d+) behaving differently with no named cause, fixed rules with the agent's own tools leave (\d+), and the agent leaves (\d+)/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained literal', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
+  // The tagline: "Copied field for field into JSM, 18 of 38 real ServiceNow forms behave differently with no
+  // named cause. Twinform leaves 2 and names every other difference for the person who decides."
+  { re: /Copied field for field into JSM, (\d+) of (\d+) real ServiceNow forms behave differently with no named cause\. Twinform leaves (\d+)/g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus current items', +m[2]], ['corpus current unexplained agent', +m[3]]] },
   // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
   { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
     facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },

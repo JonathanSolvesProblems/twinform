@@ -4,7 +4,7 @@ The Devpost project story. tools/check-claims.js checks every figure in it.
 
 # Twinform
 
-Twinform rebuilds ServiceNow catalog items in Jira Service Management, proves each one behaves the same, and names every difference it cannot remove for the person who decides.
+Copied field for field into JSM, 18 of 38 real ServiceNow forms behave differently with no named cause. Twinform leaves 2 and names every other difference for the person who decides.
 
 ## Why I built it
 
