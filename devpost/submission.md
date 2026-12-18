@@ -13,7 +13,7 @@ the eligibility checkboxes are answered in the form itself.
 ## Project name
 
 ```
-Twinform
+Twinform | ServiceNow forms rebuilt and proven in JSM
 ```
 
 ## Elevator pitch
@@ -78,6 +78,7 @@ https://www.youtube.com/watch?v=TOnZjrhbwEc
 https://jonathansolvesproblems.github.io/twinform-docs/judges.html
 https://jonathansolvesproblems.github.io/twinform-docs/
 https://github.com/JonathanSolvesProblems/twinform
+https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/
 ```
 
 ## About the project
