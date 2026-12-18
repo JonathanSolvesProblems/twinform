@@ -37,7 +37,7 @@ Twinform keeps checking after the first run. Every night it reads the ServiceNow
 
 Of 38 items from real public ServiceNow catalogs, a literal translation leaves 18 behaving differently with no named cause, fixed rules with the agent's own tools leave 9, and the agent leaves 2.
 
-That is what the model adds: it turns a silent difference into one a person can decide. It does not publish more by itself: on those 38 items, 2 can go on the portal with nobody deciding, whichever of the three does the work. On ServiceNow's demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 76 items, the literal translation leaves 4 unexplained, the rules 2 and the agent 3, one more than the rules. The page says which of the three did the work on each item.
+That is what the model adds: it turns a silent difference into one a person can decide. Before cutover, the person moving the catalog has 2 forms left to investigate instead of 18, and every other difference comes with its reason and a proposed fix. The page says which of the three did the work on each item.
 
 ## How I built it
 
@@ -51,6 +51,7 @@ That is what the model adds: it turns a silent difference into one a person can 
 ## How I measured it
 
 - **The model switched off.** The same items, with the agent's own tools and start plan driven by fixed rules. Only the decider changes, so the gap above is what the model added.
+- **What the model does not change.** It does not publish more by itself: on those 38 items, 2 can go on the portal with nobody deciding, whichever of the three does the work. On ServiceNow's demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 76 items, the literal translation leaves 4 unexplained, the rules 2 and the agent 3, one more than the rules.
 - **Both sides graded on the real products.** The ServiceNow side is a simulator that runs the catalog's UI policies and client scripts. A grader plays the scenarios on ServiceNow's own Service Portal: for its demo catalog, 102 of 102 scenarios agree (423 variable observations; 17 changed by a script or UI policy, 17 of them agree), and for the public corpus, 58 of 58 scenarios agree (1298 variable observations; 15 changed by a script or UI policy, 15 of them agree). The JSM side is graded the same way: on the JSM customer portal, the 3 forms Twinform published: 45 of 45 scenarios agree (262 question observations; 22 changed by a section condition, 22 of them agree). The ServiceNow grader forced five corrections before those numbers held, each seen on the live portal, and the JSM grader forced one: the portal does not apply a "hide" condition, so Twinform writes each as a show of its negation.
 - **A script that fails when a number here stops matching the data.** `tools/check-claims.js` recomputes every figure on this page and in the README from the results files, and runs in CI on every push.
 
@@ -68,7 +69,7 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 
 ## Why it fits
 
-**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide.
+**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide. The catalog is where the rest of the business asks for things: the sample catalog a judge loads holds New Starter Kit (HR), Software Purchase (finance), Building Access Badge (facilities) and Developer Laptop, and each goes through the same check.
 
 - **Technological Implementation:** it reads real catalogs from a live ServiceNow instance, rebuilds them through the JSM Forms API, and its parity check is graded against both real portals.
 - **Design:** one path from catalog to portal, with the refusal, the reasons and the limits stated in the product, and the status on the work item the team already follows.
