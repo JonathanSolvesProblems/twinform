@@ -60,7 +60,7 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 ## What it cannot do yet
 
 - **Hide Jira's Summary.** JSM asks every requester for a Summary, and its REST API cannot hide a request type's field. The app says so on every published item, with the setting a person uses and a link to it.
-- **Run server calls.** The simulator cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item is held for a person.
+- **Run server calls.** The simulator cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item stays off the portal: 8 of the 13 "not explained yet" on the developer's site are these.
 - **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
 - **Approvals, routing and fulfilment workflows.** Approval rules, fulfilment groups and the task sequence behind an item are not compared or rebuilt yet. The product says so beside every ready count: on the admin page, on the cutover panel, and in what the Rovo agent and MCP clients get back.
 ## What's next
