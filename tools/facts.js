@@ -113,7 +113,7 @@ export function loadFacts() {
     ...liveFacts('demo', liveOf('demo')),
     ...liveFacts('corpus', liveOf('corpus')),
     // The items the gallery shows by name: their three rows and how many scenarios were played.
-    ...Object.fromEntries(['Developer Laptop', 'Order Your Plants'].flatMap((name) => {
+    ...Object.fromEntries(['Developer Laptop', 'Order Your Plants', 'New Starter Kit'].flatMap((name) => {
       const r = ablation.rows.find((x) => x.name === name);
       const a = agent?.rows.find((x) => x.name === name);
       return [[`item ${name} literal`, r?.literal.status ?? null], [`item ${name} rules`, r?.rules.status ?? null],
