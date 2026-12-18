@@ -31,7 +31,7 @@ Apps for Business Teams
 ## Category explanation
 
 ```
-Twinform is for the IT service and support team moving its ServiceNow catalog to Jira Service Management. It puts the context they lack at cutover in front of them: which request forms behave the same as in ServiceNow, and what is left, for whom, to decide.
+Twinform is for the IT service and support team moving its ServiceNow catalog to Jira Service Management. It puts the context they lack at cutover in front of them: which request forms behave the same as in ServiceNow, and what is left, for whom, to decide. The catalog is where HR, finance and facilities ask for things: the sample catalog holds New Starter Kit (HR), Software Purchase (finance) and Building Access Badge (facilities), and each goes through the same check.
 ```
 
 ## App ID
