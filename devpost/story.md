@@ -4,7 +4,7 @@ The Devpost project story. tools/check-claims.js checks every figure in it.
 
 # Twinform
 
-Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
+Twinform rebuilds ServiceNow catalog items in Jira Service Management, proves each one behaves the same, and names every difference it cannot remove for the person who decides.
 
 ## Why I built it
 
@@ -48,6 +48,8 @@ That is what the model adds: it turns a silent difference into one a person can 
 - **Rovo:** the Twinform agent (`rovo:agent`) with five actions (`what-is-left`, `list-items`, `item-status`, `rebuild-item`, `accept-difference`) and a skill, `catalog-cutover`. Anyone who can use Rovo can ask; starting a paid run or accepting a difference needs a Jira administrator, checked as the person asking.
 - **Atlassian MCP:** `rovo:mcp` serves `what-is-left`, `list-items`, `item-status` and `rebuild-item` to any MCP client. The skill is a plain Agent Skills file: copied into Claude Code, it was chosen from the question alone in the recorded run.
 
+I wrote the longer version of how I built and measured it on my blog: [Twinform: rebuilding ServiceNow catalog items in Jira Service Management](https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/).
+
 ## How I measured it
 
 - **The model switched off.** The same items, with the agent's own tools and start plan driven by fixed rules. Only the decider changes, so the gap above is what the model added.
@@ -69,11 +71,11 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 
 ## Why it fits
 
-**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide. The catalog is where the rest of the business asks for things: the sample catalog that ships with Twinform holds New Starter Kit (HR), Software Purchase (finance), Building Access Badge (facilities) and Developer Laptop, and each goes through the same check.
+**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives an IT service team moving its catalog into JSM the one thing it lacks at cutover: which forms behave the same, and what is left for whom to decide. The catalog is where the rest of the business asks for things: the sample catalog that ships with Twinform holds New Starter Kit (HR), Software Purchase (finance), Building Access Badge (facilities) and Developer Laptop, and each goes through the same check.
 
 - **Technological Implementation:** it reads real catalogs from a live ServiceNow instance, rebuilds them through the JSM Forms API, and its parity check is graded against both real portals.
 - **Design:** one path from catalog to portal, with the refusal, the reasons and the limits stated in the product, and the status on the work item the team already follows.
-- **Potential Impact:** every team leaving ServiceNow has to rebuild its catalog. Twinform tells them before cutover which forms are safe to switch.
+- **Potential Impact:** every team that brings a ServiceNow catalog into JSM has to rebuild it. Twinform tells them before cutover which forms are safe to switch.
 - **Innovation:** parity decides what ships, not the model. The agent's work is judged by playing the same requester through both products.
 - **Presentation:** the video follows one item from ServiceNow to the JSM portal, with the agent run shown in real time on the production build, then the cutover panel and the Rovo and MCP answers.
 
