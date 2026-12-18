@@ -13,8 +13,9 @@
   "item Developer Laptop jsm portal scenarios": 37
  },
  "03-gate.png": {
-  "item Order Your Plants literal": "differs",
-  "item Order Your Plants agent": "differs"
+  "item New Starter Kit literal": "same_except_flagged",
+  "item New Starter Kit agent": "same_except_flagged",
+  "item New Starter Kit scenarios": 4
  },
  "04-ablation.png": {
   "corpus current unexplained rules": 9,

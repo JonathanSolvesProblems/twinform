@@ -34,7 +34,7 @@ Source: Live capture, Twinform admin page, 2026-12-18 · tools/capture_gallery.j
 
 ## 06-cutover-panel.png
 
-The result lands in the system the team already uses, and the counts move as items are fixed or signed off.
+The cutover status sits on the Jira work item the team already follows, and the counts move as items are fixed or signed off.
 
 Source: Live captures, Jira work item, 2026-12-11 · tools/capture_gallery.js cutover-panel progress-comment
 
@@ -46,7 +46,7 @@ Source: Live capture, Rovo chat in Jira, 2026-12-11 · tools/capture_gallery.js 
 
 ## 08-mcp-answer.png
 
-One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer's site, which holds ServiceNow's demo catalog, not the seven-item sample.
+One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer's site, 121 items: ServiceNow's demo catalog, a public corpus and the samples.
 
 Source: devpost/gallery/captures/mcp-skill.json, 2026-12-11, Claude Code 2.1.260, claude -p · node tools/ask_mcp.js --skill
 
@@ -76,7 +76,7 @@ Source: results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)
 
 ## 13-summary-limit.png
 
-A limit the product states where the person publishes, not only in the README.
+The item page states the one step Twinform cannot do, beside the button that publishes it.
 
 Source: Live capture, Twinform admin page, 2026-12-08 · tools/capture_gallery.js summary-limit
 

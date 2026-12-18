@@ -253,31 +253,35 @@ const SHOTS = {
   'snow-form': () => snowForm('snow-form', 1400),
   'snow-form-narrow': () => snowForm('snow-form-narrow', NARROW.snow),
 
-  // The gate: Publish on an item parity holds back, and the refusal that names why.
+  // The gate: Publish on an item held back, and the refusal that names why. New Starter Kit, a sample
+  // item every judge loads: every scenario is the same, but one decision waits for a person (its
+  // multi-row set becomes one long-text question), so the app refuses; the testing steps and the
+  // demo video show the same refusal on the judges' site.
   async gate() {
+    const GATE_ITEM = 'New Starter Kit';
     const { page, cdp } = await signedInTab();
     try {
       await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: 'Order Your Plants', exact: true }).first().click();
+      await page.getByRole('button', { name: GATE_ITEM, exact: true }).first().click();
       await page.getByRole('button', { name: 'Publish to the portal' }).waitFor({ timeout: 60000 });
       await page.getByRole('button', { name: 'Publish to the portal' }).click();
-      const msg = page.getByText('does not behave the same yet').first();
+      const msg = page.getByText('one decision waits for a person').first();
       await msg.waitFor({ timeout: 60000 });
       await page.waitForTimeout(800);
       await hideFloaters(page);
-      const box = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === 'Order Your Plants');
-        const m = [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('Not published') && e.innerText.includes('does not behave the same yet'))[0];
+      const box = await page.evaluate((name) => {
+        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === name);
+        const m = [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('Not published') && e.innerText.includes('Held back'))[0];
         const back = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items');
         const rs = [back, h, m].filter(Boolean).map((e) => e.getBoundingClientRect());
         const x = Math.min(...rs.map((r) => r.left)) - 24;
         const y = Math.min(...rs.map((r) => r.top + window.scrollY)) - 14;
         return { x, y, width: Math.max(...rs.map((r) => r.right)) + 24 - x, height: Math.max(...rs.map((r) => r.bottom + window.scrollY)) + 10 - y };
-      });
+      }, GATE_ITEM);
       await hideFloaters(page);
       await shot(cdp, `${OUT}/gate.png`, box);
-      log('gate', 'Twinform admin page (Settings, Marketplace apps)', 'Order Your Plants: "Publish to the portal" clicked, the app refuses and names the first difference; nothing was written');
+      log('gate', 'Twinform admin page (Settings, Marketplace apps)', `${GATE_ITEM}: "Publish to the portal" clicked, the app refuses while one decision waits for a person and says why; nothing was written`);
     } finally { await page.close(); }
   },
 

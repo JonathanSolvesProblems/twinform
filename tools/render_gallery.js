@@ -21,6 +21,7 @@ import { writePreview } from './preview.js';
 
 const OUT = 'devpost/gallery';
 const CAPS = `${OUT}/captures`;
+const panelCounts = () => JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
 const only = process.argv[2];
 const f = loadFacts();
 // The figures each slide used, written to devpost/gallery/figures.json: tools/check-claims.js
@@ -260,14 +261,14 @@ const SLIDES = [
   {
     id: 'gate',
     layout: 'capture',
-    headline: () => 'Twinform will not publish a form that behaves differently',
+    headline: () => 'Twinform will not publish while a decision waits for a person',
     body: () => `${shotRow('gate', `
-      <p>"Publish to the portal" was clicked on <span class="k">Order Your Plants</span>, from a real public ServiceNow catalog.</p>
-      <p>Parity had played every scenario and found differences: in JSM the plant list would be empty, so every request is blocked while ServiceNow accepts it. The app refuses and names the first difference, with the inputs that show it.</p>
-      <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same, or a person has accepted each difference in their own name.</p>`)}`,
+      <p>"Publish to the portal" was clicked on <span class="k">New Starter Kit</span>, an HR form in the sample catalog that ships with Twinform.</p>
+      <p>All ${need('item New Starter Kit scenarios')} scenarios behave the same, but JSM forms have no repeating rows, so its "Equipment" list becomes one long-text question. The agent says so, and the app refuses until a person accepts it.</p>
+      <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same and nothing waits for a person, or a person has accepted each difference in their own name.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
     caption: 'Nothing reaches requesters until it behaves the same, or a person signs off by name.',
-    check: () => need('item Order Your Plants literal') === 'differs' && need('item Order Your Plants agent') === 'differs',
+    check: () => need('item New Starter Kit literal') === 'same_except_flagged' && need('item New Starter Kit agent') === 'same_except_flagged',
   },
   {
     id: 'ablation',
@@ -276,7 +277,7 @@ const SLIDES = [
     body: () => `<div class="card">${bars([
       { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
       { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
-      { name: 'The agent on Forge LLM', small: 'Claude, in a loop it controls', value: need('corpus current unexplained agent'), accent: true },
+      { name: 'The agent on Forge LLM', small: 'Claude, choosing each tool call', value: need('corpus current unexplained agent'), accent: true },
     ])}<div class="note">Items with a difference nobody has named for a person. On ServiceNow's demo catalog (${need('demo current items')} items, simpler forms) the three rows are ${need('demo current unexplained literal')}, ${need('demo current unexplained rules')} and ${need('demo current unexplained agent')}. Items that can go on the portal with nobody deciding: ${need('demo current publishable literal')}, ${need('demo current publishable rules')} and ${need('demo current publishable agent')} on the demo catalog; ${need('corpus current publishable literal')}, ${need('corpus current publishable rules')} and ${need('corpus current publishable agent')} on the corpus.</div></div>`,
     badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
     caption: 'Forge LLM switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.',
@@ -288,7 +289,7 @@ const SLIDES = [
     body: () => `${shotRow('agent-decisions', `
       <p><span class="k">Developer Laptop</span>: a client script hides the docking station for Linux. The literal translation ${need('item Developer Laptop literal') === 'differs' ? 'differs' : 'does not differ'}.</p>
       <p>The agent carried the script over as a section condition and a rule that runs when the request is created, each with its reason. Parity then played all ${need('item Developer Laptop scenarios')} scenarios the same.</p>
-      <p>Fixed rules driving the same tools reach "${need('item Developer Laptop rules')}" on this item too, so this slide shows the record, not a win.</p>`)}`,
+      <p>Fixed rules driving the same tools reach "${need('item Developer Laptop rules')}" on this item too: what the agent adds here is the record of each change and its reason.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('agent-decisions').day} · tools/capture_gallery.js agent-decisions`,
     caption: 'Tool, question and reason for each change, read from the stored result, beside the parity status it led to.',
     check: () => need('item Developer Laptop agent') === 'same',
@@ -298,12 +299,12 @@ const SLIDES = [
     layout: 'capture',
     headline: () => 'What is left before ServiceNow is switched off, on the work item that tracks it',
     body: () => `${shotRow('cutover-panel', `
-      <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results each time it is opened.</p>
-      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Decisions are grouped by what has to be decided, so the owner sees what blocks the cutover, not a list of forms.</p>
-      <p>When the results change, Twinform says so on the same work item, as the app:</p>
+      <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results.</p>
+      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Of the ${panelCounts().differs + panelCounts().unproven} not explained yet, ${panelCounts().differs} have a difference nobody has named and ${panelCounts().unproven} call ServiceNow's server, which only the live check can decide.</p>
+      <p>When results change, it says so on the work item, as the app:</p>
       <img class="inset" src="${capture('progress-comment').src}" alt="">`)}`,
     badge: () => `Live captures, Jira work item, ${capture('cutover-panel').day} · tools/capture_gallery.js cutover-panel progress-comment`,
-    caption: 'The result lands in the system the team already uses, and the counts move as items are fixed or signed off.',
+    caption: 'The cutover status sits on the Jira work item the team already follows, and the counts move as items are fixed or signed off.',
     // The counts in the image are the ones the capture read; they must cover every item read, once.
     check: () => {
       const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
@@ -354,7 +355,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
 <span class="ok">●</span> ${answer}</div>`;
     },
     badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js --skill`; },
-    caption: 'One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer\'s site, which holds ServiceNow\'s demo catalog, not the seven-item sample.',
+    caption: 'One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer\'s site, 121 items: ServiceNow\'s demo catalog, a public corpus and the samples.',
     // The skill was chosen, and the answer is grounded: the tool returned the panel's counts, and
     // the answer states them.
     check: () => {
@@ -399,7 +400,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
           ${row('scheduledTrigger', sched.map((s) => s.interval).join(', '), 'Each day, reads ServiceNow again so the copy does not drift. Each hour, starts runs that waited for the cap.')}
           ${row('storage', 'storage:app', 'Every result, agent decision and acceptance, in the app\'s own storage.')}
         </div>
-        <div class="card"><h2>Rovo <span class="tag">Agents and MCP bonus prizes</span></h2>
+        <div class="card"><h2>Rovo <span class="tag">Agent, skill and MCP server</span></h2>
           ${row('rovo:agent', agent.name, `${agent.actions.length} actions: ${agent.actions.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}. Rebuilding or accepting shows a card to confirm first.`)}
           ${row('rovo:skill', skill.key, `${esc(skill.source.dir)}/SKILL.md, open source (MIT): the same file works in any agent that reads skills.`)}
           ${row('rovo:mcp', one('rovo:mcp')[0].name, `${tools.length} tools for any MCP client: ${tools.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}.`)}
@@ -458,7 +459,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       <p>Parity compares the questions of the form Twinform writes, so this item reads "Same". The Summary box Jira adds above that form is outside the comparison.</p>
       <p>So once an item is on the portal, its page names the step left to a person, the setting to use, and links to it.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('summary-limit').day} · tools/capture_gallery.js summary-limit`,
-    caption: 'A limit the product states where the person publishes, not only in the README.',
+    caption: 'The item page states the one step Twinform cannot do, beside the button that publishes it.',
   },
   {
     id: 'sources',
