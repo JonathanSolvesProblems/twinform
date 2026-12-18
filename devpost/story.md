@@ -65,6 +65,7 @@ The public corpus is 38 items from 10 public GitHub repositories, each pinned by
 - **Run server calls.** The simulator cannot run GlideAjax or GlideRecord. A scenario that depends on one is graded "unproven", never "same", and the item stays off the portal: 8 of the 13 "not explained yet" on the developer's site are these.
 - **Add up prices.** Each priced choice shows its price, as ServiceNow's portal does, and the form opens with the item's price. JSM keeps no order total and no price on the request, and the app says so on the item.
 - **Approvals, routing and fulfilment workflows.** Approval rules, fulfilment groups and the task sequence behind an item are not compared or rebuilt yet. The product says so beside every ready count: on the admin page, on the cutover panel, and in what the Rovo agent and MCP clients get back.
+
 ## What's next
 
 Rebuild approvals and route each request to the Atlassian team that matches its ServiceNow assignment group. Write each request's total into a field, so finance sees what ServiceNow showed at checkout. Take the parity grader to a customer's own catalog before cutover, so the first portal they open has already been checked against the one they are leaving. I have asked ServiceRocket, an Atlassian partner, whether catalog logic is rebuilt by hand when a customer leaves ServiceNow, and how long it takes: that is the number Twinform has to beat.
@@ -78,6 +79,8 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 - **Potential Impact:** every team that brings a ServiceNow catalog into JSM has to rebuild it. Twinform tells them before cutover which forms are safe to switch.
 - **Innovation:** parity decides what ships, not the model. The agent's work is judged by playing the same requester through both products.
 - **Presentation:** the video follows one item from ServiceNow to the JSM portal, with the agent run shown in real time on the production build, then the cutover panel and the Rovo and MCP answers.
+
+**Best Marketplace published app:** "published to the Marketplace or submitted for listing." Twinform is submitted for listing on the Atlassian Marketplace as a free app and is waiting for Atlassian's review. The listed app is the same code under a second app registration, because an app submitted for listing can no longer be shared by installation link, and judging needs one.
 
 **Best Agents:** "apps with reusable rovo:skill and rovo:action modules that other agents can invoke as tools." Twinform ships a Rovo agent, five actions and a skill.
 
