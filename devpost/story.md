@@ -8,7 +8,7 @@ Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Manageme
 
 ## Why I built it
 
-Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move. The fields are the easy part. The behaviour lives in UI policies and client scripts nobody has read in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
+Priya runs IT service at a 900-person company (she is a composite, not a real person). Leadership has chosen Jira Service Management over the ServiceNow renewal, and the catalog is hers to move: the request forms employees use to ask IT, HR, finance and facilities for things, each one a catalog item. The fields are the easy part. The behaviour lives in UI policies and client scripts, the rules that show, hide or require questions as someone answers, and nobody has read them in years: a question hidden for one kind of laptop, a section that opens only when a loan case has a co-borrower. Copy the fields across and every form looks right. Then some of them quietly behave differently for the people filling them in, and nobody finds out until requests arrive wrong.
 
 > "I have built ServiceNow catalogs for a living: two years rolling ServiceNow out at Cirque du Soleil, where I modernized catalog items with automated approvals and order guides, then a year on integrations at IBM. Right now I work on a client's ServiceNow project, tracked in Jira.
 >
@@ -69,7 +69,7 @@ Rebuild approvals and route each request to the Atlassian team that matches its 
 
 ## Why it fits
 
-**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide. The catalog is where the rest of the business asks for things: the sample catalog a judge loads holds New Starter Kit (HR), Software Purchase (finance), Building Access Badge (facilities) and Developer Laptop, and each goes through the same check.
+**Apps for Business Teams:** "Give business teams the context to act decisively. Help colleagues in marketing, sales, HR, finance, support, or legal move faster with the right information in front of them." Twinform gives the IT service team leaving ServiceNow the one thing they lack at cutover: which forms behave the same, and what is left for whom to decide. The catalog is where the rest of the business asks for things: the sample catalog that ships with Twinform holds New Starter Kit (HR), Software Purchase (finance), Building Access Badge (facilities) and Developer Laptop, and each goes through the same check.
 
 - **Technological Implementation:** it reads real catalogs from a live ServiceNow instance, rebuilds them through the JSM Forms API, and its parity check is graded against both real portals.
 - **Design:** one path from catalog to portal, with the refusal, the reasons and the limits stated in the product, and the status on the work item the team already follows.
