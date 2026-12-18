@@ -1,12 +1,18 @@
 # Twinform
 
-Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
+Twinform rebuilds ServiceNow catalog items in Jira Service Management, proves each one behaves the same, and names every difference it cannot remove for the person who decides.
 
 [![Developer Laptop on the JSM customer portal with Linux picked: the literal copy still asks about a docking station, Twinform's rebuild does not](preview/01-rebuild-vs-literal-copy.png)](preview/01-rebuild-vs-literal-copy.png)
 
 Twinform is a Forge app for Jira Service Management. It reads a ServiceNow service catalog, rebuilds each item as a JSM request type with a form, and then plays the same requester through both forms: every combination of answers that changes what the form does (or all pairs of them, when there are too many). An agent on Forge LLM (Claude) reworks the form until the two behave the same, carries the client scripts it can over as form conditions and creation-time rules, and names what JSM cannot do. An item reaches the portal only when parity says it behaves the same, or when a person has accepted each named difference in their own name. That gate is code, not a prompt.
 
 Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Marketplace. The Forge app runs on a Jira site, reads a real ServiceNow instance (a personal developer instance with ServiceNow's own demo catalog: 91 active items, 76 with variables; the instance also holds the seven sample items below, which are counted apart), and publishes rebuilt items to the JSM portal.
+
+## Video and write-up
+
+- [Demo video](https://www.youtube.com/watch?v=TOnZjrhbwEc) (3:36): one catalog item from ServiceNow to the JSM portal, the agent run in real time on the production build, then the cutover panel, Rovo and MCP.
+- [Short](https://www.youtube.com/shorts/XjQ6BbE2IfI) (0:53): the result on one form, in under a minute.
+- [Blog post](https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/): the longer write-up of how I built and measured it.
 
 ## For the judges
 

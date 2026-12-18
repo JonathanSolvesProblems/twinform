@@ -19,7 +19,7 @@ Twinform
 ## Elevator pitch
 
 ```
-Leaving ServiceNow? Twinform rebuilds each catalog item in Jira Service Management, proves it behaves the same, and names every difference it cannot remove for the person who decides.
+Twinform rebuilds ServiceNow catalog items in Jira Service Management, proves each one behaves the same, and names every difference it cannot remove for the person who decides.
 ```
 
 ## Category
