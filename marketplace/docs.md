@@ -44,7 +44,7 @@ Agent runs are limited to 10 a day and 30 a month on each site. Past the limit, 
 ## 4. Decide and publish
 
 - A difference waiting for a person shows what differs and what the agent proposes. **Accept in my name** records your Atlassian account and the date on it.
-- **Publish to the portal** creates the request type and its form in your service space. It is refused for an item that does not behave the same, with the difference that blocks it.
+- **Publish to the portal** creates the request type and its form in your service space. It is refused for an item that does not behave the same, or that still has a decision waiting for a person, and the message names the first one.
 - After publishing, hide Jira's Summary on the request type: open the request type's settings, open Summary, tick **Use preset value and hide from portal** and type a default text (Jira does not save it empty). The item's page links to that setting. ServiceNow never asked for a Summary, and the JSM API cannot hide it.
 
 ## 5. Follow the migration where you already work

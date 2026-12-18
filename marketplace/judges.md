@@ -22,6 +22,8 @@ What it writes to your site: a request type with its form in the space you choos
 
 Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result (the [user guide](index.html) explains each status). You should see two items **Same** (Shared Mailbox, VPN Access), one that **waits for a person** (New Starter Kit), two **held for a person** (Software Purchase, Vendor Account) and two that **differ** (Developer Laptop, Building Access Badge). Open any item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
 
+To see the gate, open **New Starter Kit** and press **Publish to the portal**: it behaves the same in every scenario, but one decision waits for a person (its multi-row "Equipment" set becomes one long-text question), so Twinform refuses, says why, and writes nothing. No agent run is needed.
+
 ## 3. Let the agent rework an item
 
 1. Open **Developer Laptop**. It differs: in ServiceNow a client script hides the docking station question when Linux is chosen, and the literal JSM form always shows it.
