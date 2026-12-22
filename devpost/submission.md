@@ -31,7 +31,7 @@ Apps for Business Teams
 ## Category explanation
 
 ```
-Twinform is for the IT service and support team moving its request forms from ServiceNow to Jira Service Management. Before the switch it tells them which forms behave the same, what changed on the others, and who has to decide. The catalog is where the whole company asks for things, so it covers HR, finance and facilities too: the sample catalog has New Starter Kit (HR), Software Purchase (finance) and Building Access Badge (facilities).
+Twinform is for the IT service team moving its request forms from ServiceNow to Jira Service Management, and for the people in HR, finance and facilities who own some of those forms and have to decide what changes. Before the switch it tells them which forms behave the same, what changed on the others, and who has to decide. The sample catalog has one of each: New Starter Kit (HR), Software Purchase (finance) and Building Access Badge (facilities).
 ```
 
 ## App ID
@@ -115,13 +115,13 @@ What it writes to your site: a request type with its form for each item you publ
 ## How it meets the main technology requirement
 
 ```
-Twinform is a Forge app for Jira and Jira Service Management, built and run entirely on Forge: a UI Kit admin page, a jira:issueContext panel on the migration work item, Forge hosted storage and secret storage, an events queue for agent runs and catalog imports, a trigger on new requests, scheduled triggers for the nightly re-read, Forge LLM (Claude) for the agent loop, a Rovo agent with five actions and a skill (rovo:agent, rovo:action, rovo:skill), and rovo:mcp for Atlassian's MCP server. It integrates with Jira Service Management (request types through the REST API, portal forms through the Forms API), Jira (comments and an issue property) and Rovo.
+Twinform is a Forge app for Jira and Jira Service Management, built and run entirely on Forge: a UI Kit admin page, a jira:issueContext panel on the migration work item, Forge hosted storage and secret storage, an events queue for agent runs and catalog imports, a trigger on new requests, scheduled triggers for the nightly re-read, Forge LLM (Claude) for the agent loop, a Rovo agent with five actions and a skill (rovo:agent, action, rovo:skill), and rovo:mcp for Atlassian's MCP server. It integrates with Jira Service Management (request types through the REST API, portal forms through the Forms API), Jira (comments and an issue property) and Rovo.
 ```
 
 ## Best Agents write-up
 
 ```
-Two agents share the work, and neither can publish or accept anything on its own.
+Two agents share the work. Neither can publish, or accept anything without a person confirming.
 
 The first runs inside the app on Forge LLM (Claude). It gets one form, the scenarios where the two products behave differently, and five tools: set_visibility, set_question, add_rule, flag_difference and inspect_parity. For each rule it chooses between a condition on the form, a rule that runs when the request is created, or telling a person that JSM cannot do it. After every change both forms are played again and it reads what still fails. When the owner of a form answers in a sentence ("Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked"), the agent changes that one thing, takes back its notes that are no longer true, and leaves the rest alone. On 38 public forms it leaves 2 that differ with nothing said, where fixed rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4.
 
@@ -141,7 +141,7 @@ Its skill file, catalog-cutover/SKILL.md, is open source (MIT) and is the same f
 ```
 Twinform is submitted for listing on the Atlassian Marketplace as a free app and is waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (listing: https://marketplace.atlassian.com/apps/3819631770).
 
-The listing is a second registration of the same app (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It holds the version sent for review; what I added since goes in the next version. I pay for its agent runs, so each site can start 10 a month there, against 30 on the judging copy. Everything else, the import, the comparison, the decisions and publishing, has no limit.
+The listing is a second registration of the same app (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It holds the version sent for review; what I added since goes in the next version. I pay for its agent runs, so each site can start 10 a month there, against 30 on the judging copy. That cap is one setting: my test catalog of 121 items took 86 runs, so a real move would need it raised. Everything else, the import, the comparison, the decisions and publishing, has no limit.
 ```
 
 ## Forge feedback

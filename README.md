@@ -4,13 +4,13 @@ Rebuilds ServiceNow request forms in Jira Service Management, then tries the sam
 
 [![Developer Laptop on the JSM customer portal with Linux picked: copied field for field it still asks about a docking station, Twinform's rebuild does not](preview/01-rebuild-vs-copy.png)](preview/01-rebuild-vs-copy.png)
 
-Twinform is a Forge app for Jira Service Management (JSM).
+Twinform is a Forge app for Jira Service Management (JSM). Moving a catalog there from ServiceNow means rebuilding what each form does by hand: the Marketplace app that moves the tickets lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration), and one car parts maker moved [over 200 request types](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/) "as is" to make its license date.
 
 1. **It rebuilds each form.** It reads a ServiceNow service catalog, without ever writing to it, and makes each item a JSM request type with its own form.
 2. **It fills in both forms with the same answers:** every combination of answers that changes what the form does, or all pairs of them when there are too many. It compares what each form shows, requires and submits. You can do the same by hand on any item and watch both forms react.
 3. **An agent works on what differs.** Claude, on Forge LLM, chooses between a condition on the form, a rule that runs when the request is created, or telling a person that JSM cannot do it. Both forms are played again after every change.
 4. **The owner of the form decides the rest.** They accept a difference in their own name, or say in a sentence what the form should do instead, and the agent changes only that.
-5. **Publish refuses until then.** A form reaches the portal when it behaves the same, or when a person has accepted each difference. That is code, not a prompt. An acceptance covers what the person was shown: when the form later changes on the same question, it is open again (`reopenChanged` in [src/core/parity/run.js](src/core/parity/run.js), tested in [test/accept.test.js](test/accept.test.js)).
+5. **Publish refuses until then.** A form reaches the portal when it behaves the same, or when a person has accepted each difference. The app checks this itself (`publishItem` in [src/forge/app.js](src/forge/app.js)), so nothing the agent writes gets around it. An acceptance covers what the person was shown: when the form later changes on the same question, it is open again (`reopenChanged` in [src/core/parity/run.js](src/core/parity/run.js), tested in [test/accept.test.js](test/accept.test.js)).
 
 ## What it found
 
@@ -22,7 +22,7 @@ Three ways to do the same work, on the same forms. The fixed rules use the agent
 | Fixed rules, the agent's tools | 9 | 23 | 4 | 2 |
 | The agent | 2 | 28 | 6 | 2 |
 
-These are 38 items from 10 public GitHub repositories. What the model adds is a name and a suggestion on a difference that was silent; it does not publish more by itself. A note only counts for the exact question or script it names (`explainer` and `statusOf` in [src/core/parity/run.js](src/core/parity/run.js)), and the fixed rules can write the same notes.
+These are 38 items from 10 public GitHub repositories. The first two rows are computed by the commands below. The agent's row was read back from the app, where Claude ran on Forge LLM. The copy's 9 name themselves: a table asked as text, or a script that was not carried over. What the model adds is a name and a suggestion on a difference that was silent; it does not publish more by itself. A note only counts for the exact question or script it names (`explainer` and `statusOf` in [src/core/parity/run.js](src/core/parity/run.js)), and the fixed rules can write the same notes.
 
 On ServiceNow's own demo catalog, whose forms are simpler, fixed rules already do almost everything: of the 76 items, the literal translation leaves 4 unexplained, the rules 3 and the agent 3.
 

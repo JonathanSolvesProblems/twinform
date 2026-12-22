@@ -67,9 +67,9 @@ const PHRASINGS = [
     facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', +m[2]]] },
   { re: /[Oo]nly (\d+) of the (\d+) can go live without a person deciding something, whichever of the three does the work/g,
     facts: (m) => [['corpus current publishable literal', +m[1]], ['corpus current publishable rules', +m[1]], ['corpus current publishable agent', +m[1]], ['corpus current items', +m[2]]] },
-  // "where the forms are simple, like ServiceNow's demo catalog, fixed rules are already enough": true
+  // "where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent": true
   // while the agent leaves no fewer open than the rules do.
-  { re: /like ServiceNow's demo catalog, fixed rules are already enough/g,
+  { re: /like ServiceNow's demo catalog, fixed rules do as well as the agent/g,
     facts: () => [['demo current open rules', FACTS['demo current open agent']], ['demo current unexplained rules', FACTS['demo current unexplained agent']]] },
   // The Best Agents write-up: "On 38 public forms it leaves 2 that differ with nothing said, where fixed
   // rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4".

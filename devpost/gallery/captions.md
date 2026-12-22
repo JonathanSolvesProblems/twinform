@@ -52,7 +52,7 @@ Source: Live capture, Rovo chat in Jira, 2026-12-21 · tools/capture_gallery.js 
 
 ## 09-mcp-answer.png
 
-The answer has the panel's counts, and what the decision changed on purpose waits for a person to accept it.
+Claude Code can ask, and can pass on a decision. A person still accepts what differs.
 
 Source: devpost/gallery/captures/mcp-skill.json, mcp-decide.json, 2026-12-21, Claude Code 2.1.354, claude -p · node tools/ask_mcp.js --skill, --decide
 

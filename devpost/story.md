@@ -12,7 +12,9 @@ I've built ServiceNow catalogs for a living, two years at Cirque du Soleil and t
 
 The request catalog is where the whole company asks for things: a laptop, a new hire's setup, a software purchase, a door badge. When those forms move from ServiceNow to Jira Service Management (JSM), copying the fields is the easy part. What the form does while you fill it in lives in UI policies and client scripts that nobody has opened in years. Hide the docking station if they pick Linux. Ask for a supervisor only for the server room. The copied form looks right, then it quietly behaves differently, and someone in IT, HR or finance ends up chasing the answer it never asked for.
 
-I wanted to know that before the switch, so I built the check.
+These moves can be big and rushed. One car parts maker took over 200 request types across "as is", because [its ServiceNow license was about to expire](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/). And the Marketplace app that moves ServiceNow tickets into JSM lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration).
+
+I wanted to know what changed before the switch, so I built the check.
 
 ## What it does
 
@@ -24,9 +26,9 @@ Here is one form, start to finish. "Income" is part of a loan application Servic
 
 1. Copied field for field, simple policies included, the form behaves differently and nothing says why. The rule behind that section reads a question the JSM form doesn't have.
 2. The agent showed the section to everyone, said so, and suggested a "Has Co-Borrower" tick box instead.
-3. The person who owns the form answers in a sentence: "Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked."
+3. The person who owns the form (here, me) answers in a sentence: "Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked."
 4. The agent made that change in 22 seconds, took back the two notes that were no longer true, and left the link to the loan case alone, because nobody had decided that part.
-5. The owner accepts what still differs, in their own name, and it goes to the portal. If the form later changes on one of those questions, that acceptance is open again.
+5. The owner checks the result, accepts what still differs in their own name, and it goes to the portal. If the form later changes on one of those questions, that acceptance is open again.
 
 Until step 5, "Publish to the portal" refuses, whatever the agent says.
 
@@ -43,21 +45,21 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 48 of 48 agree, over the four forms I had published. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 48 of 48 agree, over the four forms I had published, 37 of them on one form. The script never submits, so what happens after Submit isn't graded.
 
 **Jira had its own surprises.** The portal ignores a "hide" condition that the API happily saves, so Twinform writes every hide as "show when not". An app also can't put a request type in a portal group or hide Jira's Summary, so the item's page tells you those two steps and links to them.
 
-**What it can't do.** It can't run server calls, so a form that makes one while it's being filled in is marked unproven, never the same. (Income only makes its call when it's opened from a loan case, which is why the agent could name it.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. Approvals and workflows are named, not rebuilt.
+**What it can't do.** It can't run server calls, so a form that makes one while it's being filled in is marked unproven, never the same. (Income isn't one of those: its server call only runs when it's opened from a loan case.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. Approvals and workflows are named, not rebuilt.
 
 ## Accomplishments that I'm proud of
 
 I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 18 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 9. The agent leaves 2.
 
-Of the agent's other forms, 28 wait for a person, each with the change named, and 6 call ServiceNow's server and stay unproven. It can't get there by writing vague notes: a note only counts for the exact question or script it names, and the fixed rules can write the same notes. Whether a note is right is for the person who accepts it to judge.
+Of the agent's other forms, 28 wait for a person, each with the change named, and 6 call ServiceNow's server and stay unproven. A note only counts for the exact question or script it names, and the fixed rules can write the same notes. Whether a note is right is for the person who accepts it to judge.
 
-What the model adds is the explanation: it names the change and suggests a fix. It doesn't publish more on its own. Only 2 of the 38 can go live without a person deciding something, whichever of the three does the work. And where the forms are simple, like ServiceNow's demo catalog, fixed rules are already enough.
+What the model adds is the explanation: it names the change and suggests a fix. It doesn't publish more on its own. Only 2 of the 38 can go live without a person deciding something, whichever of the three does the work. And where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent.
 
-A script recomputes these results from the raw files, and the build fails if one is off.
+A script recomputes these results from the raw files on every push.
 
 ## What I learned
 

@@ -251,7 +251,7 @@ const SLIDES = [
   {
     id: 'hero',
     headline: () => 'Copied field for field, the form still asks Linux users about a docking station. Twinform\'s rebuild does not.',
-    sub: () => `Both forms are live on the JSM customer portal, with Linux picked. In ServiceNow a client script hides that question. Copying the fields and the policies misses it; Twinform's agent carried the script over, and all ${need(`item ${HERO.name} scenarios`)} scenarios then behaved the same.`,
+    sub: () => `A sample form I wrote, live on the JSM portal with Linux picked. ServiceNow hides that question with a script, which a copy misses. The agent carried it over, and all ${need(`item ${HERO.name} scenarios`)} scenarios then behaved the same.`,
     body: () => {
       const z = 1.17;
       const { literal: L, jsm: J, first, last, hidden } = HERO;
@@ -302,8 +302,8 @@ const SLIDES = [
     layout: 'capture',
     headline: () => 'Publish refuses until someone signs for what changed',
     body: () => `${shotRow('gate', `
-      <p>"Publish to the portal" was clicked on <span class="k">Income</span> right after the decision. Five things wait: the tick box, and what was already named, such as the link to the loan case.</p>
-      <p>The refusal is code, not a prompt. The agent has no tool that publishes or accepts.</p>
+      <p>This is <span class="k">Income</span> right after the decision. Five things wait: the tick box, and what was already named, such as the link to the loan case.</p>
+      <p>The app refuses, whatever the agent says. The agent that changes the form has no tool that publishes or accepts.</p>
       <p>Once a person had accepted each one, in their own name, the form went live. On the JSM portal, ticking the box shows the section:</p>
       <img class="inset pad" src="${capture('income-portal').src}" alt="">`)}`,
     badge: () => `Live captures, Twinform admin page and JSM customer portal, ${capture('gate').day} · tools/capture_gallery.js gate income-portal`,
@@ -319,7 +319,7 @@ const SLIDES = [
       { name: 'Copied field for field', small: 'fields and policies, no repair', tier: 'literal' },
       { name: 'Fixed rules', small: "the agent's tools, no model", tier: 'rules' },
       { name: 'The agent', small: 'Claude on Forge LLM', tier: 'agent' },
-    ])}<div class="note">A note counts only for the exact question or script it names; whether it is right is for the person who accepts it. The agent's unproven forms include ${need('corpus current unproven agent') - need('corpus current unproven rules')} the fixed rules leave red. It does not publish more by itself: ${need('corpus current publishable agent')} of the ${need('corpus current items')} can go live with nobody deciding, whichever does the work. Where forms are simpler, like the ${need('demo current items')} in ServiceNow's demo catalog, fixed rules are already enough.</div></div>`,
+    ])}<div class="note">A note counts only for the exact question or script it names; whether it is right is for the person who accepts it. The copy's ${need('corpus current named literal')} name themselves: a table asked as text, or a script not carried over. The agent's unproven forms include ${need('corpus current unproven agent') - need('corpus current unproven rules')} the fixed rules leave red. The agent does not publish more by itself: ${need('corpus current publishable agent')} of the ${need('corpus current items')} can go live with nobody deciding, whichever does the work. Where forms are simpler, like the ${need('demo current items')} in ServiceNow's demo catalog, fixed rules do as well as the agent.</div></div>`,
     badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
     caption: 'The same forms with Claude switched off, so you can see what the model adds and what it does not.',
     check: () => need('corpus current publishable literal') === need('corpus current publishable agent') && need('corpus current publishable rules') === need('corpus current publishable agent')
@@ -331,12 +331,12 @@ const SLIDES = [
     headline: () => 'The whole catalog on one page: what is ready, what waits',
     body: () => `${shotRow('catalog', `
       <p>Every form on the ServiceNow instance I test with: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} I wrote as samples, and the ${need('corpus items')} public forms.</p>
-      <p>${panelCounts().ready} are ready and can be published in one go; ${need('demo current publishable agent')} of them are simple demo forms.</p>
+      <p>${panelCounts().ready} are ready: ${panelCounts().published} are published, and the other ${panelCounts().ready - panelCounts().published} go out in one click. ${need('demo current publishable agent')} of the ${panelCounts().ready} are simple demo forms.</p>
       <p>A form can match in every scenario and still wait, when it has a script nobody could carry over or a table asked as text. The page says which.</p>
       <p>Each night Twinform reads ServiceNow again and checks what changed.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('catalog').day}, other companies' product names blurred · tools/capture_gallery.js catalog`,
     caption: 'Filter by what is ready, what waits for a person, what nobody has explained and what is published.',
-    check: () => { const m = shownOn('catalog').match(/(\d+) of (\d+) forms can go on the portal now/); const c = panelCounts(); return !!m && +m[1] === c.ready && +m[2] === c.items; },
+    check: () => { const m = shownOn('catalog').match(/(\d+) of (\d+) forms can go on the portal now/); const c = panelCounts(); return !!m && +m[1] === c.ready && +m[2] === c.items && new RegExp(`Publish ${c.ready - c.published} ready forms`).test(shownOn('catalog')); },
   },
   {
     id: 'cutover-panel',
@@ -411,7 +411,7 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
 <span class="ok">●</span> ${drawn(d.then.answer)}</div></div></div>`;
     },
     badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, mcp-decide.json, ${new Date(r.askedAt).toLocaleDateString('en-CA')}, ${r.client} · node tools/ask_mcp.js --skill, --decide`; },
-    caption: 'The answer has the panel\'s counts, and what the decision changed on purpose waits for a person to accept it.',
+    caption: 'Claude Code can ask, and can pass on a decision. A person still accepts what differs.',
     // The skill was chosen, and the answer is grounded: the tool returned the panel's counts, and
     // the answer states them.
     check: () => {
@@ -474,7 +474,8 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
           ${row('storage', 'storage:app', 'Every result, agent decision and acceptance, in the app\'s own storage.')}
         </div>
         <div class="card"><h2>Rovo <span class="tag">Agent, skill and MCP server</span></h2>
-          ${row('rovo:agent', agent.name, `${agent.actions.length} actions: ${agent.actions.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}. Rebuilding or accepting shows a card to confirm first.`)}
+          ${row('rovo:agent', agent.name, 'Answers in Rovo chat, where the team already works.')}
+          ${row('action', `${one('action').length} actions`, `${agent.actions.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}. Rebuilding or accepting shows a card to confirm first.`)}
           ${row('rovo:skill', skill.key, `${esc(skill.source.dir)}/SKILL.md, open source (MIT): the same file works in any agent that reads skills.`)}
           ${row('rovo:mcp', one('rovo:mcp')[0].name, `${tools.length} tools for any MCP client: ${tools.map((x) => `<span class="nm">${esc(x)}</span>`).join(', ')}.`)}
         </div>
@@ -486,7 +487,7 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
   {
     id: 'left-for-you',
     layout: 'capture',
-    headline: () => 'What Twinform cannot do for you, it tells you on the form',
+    headline: () => 'What Twinform cannot do for you, it lists with a link',
     body: () => `${shotRow('left-for-you', `
       <p>Jira adds a Summary question that ServiceNow never asked, and gives apps no way to hide it or to put a request type in a portal group. So a published form names each step and links to the page where you do it.</p>
       <p>Whether the form is in a group is read from Jira each time, so the step goes away once you have done it.</p>

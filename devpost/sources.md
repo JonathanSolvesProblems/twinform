@@ -22,6 +22,13 @@ figures it knows against the files on every push.
 | Claude Code passing an owner's decision to Twinform's agent over MCP: it read New Starter Kit, called rebuild-item with the owner's words, read the result, and said which two differences a person still has to accept | `devpost/gallery/captures/mcp-decide.json` (question, tools called with their input, both answers) | `node tools/ask_mcp.js --decide` (one paid agent run), run 21 Dec 2026 |
 | What an agent run costs | Forge developer console, Usage and charges, 6 Dec 2026: LLM input $10.10 and output $3.50 for December to date; the admin page's token counts per day (5 Dec: 819k read, 60k written for 40 runs; 6 Dec: 1.4M read, 94k written for 40 runs) | Opus 5.5 on Forge LLM at the console's listed credit rates |
 
+## The problem, from published pages
+
+| Claim | Source |
+|---|---|
+| Scripts, business rules and workflows are rebuilt by hand in a ServiceNow to JSM move | [ServiceNow to JSM Migration by Help Desk Migration](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration), Atlassian Marketplace, under "Rebuild manually in JSM": "Workflows", "Business rules", "Scripts" (read 21 Dec 2026). The app moves tickets, users and knowledge articles |
+| A car parts maker moved over 200 request types "as is" before its ServiceNow license expired | [Sngular](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/), the partner that did the move, 26 May 2026, updated 12 June 2026: "a highly dense service catalog containing 21 categories, over 200 request types"; "triggered by the impending expiration of their ServiceNow license"; "done on an "as is" basis for the sake of timeliness". The customer is not named |
+
 ## Platform facts, from published pages
 
 | Fact | Source |
