@@ -13,7 +13,7 @@ Twinform is a Forge app for Jira Service Management. It reads a ServiceNow servi
 
 On the **Settings** tab:
 
-1. Choose the service space rebuilt items are published to.
+1. Choose the service space rebuilt items are published to. Team-managed spaces are not offered: Jira does not let an app add request types to one.
 2. Enter the ServiceNow instance (for example `dev12345.service-now.com`), the user and the password, and press **Connect and test**. The password is kept in Forge secret storage.
 3. Optionally narrow the items with an encoded query on `sc_cat_item` (the default is `active=true`), and press **Import from ServiceNow**. A large catalog takes a minute or two; the page follows the import.
 
@@ -33,32 +33,45 @@ The **Catalog** tab lists every item with its status:
 | Unproven | The ServiceNow form calls the server (GlideAjax, GlideRecord), which Twinform cannot run, so it cannot prove the item is the same. |
 | Differs | It behaves differently and nobody has explained why yet. |
 
-Open an item to see the scenarios played, each difference with the answers that cause it, and what waits for a person.
+The catalog can be filtered (ready, waits for a person, not explained yet, published), searched and sorted.
+
+Open an item to see:
+
+- **Fill in both forms**: pick answers as a requester would and watch the ServiceNow form and the JSM form react side by side. What differs is marked, with the reason: red when nobody has explained it yet, yellow when a person decided it or still has to. Switch between the field-for-field copy and the agent's rebuild.
+- **Differences a requester would notice**, each with the fewest answers that cause it. **Show it above** plays those answers in both forms.
+- **Waiting for a person**: what the form lost or changed, and what the agent proposes.
+- What ServiceNow runs after the request is submitted (a workflow, a flow, a fulfilment group), which Twinform names and does not rebuild.
 
 ## 3. Let the agent rework what differs
 
-**Rebuild with the agent** on an item, or **Let the agent work on the N item(s) it has not seen that cannot go on the portal yet** on the catalog, starts an agent on Forge LLM. It changes the form (conditions, questions, rules that run when a request is created) or names a difference for a person, and Twinform checks the result again after every change. Its decisions and reasons are kept on the item.
+**Rebuild with the agent** on an item, or **Rebuild N items with the agent** on the catalog, starts an agent on Forge LLM. It changes the form (conditions, questions, rules that run when a request is created) or names a difference for a person, and Twinform checks the result again after every change. Its decisions and reasons are kept on the item.
 
 Agent runs are limited to 10 a day and 30 a month on each site. Past the limit, **Rebuild with the agent** says so and when the limit resets; items picked by the catalog button wait instead, and start on their own when it resets.
 
 ## 4. Decide and publish
 
-- A difference waiting for a person shows what differs and what the agent proposes. **Accept in my name** records your Atlassian account and the date on it.
-- **Publish to the portal** creates the request type and its form in your service space. It is refused for an item that does not behave the same, or that still has a decision waiting for a person, and the message names the first one.
-- After publishing, hide Jira's Summary on the request type: open the request type's settings, open Summary, tick **Use preset value and hide from portal** and type a default text (Jira does not save it empty). The item's page links to that setting. ServiceNow never asked for a Summary, and the JSM API cannot hide it.
+- A difference waiting for a person shows what differs and what the agent proposes. **Accept in my name** records your Atlassian account and the date on it. It covers what you were shown: if the form later changes on that question, the difference is open again and says so.
+- To have the form do something else, write it under **Decide something else** in your own words, or press **Use this proposal**, then **Send to the agent**. The agent changes only that, both forms are played again, and whatever then differs from ServiceNow on purpose waits for you to accept it. It uses one agent run, your words are kept on the item, and **Undo the last decision** puts the form back.
+- When someone else owns the decision, **Hand over in Jira** creates a work item with what is open on that form. If something new waits after the form changes again, **Hand over what changed** files a new one that names the first.
+- **Publish to the portal** creates the request type and its form in your service space. It is refused for an item that does not behave the same, or that still has a decision waiting for a person, and the message names the first one. **Publish N ready forms** on the catalog publishes every item that can go, one after the other.
+- After publishing, add the request type to a portal group: Jira lists only the request types in a group on the portal, and gives apps no way to add one. Until then customers open the form by its link. The item's page says whether it is listed and links to the portal groups.
+- Then hide Jira's Summary on the request type: open the request type's settings, open Summary, tick **Use preset value and hide from portal** and type a default text (Jira does not save it empty). The item's page links to that setting. ServiceNow never asked for a Summary, and the JSM API cannot hide it.
 
 ## 5. Follow the migration where you already work
 
-On the **Settings** tab, enter the key of the Jira work item that tracks the migration and press **Save the work item**. It gets a Twinform cutover panel (what can go on the portal now, what waits for whom, what is not explained yet), and Twinform comments on it when results change.
+On the **Settings** tab, enter the key of the Jira work item that tracks the migration and press **Save the work item**. It gets a Twinform cutover panel (what can go on the portal now, what waits for a decision and why, what is not explained yet, and which ServiceNow workflows are still to set up in Jira), and Twinform comments on it when results change.
 
 Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off?", or connect an MCP client such as Claude Code to Twinform's MCP tools through Atlassian's MCP server. Anyone who can use them can ask; starting an agent run or accepting a difference through them needs a Jira administrator.
 
 ## What Twinform does not do
 
-- **Summary**: hidden by a person, as above.
+- **Portal group and Summary**: set by a person, as above.
+- **Changed minds**: each scenario fills the form in once, from top to bottom. A requester who picks an answer and then changes it back is not played.
+- **Hidden answers**: ServiceNow can store an answer for a question it hides. The JSM request leaves it empty, and the item's page lists which.
+- **Tables with several rows**: asked as one text question, one row per line. What is typed in it is not compared, so a form with one always waits for a person.
 - **Server calls**: a script that calls the ServiceNow server is not run; the item is held for a person.
 - **Prices**: each priced choice shows its price, as in ServiceNow, and the form opens with the item's price; JSM keeps no order total and no price on the request.
-- **Approvals and routing**: approval rules and fulfilment groups are not rebuilt.
+- **Approvals and routing**: approval rules, workflows and fulfilment groups are named, not rebuilt.
 
 ## Data and privacy
 

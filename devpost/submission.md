@@ -13,13 +13,13 @@ the eligibility checkboxes are answered in the form itself.
 ## Project name
 
 ```
-Twinform | ServiceNow forms rebuilt and proven in JSM
+Twinform | ServiceNow forms rebuilt and checked in JSM
 ```
 
 ## Elevator pitch
 
 ```
-Copied field for field into JSM, 18 of 38 real ServiceNow forms behave differently with no named cause. Twinform leaves 2 and names every other difference for the person who decides.
+Rebuilds ServiceNow request forms in Jira Service Management, then tries the same answers on both, so you see what changed before your employees do.
 ```
 
 ## Category
@@ -31,7 +31,7 @@ Apps for Business Teams
 ## Category explanation
 
 ```
-Twinform is for the IT service and support team moving its ServiceNow catalog to Jira Service Management. Before cutover it tells them which request forms behave the same as in ServiceNow, and what is left, for whom, to decide. The catalog is where HR, finance and facilities ask for things: the sample catalog holds New Starter Kit (HR), Software Purchase (finance) and Building Access Badge (facilities), and each goes through the same check.
+Twinform is for the IT service and support team moving its request forms from ServiceNow to Jira Service Management. Before the switch it tells them which forms behave the same, what changed on the others, and who has to decide. The catalog is where the whole company asks for things, so it covers HR, finance and facilities too: the sample catalog has New Starter Kit (HR), Software Purchase (finance) and Building Access Badge (facilities).
 ```
 
 ## App ID
@@ -89,24 +89,27 @@ Solo entry. I built the Forge app, the parity engine and its form simulator, the
 ## About the project
 
 ```
-devpost/story.md, from "## Why I built it" to the end (the HTML comment and the title stay out).
+devpost/story.md, from "## Inspiration" to the end (the HTML comment, the title and the tagline stay out).
 ```
 
 ## Testing instructions
 
 ```
-The full guide: https://jonathansolvesproblems.github.io/twinform-docs/judges.html
+The full guide, about 20 minutes: https://jonathansolvesproblems.github.io/twinform-docs/judges.html
 
-1. You need a Jira Service Management Cloud site where you are a site administrator, and one service space. Your Codegeist development site (forge site provision) is the best fit: it has Rovo and service spaces already. Any other site works for everything but step 7's Rovo agent. On a new site, "Welcome to Service Collection" has a Create space button; otherwise Spaces, Create space. Choose Service management, the "Basic IT service management" template, Use template, any name, Create space.
+1. You need a Jira Service Management Cloud site where you are a site administrator, and one service space. Your Codegeist development site (forge site provision) is the best fit: it has Rovo and service spaces already. On a new site, "Welcome to Service Collection" has a Create space button; otherwise Spaces, Create space. Choose Service management, the "Basic IT service management" template, Use template, any name, Create space.
 2. Open the installation link and install Twinform on that site.
-3. Open Settings (the gear at the top right), Marketplace apps, then Twinform in the left menu. On Twinform's Settings tab, choose your service space. On the Catalog tab, press "Load the sample catalog". No ServiceNow instance is needed. To see the gate, open New Starter Kit and press "Publish to the portal": it behaves the same in every scenario, but one decision waits for a person, so Twinform refuses and says why, and writes nothing.
-4. Open Developer Laptop (it differs: in ServiceNow a script hides the docking station question for Linux). Press "Rebuild with the agent". In testing, runs on this item took 14 to 21 seconds; allow up to three minutes. It then reads Same, and the page lists what the agent changed and why. Agent runs are paid by me, not you, and capped at 10 a day and 30 a month per site; past the cap, the button says so and when the cap resets.
-5. Press "Publish to the portal". Then do the one step Jira's API does not allow an app to do (the item's page says so): press "Open the request type's settings", open Summary, tick "Use preset value and hide from portal", type a Default text (Jira refuses to save it empty) and press Save changes.
-6. Press "Open it on the portal" and choose Linux: the docking station question disappears, as it does in ServiceNow.
-7. Optional: Building Access Badge differs for another reason; the agent reworks it from its own form the same way and names what it cannot carry over, so it ends as Waits for a person. Software Purchase lists differences you can accept in your own name. A work item key on the Settings tab (press "Save the work item") adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
-8. Optional, MCP: on admin.atlassian.com open Apps, Sites, your site, Connected apps, Twinform, and turn on its tools. In an MCP client such as Claude Code, add the server with: claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999 . Run /mcp, sign in with your site's Atlassian account, and ask "What is left before we switch ServiceNow off?".
+3. Open Settings (the gear at the top right), Marketplace apps, then Twinform in the left menu. On Twinform's Settings tab, choose your service space. On the Catalog tab, press "Load the sample catalog". No ServiceNow instance is needed.
+4. Open Developer Laptop. Under "Fill in both forms" it opens on Linux: ServiceNow hides the docking station question, and the field-for-field copy still asks it. Pick other answers and watch both forms react.
+5. Press "Rebuild with the agent". In testing, runs on this item took 14 to 21 seconds; allow up to three minutes. It then reads Same, and the page lists what the agent changed and why. Agent runs are paid by me, not you, and capped at 10 a day and 30 a month per site; past the cap, the button says so and when it resets.
+6. Press "Publish to the portal", then "Open it on the portal", and choose Linux: the docking station question disappears, as it does in ServiceNow. The item's page also lists two steps Jira gives apps no way to do, each with its link.
+7. Open New Starter Kit and press "Publish to the portal": Twinform refuses, because one decision waits for a person. Under "Decide something else", type: Always ask where the equipment should be shipped, even when they do not work remotely. Press "Send to the agent". The agent changes that one thing and both forms are played again. Press "Accept in my name" on each line, and Publish now goes through. An acceptance covers what you saw: if the form later changes on that question, it is open again. "Undo the last decision" puts the form back.
+8. Optional: a work item key on the Settings tab (press "Save the work item") adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
+9. Optional, MCP: on admin.atlassian.com open Apps, Sites, your site, Connected apps, Twinform, and turn on its tools. In an MCP client such as Claude Code, add the server with: claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999 . Run /mcp, sign in with your site's Atlassian account, and ask "What is left before we switch ServiceNow off?".
 
-What it writes to your site: one request type with its form per item you publish, and comments on the one work item you name. It never writes to ServiceNow.
+The demo video was recorded on 13 December. Since then the app gained "Fill in both forms" and "Decide something else", and its check became stricter, so the page looks a little different and the sample shows three forms that differ. The video says 45 of 45 scenarios agree on the JSM portal; I have published a fourth form since, and it is now 48 of 48.
+
+What it writes to your site: a request type with its form for each item you publish, comments on the one work item you name, and a work item under it if you press "Hand over in Jira". It never writes to ServiceNow.
 ```
 
 ## How it meets the main technology requirement
@@ -118,19 +121,27 @@ Twinform is a Forge app for Jira and Jira Service Management, built and run enti
 ## Best Agents write-up
 
 ```
-Twinform ships a Rovo agent with five actions (what-is-left, list-items, item-status, rebuild-item, accept-difference) and a reusable skill, catalog-cutover, that other agents can invoke. The agent answers "What is left before we switch ServiceNow off?" from the app's stored parity results. Asking it to start a paid agent run or accept a difference shows a confirmation card and needs a Jira administrator, checked as the person asking. Inside the app, a second agent on Forge LLM reworks each form in a tool loop (set_visibility, set_question, add_rule, flag_difference, inspect_parity) until both products behave the same; the app, not the model, decides what reaches the portal.
+Two agents share the work, and neither can publish or accept anything on its own.
+
+The first runs inside the app on Forge LLM (Claude). It gets one form, the scenarios where the two products behave differently, and five tools: set_visibility, set_question, add_rule, flag_difference and inspect_parity. For each rule it chooses between a condition on the form, a rule that runs when the request is created, or telling a person that JSM cannot do it. After every change both forms are played again and it reads what still fails. When the owner of a form answers in a sentence ("Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked"), the agent changes that one thing, takes back its notes that are no longer true, and leaves the rest alone. On 38 public forms it leaves 2 that differ with nothing said, where fixed rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4.
+
+The second is the Twinform agent in Rovo, with five actions (what-is-left, list-items, item-status, rebuild-item, accept-difference) and a skill, catalog-cutover. It answers "What is left before we switch ServiceNow off?" where the team already works, and carries a decision to the first agent. Starting a paid run or accepting a difference shows a card to confirm, and needs a Jira administrator, checked as the person asking.
 ```
 
 ## Best app with Atlassian MCP write-up
 
 ```
-Twinform exposes what-is-left, list-items, item-status and rebuild-item through Atlassian's MCP server with the rovo:mcp module, so any MCP client can ask what is left before cutover. Its skill file, catalog-cutover/SKILL.md, is open source under MIT: https://github.com/JonathanSolvesProblems/twinform-docs/tree/main/skills/catalog-cutover. Copied into Claude Code, Claude chose the skill from the question alone and answered through Twinform's MCP tools.
+Twinform serves four tools through Atlassian's MCP server with the rovo:mcp module: what-is-left, list-items, item-status and rebuild-item. Any MCP client signed in to the site can ask what is left before the switch, why a form is held back, or start the agent on one form, with the same rules as in the app. The answers come from the same stored results as the panel on the Jira work item, so the counts agree. Told that an owner had decided something about one form, Claude Code passed the decision to Twinform's own agent through rebuild-item, then read the result and said which two differences a person still has to accept. It cannot accept or publish: there is no MCP tool for either.
+
+Its skill file, catalog-cutover/SKILL.md, is open source (MIT) and is the same file the Rovo agent uses: https://github.com/JonathanSolvesProblems/twinform-docs/tree/main/skills/catalog-cutover. Copied into Claude Code and asked "What is left before we switch ServiceNow off?", without naming Twinform, Claude picked the skill and answered through Twinform's MCP tools.
 ```
 
 ## Best Marketplace published app write-up
 
 ```
-Twinform is submitted for listing on the Atlassian Marketplace as a free app, waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (listing: https://marketplace.atlassian.com/apps/3819631770). The listed app is the same code under a second app registration (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It caps the paid agent runs a site can start each day and each month, and it says beside every ready count what it does not compare yet: approvals, routing and fulfilment.
+Twinform is submitted for listing on the Atlassian Marketplace as a free app and is waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (listing: https://marketplace.atlassian.com/apps/3819631770).
+
+The listing is a second registration of the same app (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It holds the version sent for review; what I added since goes in the next version. I pay for its agent runs, so each site can start 10 a month there, against 30 on the judging copy. Everything else, the import, the comparison, the decisions and publishing, has no limit.
 ```
 
 ## Forge feedback
@@ -138,7 +149,7 @@ Twinform is submitted for listing on the Atlassian Marketplace as a free app, wa
 ```
 Forge let one app hold an admin page, a work item panel, a queue, triggers, storage, Forge LLM, a Rovo agent and an MCP server, with no server of my own. What cost me the most time:
 - The JSM customer portal ignores a form section condition of type "hide", although the Forms API accepts and stores it. Twinform writes every hide as a show of its negation.
-- Jira's Summary field cannot be hidden through the REST API, so every request type an app creates needs one manual step by an admin.
+- Jira's Summary field cannot be hidden through the REST API, and an app cannot add a request type to a portal group, so every request type an app creates needs two manual steps by an admin. Team-managed service spaces do not accept request types from an app at all.
 - rovo:mcp tools are served at mcp.atlassian.com/forge/<app id>, not on the main Rovo MCP server, and each site admin has to turn them on under Connected apps.
 - A Jira installation and a Confluence installation of the same app keep separate storage, and the MCP endpoint reached the empty one until I made the app Jira only.
 - An app submitted for Marketplace listing can no longer be shared by installation link, so I registered the same code a second time for the listing. A free listing also cannot declare a required product.

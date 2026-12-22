@@ -3,7 +3,7 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks, callerIsJiraAdmin } from './forge/jsm.js';
-import { lossesOf, flagId } from './core/parity/run.js';
+import { lossesOf, flagId, wordsOf } from './core/parity/run.js';
 import { getJson, getValue, setValue } from './forge/store.js';
 
 // Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
@@ -23,6 +23,7 @@ const accountOf = (ctx, payload) => ctx?.accountId || ctx?.principal?.accountId 
 const ui = new Resolver();
 ui.define('state', safe(async () => ({ settings: await app.getSettings(), catalog: await app.listItems(), usage: await app.usageToday(), activeJobs: await app.activeJobs(), resync: (await getValue('resync:last')) || null })));
 ui.define('serviceDesks', safe(() => serviceDesks()));
+ui.define('notListed', safe(async () => app.notListed((await app.listItems()).items.filter((i) => i.published).map((i) => i.sysId))));
 ui.define('saveSettings', safe((p) => app.saveSettings({
   ...(p.projectKey !== undefined ? { projectKey: p.projectKey } : {}),
   ...(p.workItemKey !== undefined ? { workItemKey: String(p.workItemKey || '').trim().toUpperCase() } : {}),
@@ -33,9 +34,13 @@ ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
 ui.define('rebuild', safe(({ sysId }) => app.requestRebuild(sysId)));
+ui.define('ask', safe(({ sysId, ask }) => app.requestRebuild(sysId, { ask: String(ask ?? '') })));
+ui.define('undo', safe(({ sysId }) => app.undoDecision(sysId)));
 ui.define('rebuildAll', safe(() => app.requestRebuildAll()));
 ui.define('job', safe(({ sysId }) => app.jobStatus(sysId)));
 ui.define('exportResults', safe(() => app.exportResults()));
+ui.define('twin', safe(({ sysId, answers, copy }) => app.twin(sysId, { answers, copy })));
+ui.define('handOver', safe(({ sysId }) => app.handOver(sysId)));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, id, index }, ctx) => app.acceptLoss(sysId, typeof id === 'string' && id ? id : Number(index), accountOf(ctx))));
 export const resolver = ui.getDefinitions();
@@ -66,7 +71,8 @@ export async function rebuildWorker(event) {
     if (await app.jobToRun(sysId, token)) await app.runRebuild(sysId, token);
   } catch (e) {
     console.error(`rebuild ${sysId}: ${e.name} ${e.message}`);
-    await setValue(`job:${sysId}`, { state: 'failed', at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', token });
+    const ask = (await getValue(`job:${sysId}`))?.ask; // kept, so the page still shows what was asked
+    await setValue(`job:${sysId}`, { state: 'failed', ...(ask ? { ask } : {}), at: new Date().toISOString(), error: String(e.message || e).slice(0, 400), category: e.errorCategory || 'internal', token });
   } finally {
     await app.continueLane(next, token);
   }
@@ -154,8 +160,9 @@ export async function rovoItemStatus(payload) {
   return {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
-    flagsWaitingForAPerson: open.map((f) => ({ id: flagId(f), kind: f.kind, variables: f.variables, what: [f.detail, ...(f.notes || []).map((x) => x.detail)].join(' '), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
+    flagsWaitingForAPerson: open.map((f) => ({ id: flagId(f), kind: f.kind, variables: f.variables, what: wordsOf(f), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
+    afterSubmitNotRebuilt: item.afterSubmit || null,
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
   };
 }
@@ -174,7 +181,9 @@ export async function rovoRebuildItem(payload) {
   const refused = await adminOnly('start an agent run');
   if (refused) return refused;
   try {
-    const r = await app.requestRebuild(hit.sysId);
+    const decision = String(payload?.decision || '').trim();
+    const r = await app.requestRebuild(hit.sysId, decision ? { ask: decision } : {});
+    if (decision) return `The agent is changing "${hit.name}" as you decided. It usually takes one to three minutes, then the form is checked against ServiceNow again; whatever differs on purpose waits for you to accept it.`;
     if (r.already) return `"${hit.name}" is already being rebuilt; nothing new was started. Ask for its status in a minute or two.`;
     return `Queued a rebuild of "${hit.name}". It usually takes one to three minutes; ask for its status after that.`;
   } catch (e) {

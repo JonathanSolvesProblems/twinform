@@ -1,0 +1,14 @@
+{
+ "requestType": "356",
+ "before": [
+  "Has Co-Borrower",
+  "Has Co-Borrower",
+  "Income"
+ ],
+ "after": [
+  "Has Co-Borrower",
+  "Has Co-Borrower",
+  "Income",
+  "Income (Co-Borrower)"
+ ]
+}

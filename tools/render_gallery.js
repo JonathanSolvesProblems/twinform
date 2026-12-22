@@ -12,7 +12,6 @@
 // carries its value as a label, so nothing is read from color alone.
 
 import { mkdirSync, writeFileSync, existsSync, readFileSync, statSync, readdirSync, unlinkSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import { parse as parseYaml } from 'yaml';
 import { blurBrands } from './brands.js';
@@ -68,6 +67,14 @@ const CSS = `
   .track { position: relative; height: 24px; }
   .bar { height: 24px; border-radius: 0 4px 4px 0; }
   .val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 30px; font-weight: 600; padding-left: 12px; }
+  .legend { display: flex; gap: 34px; margin-bottom: 26px; font-family: 'Segoe UI', sans-serif; font-size: 19px; color: ${INK2}; }
+  .legend.four { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 34px; }
+  .legend span { display: flex; align-items: center; gap: 10px; } .legend i { width: 26px; height: 18px; display: inline-block; }
+  .track.two { height: 54px; display: flex; gap: 3px; align-items: center; }
+  .track.two .bar { height: 54px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; color: #fff; }
+  .track.two .bar b { background: ${CARD}; border-radius: 6px; padding: 1px 9px; }
+  .track.two .sum { font-size: 40px; font-weight: 600; padding-left: 16px; }
+  .side .quote { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 25px; line-height: 1.35; border-left: 5px solid ${ACCENT}; padding-left: 18px; }
   .meter { position: relative; height: 24px; border-radius: 12px; background: #DCEFE7; }
   .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 12px; background: ${ACCENT}; }
   .fig { font-size: 30px; font-weight: 600; white-space: nowrap; }
@@ -83,6 +90,11 @@ const CSS = `
   .rules .where { display: block; font-size: 17px; color: ${INK2}; font-family: 'Segoe UI', sans-serif; margin-top: 4px; }
   .term { background: #121418; color: #D9DCE1; border-radius: 16px; padding: 26px 30px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: 19px; line-height: 1.55; white-space: pre; overflow: hidden; }
   .term .ok { color: #7FD1AE; } .term .dim { color: #8B919B; } .term .pass { color: #FFFFFF; font-weight: 700; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; margin-top: 14px; }
+  .duo .head { font-family: 'Segoe UI', sans-serif; font-size: 21px; color: ${INK2}; margin-bottom: 10px; }
+  .duo > div { display: flex; flex-direction: column; } .duo .term.chat { flex: 1; font-size: 15.5px; line-height: 1.42; padding: 18px 24px; }
+  .meter i.un { border-radius: 0; background: repeating-linear-gradient(135deg, ${GRAY} 0 4px, #E9EAEC 4px 11px); }
+  .meter { overflow: hidden; }
   .term.chat { white-space: pre-wrap; font-size: 19px; line-height: 1.5; padding: 28px 36px; } .term .you { color: #FFFFFF; } .term b { color: #FFFFFF; font-weight: 600; }
   .hero { font-size: 150px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
   .note { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; color: ${INK2}; }
@@ -91,7 +103,10 @@ const CSS = `
   .shotrow img { flex: none; max-width: 930px; max-height: 600px; border-radius: 14px; border: 1.5px solid ${LINE}; background: ${CARD}; }
   .side { flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 22px; line-height: 1.5; color: ${INK}; }
   .side p + p { margin-top: 16px; }
+  .side .band { overflow: hidden; width: 100%; aspect-ratio: 1 / 0.293; margin: 14px 0 18px; border-radius: 12px; border: 1.5px solid ${LINE}; background: ${CARD}; }
+  .side .band img { display: block; width: 100%; max-width: none; max-height: none; border: 0; border-radius: 0; margin: -28.6% 0 0; padding: 0; box-shadow: none; }
   .side img.inset { display: block; width: 100%; max-width: none; max-height: none; margin: 14px 0 6px; border-radius: 12px; border: 1.5px solid ${LINE}; background: ${CARD}; }
+  .side img.inset.pad { padding: 4px 8px 4px 16px; }
   .side .small { font-size: 18px; color: ${INK2}; }
   .side .k { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 600; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; margin-top: 22px; }
@@ -128,30 +143,47 @@ function bars(rows, { max } = {}) {
   }).join('')}</div>`;
 }
 
-// Rows of "n of m" against their own whole.
-function meters(rows) {
-  return `<div class="bars" style="grid-template-columns: 330px 1fr 250px">${rows.map((r) => `
-    <div class="name">${esc(r.name)}${r.small ? `<small>${esc(r.small)}</small>` : ''}</div>
-    <div class="meter"><i style="width:${(100 * r.part) / Math.max(r.whole, 1)}%"></i></div>
-    <div class="fig">${r.part} of ${r.whole} <small>agree</small></div>`).join('')}</div>`;
+// What became of the same public forms in each tier: one bar per tier, four parts that add up to all
+// of them. The part the slide is about is red, as a difference is in the app; every part carries its
+// number, and the one nobody can prove is striped, so nothing is read from color alone.
+const RED = '#C9372C';
+function split(rows) {
+  const total = need('corpus current items');
+  const W = 945;
+  const stripes = `repeating-linear-gradient(135deg, ${GRAY} 0 4px, #E9EAEC 4px 11px)`;
+  const PARTS = [
+    { key: 'publishable', text: 'Can go live, nobody has to decide', style: `background:${ACCENT};color:#fff` },
+    { key: 'named', text: 'Change named, waits for a person', style: `background:#BFE3D3;color:${INK}` },
+    { key: 'unproven', text: "Calls ServiceNow's server, can't be proven", style: `background:${stripes};color:${INK}` },
+    { key: 'unexplained', text: 'Behaves differently, nothing says why', style: `background:${RED};color:#fff` },
+  ];
+  return `<div class="legend four">${PARTS.map((p) => `<span><i style="${p.style}"></i>${p.text}</span>`).join('')}</div>
+  <div class="bars" style="grid-template-columns:290px 1fr;row-gap:24px">${rows.map((r) => {
+    const parts = PARTS.map((p) => ({ ...p, n: need(`corpus current ${p.key} ${r.tier}`) }));
+    if (parts.reduce((t, p) => t + p.n, 0) !== total) throw new Error(`slide result: the ${r.tier} parts do not add up to ${total}`);
+    return `<div class="name">${esc(r.name)}<small>${esc(r.small)}</small></div>
+      <div class="track two">${parts.map((p) => `<div class="bar" style="width:${Math.round((p.n / total) * W)}px;border-radius:0;${p.style}">${p.key === 'unproven' ? `<b>${p.n}</b>` : p.n}</div>`).join('')}</div>`;
+  }).join('')}</div>`;
 }
 
-// The honesty script, run now: its last lines are the capture.
-function claimsRun() {
-  // The figures of the slides drawn so far in this run, so the check covers these slides and not
-  // the previous run's (a renumbered slide would otherwise appear under its old name).
-  writeFileSync(FIGURES, `${JSON.stringify(used, null, 1)}\n`);
-  writePreview(); // the README's copies of the slides drawn so far, which the check compares
-  const r = spawnSync(process.execPath, ['tools/check-claims.js'], { encoding: 'utf8' });
-  const lines = (r.stdout || '').trim().split(/\r?\n/).map((l) => l.replace(/\\/g, '/'));
-  return { ok: r.status === 0, lines, last: lines[lines.length - 1] || '' };
+// Rows of "n of m", each bar the scenarios answered on that portal: the ones that agree, then, striped,
+// the ones the check cannot decide and does not count.
+function meters(rows) {
+  const w = (n, r) => (100 * n) / Math.max(r.whole + r.unproven, 1);
+  return `<div class="legend"><span><i style="background:${ACCENT}"></i>The portal does what the simulator said</span><span><i style="background:repeating-linear-gradient(135deg, ${GRAY} 0 4px, #E9EAEC 4px 11px)"></i>Calls ServiceNow's server: marked unproven, not counted</span></div>
+  <div class="bars" style="grid-template-columns: 370px 1fr 330px">${rows.map((r) => `
+    <div class="name">${esc(r.name)}${r.small ? `<small>${esc(r.small)}</small>` : ''}</div>
+    <div class="meter"><i style="width:${w(r.part, r)}%;border-radius:0"></i>${r.unproven ? `<i class="un" style="left:${w(r.whole, r)}%;width:${w(r.unproven, r)}%"></i>` : ''}</div>
+    <div class="fig">${r.part} of ${r.whole} <small>agree${r.unproven ? `, ${r.unproven} unproven` : ''}</small></div>`).join('')}</div>`;
 }
+// How many scenarios of one item the ServiceNow grader plays at most (tools/live-snow.js --max).
+const mostPerItem = (name) => JSON.parse(readFileSync(`results/live-snow-${name}.json`, 'utf8')).maxScenariosPerItem;
 
 // A live capture from devpost/gallery/captures/, inlined, and the day it was taken.
 function capture(name) {
   const file = `${CAPS}/${name}.png`;
   if (!existsSync(file)) throw new Error(`no capture ${file}: run node tools/capture_gallery.js ${name}`);
-  return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toISOString().slice(0, 10) };
+  return { src: `data:image/png;base64,${readFileSync(file).toString('base64')}`, day: statSync(file).mtime.toLocaleDateString('en-CA') };
 }
 // The Claude Code session that asked Twinform over MCP (tools/ask_mcp.js).
 // The app's own manifest, so the stack slide says what is deployed, not what was planned.
@@ -175,7 +207,8 @@ function questionsOf(name) {
 // One piece of a form capture, from the question labelled `from` to the one labelled `to`, at `z`
 // times the size the portal draws it (CSS pixels), cut where the questions' text and controls end.
 // mark: the label of one question in the piece to outline, with a note beside it.
-function formPiece(name, from, to, z, mark = null) {
+// whole: keep the capture's full width, so a menu is drawn with both its ends.
+function formPiece(name, from, to, z, mark = null, whole = false) {
   const map = questionsOf(name);
   const at = (label) => {
     const i = map.questions.findIndex((q) => q.label === label);
@@ -188,7 +221,7 @@ function formPiece(name, from, to, z, mark = null) {
   const y1 = Math.min(map.height, qs[qs.length - 1].bottom + pad);
   // One left edge for every piece of a capture, so the pieces line up.
   const x0 = Math.max(0, Math.min(...map.questions.map((q) => q.left)) - pad);
-  const x1 = Math.min(map.width, Math.max(...qs.map((q) => q.right)) + pad);
+  const x1 = whole ? map.width : Math.min(map.width, Math.max(...qs.map((q) => q.right)) + pad);
   const k = z / map.scale;
   let ring = '';
   if (mark) {
@@ -199,6 +232,12 @@ function formPiece(name, from, to, z, mark = null) {
   }
   return `<div class="piece" style="position:relative;width:${Math.round((x1 - x0) * k)}px;height:${Math.round((y1 - y0) * k)}px;background-image:url(${capture(name).src});background-size:${Math.round(map.width * k)}px auto;background-position:${-Math.round(x0 * k)}px ${-Math.round(y0 * k)}px">${ring}</div>`;
 }
+
+// The text a capture shows (tools/capture_gallery.js writes it beside the image), so a slide can check
+// that the picture still says what the slide does.
+const shownOn = (name) => JSON.parse(readFileSync(`${CAPS}/${name}.json`, 'utf8')).shown || '';
+// What the owner of "Income" asked for, as sent to the agent on the live site.
+const DECISION = 'Ask "Has Co-Borrower" as a tick box, and show the co-borrower income section only when it is ticked.';
 
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
 
@@ -212,9 +251,9 @@ const SLIDES = [
   {
     id: 'hero',
     headline: () => 'Copied field for field, the form still asks Linux users about a docking station. Twinform\'s rebuild does not.',
-    sub: () => `${HERO.name} on the JSM customer portal, Linux picked on both. In ServiceNow a client script hides that question for Linux; a literal copy has no such rule. Twinform's agent carried the script over as a form condition, and parity then played all ${need(`item ${HERO.name} scenarios`)} scenarios the same.`,
+    sub: () => `Both forms are live on the JSM customer portal, with Linux picked. In ServiceNow a client script hides that question. Copying the fields and the policies misses it; Twinform's agent carried the script over, and all ${need(`item ${HERO.name} scenarios`)} scenarios then behaved the same.`,
     body: () => {
-      const z = 1.2;
+      const z = 1.17;
       const { literal: L, jsm: J, first, last, hidden } = HERO;
       const labelsL = questionsOf(L).questions.map((q) => q.label);
       const labelsJ = questionsOf(J).questions.map((q) => q.label).filter((l) => !/^Price: /.test(l));
@@ -223,88 +262,93 @@ const SLIDES = [
       if (labelsJ.includes(hidden)) throw new Error(`hero: Twinform's form still shows "${hidden}"`);
       if (labelsL.filter((l) => l !== hidden).join('|') !== labelsJ.join('|')) throw new Error(`hero: the two forms differ in more than "${hidden}" (${labelsL.join(', ')} / ${labelsJ.join(', ')})`);
       return `<div class="pair">
-        <div><div class="head"><span class="chip off">Literal copy</span>field for field, no rules</div><div class="frame">${formPiece(L, first, last, z, { label: hidden, note: 'Shown for Linux. ServiceNow hides it.' })}</div></div>
-        <div><div class="head"><span class="chip on">Twinform</span>rebuilt by the agent, as published</div><div class="frame">${formPiece(J, first, last, z)}</div></div>
+        <div><div class="head"><span class="chip off">Copy</span>fields and policies, not the script</div><div class="frame">${formPiece(L, first, last, z, { label: hidden, note: 'Shown for Linux. ServiceNow hides it.' }, true)}</div></div>
+        <div><div class="head"><span class="chip on">Twinform</span>rebuilt by the agent, as published</div><div class="frame">${formPiece(J, first, last, z, null, true)}</div></div>
       </div>`;
     },
-    badge: () => `Live captures, JSM customer portal, ${capture(HERO.literal).day} · tools/literal-copy.js (the literal copy, for comparison only), results/live-jsm.json`,
-    caption: 'The same item rebuilt two ways and opened on the real portal: the literal copy keeps a question ServiceNow hides, Twinform\'s rebuild does not.',
+    badge: () => `Live captures, JSM customer portal, ${capture(HERO.literal).day} · tools/literal-copy.js (the copy, for comparison only), results/live-jsm.json`,
+    caption: 'One form, two ways: the copy keeps a question ServiceNow hides for Linux. Twinform\'s rebuild hides it too.',
     check: () => need(`item ${HERO.name} literal`) === 'differs' && need(`item ${HERO.name} agent`) === 'same'
       && JSON.parse(readFileSync(`${CAPS}/literal-copy.json`, 'utf8')).literalStatus === 'differs',
   },
   {
-    id: 'same-answer',
-    headline: () => 'A ServiceNow form and its JSM rebuild, given the same answer',
-    sub: () => `${HERO.name}: a client script hides the docking station question when Linux is chosen. The literal JSM copy always showed it; the rebuilt form hides it too. Linux is picked on both portals below. Replayed live, ${need(`item ${HERO.name} servicenow portal agreed`)} of ${need(`item ${HERO.name} servicenow portal scenarios`)} scenarios agree on ServiceNow's portal and ${need(`item ${HERO.name} jsm portal agreed`)} of ${need(`item ${HERO.name} jsm portal scenarios`)} on JSM's.`,
-    body: () => {
-      const z = 1.3;
-      const { snow: S, jsm: J, first, last, hidden } = HERO;
-      // The slide sets two forms side by side as the same form: it refuses if they are not.
-      const labelsS = questionsOf(S).questions.map((q) => q.label);
-      const labelsJ = questionsOf(J).questions.map((q) => q.label).filter((l) => !/^Price: /.test(l));
-      if (labelsS.join('|') !== labelsJ.join('|')) throw new Error(`hero: the two captures do not ask the same questions in the same order (${labelsS.join(', ')} / ${labelsJ.join(', ')})`);
-      if (labelsS.includes(hidden)) throw new Error(`hero: "${hidden}" is still shown on ServiceNow; pick the answer that hides it`);
-      const price = questionsOf(J).questions.find((q) => /^Price: /.test(q.label));
-      // The instance's copy of the item may carry no price; then neither portal shows one.
-      const priceNote = price ? " The price line is Twinform's: ServiceNow shows the price in an order box beside the form, and JSM has none." : '';
-      return `<div class="pair">
-        <div><div class="head"><span class="chip">ServiceNow</span>Service Portal, the item in ServiceNow</div><div class="frame">${formPiece(S, first, last, z)}</div></div>
-        <div><div class="head"><span class="chip on">JSM</span>customer portal, as Twinform published it</div><div class="frame">${formPiece(J, price ? price.label : first, last, z)}</div></div>
-      </div><div class="note">"${esc(hidden)}" is hidden on both.${priceNote}</div>`;
-    },
-    badge: () => `Live captures, ${capture(HERO.jsm).day} · results/live-snow-sample.json, results/live-jsm.json`,
-    caption: 'A ServiceNow item and the JSM form Twinform built from it, with the same answer given on each.',
-    check: () => need(`item ${HERO.name} literal`) === 'differs' && need(`item ${HERO.name} agent`) === 'same'
-      && need(`item ${HERO.name} servicenow portal agreed`) === need(`item ${HERO.name} servicenow portal scenarios`)
-      && need(`item ${HERO.name} jsm portal agreed`) === need(`item ${HERO.name} jsm portal scenarios`),
+    id: 'try-both',
+    layout: 'capture',
+    headline: () => 'Pick an answer, and both forms react side by side',
+    body: () => `${shotRow('twin-literal', `
+      <p>Here Linux is picked on <span class="k">Developer Laptop</span>. ServiceNow stops asking about the docking station. The copy still asks, so the question turns red.</p>
+      <p>Switch to "Rebuilt by the agent", with the same answers:</p>
+      <div class="band"><img src="${capture('twin-rebuilt').src}" alt=""></div>
+      <p>Red is a difference nobody has explained. Yellow is one a person decided on, or still has to.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('twin-literal').day} · tools/capture_gallery.js twin-literal, twin-rebuilt`,
+    caption: 'You can be the requester on any item: what each form shows, requires and hides is compared as you answer.',
+    check: () => need('item Developer Laptop literal') === 'differs' && need('item Developer Laptop agent') === 'same' && /1 question differs/.test(shownOn('twin-literal')) && /Same questions/.test(shownOn('twin-rebuilt')),
+  },
+  {
+    id: 'decision',
+    layout: 'capture',
+    headline: () => 'Decide in a sentence, and the agent changes the form',
+    body: () => `${shotRow('income-ticked', `
+      <p class="quote">${esc(DECISION)}</p>
+      <p><span class="k">Income</span> is from ServiceNow's sample loan app. ServiceNow looks the co-borrower up from the page link, which a JSM form cannot do.</p>
+      <p>The agent added the tick box, tied the section to it, took back the two notes that were no longer true, and left the loan case link for the owner.</p>
+      <p>Both forms were then played again. With these answers one question still differs, the tick box itself, and it says who decided it.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('income-ticked').day} · tools/capture_gallery.js income-ticked`,
+    caption: 'What JSM cannot do becomes a question for the person who owns the form, answered in plain words.',
+    check: () => need('item Income literal') === 'differs' && shownOn('income-decided').includes(DECISION) && /1 question differs/.test(shownOn('income-ticked')) && /The owner of the form decided this/.test(shownOn('income-ticked')),
   },
   {
     id: 'gate',
     layout: 'capture',
-    headline: () => 'Twinform will not publish while a decision waits for a person',
+    headline: () => 'Publish refuses until someone signs for what changed',
     body: () => `${shotRow('gate', `
-      <p>"Publish to the portal" was clicked on <span class="k">New Starter Kit</span>, an HR form in the sample catalog that ships with Twinform.</p>
-      <p>All ${need('item New Starter Kit scenarios')} scenarios behave the same, but JSM forms have no repeating rows, so its "Equipment" list becomes one long-text question. The agent says so, and the app refuses until a person accepts it.</p>
-      <p>The gate is code, not a prompt: an item reaches the portal only when every scenario behaves the same and nothing waits for a person, or a person has accepted each difference in their own name.</p>`)}`,
-    badge: () => `Live capture, Twinform admin page, ${capture('gate').day} · tools/capture_gallery.js gate`,
-    caption: 'Nothing reaches requesters until it behaves the same, or a person signs off by name.',
-    check: () => need('item New Starter Kit literal') === 'same_except_flagged' && need('item New Starter Kit agent') === 'same_except_flagged',
+      <p>"Publish to the portal" was clicked on <span class="k">Income</span> right after the decision. Five things wait: the tick box, and what was already named, such as the link to the loan case.</p>
+      <p>The refusal is code, not a prompt. The agent has no tool that publishes or accepts.</p>
+      <p>Once a person had accepted each one, in their own name, the form went live. On the JSM portal, ticking the box shows the section:</p>
+      <img class="inset pad" src="${capture('income-portal').src}" alt="">`)}`,
+    badge: () => `Live captures, Twinform admin page and JSM customer portal, ${capture('gate').day} · tools/capture_gallery.js gate income-portal`,
+    caption: 'Nothing reaches employees until it behaves the same, or a named person has accepted each difference.',
+    check: () => /Not published/.test(shownOn('gate')) && /5 decisions wait for a person/.test(shownOn('gate'))
+      && (() => { const p = JSON.parse(readFileSync(`${CAPS}/income-portal.json`, 'utf8')); return !p.before.includes('Income (Co-Borrower)') && p.after.includes('Income (Co-Borrower)'); })(),
   },
   {
-    id: 'ablation',
-    headline: () => `Fixed rules leave ${need('corpus current unexplained rules')} items with a difference nobody explained. The agent leaves ${need('corpus current unexplained agent')}.`,
-    sub: () => `The public corpus of real ServiceNow catalogs, ${need('corpus current items') === need('corpus items') ? `all ${need('corpus items')} items` : `on the ${need('corpus current items')} items whose agent result is current`}. The rules row gets the agent's own tools and start plan; only the decider changes.`,
-    body: () => `<div class="card">${bars([
-      { name: 'Literal translation', small: 'field for field, no repair', value: need('corpus current unexplained literal') },
-      { name: "The agent's tools, fixed rules", small: 'Forge LLM switched off', value: need('corpus current unexplained rules') },
-      { name: 'The agent on Forge LLM', small: 'Claude, choosing each tool call', value: need('corpus current unexplained agent'), accent: true },
-    ])}<div class="note">Items with a difference nobody has named for a person. On ServiceNow's demo catalog (${need('demo current items')} items, simpler forms) the three rows are ${need('demo current unexplained literal')}, ${need('demo current unexplained rules')} and ${need('demo current unexplained agent')}. Items that can go on the portal with nobody deciding: ${need('demo current publishable literal')}, ${need('demo current publishable rules')} and ${need('demo current publishable agent')} on the demo catalog; ${need('corpus current publishable literal')}, ${need('corpus current publishable rules')} and ${need('corpus current publishable agent')} on the corpus.</div></div>`,
+    id: 'result',
+    headline: () => `Of ${need('corpus current items')} public forms, ${need('corpus current unexplained literal')} change silently when copied. With the agent, ${need('corpus current unexplained agent')} do.`,
+    sub: () => `Forms from ${need('corpus repositories')} public ServiceNow catalogs on GitHub. The fixed rules get the same tools and the same starting form as the agent; only who decides changes.`,
+    body: () => `<div class="card">${split([
+      { name: 'Copied field for field', small: 'fields and policies, no repair', tier: 'literal' },
+      { name: 'Fixed rules', small: "the agent's tools, no model", tier: 'rules' },
+      { name: 'The agent', small: 'Claude on Forge LLM', tier: 'agent' },
+    ])}<div class="note">A note counts only for the exact question or script it names; whether it is right is for the person who accepts it. The agent's unproven forms include ${need('corpus current unproven agent') - need('corpus current unproven rules')} the fixed rules leave red. It does not publish more by itself: ${need('corpus current publishable agent')} of the ${need('corpus current items')} can go live with nobody deciding, whichever does the work. Where forms are simpler, like the ${need('demo current items')} in ServiceNow's demo catalog, fixed rules are already enough.</div></div>`,
     badge: 'results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js',
-    caption: 'Forge LLM switched off, on the same items. What the model adds is naming the differences the rules leave unexplained.',
+    caption: 'The same forms with Claude switched off, so you can see what the model adds and what it does not.',
+    check: () => need('corpus current publishable literal') === need('corpus current publishable agent') && need('corpus current publishable rules') === need('corpus current publishable agent')
+      && need('demo current open agent') === need('demo current open rules'),
   },
   {
-    id: 'agent-decisions',
+    id: 'catalog',
     layout: 'capture',
-    headline: () => 'Every change the agent makes is kept next to the result it produced',
-    body: () => `${shotRow('agent-decisions', `
-      <p><span class="k">Developer Laptop</span>: a client script hides the docking station for Linux. The literal translation ${need('item Developer Laptop literal') === 'differs' ? 'differs' : 'does not differ'}.</p>
-      <p>The agent carried the script over as a section condition and a rule that runs when the request is created, each with its reason. Parity then played all ${need('item Developer Laptop scenarios')} scenarios the same.</p>
-      <p>Fixed rules driving the same tools reach "${need('item Developer Laptop rules')}" on this item too: what the agent adds here is the record of each change and its reason.</p>`)}`,
-    badge: () => `Live capture, Twinform admin page, ${capture('agent-decisions').day} · tools/capture_gallery.js agent-decisions`,
-    caption: 'Tool, question and reason for each change, read from the stored result, beside the parity status it led to.',
-    check: () => need('item Developer Laptop agent') === 'same',
+    headline: () => 'The whole catalog on one page: what is ready, what waits',
+    body: () => `${shotRow('catalog', `
+      <p>Every form on the ServiceNow instance I test with: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} I wrote as samples, and the ${need('corpus items')} public forms.</p>
+      <p>${panelCounts().ready} are ready and can be published in one go; ${need('demo current publishable agent')} of them are simple demo forms.</p>
+      <p>A form can match in every scenario and still wait, when it has a script nobody could carry over or a table asked as text. The page says which.</p>
+      <p>Each night Twinform reads ServiceNow again and checks what changed.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('catalog').day}, other companies' product names blurred · tools/capture_gallery.js catalog`,
+    caption: 'Filter by what is ready, what waits for a person, what nobody has explained and what is published.',
+    check: () => { const m = shownOn('catalog').match(/(\d+) of (\d+) forms can go on the portal now/); const c = panelCounts(); return !!m && +m[1] === c.ready && +m[2] === c.items; },
   },
   {
     id: 'cutover-panel',
     layout: 'capture',
-    headline: () => 'What is left before cutover, on the Jira work item that tracks it',
+    headline: () => 'What is left before the switch, on the Jira work item',
     body: () => `${shotRow('cutover-panel', `
-      <p>The migration owner already follows the cutover on a Jira work item. Twinform adds this panel to it, read from the stored results.</p>
-      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Of the ${panelCounts().differs + panelCounts().unproven} not explained yet, ${panelCounts().differs} have a difference nobody has named and ${panelCounts().unproven} call ServiceNow's server, which only the live check can decide.</p>
+      <p>The migration already has a work item in Jira. Twinform adds this panel to it: what can go now, what waits for a decision and why, and which ServiceNow workflows are still to set up.</p>
+      <p>It counts every item Twinform read: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} written for this project and ${need('corpus items')} from public catalogs. Of the ${panelCounts().differs + panelCounts().unproven} not explained yet, ${panelCounts().differs} have a difference nobody has named and ${panelCounts().unproven} call ServiceNow's server: a person tries those by hand.</p>
       <p>When results change, it says so on the work item, as the app:</p>
       <img class="inset" src="${capture('progress-comment').src}" alt="">`)}`,
-    badge: () => `Live captures, Jira work item, ${capture('cutover-panel').day} · tools/capture_gallery.js cutover-panel progress-comment`,
-    caption: 'The cutover status sits on the Jira work item the team already follows, and the counts move as items are fixed or signed off.',
+    badge: () => `Live captures, Jira work item, ${capture('cutover-panel').day}, other companies' product names blurred · tools/capture_gallery.js cutover-panel progress-comment`,
+    caption: 'The status sits where the team already looks, and the counts move as forms are fixed or signed off.',
     // The counts in the image are the ones the capture read; they must cover every item read, once.
     check: () => {
       const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
@@ -318,13 +362,13 @@ const SLIDES = [
   {
     id: 'rovo-answer',
     layout: 'capture',
-    headline: () => 'Inside Jira, Rovo answers the same question through the Twinform agent',
+    headline: () => 'Ask the Twinform agent in Rovo what is left',
     body: () => {
       const r = JSON.parse(readFileSync(`${CAPS}/rovo-answer.json`, 'utf8'));
       return shotRow('rovo-answer', `
       <p>The Twinform agent ships with the app. Its first conversation starter is the migration owner's question, asked here in Rovo chat on the work item.</p>
       <p>The agent answers through Twinform's read actions, from the stored results: ${r.counts.canGoNow} of ${r.counts.items} items ready, ${r.counts.waitForAPerson} waiting for a person, ${r.counts.notExplainedYet} not explained yet, grouped by what has to be decided.</p>
-      <p>The same actions are Twinform's MCP tools, so Rovo, the panel and Claude Code answer from one place.</p>`);
+      <p>Twinform's MCP tools read the same results, so Rovo, the panel and Claude Code give the same answer.</p>`);
     },
     badge: () => `Live capture, Rovo chat in Jira, ${capture('rovo-answer').day} · tools/capture_gallery.js rovo-answer`,
     caption: 'The migration owner asks in plain words where the work already is, and the answer is the panel\'s counts.',
@@ -337,35 +381,64 @@ const SLIDES = [
   },
   {
     id: 'mcp-answer',
-    headline: () => 'The same question from Claude Code, through the same skill and Twinform\'s MCP server',
-    sub: () => 'The question does not name Twinform. Claude Code had skills/catalog-cutover, the SKILL.md the Rovo agent uses, and Twinform\'s read tools: it chose the skill, then what-is-left. The counts are the ones on the work item.',
+    layout: 'capture',
+    headline: () => 'Claude Code asks what is left, and passes on a decision',
+    sub: () => 'Over Atlassian\'s MCP server. Left, nobody names Twinform: Claude Code picked the skill file, the one the Rovo agent uses. Right, it hands an owner\'s decision to Twinform\'s agent.',
     body: () => {
       const r = mcpRecord('mcp-skill');
+      const d = mcpRecord('mcp-decide');
       const n = r.calls.find((c) => c.counts)?.counts;
+      const short = (tool) => esc(tool.replace(/_development$/, ''));
       // The answer's markdown bold, drawn as bold. A link to the work item is drawn as its key: the
       // developer's site address means nothing to a judge, who cannot open it.
       // Another company's product name in the answer (ServiceNow's demo catalog has several) is
       // blurred, as in the video.
-      const answer = blurBrands(esc(r.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1'))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-      return `<div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
+      const drawn = (text) => blurBrands(esc(text.replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, '$1').replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1'))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      const answer = drawn(r.answer);
+      return `<div class="duo"><div><div class="head">ITO-9642: the migration. ITO-9643: a decision handed over</div><div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
 
 <span class="ok">●</span> <b>Skill · catalog-cutover</b>  <span class="dim">skills/catalog-cutover/SKILL.md</span>
-${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}</b>${c.counts ? `\n  <span class="dim">⎿ ${n.items} items · ${n.canGoNow} can go now · ${n.waitForAPerson} wait for a person · ${n.notExplainedYet} not explained · ${n.published} published</span>` : ''}`).join('\n')}
+${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)}</b>${c.counts ? `\n  <span class="dim">⎿ ${n.items} items · ${n.canGoNow} can go now · ${n.waitForAPerson} wait for a person · ${n.notExplainedYet} not explained · ${n.published} published</span>` : ''}`).join('\n')}
 
-<span class="ok">●</span> ${answer}</div>`;
+<span class="ok">●</span> ${answer}</div></div>
+      <div><div class="head">It can start the agent. It has no tool that accepts or publishes</div><div class="term chat"><span class="you">❯ ${esc(d.question)}</span>
+
+${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)}</b>${c.input.decision ? `\n  <span class="dim">⎿ decision: ${esc(c.input.decision)}</span>` : ''}`).join('\n')}
+  <span class="dim">⎿ the full answer is in mcp-decide.json</span>
+
+<span class="you">❯ ${esc(d.then.question)}</span>
+
+<span class="ok">●</span> ${drawn(d.then.answer)}</div></div></div>`;
     },
-    badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, ${r.askedAt.slice(0, 10)}, ${r.client} · node tools/ask_mcp.js --skill`; },
-    caption: 'One open skill file serves the Rovo agent and Claude Code alike; in this recorded run Claude Code picked it from the question alone. Run on the developer\'s site, 121 items: ServiceNow\'s demo catalog, a public corpus and the samples.',
+    badge: () => { const r = mcpRecord('mcp-skill'); return `devpost/gallery/captures/mcp-skill.json, mcp-decide.json, ${new Date(r.askedAt).toLocaleDateString('en-CA')}, ${r.client} · node tools/ask_mcp.js --skill, --decide`; },
+    caption: 'The answer has the panel\'s counts, and what the decision changed on purpose waits for a person to accept it.',
     // The skill was chosen, and the answer is grounded: the tool returned the panel's counts, and
     // the answer states them.
     check: () => {
       const r = mcpRecord('mcp-skill');
       const n = r.calls.find((c) => c.tool.startsWith('what-is-left'))?.counts;
       const c = JSON.parse(readFileSync(`${CAPS}/cutover-panel.json`, 'utf8'));
-      return r.skill?.invoked === true && !!n && r.calls.every((x) => !x.isError) && n.items === c.items && n.canGoNow === c.canGoNow && n.waitForAPerson === c.waitForAPerson
+      const d = mcpRecord('mcp-decide');
+      const tools = parseYaml(readFileSync('manifest.yml', 'utf8')).modules['rovo:mcp'][0].tools;
+      return d.calls.every((x) => !x.isError) && d.calls.some((x) => x.input.decision) && /named person must accept two differences/.test(d.then.answer)
+        && !tools.some((t) => /accept|publish/.test(t)) && r.skill?.invoked === true && !!n && r.calls.every((x) => !x.isError) && n.items === c.items && n.canGoNow === c.canGoNow && n.waitForAPerson === c.waitForAPerson
         && n.notExplainedYet === c.differs + c.unproven && n.published === c.published
         && [n.items, n.canGoNow, n.waitForAPerson, n.notExplainedYet].every((x) => new RegExp(`\\b${x}\\b`).test(r.answer));
     },
+  },
+  {
+    id: 'graded-live',
+    headline: () => 'The check is graded on the real portals',
+    sub: () => 'Twinform plays both forms in simulators. A script then answers the same forms on ServiceNow\'s Service Portal and on the JSM customer portal, and compares which questions are shown, which are required, and each value. It never submits, so what happens after Submit is not graded.',
+    body: () => `<div class="card">${meters([
+      { name: "ServiceNow's portal, samples", small: 'every scenario', unproven: need('live portal unproven'), part: need('live portal agreed'), whole: need('live portal scenarios') },
+      { name: "ServiceNow's portal, demo catalog", small: `up to ${mostPerItem('demo')} scenarios an item`, unproven: need('live portal demo unproven'), part: need('live portal demo agreed'), whole: need('live portal demo scenarios') },
+      { name: "ServiceNow's portal, public forms", small: `up to ${mostPerItem('corpus')} scenarios an item`, unproven: need('live portal corpus unproven'), part: need('live portal corpus agreed'), whole: need('live portal corpus scenarios') },
+      { name: 'JSM customer portal', small: `the ${need('jsm portal forms')} published forms, ${need('item Developer Laptop jsm portal scenarios')} on Developer Laptop`, unproven: 0, part: need('jsm portal agreed'), whole: need('jsm portal scenarios') },
+    ])}<div class="note">These are the scores after the fixes. ServiceNow's portal proved my simulator wrong five times, for example a required empty question that shows itself when a policy hides it. JSM's proved it wrong once: the portal ignores a "hide" condition that the API saves. Each one became code with a test.</div></div>`,
+    badge: 'results/live-snow-sample.json, -demo.json, -corpus.json, live-jsm.json · node tools/live-snow.js, live-jsm.js',
+    caption: 'A form that calls ServiceNow\'s server is marked unproven, never the same: the simulator cannot run that call.',
+    check: () => mostPerItem('sample') === null && need('live portal agreed') === need('live portal scenarios'),
   },
   {
     id: 'built-on-forge',
@@ -392,7 +465,7 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
       if (!m.permissions.scopes.includes('storage:app')) throw new Error('slide built-on-forge: manifest.yml no longer asks for storage:app');
       return `<div class="mods">
         <div class="card"><h2>Forge</h2>
-          ${row('jira:adminPage', one('jira:adminPage')[0].key, 'The admin page in Jira settings: import the catalog, rebuild, compare, publish.')}
+          ${row('jira:adminPage', one('jira:adminPage')[0].key, 'The app: import the catalog, try both forms, decide, publish.')}
           ${row('jira:issueContext', one('jira:issueContext')[0].key, 'The cutover panel, shown only on the work item that tracks the migration.')}
           ${row('llm', one('llm')[0].model.join(', '), 'The agent\'s model, on Forge LLM. Runs are paid by the developer and capped per site.')}
           ${row('consumer', `queue ${queue.queue}`, `Agent runs, off the page, each up to ${runMinutes} minutes.`)}
@@ -411,90 +484,16 @@ ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${esc(c.tool)}<
     caption: 'Everything Twinform does runs on Forge, its model included, and Rovo and MCP clients answer from the same stored results as the panel.',
   },
   {
-    id: 'servicenow-grader',
-    headline: () => 'The ServiceNow simulator, graded against ServiceNow itself',
-    sub: () => "Every scenario is played on the instance's own Service Portal, through its own g_form, and compared variable by variable with what the simulator predicted. Nothing is submitted.",
-    body: () => `<div class="card">${meters([
-      { name: 'Sample items', small: `${need('live portal observations')} variable observations`, part: need('live portal agreed'), whole: need('live portal scenarios') },
-      { name: "ServiceNow's demo catalog", small: `${need('live portal demo observations')} variable observations`, part: need('live portal demo agreed'), whole: need('live portal demo scenarios') },
-      { name: 'Public corpus', small: `${need('live portal corpus observations')} variable observations`, part: need('live portal corpus agreed'), whole: need('live portal corpus scenarios') },
-    ])}<div class="note">Scenarios where a script or UI policy changed the form: ${need('live portal changed and agreed')} of ${need('live portal scenarios changed by scripts')}, ${need('live portal demo changed and agreed')} of ${need('live portal demo scenarios changed by scripts')} and ${need('live portal corpus changed and agreed')} of ${need('live portal corpus scenarios changed by scripts')} agree. Not counted: scenarios the simulator calls unproven because they call the server (${need('live portal unproven')}, ${need('live portal demo unproven')} and ${need('live portal corpus unproven')}); it makes no claim on them, and the item waits for a person.</div></div>`,
-    badge: 'results/live-snow-sample.json, -demo.json, -corpus.json · node tools/live-snow.js',
-    caption: 'The parity engine is only as good as its ServiceNow side, so that side is graded against the real portal.',
-  },
-  {
-    id: 'grader-corrections',
-    headline: () => 'Five platform rules the live grader caught the simulator missing',
-    sub: () => `Each was seen on the live portal, fixed in the simulator, and pinned by a test. Together they touch ${need('demo items touched by the portal corrections')} items of ServiceNow's demo catalog, and agent results recorded before the fixes are not counted on those items.`,
-    body: () => `<div class="card"><div class="rules">
-      <div class="id">A12</div><div>A Requested For variable starts on the person filling the form, and is required.<span class="where">Seen on two items of ServiceNow's demo catalog and on Create/Update Plant</span></div>
-      <div class="id">A13</div><div>Making a hidden, empty variable mandatory shows it.<span class="where">Seen on Manage Knowledge Ownership Group</span></div>
-      <div class="id">A14</div><div>Choices with the same order are listed by value.</div>
-      <div class="id">A15</div><div>A checkbox default written "True" means true.</div>
-      <div class="id">A16</div><div>A select without "-- None --" cannot be emptied.</div>
-    </div></div>`,
-    badge: 'src/core/sim/snow.js (A1 to A16) · test/portal.test.js',
-    caption: 'The live grader found five rules the simulator missed; each became code with a test.',
-  },
-  {
-    id: 'jsm-grader',
-    headline: () => 'The JSM side is graded on the customer portal too',
-    sub: () => "The grader reads each published form from the portal's own model, then answers it the way a customer does: clicks, menu picks, typing, each answer read back. Nothing is submitted.",
-    body: () => `<div class="card" style="display:flex;gap:56px;align-items:center">
-      <div><div class="hero">${need('jsm portal agreed')}<span style="color:${INK2}"> of ${need('jsm portal scenarios')}</span></div><div class="note" style="margin-top:6px">scenarios agree, on the ${need('jsm portal forms')} forms Twinform has published</div></div>
-      <div style="flex:1;font-family:'Segoe UI',sans-serif;font-size:21px;line-height:1.5">
-        <div>${need('jsm portal observations')} question observations, no disagreement.</div>
-        <div>In ${need('jsm portal scenarios changed by conditions')} scenarios a section condition changed the form; ${need('jsm portal changed and agreed')} agree.</div>
-        <div style="margin-top:14px">It corrected the simulator once: the portal does not apply a "hide" condition, though the Forms API stores one. Linux still showed the docking station. Twinform now writes each hide as "show when not" (J6), so the published forms have ${need('jsm portal hide conditions')} "hide" conditions and ${need('jsm portal field-check conditions')} with field checks.</div>
-      </div></div>`,
-    badge: 'results/live-jsm.json · src/core/sim/jsm.js (J1 to J7)',
-    caption: 'Both simulators are checked against the platforms they imitate, and the JSM grader changed the code once.',
-  },
-  {
-    id: 'summary-limit',
+    id: 'left-for-you',
     layout: 'capture',
-    headline: () => 'Where Twinform cannot finish the job, the item says so',
-    body: () => `${shotRow('summary-limit', `
-      <p>Jira asks every requester for a Summary. <span class="k">Developer Laptop</span> never did in ServiceNow, and the JSM REST API has no way to hide a request type's field.</p>
-      <p>Parity compares the questions of the form Twinform writes, so this item reads "Same". The Summary box Jira adds above that form is outside the comparison.</p>
-      <p>So once an item is on the portal, its page names the step left to a person, the setting to use, and links to it.</p>`)}`,
-    badge: () => `Live capture, Twinform admin page, ${capture('summary-limit').day} · tools/capture_gallery.js summary-limit`,
-    caption: 'The item page states the one step Twinform cannot do, beside the button that publishes it.',
-  },
-  {
-    id: 'sources',
-    headline: () => 'Where the numbers come from',
-    sub: () => 'Real catalogs first. The items written for this project are named as such and counted apart from ServiceNow\'s.',
-    body: () => {
-      const snowScenarios = need('live portal scenarios') + need('live portal demo scenarios') + need('live portal corpus scenarios');
-      const row = (name, tag, own, what, file) => `<div><div class="name">${name}</div><span class="tag${own ? ' own' : ''}">${tag}</span></div><div class="what">${what}<span class="file">${file}</span></div>`;
-      return `<div class="card"><div class="srcs">
-        ${row("ServiceNow's demo catalog", "ServiceNow's own", true, `${need('active items in the demo catalog')} active items as ServiceNow ships them on a personal developer instance; the ${need('demo items with variables')} that have variables are compared.`, 'results/live-read-catalog.json · node tools/snow-read.js "active=true"')}
-        ${row('Public catalogs', 'public, pinned', true, `${need('corpus items')} catalog items from ${need('corpus repositories')} public GitHub repositories, each pinned by commit, loaded into the instance and read back exactly as exported.`, 'tools/fetch-fixtures.sh · results/live-read-corpus.json')}
-        ${row('Sample catalog', 'written for this project', false, `${need('sample items on the instance')} items written to cover each kind of rule. They are on the instance too, and never counted as ServiceNow's.`, 'src/sample/catalog.js')}
-        ${row('The live portals', 'graders', true, `Both simulators are graded on the platform they imitate: ServiceNow's own Service Portal (${snowScenarios} scenarios) and the JSM customer portal (${need('jsm portal scenarios')}).`, 'results/live-snow-*.json · results/live-jsm.json')}
-      </div></div>`;
-    },
-    badge: 'devpost/sources.md · every figure with the file and the command that writes it',
-    caption: 'Each data set can be fetched again with the command beside it, and the public catalogs are pinned by commit.',
-  },
-  {
-    id: 'honesty-script',
-    headline: () => 'A script fails the build when a number in the docs stops matching the data',
-    sub: () => 'tools/check-claims.js reads every figure in the README, the agent\'s prompt and skill, the pages under devpost/ and these slides, computes it again from the results files, and refuses claims retired as untrue. It runs in CI on every push.',
-    body: () => {
-      const run = claimsRun();
-      if (!run.ok) throw new Error(`check-claims fails: ${run.last}`);
-      // A few checks from each kind of file, so the excerpt shows what is covered: three from the
-      // README, three from devpost/, and one from each of three slides.
-      const oks = run.lines.filter((l) => l.startsWith('ok'));
-      const fileOf = (l) => l.replace(/^ok\s+/, '').split(':')[0];
-      const slides = [...new Map(oks.filter((l) => fileOf(l).includes('gallery/')).map((l) => [fileOf(l), l])).values()];
-      const shown = [...oks.filter((l) => fileOf(l) === 'README.md').slice(0, 3), ...oks.filter((l) => /^devpost\/[^/]+\.md$/.test(fileOf(l))).slice(0, 3), ...slides.slice(1, 4), run.last];
-      return `<div class="term">${shown.map((l) => (l === run.last ? `<span class="pass">${esc(l)}</span>` : `<span class="ok">ok</span><span class="dim">${esc(l.slice(2, 120))}</span>`)).join('\n')}</div>`;
-    },
-    badge: 'tools/check-claims.js, tools/facts.js · run in CI on every push',
-    caption: 'The slides are drawn from the same figures, by tools/render_gallery.js, so a changed result re-renders them.',
+    headline: () => 'What Twinform cannot do for you, it tells you on the form',
+    body: () => `${shotRow('left-for-you', `
+      <p>Jira adds a Summary question that ServiceNow never asked, and gives apps no way to hide it or to put a request type in a portal group. So a published form names each step and links to the page where you do it.</p>
+      <p>Whether the form is in a group is read from Jira each time, so the step goes away once you have done it.</p>
+      <p>Approvals and workflows are named beside the form, not rebuilt.</p>`)}`,
+    badge: () => `Live capture, Twinform admin page, ${capture('left-for-you').day} · tools/capture_gallery.js left-for-you`,
+    caption: 'The page names the steps an app can\'t do in Jira, and links to each one.',
+    check: () => /left for you in Jira/.test(shownOn('left-for-you')),
   },
 ];
 

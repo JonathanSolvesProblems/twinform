@@ -1,7 +1,7 @@
 {
-  "askedAt": "2026-12-11T20:28:04.129Z",
-  "client": "Claude Code 2.1.260, claude -p",
-  "model": "claude-opus-5[1m]",
+  "askedAt": "2026-12-21T23:54:37.126Z",
+  "client": "Claude Code 2.1.354, claude -p",
+  "model": "claude-opus-5-6",
   "question": "What is left before we switch ServiceNow off? Answer in under 70 words.",
   "skill": {
     "loaded": true,
@@ -13,14 +13,14 @@
       "input": {},
       "isError": false,
       "counts": {
-        "readAt": "2026-12-07T22:53:50.386Z",
+        "readAt": "2026-12-21T23:37:51.573Z",
         "items": 121,
-        "canGoNow": 37,
-        "published": 3,
-        "waitForAPerson": 71,
+        "canGoNow": 38,
+        "published": 4,
+        "waitForAPerson": 70,
         "notExplainedYet": 13
       }
     }
   ],
-  "answer": "**37 of 121 items can go on the portal now** (3 published).\n\n**71 wait for a person.** Largest group: a ServiceNow table with no Jira counterpart asked as text (29 items, e.g. Big Data Analysis). Each item's owner accepts, on the Twinform admin page.\n\n**13 unexplained:** 8 unproven, needing a live check (Amazon Linux v1), 5 differ (Order Your Plants requires requested_for in ServiceNow, not JSM).\n\nhttps://one-atlas-jnew.atlassian.net/browse/ITO-9642"
+  "answer": "Not yet: 38 of 121 items can go on the portal now.\n\n- **70** wait for their owners' decisions, most often a ServiceNow table asked as text (29). Barcode Scanning Test: ITO-9643.\n- **13** are unexplained: 5 differ, 8 need a live check.\n- **4** published forms need a portal group.\n- Approvals, routing and fulfilment aren't compared. Set up 7 processes, starting with \"Service Catalog item request\" (33 forms).\n\n[ITO-9642](https://one-atlas-jnew.atlassian.net/browse/ITO-9642)"
 }

@@ -1,7 +1,7 @@
 // The cutover state says only what the stored results say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { progressComment, countsOf, sameCounts, notExplainedSentence, whatIsLeft, firstDifferenceOf, lastReportOn } from '../src/core/report.js';
+import { progressComment, countsOf, sameCounts, notExplainedSentence, whatIsLeft, firstDifferenceOf, lastReportOn, processesOf, afterSubmitText } from '../src/core/report.js';
 
 const rows = [
   { sysId: 'a', name: 'Laptop <Pro>', status: 'same', by: 'agent', scenarios: 12, differences: 0, published: true, portalPath: '/servicedesk/customer/portal/1/create/7', flags: [], firstDifference: '' },
@@ -84,4 +84,22 @@ test('a comment on an earlier work item does not count as the new one\'s last co
   assert.equal(lastReportOn(last, 'ITO-2'), null, 'the new work item gets its own first comment and link');
   assert.equal(lastReportOn(last, ''), null);
   assert.equal(lastReportOn(null, 'ITO-1'), null);
+});
+
+test('the processes behind the catalog are listed once each, most used first, and a nameless one is not a name', () => {
+  const p = [
+    { ...rows[0], afterSubmit: { workflow: 'Service Catalog Request', group: 'Hardware', delivery: '2 Days' } },
+    { ...rows[1], afterSubmit: { flow: 'Badge request', group: 'Facilities' } },
+    { ...rows[2], afterSubmit: { workflow: 'Service Catalog Request', group: 'Network' } },
+    { ...rows[2], sysId: 'z', name: 'Z', afterSubmit: { flow: 'one this export does not name' } },
+  ];
+  assert.deepEqual(processesOf(p), [
+    { kind: 'workflow', name: 'Service Catalog Request', itemCount: 2, groups: ['Hardware', 'Network'], examples: ['Laptop <Pro>', 'Loan'] },
+    { kind: 'flow', name: 'Badge request', itemCount: 1, groups: ['Facilities'], examples: ['Badge'] },
+  ]);
+  assert.equal(whatIsLeft(p).processCount, 2);
+  assert.equal(afterSubmitText(p[0].afterSubmit), 'runs the workflow "Service Catalog Request", gives it to the group "Hardware" and promises delivery in 2 days');
+  assert.equal(afterSubmitText({ creates: 'incident' }), 'creates a record in incident');
+  assert.equal(afterSubmitText({ flow: 'one this export does not name' }), 'runs a flow the export does not name');
+  assert.equal(afterSubmitText(null), '');
 });

@@ -1,4 +1,4 @@
-// The README's preview images: byte-for-byte copies of eight gallery slides, so a slide drawn
+// The README's preview images: byte-for-byte copies of nine gallery slides, so a slide drawn
 // again from new results reaches the README too. tools/render_gallery.js writes them with the
 // slides, and tools/check-claims.js fails when a copy no longer matches its slide.
 //
@@ -12,14 +12,15 @@ const OUT = 'preview';
 
 // [preview file, gallery slide it copies]
 export const PREVIEW = [
-  ['01-rebuild-vs-literal-copy.png', '01-hero.png'],
-  ['02-publish-gate.png', '03-gate.png'],
-  ['03-what-the-model-adds.png', '04-ablation.png'],
-  ['04-agent-decisions.png', '05-agent-decisions.png'],
-  ['05-cutover-panel.png', '06-cutover-panel.png'],
-  ['06-rovo-agent.png', '07-rovo-answer.png'],
-  ['07-mcp.png', '08-mcp-answer.png'],
-  ['08-built-on-forge.png', '09-built-on-forge.png'],
+  ['01-rebuild-vs-copy.png', '01-hero.png'],
+  ['02-try-both-forms.png', '02-try-both.png'],
+  ['03-owner-decides.png', '03-decision.png'],
+  ['04-publish-gate.png', '04-gate.png'],
+  ['05-what-the-model-adds.png', '05-result.png'],
+  ['06-cutover-panel.png', '07-cutover-panel.png'],
+  ['07-rovo-agent.png', '08-rovo-answer.png'],
+  ['08-mcp.png', '09-mcp-answer.png'],
+  ['09-built-on-forge.png', '11-built-on-forge.png'],
 ];
 
 export function writePreview() {

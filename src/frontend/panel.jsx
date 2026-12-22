@@ -3,11 +3,11 @@
 // never out of date. It can only read: accepting a difference stays on the admin page.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Text, Strong, Lozenge, ProgressBar, SectionMessage, Spinner, Link, Heading } from '@forge/react';
-import { invoke } from '@forge/bridge';
+import { invoke, view } from '@forge/bridge';
 
 const date = (s) => (s ? new Date(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'an unknown date');
 
-function Cutover({ left, adminPath, commentedAt }) {
+function Cutover({ left, adminPath, commentedAt, siteUrl }) {
   if (!left) return <Text>No catalog has been imported yet. A Jira admin imports one on the <Link href={adminPath}>Twinform admin page</Link>.</Text>;
   const by = left.notExplainedByStatus || {};
   return (
@@ -43,6 +43,25 @@ function Cutover({ left, adminPath, commentedAt }) {
         </Stack>
       ) : null}
 
+      {(left.handedOver || []).length ? (
+        <Stack space="space.075">
+          <Heading size="xsmall">Handed over</Heading>
+          {left.handedOver.slice(0, 6).map((h) => <Text key={h.workItem}><Link href={`${siteUrl}/browse/${h.workItem}`}>{h.workItem}</Link> {h.item}</Text>)}
+        </Stack>
+      ) : null}
+
+      {(left.publishedNotListed || []).length ? (
+        <Text><Strong>{left.publishedNotListed.length}</Strong> published {left.publishedNotListed.length === 1 ? 'form is' : 'forms are'} in no portal group yet, so customers only reach {left.publishedNotListed.length === 1 ? 'it' : 'them'} by link: {left.publishedNotListed.slice(0, 5).join(', ')}{left.publishedNotListed.length > 5 ? ' and others' : ''}.</Text>
+      ) : null}
+
+      {(left.processesToSetUp || []).length ? (
+        <Stack space="space.075">
+          <Heading size="xsmall">Still to set up in Jira: what runs after a request</Heading>
+          {left.processesToSetUp.slice(0, 5).map((p) => <Text key={`${p.kind} ${p.name}`}><Strong>{p.name}</Strong> ({p.kind}): {p.itemCount} {p.itemCount === 1 ? 'form' : 'forms'}{p.groups.length ? `, for ${p.groups.join(', ')}` : ''}</Text>)}
+          {left.processCount > 5 ? <Text>{`and ${left.processCount - 5} more.`}</Text> : null}
+        </Stack>
+      ) : null}
+
       <Text>{left.readAt ? `Catalog read from ${left.source} on ${date(left.readAt)}.` : `Catalog: ${left.source}.`}{commentedAt ? ` Last progress comment ${date(commentedAt)}.` : ''} A Jira admin accepts each difference by name on the <Link href={adminPath}>Twinform admin page</Link>; nothing is published until it behaves the same or a person has accepted it.</Text>
     </Stack>
   );
@@ -50,13 +69,15 @@ function Cutover({ left, adminPath, commentedAt }) {
 
 function Panel() {
   const [r, setR] = useState(null);
-  useEffect(() => { invoke('cutover').then((x) => setR(x || { ok: false, error: 'No answer from the app.' })); }, []);
+  const [siteUrl, setSiteUrl] = useState('');
+  useEffect(() => { view.getContext().then((c) => setSiteUrl(c?.siteUrl || '')).catch(() => {}); }, []);
+  useEffect(() => { invoke('cutover').catch((e) => ({ ok: false, error: `The app did not answer (${e?.message || 'no reason given'}). Reload the work item to try again.` })).then((x) => setR(x || { ok: false, error: 'No answer from the app.' })); }, []);
   if (!r) return <Spinner label="Reading the cutover state" />;
   if (!r.ok) return <SectionMessage appearance="error" title="Twinform could not read the cutover state"><Text>{r.error}</Text></SectionMessage>;
   if (!r.data.isMigrationItem) {
     return <Text>{r.data.workItemKey ? `The ServiceNow migration is followed on ${r.data.workItemKey}, not on this work item.` : 'No work item is set to follow the ServiceNow migration.'}</Text>;
   }
-  return <Cutover {...r.data} />;
+  return <Cutover {...r.data} siteUrl={siteUrl} />;
 }
 
 ForgeReconciler.render(<React.StrictMode><Panel /></React.StrictMode>);

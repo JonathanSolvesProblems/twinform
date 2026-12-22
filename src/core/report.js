@@ -51,13 +51,14 @@ const DIM = {
   value_submitted: (s, j) => `the request is submitted with ${shown(s)} in ServiceNow and ${shown(j)} in JSM`,
   submit: (s, j) => `ServiceNow ${s === 'accepted' ? 'accepts the form' : `stops it (${s})`}, JSM ${j === 'accepted' ? 'accepts it' : `stops it (${j})`}`,
 };
-export function firstDifferenceOf(result) {
+// say: how to write one answer, given its question's name (the item page has the form's own words).
+export function firstDifferenceOf(result, say = (k, v) => `${k} = ${v || '(empty)'}`) {
   const diffs = result?.diffs || [];
   const d = diffs.find((x) => x.dim !== 'value_live') || diffs[0];
   if (!d) return (result?.losses || [])[0]?.detail || (result?.unexplained || [])[0] || 'a difference is not yet explained';
   const what = (DIM[d.dim] || ((s, j) => `${d.dim} differs (ServiceNow ${shown(s)}, JSM ${shown(j)})`))(d.example.snow, d.example.jsm);
-  const when = Object.entries(d.example.scenario || {}).map(([k, v]) => `${k} = ${v || '(empty)'}`).join(', ') || 'the form opens';
-  return d.var === '(form)' ? `${what}, when ${when}` : `${d.var}: ${what}, when ${when}`;
+  const when = Object.entries(d.example.scenario || {}).map(([k, v]) => say(k, v)).join(', ') || 'the form opens';
+  return d.var === '(form)' ? `${what}, when ${when}` : `${d.label ? `"${d.label}"` : d.var}: ${what}, when ${when}`;
 }
 
 // What a person decides for each kind of open difference, in the words a catalog owner uses.
@@ -72,6 +73,8 @@ const DECISION = {
   client_script: 'a client script was not carried over',
   policy_script: 'a policy script was not carried over',
   protected_script: 'a script ServiceNow hides cannot be read or rebuilt',
+  script_unseen: 'part of a carried-over script does something Twinform cannot run or compare',
+  person_decision: 'the owner decided the JSM form should differ here',
   requester_default: 'a field that defaults to the requester starts empty and is filled on submit',
   // The kinds the agent's flag_difference tool records (src/agent/tools.js). "other" keeps the
   // generic wording, since the agent's own sentence on each item says what it is.
@@ -96,6 +99,37 @@ const firstDifferenceShown = (r) => {
 // submitted is outside the comparison, and every reader of this result is told so: the panel, the
 // Rovo agent and any MCP client.
 export const NOT_COMPARED = 'Twinform compares the form a requester fills in. Approvals, routing and fulfilment (what happens after the request is submitted) are not compared or rebuilt: set them up in Jira Service Management before ServiceNow is switched off.';
+
+// What ServiceNow does with a request once it is submitted, in one phrase: "runs the flow X for the
+// group Y, and promises delivery in 5 days". Read from the catalog item, so it names the work a person
+// sets up in JSM.
+export function afterSubmitText(a) {
+  if (!a) return '';
+  const quoted = (kind, name) => (/^one this export/.test(name) ? `a ${kind} the export does not name` : `the ${kind} "${name}"`);
+  const runs = [a.flow && quoted('flow', a.flow), a.workflow && quoted('workflow', a.workflow), a.plan && quoted('delivery plan', a.plan)].filter(Boolean);
+  const parts = [runs.length && `runs ${runs.join(' and ')}`, a.creates && `creates a record in ${a.creates}`, a.group && `gives it to ${quoted('group', a.group)}`,
+    a.delivery && `promises delivery in ${a.delivery.replace(/^1 Days$/, '1 day').replace(/ (Days|Hours|Minutes)$/, (x) => x.toLowerCase())}`].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join('');
+}
+
+// The processes behind the catalog, each once, with the items that run it: the list of what is
+// still to set up in Jira Service Management, most used first.
+export function processesOf(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const a = r.afterSubmit || {};
+    for (const kind of ['flow', 'workflow', 'plan']) {
+      if (!a[kind] || /^one this export/.test(a[kind])) continue;
+      const key = `${kind}|${a[kind]}`;
+      const g = by.get(key) || { kind: kind === 'plan' ? 'delivery plan' : kind, name: a[kind], items: [], groups: new Set() };
+      g.items.push(r.name);
+      if (a.group) g.groups.add(a.group);
+      by.set(key, g);
+    }
+  }
+  return [...by.values()].sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name))
+    .map((g) => ({ kind: g.kind, name: g.name, itemCount: g.items.length, groups: [...g.groups].sort().slice(0, 5), examples: g.items.sort().slice(0, 5) }));
+}
 
 export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
   const c = countsOf(rows);
@@ -122,6 +156,11 @@ export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
     notExplained: open.slice(0, limit).map((r) => ({ item: r.name, status: LABEL[r.status] || r.status, firstDifference: firstDifferenceShown(r) })),
     notExplainedNotListed: Math.max(0, open.length - limit),
     notCompared: NOT_COMPARED,
+    processesToSetUp: processesOf(rows).slice(0, limit),
+    processCount: processesOf(rows).length,
+    // Published, but in no portal group: customers open it by its link only until a person adds it.
+    publishedNotListed: rows.filter((r) => r.notListed).map((r) => r.name).sort(),
+    handedOver: rows.filter((r) => r.handover).map((r) => ({ item: r.name, workItem: r.handover.key })),
     report: reportUrl,
   };
 }

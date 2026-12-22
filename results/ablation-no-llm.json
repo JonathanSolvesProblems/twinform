@@ -15,8 +15,8 @@
       "same_except_flagged": 24,
       "unproven": 11,
       "same": 36,
-      "held_for_person": 26,
-      "differs": 24
+      "held_for_person": 25,
+      "differs": 25
     }
   },
   "rules": {
@@ -25,9 +25,9 @@
     "clean": 92,
     "byStatus": {
       "same_except_flagged": 51,
-      "unproven": 7,
+      "unproven": 6,
       "same": 37,
-      "differs": 11,
+      "differs": 12,
       "held_for_person": 15
     }
   },
@@ -53,8 +53,8 @@
           "same_except_flagged": 35,
           "same": 32,
           "held_for_person": 4,
-          "differs": 2,
-          "unproven": 3
+          "differs": 3,
+          "unproven": 2
         }
       }
     },
@@ -90,10 +90,10 @@
         "publishable": 2,
         "clean": 3,
         "byStatus": {
-          "differs": 2,
+          "differs": 3,
           "same_except_flagged": 1,
           "same": 2,
-          "held_for_person": 2
+          "held_for_person": 1
         }
       },
       "rules": {
@@ -126,7 +126,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -134,7 +134,7 @@
       "sysId": "455314aedb3197008574f4eb0c961981",
       "name": "Amazon Linux v1",
       "group": "public corpus",
-      "scenarios": 406,
+      "scenarios": 446,
       "literal": {
         "status": "unproven",
         "differences": 6,
@@ -147,7 +147,7 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 181473
+        "ms": 9960
       },
       "engineChanges": []
     },
@@ -210,7 +210,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 12
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -276,7 +276,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 11
+        "ms": 4
       },
       "engineChanges": []
     },
@@ -362,7 +362,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 0
       },
       "engineChanges": []
     },
@@ -427,7 +427,7 @@
         "tried": 5,
         "kept": 0,
         "changes": 0,
-        "ms": 623
+        "ms": 91
       },
       "engineChanges": []
     },
@@ -448,7 +448,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 4682
+        "ms": 3483
       },
       "engineChanges": []
     },
@@ -469,7 +469,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 10
+        "ms": 2
       },
       "engineChanges": [
         2,
@@ -493,7 +493,7 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 2256
+        "ms": 1991
       },
       "engineChanges": []
     },
@@ -514,7 +514,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -535,10 +535,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 31
+        "ms": 123
       },
       "engineChanges": []
     },
@@ -556,10 +556,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 31
+        "ms": 204
       },
       "engineChanges": []
     },
@@ -580,7 +580,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -598,10 +598,10 @@
         "status": "differs",
         "differences": 1,
         "clean": false,
-        "tried": 226,
+        "tried": 224,
         "kept": 2,
         "changes": 2,
-        "ms": 2458
+        "ms": 4978
       },
       "engineChanges": []
     },
@@ -622,7 +622,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 0
       },
       "engineChanges": []
     },
@@ -664,7 +664,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 816
+        "ms": 279
       },
       "engineChanges": []
     },
@@ -685,7 +685,7 @@
         "tried": 42,
         "kept": 2,
         "changes": 2,
-        "ms": 1120
+        "ms": 869
       },
       "engineChanges": [
         3
@@ -747,10 +747,10 @@
         "status": "held_for_person",
         "differences": 3,
         "clean": false,
-        "tried": 4076,
+        "tried": 3574,
         "kept": 13,
         "changes": 13,
-        "ms": 61224
+        "ms": 22170
       },
       "engineChanges": [
         2,
@@ -795,7 +795,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 9
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -813,10 +813,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 27
+        "ms": 22
       },
       "engineChanges": []
     },
@@ -834,10 +834,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 27
+        "ms": 119
       },
       "engineChanges": []
     },
@@ -879,7 +879,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 2342
+        "ms": 4002
       },
       "engineChanges": []
     },
@@ -944,7 +944,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 12
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -965,7 +965,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 0
       },
       "engineChanges": []
     },
@@ -986,7 +986,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 3940
+        "ms": 1364
       },
       "engineChanges": []
     },
@@ -1007,7 +1007,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 4046
+        "ms": 1888
       },
       "engineChanges": []
     },
@@ -1028,7 +1028,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 13
+        "ms": 3
       },
       "engineChanges": []
     },
@@ -1049,7 +1049,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1091,7 +1091,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -1112,7 +1112,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 4
       },
       "engineChanges": [
         2,
@@ -1133,10 +1133,10 @@
         "status": "held_for_person",
         "differences": 3,
         "clean": false,
-        "tried": 44,
-        "kept": 1,
-        "changes": 1,
-        "ms": 928
+        "tried": 118,
+        "kept": 2,
+        "changes": 2,
+        "ms": 4833
       },
       "engineChanges": [
         2
@@ -1159,7 +1159,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 28
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -1180,7 +1180,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 13
+        "ms": 5
       },
       "engineChanges": []
     },
@@ -1224,7 +1224,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 20
       },
       "engineChanges": [
         2
@@ -1247,7 +1247,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 7
+        "ms": 2
       },
       "engineChanges": [
         2,
@@ -1313,7 +1313,7 @@
         "tried": 4,
         "kept": 2,
         "changes": 2,
-        "ms": 84
+        "ms": 14
       },
       "engineChanges": [
         2
@@ -1357,7 +1357,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 14
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -1378,7 +1378,7 @@
         "tried": 13,
         "kept": 0,
         "changes": 0,
-        "ms": 7856
+        "ms": 325
       },
       "engineChanges": []
     },
@@ -1416,13 +1416,13 @@
         "clean": false
       },
       "rules": {
-        "status": "unproven",
-        "differences": 7,
+        "status": "differs",
+        "differences": 6,
         "clean": false,
-        "tried": 821,
-        "kept": 8,
-        "changes": 8,
-        "ms": 21508
+        "tried": 635,
+        "kept": 6,
+        "changes": 6,
+        "ms": 4616
       },
       "engineChanges": [
         3
@@ -1445,7 +1445,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 7
+        "ms": 2
       },
       "engineChanges": [
         2,
@@ -1469,7 +1469,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1487,10 +1487,10 @@
         "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 18,
+        "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 173
+        "ms": 239
       },
       "engineChanges": []
     },
@@ -1508,10 +1508,10 @@
         "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 18,
+        "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 173
+        "ms": 571
       },
       "engineChanges": []
     },
@@ -1519,7 +1519,7 @@
       "sysId": "7336006adb719700c2dff4eb0c961993",
       "name": "ModifySchedule",
       "group": "public corpus",
-      "scenarios": 33,
+      "scenarios": 335,
       "literal": {
         "status": "unproven",
         "differences": 4,
@@ -1532,7 +1532,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 16085
+        "ms": 20320
       },
       "engineChanges": []
     },
@@ -1540,7 +1540,7 @@
       "sysId": "766398aedb3197008574f4eb0c961982",
       "name": "ModifySchedule",
       "group": "public corpus",
-      "scenarios": 33,
+      "scenarios": 335,
       "literal": {
         "status": "unproven",
         "differences": 4,
@@ -1553,7 +1553,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 16190
+        "ms": 20287
       },
       "engineChanges": []
     },
@@ -1574,7 +1574,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 5
       },
       "engineChanges": [
         2,
@@ -1640,7 +1640,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 10
+        "ms": 2
       },
       "engineChanges": []
     },
@@ -1703,7 +1703,7 @@
         "tried": 8,
         "kept": 2,
         "changes": 2,
-        "ms": 85
+        "ms": 14
       },
       "engineChanges": [
         2,
@@ -1727,7 +1727,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 9
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1769,7 +1769,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 25
+        "ms": 10
       },
       "engineChanges": [
         2,
@@ -1793,7 +1793,7 @@
         "tried": 1,
         "kept": 1,
         "changes": 1,
-        "ms": 4
+        "ms": 2
       },
       "engineChanges": [
         2,
@@ -1859,7 +1859,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1880,7 +1880,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 1253
+        "ms": 164
       },
       "engineChanges": [
         2
@@ -1903,7 +1903,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 0
       },
       "engineChanges": []
     },
@@ -1924,7 +1924,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1945,7 +1945,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -1966,7 +1966,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 0
       },
       "engineChanges": [
         3
@@ -2010,7 +2010,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 13
+        "ms": 4
       },
       "engineChanges": [
         2
@@ -2033,7 +2033,7 @@
         "tried": 6,
         "kept": 2,
         "changes": 2,
-        "ms": 15
+        "ms": 5
       },
       "engineChanges": [
         2
@@ -2056,7 +2056,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 4
       },
       "engineChanges": [
         2,
@@ -2080,7 +2080,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
+        "ms": 1
       },
       "engineChanges": [
         3
@@ -2103,7 +2103,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -2124,7 +2124,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 7
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -2148,7 +2148,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 7
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -2237,7 +2237,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 7
+        "ms": 3
       },
       "engineChanges": []
     },
@@ -2258,7 +2258,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -2300,7 +2300,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 0
       },
       "engineChanges": []
     },
@@ -2321,7 +2321,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 5
       },
       "engineChanges": [
         2,
@@ -2366,7 +2366,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 8
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -2379,7 +2379,7 @@
       "group": "sample",
       "scenarios": 46,
       "literal": {
-        "status": "held_for_person",
+        "status": "differs",
         "differences": 6,
         "clean": false
       },
@@ -2390,7 +2390,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 7320
+        "ms": 401
       },
       "engineChanges": []
     },
@@ -2429,10 +2429,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 26
+        "ms": 208
       },
       "engineChanges": []
     },
@@ -2450,10 +2450,10 @@
         "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 18,
+        "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 240
+        "ms": 511
       },
       "engineChanges": []
     },
@@ -2471,10 +2471,10 @@
         "status": "held_for_person",
         "differences": 0,
         "clean": false,
-        "tried": 18,
+        "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 205
+        "ms": 790
       },
       "engineChanges": []
     },
@@ -2492,10 +2492,10 @@
         "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 12,
+        "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 27
+        "ms": 197
       },
       "engineChanges": []
     },
@@ -2516,7 +2516,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3567
+        "ms": 1338
       },
       "engineChanges": []
     },
@@ -2537,7 +2537,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -2558,7 +2558,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 4
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -2566,7 +2566,7 @@
       "sysId": "9e368c2adb719700c2dff4eb0c96197f",
       "name": "TesBP",
       "group": "public corpus",
-      "scenarios": 325,
+      "scenarios": 360,
       "literal": {
         "status": "unproven",
         "differences": 9,
@@ -2579,7 +2579,7 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 216118
+        "ms": 9556
       },
       "engineChanges": []
     },
@@ -2600,7 +2600,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 9
+        "ms": 3
       },
       "engineChanges": [
         2,
@@ -2624,7 +2624,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 42
+        "ms": 3
       },
       "engineChanges": []
     },
@@ -2645,7 +2645,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1
       },
       "engineChanges": []
     },
@@ -2708,7 +2708,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 10
+        "ms": 1
       },
       "engineChanges": [
         2,
@@ -2732,7 +2732,7 @@
         "tried": 3,
         "kept": 2,
         "changes": 2,
-        "ms": 11
+        "ms": 9
       },
       "engineChanges": [
         2,

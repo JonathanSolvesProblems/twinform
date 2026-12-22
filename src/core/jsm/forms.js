@@ -14,6 +14,22 @@ export const JSM_QUESTION_TYPES = new Set(['at', 'cc', 'cd', 'cl', 'cm', 'cs', '
 export const CHOICE_TYPES = new Set(['cd', 'cl', 'cm', 'cs']);
 export const CHECK_OPS = new Set(['in', 'notin', 'eq', 'neq', 'contains', 'notcontains', 'empty', 'notempty', 'gt', 'gte', 'lt', 'lte', 'between']);
 
+// A value written into a submitted form, in the shape its question stores (m: the question's entry
+// in the published map). null when the value is not one of the question's choices. Only a
+// multi-select holds several values; a single choice may contain a comma.
+export function answerFor(m, value) {
+  const text = value == null ? '' : String(value);
+  if (CHOICE_TYPES.has(m.type)) {
+    if (m.checkbox) return { choices: text === 'true' ? [m.choices.true] : [] };
+    const picked = (text === '' ? [] : m.type === 'cl' || m.type === 'cm' ? text.split(',') : [text]).map((x) => m.choices[x]);
+    return picked.some((x) => !x) ? null : { choices: picked };
+  }
+  if (m.type === 'us' || m.type === 'um') return { users: text.split(',').filter(Boolean) };
+  if (m.type === 'da') return { date: text.slice(0, 10) };
+  if (m.type === 'dt') return { date: text.slice(0, 10), time: text.slice(11, 16) };
+  return { text };
+}
+
 const FIELD_CHECK = {
   in: 'SOME_OF', notin: 'NONE_OF', eq: 'EQUAL_TO', neq: 'DOES_NOT_EQUAL', contains: 'CONTAINS',
   notcontains: 'DOES_NOT_CONTAIN', empty: 'EMPTY', notempty: 'NOT_EMPTY', gt: 'GREATER_THAN',

@@ -41,6 +41,26 @@ function money(value, display) {
   return { amount: n, text };
 }
 
+// What ServiceNow does once the request is submitted, by name: the flow or workflow it starts, the
+// group that fulfils it, the delivery time it promises, and for a record producer the table it
+// files into. Twinform does not rebuild these, so it names them. Kept off the variables, like the
+// prices: no form behaviour depends on them. A reference with no display value (an export that
+// left it out) is said to be unnamed rather than shown as an id.
+function afterSubmitFrom(rec) {
+  const named = (f) => rec.dv[f] || (rec.v[f] ? 'one this export does not name' : '');
+  const out = {
+    flow: named('flow_designer_flow'),
+    workflow: named('workflow'),
+    // "DEFAULT" is the plan every item gets when nobody chose one: it says nothing about this one.
+    plan: /^default$/i.test(rec.dv.delivery_plan || '') ? '' : named('delivery_plan'),
+    group: named('group'),
+    delivery: rec.dv.delivery_time || '',
+    creates: rec.table === 'sc_cat_item_producer' ? rec.v.table_name || '' : '',
+  };
+  const set = Object.fromEntries(Object.entries(out).filter(([, x]) => x));
+  return Object.keys(set).length ? set : null;
+}
+
 function variableFrom(rec) {
   const v = rec.v;
   const type = VAR_TYPES[v.type] || `type_${v.type}`;
@@ -250,6 +270,7 @@ export function buildCatalog(records, source = {}) {
         policies: policies.filter(applies).sort(byOrder),
         clientScripts: scripts.filter(applies).sort(byOrder),
         ...(Object.keys(prices).length ? { prices } : {}),
+        ...(afterSubmitFrom(r) ? { afterSubmit: afterSubmitFrom(r) } : {}),
       });
     }
   }

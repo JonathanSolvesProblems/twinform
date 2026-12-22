@@ -112,14 +112,17 @@ async function openForm(rt) {
   await page.goto(`${SITE}/servicedesk/customer/portal/${rt.portalId}/create/${rt.requestTypeId}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => document.querySelector('[id^="pf-"]'), null, { timeout: 60000, polling: 250 });
   for (let k = 0; k < 40 && !model; k++) await settle(250);
-  if (!model?.proformaTemplateForm) throw new Error('the portal loaded no form for this request type');
+  // The portal's model named the design proformaTemplateForm until some day after 7 Dec 2026, and
+  // proformaForm since (seen 21 Dec 2026).
+  const form = [model?.proformaForm, model?.proformaTemplateForm].find((f) => f?.design);
+  if (!form) throw new Error('the portal loaded no form for this request type');
   await settle(1000);
-  return model.proformaTemplateForm;
+  return form;
 }
 
 // In the page: what a customer sees of one question, by its id in the form design.
 const READ = (qid) => {
-  const all = [...document.querySelectorAll('[id^="pf-"]')].filter((e) => new RegExp(`^pf-[0-9a-f-]{36}-[a-zA-Z]+-${qid}(-option-\\d+)?$`).test(e.id));
+  const all = [...document.querySelectorAll('[id^="pf-"]')].filter((e) => new RegExp(`^pf-(?:[0-9a-f-]{36})?-[a-zA-Z]+-${qid}(-option-\\d+)?$`).test(e.id));
   const shown = all.filter((e) => e.checkVisibility());
   if (!shown.length) return { visible: false, mandatory: false, picked: [], text: '' };
   const mandatory = shown.some((e) => e.required || e.getAttribute('aria-required') === 'true');
@@ -139,7 +142,7 @@ const READ = (qid) => {
     const field = shown.find((e) => e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !['radio', 'checkbox'].includes(e.type)));
     text = field ? field.value : '';
   }
-  return { visible: true, mandatory, picked, text, kind: (all[0].id.match(/^pf-[0-9a-f-]{36}-([a-zA-Z]+)-/) || [])[1] };
+  return { visible: true, mandatory, picked, text, kind: (all[0].id.match(/^pf-(?:[0-9a-f-]{36})?-([a-zA-Z]+)-/) || [])[1] };
 };
 const readQ = (qid) => page.evaluate(READ, qid);
 
@@ -340,6 +343,8 @@ console.log(`
 ${published.length} forms Twinform published, ${report.length} graded. ${agreed} of ${total} scenarios: the stand-in and the live portal show the same form. ${fieldMisses} disagreements over ${fieldChecks} question observations.`);
 console.log(`In ${changedByConditions} of them a section condition changed what the form shows; ${changedAgreed} of those agree.`);
 console.log(`Conditions on the graded forms: ${covered.sh} show, ${covered.hide} hide, ${covered.fieldChecks} with field checks. Not run: ${notRun} scenario(s). Skipped: ${skipped.length} form(s).`);
+// A run that graded nothing says so and leaves the last results as they are.
+if (!report.length) { for (const x of skipped) console.error(`${x.name}: ${x.why}`); console.error('nothing was graded, so results/live-jsm.json is unchanged'); process.exit(1); }
 mkdirSync('results', { recursive: true });
 writeFileSync('results/live-jsm.json', `${JSON.stringify({
   readAt: new Date().toISOString(),

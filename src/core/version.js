@@ -8,7 +8,7 @@ import { scenariosFor } from './parity/scenarios.js';
 import { play } from './parity/run.js';
 import { INPUT_TYPES } from './snow/catalog.js';
 
-export const ENGINE = 3;
+export const ENGINE = 4;
 
 // Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
 // is touched when one of the corrections can change what its form does:
@@ -38,6 +38,10 @@ function firesA13(item) {
 export const ENGINE_CHANGES = [
   { version: 2, what: 'a default of the person filling the form (gs.getUserID()) is now carried over', affects: (item) => item.variables.some(isRequesterDefault) },
   { version: 3, what: 'the ServiceNow side now behaves as the live portal does: a Requested For variable starts on the requester and is required, tied choices are listed by value, and making a hidden empty variable mandatory shows it', affects: touchedByPortalCorrections },
+  // Version 4 only checks more: the JSM form's own conditions and dates are varied too, one
+  // explanation no longer covers another difference, and a script that does something no stand-in
+  // can see waits for a person. The import plays every stored plan again, so no plan is redone.
+  { version: 4, what: 'the comparison is stricter', affects: () => false },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.

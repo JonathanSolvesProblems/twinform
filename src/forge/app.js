@@ -5,19 +5,21 @@ import { createHash } from 'node:crypto';
 import { Queue } from '@forge/events';
 import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
-import { buildFormDesign } from '../core/jsm/forms.js';
+import { buildFormDesign, answerFor } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, lossesOf, flagId } from '../core/parity/run.js';
-import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn } from '../core/report.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, wordsOf } from '../core/parity/run.js';
+import { twinState, controlsOf, simplestScenario, firstDifferentAnswers, inWords } from '../core/parity/twin.js';
+import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn, afterSubmitText } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
 import { remember, dueForReport, eraseAccountIn } from '../core/privacy.js';
 import { ENGINE, changesSince } from '../core/version.js';
-import { rebuildItem } from '../agent/rebuild.js';
+import { rebuildItem, agentStartPlan } from '../agent/rebuild.js';
+import { applyDecision, ASK_MAX } from '../agent/decision.js';
 import { forgeTransport, DEFAULT_MODEL } from '../agent/model.js';
 import { readCatalog, testConnection } from './servicenow.js';
 import * as jsm from './jsm.js';
 import * as workitem from './workitem.js';
-import { putJson, getJson, listJson, getValue, setValue, setSecret } from './store.js';
+import { putJson, getJson, delJson, listJson, getValue, setValue, delValue, setSecret } from './store.js';
 import { SAMPLE_CATALOG } from '../sample/catalog.js';
 
 const queue = new Queue({ key: 'twinform-rebuild' });
@@ -124,7 +126,7 @@ export async function connectServiceNow({ instance, user, password }) {
 
 function summaryOf(item, r) {
   return {
-    sysId: item.sysId, name: item.name, status: r.status, by: r.by, scenarios: r.scenarios, counts: r.counts,
+    sysId: item.sysId, name: item.name, status: r.status, by: r.by, scenarios: r.scenarios, counts: r.counts, accepted: r.acceptedLosses || 0,
     differences: r.diffs.length, openLosses: r.losses.length, questions: r.questions, rules: (r.rules || []).length,
     at: new Date().toISOString(),
   };
@@ -163,25 +165,28 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     // changed since in a way that touches this item: then the agent redoes it.
     const fp = fingerprint(item);
     const prev = await getValue(`sum:${item.sysId}`);
-    const prevItem = prev && prev.by === 'agent' ? await getJson(`item:${item.sysId}`) : null;
+    // So does a literal form on which a person has accepted something.
+    const prevItem = prev && (prev.by === 'agent' || prev.status === 'accepted' || prev.accepted) ? await getJson(`item:${item.sysId}`) : null;
     await putJson(`item:${item.sysId}`, item);
     if (prevItem && fingerprint(prevItem) === fp) {
       const old = await getJson(`result:${item.sysId}`);
-      const since = old?.plan ? changesSince(item, old.engine) : [];
+      const since = old?.plan?.by === 'agent' ? changesSince(item, old.engine) : [];
       if (since.length) redo.push({ name: item.name, why: since.map((c) => c.what).join('; ') });
       else if (old?.plan) {
+        reopenChanged(item, old.plan, { plan: old.plan, diffs: old.diffs });
         const r = parityForItem(item, old.plan);
         await putJson(`result:${item.sysId}`, { ...old, ...r, plan: old.plan });
         // No change since the run touches this item, so the agent's work is current on this engine.
         const sum = { ...summaryOf(item, r), fingerprint: fp, currentOn: ENGINE };
         await setValue(`sum:${item.sysId}`, sum);
-        kept++;
+        if (old.plan.by === 'agent') kept++;
         return sum;
       }
     }
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const sum = { ...summaryOf(item, r), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
     return sum;
@@ -230,6 +235,7 @@ export async function resync() {
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const entry = { ...summaryOf(item, r), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
     await setValue(`sum:${item.sysId}`, entry);
     if (prev) Object.assign(prev, entry); else idx.items.push(entry);
@@ -323,8 +329,30 @@ export async function itemDetail(sysId) {
   const result = await getJson(`result:${sysId}`);
   if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
   const published = await getJson(`published:${sysId}`);
-  const withIds = { ...result, losses: (result.losses || []).map((l) => ({ ...l, id: flagId(l) })) };
-  return { item: { sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
+  // Each difference is shown with the fewest answers that still cause it, worked out when the page
+  // is opened (never stored), within two seconds; past that the scenario it was found on is shown.
+  const until = Date.now() + 2000;
+  const diffs = (result.diffs || []).map((d, i) => (i < 25 && Date.now() < until ? { ...d, example: simplestScenario(item, result.plan, d, { until }) } : d)).map((d) => ({ ...d, when: Object.entries(d.example.scenario || {}).map(([k, v]) => inWords(item)(k, v)).join(', ') }));
+  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: flagId(l), words: wordsOf(l) })) };
+  const handover = await getValue(`handover:${sysId}`);
+  return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
+}
+
+// The twin view (src/core/parity/twin.js): one set of answers played into both forms, now. copy:
+// 'literal' for the field-for-field translation, 'rebuilt' for the form Twinform would publish.
+// With no answers given, it opens on the fewest that show what the literal copy gets wrong.
+export async function twin(sysId, { answers, copy = 'rebuilt' } = {}) {
+  const item = await getJson(`item:${sysId}`);
+  const result = await getJson(`result:${sysId}`);
+  if (!item || !result?.plan) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  const literal = baselinePlan(item);
+  const names = new Set(item.variables.map((v) => v.name));
+  const given = answers && Object.fromEntries(Object.entries(answers).filter(([k, v]) => names.has(k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 500)]));
+  const used = given || firstDifferentAnswers(item, literal);
+  return {
+    copy, answers: used, byAgent: result.by === 'agent', controls: given ? undefined : controlsOf(item, result.plan),
+    ...twinState(item, copy === 'literal' ? literal : result.plan, used),
+  };
 }
 
 async function updateIndex(sysId, summary) {
@@ -335,18 +363,26 @@ async function updateIndex(sysId, summary) {
 
 // Queue an agent run, inside the site's daily and monthly caps (see RUNS_PER_DAY).
 // Who asked is not kept: an account ID is personal data, and the run does not need it.
-export async function requestRebuild(sysId) {
+// ask: what the item's owner decided, in their words (src/agent/decision.js). With it the agent
+// changes the form as it is now; without it the item is rebuilt from ServiceNow's.
+export async function requestRebuild(sysId, { ask } = {}) {
+  const decision = typeof ask === 'string' ? ask.replace(/\s+/g, ' ').trim() : '';
+  if (ask !== undefined && decision.length < 5) throw new AppError('Say what the form should do instead, for example "Ask Has Co-Borrower as a tick box and show the section when it is ticked".', 'validation');
+  if (decision.length > ASK_MAX) throw new AppError(`Keep the decision under ${ASK_MAX} characters.`, 'validation');
   const known = await findItem(sysId);
   if (!known || known.sysId !== sysId) throw new AppError('Unknown item; import the catalog first.', 'validation');
   // A second press (or a Rovo request) while a run is queued or running starts nothing and
   // spends nothing: the page already refreshes on its own.
-  if (isLive(await getValue(`job:${sysId}`))) return { queued: true, already: true };
+  if (isLive(await getValue(`job:${sysId}`))) {
+    if (decision) throw new AppError('The agent is already working on this item. Send the decision when it has finished.', 'business', true);
+    return { queued: true, already: true };
+  }
   const s = await getSettings();
   const r = await runRoom(s);
   if (!r.room) throw new AppError(capMessage(s, r), 'business');
   await spendRuns(r, 1);
   const token = `${Date.now()}`;
-  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), token });
+  await setValue(`job:${sysId}`, { state: 'queued', at: new Date().toISOString(), token, ...(decision ? { ask: decision } : {}) });
   await queue.push({ body: { sysId, token } });
   return { queued: true };
 }
@@ -433,13 +469,13 @@ async function startWaitingNow(s, r) {
 // finally block runs). The nightly trigger queues such jobs again, in lanes, without counting
 // them a second time; it never starts runs nobody asked for.
 export async function resumeStalled() {
-  const ids = (await listJson('job:'))
-    .filter((j) => j.key !== 'job:import' && j.state === 'queued' && Date.now() - Date.parse(j.at) > 30 * 60 * 1000)
-    .map((j) => j.key.slice(4));
+  const stalled = (await listJson('job:'))
+    .filter((j) => j.key !== 'job:import' && j.state === 'queued' && Date.now() - Date.parse(j.at) > 30 * 60 * 1000);
+  const ids = stalled.map((j) => j.key.slice(4));
   if (!ids.length) return { resumed: 0 };
   const token = `${Date.now()}`;
   const at = new Date().toISOString();
-  for (const sysId of ids) await setValue(`job:${sysId}`, { state: 'queued', at, resumed: true, token });
+  for (const j of stalled) await setValue(j.key, { state: 'queued', at, resumed: true, token, ...(j.ask ? { ask: j.ask } : {}) });
   await queue.push(lanesOf(ids).map((l) => ({ body: { sysId: l[0], next: l.slice(1), token } })));
   return { resumed: ids.length };
 }
@@ -481,12 +517,17 @@ async function pickModel(preferred) {
 export async function runRebuild(sysId, token) {
   const item = await getJson(`item:${sysId}`);
   if (!item) throw new AppError('Unknown item.', 'validation');
-  await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString(), token });
+  const ask = (await getValue(`job:${sysId}`))?.ask;
+  await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString(), token, ...(ask ? { ask } : {}) });
   const settings = await getSettings();
   const model = await pickModel(settings.model);
+  const before = ask ? await getJson(`result:${sysId}`) : null;
+  const limits = { maxTurns: 30, budgetMs: 11 * 60 * 1000 };
   // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
   // always recorded and its lane always continues.
-  const r = await rebuildItem(item, forgeTransport(model), { maxTurns: 30, budgetMs: 11 * 60 * 1000 });
+  const r = ask
+    ? await applyDecision(item, before?.by === 'agent' ? before.plan : agentStartPlan(item), ask, forgeTransport(model), limits)
+    : await rebuildItem(item, forgeTransport(model), limits);
   // No model turn at all (Forge LLM refused every call, for example where it is not available):
   // nothing was decided, so the item keeps its previous result and the run is given back.
   if (r.outcome === 'model_error' && !(r.usage.input_tokens > 0)) {
@@ -503,12 +544,44 @@ export async function runRebuild(sysId, token) {
     if (jobNow?.token === token) await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: 'superseded', token });
     return null;
   }
-  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
-  await putJson(`result:${sysId}`, record);
-  await updateIndex(sysId, { ...summaryOf(item, r.parity), currentOn: ENGINE });
   await setValue(`usage:${today()}:${sysId}:${Date.now()}`, { input: r.usage.input_tokens || 0, output: r.usage.output_tokens || 0, model, outcome: r.outcome });
-  await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: r.parity.status, token });
+  if (ask && r.outcome !== 'end_turn') {
+    // Half a decision is not what the owner asked for: the item stays as it was.
+    throw new AppError(`The agent stopped before it finished (${r.outcome.replace(/_/g, ' ')}), so nothing was changed on this item. Ask again, perhaps in two smaller steps.`, 'transient', true);
+  }
+  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
+  // What a person accepted, before or while the agent worked, stays accepted wherever the same
+  // difference is still there in the same words. A difference the agent worded anew is asked again,
+  // and so is one whose question the form now also changes in another way.
+  const now = await getJson(`result:${sysId}`);
+  if ((now?.plan?.flags || []).some((f) => f.acceptedBy)) {
+    carryAcceptances(item, record.plan, now);
+    Object.assign(record, parityForItem(item, record.plan), { plan: record.plan });
+  }
+  if (ask) {
+    record.decisions = [...(now?.decisions || []), ...r.decisions.map((d) => ({ ...d, asked: true }))];
+    record.asks = [...(now?.asks || []), { text: ask, at: new Date().toISOString(), from: now?.status, to: record.status }];
+    await putJson(`before:${sysId}`, now); // what "Undo" goes back to
+  } else {
+    await delJson(`before:${sysId}`);
+  }
+  await putJson(`result:${sysId}`, record);
+  await updateIndex(sysId, { ...summaryOf(item, record), currentOn: ENGINE });
+  await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: record.status, token });
   return record;
+}
+
+// Back to the form as it was before the last decision was carried out. The run stays paid for.
+export async function undoDecision(sysId) {
+  const item = await getJson(`item:${sysId}`);
+  const before = await getJson(`before:${sysId}`);
+  if (!item || !before?.plan) throw new AppError('There is no earlier form to go back to on this item.', 'validation');
+  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item. Wait for it to finish first.', 'business', true);
+  const r = parityForItem(item, before.plan);
+  await putJson(`result:${sysId}`, { ...before, ...r, plan: before.plan });
+  await delJson(`before:${sysId}`);
+  await updateIndex(sysId, summaryOf(item, r));
+  return { status: r.status };
 }
 
 const firstDifference = firstDifferenceOf;
@@ -545,6 +618,7 @@ async function buildRows(items) {
     const notes = (f, k) => (f.notes || []).map((n) => n[k]);
     return {
       sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, published: !!i.published,
+      afterSubmit: item?.afterSubmit || null, handover: (await getValue(`handover:${i.sysId}`)) || null,
       portalPath: pub?.serviceDeskId ? `/servicedesk/customer/portal/${pub.serviceDeskId}/create/${pub.requestTypeId}` : null,
       flags: open.map((f) => ({ kind: f.kind, what: [f.detail, ...notes(f, 'detail')].join(' '), proposal: [f.proposal, ...notes(f, 'proposal')].filter(Boolean).join(' ') })),
       firstDifference: result && !PUBLISHABLE.has(i.status) ? firstDifference(result) : '',
@@ -552,11 +626,25 @@ async function buildRows(items) {
   });
 }
 
+// Published items that customers cannot find by browsing the portal yet, because their request type
+// is in no portal group. Asked of Jira each time, since a person changes it there. An item whose
+// request types cannot be read is left out: nothing is said about it.
+export async function notListed(sysIds) {
+  const pubs = (await eachLimit(sysIds, 8, (id) => getJson(`published:${id}`))).filter((p) => p?.serviceDeskId);
+  const listed = new Map();
+  for (const sd of new Set(pubs.map((p) => p.serviceDeskId))) {
+    try { listed.set(sd, await jsm.listedRequestTypes(sd)); } catch (e) { console.error(`portal groups of ${sd}: ${String(e.message || e).slice(0, 160)}`); }
+  }
+  return pubs.filter((p) => listed.has(p.serviceDeskId) && !listed.get(p.serviceDeskId).has(p.requestTypeId)).map((p) => p.sysId);
+}
+
 // The answer to "what is left before we switch ServiceNow off?", from the same rows as the report.
 export async function whatIsLeftNow() {
   const listed = await listItems();
   if (!listed.items.length) return null;
-  const { rows } = await rowsFor(listed);
+  const { rows: stored } = await rowsFor(listed);
+  const unlisted = new Set(await notListed(stored.filter((r) => r.published).map((r) => r.sysId)));
+  const rows = stored.map((r) => (unlisted.has(r.sysId) ? { ...r, notListed: true } : r));
   // The report is the migration work item itself (its panel and its comments), so the link is
   // built from the settings: a stored one could still name an earlier work item.
   const s = await getSettings();
@@ -600,9 +688,12 @@ export async function writeReport({ force = false } = {}) {
 // scenarios cannot see, says so: "does not behave the same" would contradict its own result.
 export function heldBackMessage(name, result, why) {
   const open = (result.losses || []).length;
+  const waits = open === 1 ? 'one decision waits' : `${open} decisions wait`;
   const head = result.status === 'same_except_flagged' && open
-    ? `"${name}" behaves the same in every scenario, but ${open === 1 ? 'one decision waits' : `${open} decisions wait`} for a person`
-    : `"${name}" does not behave the same yet`;
+    ? `"${name}" behaves the same in every scenario, but ${waits} for a person`
+    : result.status === 'held_for_person' && open
+      ? `every difference in "${name}" is explained, but ${waits} for a person`
+      : `"${name}" does not behave the same yet`;
   return `Held back: ${head}. ${String(why).replace(/[.\s]+$/, '')}.`;
 }
 
@@ -617,11 +708,16 @@ export async function publishItem(sysId) {
   // published, not on the stored status alone, which an older write could have left behind.
   const result = { ...stored, ...parityForItem(item, stored.plan), plan: stored.plan };
   if (!PUBLISHABLE.has(result.status)) {
-    throw new AppError(heldBackMessage(item.name, result, firstDifference(result)), 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
+    throw new AppError(heldBackMessage(item.name, result, firstDifference(result, inWords(item))), 'business', false, { status: result.status, differences: result.diffs.length, openLosses: result.losses.length });
   }
-  const prior = await getJson(`published:${sysId}`);
+  // What was published before counts only in the space it went to: another space gets its own request
+  // type and form. A request type made by a publish that then failed is found again the same way.
+  const last = await getJson(`published:${sysId}`);
+  const started = await getValue(`publishing:${sysId}`);
+  const prior = [last, started].find((p) => p && p.projectKey === settings.projectKey);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
   const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
+  if (created) await setValue(`publishing:${sysId}`, { projectKey: settings.projectKey, requestTypeId: String(requestType.id) });
   // Prices are written into the form here, not into the plan: parity never reads them.
   const { design, map } = buildFormDesign(withPrices(result.plan, item), { intro: itemPriceLine(item) });
   const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
@@ -631,6 +727,7 @@ export async function publishItem(sysId) {
   await putJson(`published:${sysId}`, pub);
   await touch();
   await putJson(`rt:${requestType.id}`, { sysId, formTemplateId: formId, map, rules: result.plan.rules || [] });
+  if (started) await delValue(`publishing:${sysId}`);
   return pub;
 }
 
@@ -641,6 +738,7 @@ export async function acceptLoss(sysId, ref, accountId) {
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
   if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item, so what you are accepting may be about to change. Wait for it to finish first.', 'business', true);
   const at = new Date().toISOString();
   const target = acceptLossInPlan(item, result.plan, ref, { accountId, at });
   if (!target) throw new AppError(typeof ref === 'string' ? `There is no open difference with id ${ref} on this item (it may be accepted already). Ask for the item's flags again.` : `There is no open difference number ${ref + 1}.`, 'validation');
@@ -649,6 +747,41 @@ export async function acceptLoss(sysId, ref, accountId) {
   await updateIndex(sysId, summaryOf(item, r));
   await setValue(PRIVACY_KEY, remember((await getValue(PRIVACY_KEY)) || {}, accountId, at));
   return { status: r.status, openLosses: r.losses.length };
+}
+
+// Whether the work item an item was handed over on already names every difference that waits now.
+// One made before the ids were kept is trusted for as many differences as it listed.
+const handedOver = (prior, open) => (prior.flags ? open.every((f) => prior.flags.includes(flagId(f))) : open.length <= prior.differences);
+
+// Hand an item's open differences to the person who owns it: one Jira work item under the
+// migration's, listing each difference and the proposed fix. It asks for the decision; accepting
+// still happens on the admin page, in that person's name. When the form changed since and something
+// new waits, a new work item takes over from the first and says so.
+export async function handOver(sysId) {
+  const s = await getSettings();
+  if (!s.workItemKey) throw new AppError('Name the work item that asked for the migration on the Settings tab first: the decision is filed under it.', 'validation');
+  const prior = await getValue(`handover:${sysId}`);
+  const item = await getJson(`item:${sysId}`);
+  const result = await getJson(`result:${sysId}`);
+  if (!item || !result?.plan) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  const open = lossesOf(item, result.plan).filter((f) => !f.acceptedBy);
+  if (!open.length) throw new AppError(`Nothing on "${item.name}" waits for a person.`, 'validation');
+  if (prior && handedOver(prior, open)) return { ...prior, already: true };
+  const { key, as } = await workitem.createDecisionItem(s.workItemKey, {
+    summary: `Decide before cutover: ${item.name} (${open.length} ${open.length === 1 ? 'difference' : 'differences'} from ServiceNow)`,
+    lines: [
+      `The ServiceNow form "${item.name}" was rebuilt in Jira Service Management. ${open.length === 1 ? 'One thing' : `${open.length} things`} will not work the way ${open.length === 1 ? 'it does' : 'they do'} today. For each, decide whether that is acceptable, or ask for the fix.`,
+      prior ? `The form changed since ${prior.key} was filed. This list replaces the one there.` : '',
+      ...open.map((f, i) => `${i + 1}. ${wordsOf(f)}${[f.proposal, ...(f.notes || []).map((n) => n.proposal)].filter(Boolean).map((p) => ` Proposed: ${p}`).join('')}`),
+      item.afterSubmit ? `After it is submitted, ServiceNow ${afterSubmitText(item.afterSubmit)}. That part is not rebuilt; set it up in Jira Service Management.` : '',
+      'A Jira administrator records each acceptance on the Twinform admin page (Settings, Marketplace apps, Twinform). The form stays off the portal until then.',
+    ],
+  });
+  const made = { key, as, differences: open.length, flags: open.map(flagId), at: new Date().toISOString() };
+  await setValue(`handover:${sysId}`, made);
+  await touch();
+  await setValue('rows:hash', ''); // the cached rows do not name this work item yet
+  return made;
 }
 
 // Personal data (see src/core/privacy.js): the account IDs on acceptances are reported to
@@ -690,6 +823,9 @@ export async function reportPersonalData({ now = Date.now() } = {}) {
     await eachResult(async (sysId, result) => {
       const n = closed.reduce((sum, id) => sum + eraseAccountIn(result, id), 0);
       if (n) { erased += n; await putJson(`result:${sysId}`, result); }
+      // The copy "Undo" goes back to holds the same acceptances.
+      const before = result.asks ? await getJson(`before:${sysId}`) : null;
+      if (before && closed.reduce((sum, id) => sum + eraseAccountIn(before, id), 0)) await putJson(`before:${sysId}`, before);
     });
     for (const id of closed) delete index[id];
   }
@@ -714,20 +850,26 @@ export async function applyRulesOnCreate(issueKey) {
   for (const [v, m] of Object.entries(mapping.map.vars)) {
     const a = answers[m.qid];
     const inv = Object.fromEntries(Object.entries(m.choices || {}).map(([val, cid]) => [cid, val]));
-    values[v] = !a ? (m.checkbox ? 'false' : '') : a.choices ? (m.checkbox ? (a.choices.length ? 'true' : 'false') : a.choices.map((c) => inv[c]).join(',')) : a.users ? a.users.map((u) => u.id ?? u).join(',') : (a.text ?? a.date ?? '');
+    values[v] = !a ? (m.checkbox ? 'false' : '') : a.choices ? (m.checkbox ? (a.choices.length ? 'true' : 'false') : a.choices.map((c) => inv[c]).join(',')) : a.users ? a.users.map((u) => u.id ?? u).join(',') : (a.text ?? [a.date, a.time].filter(Boolean).join(' '));
   }
   // requester() is the person who raised the request.
   const { values: out, log } = runRules(mapping.rules, values, { requester: reporter });
   const changed = Object.keys(out).filter((k) => out[k] !== values[k] && mapping.map.vars[k]);
   if (!changed.length) return { changed: 0 };
   const patch = {};
-  for (const k of changed) {
+  const unusable = [];
+  for (const k of [...changed]) {
     const m = mapping.map.vars[k];
-    patch[m.qid] = m.choices && Object.keys(m.choices).length ? { choices: String(out[k]).split(',').map((x) => m.choices[x]).filter(Boolean) }
-      : m.type === 'us' || m.type === 'um' ? { users: String(out[k]).split(',').filter(Boolean) } : { text: out[k] };
+    const answer = answerFor(m, out[k]);
+    if (answer) patch[m.qid] = answer;
+    else { unusable.push(`- ${k}: "${out[k]}" is not a choice of this question, so it was left as the requester answered it`); changed.splice(changed.indexOf(k), 1); }
+  }
+  if (!changed.length) {
+    await jsm.internalComment(issueKey, `Twinform could not fill in what the ServiceNow form computed:\n${unusable.join('\n')}`);
+    return { changed: 0, unusable: unusable.length };
   }
   await jsm.saveIssueFormAnswers(issueKey, ref.id, patch, { wasSubmitted: !!ref.submitted });
   const lines = changed.map((k) => `- ${k}: ${values[k] === '' ? '(empty)' : values[k]} -> ${out[k]} (rule "${log.find((l) => l.set === k)?.rule}")`);
-  await jsm.internalComment(issueKey, `Twinform filled ${changed.length} answer(s) the ServiceNow form computed while the requester typed:\n${lines.join('\n')}`);
+  await jsm.internalComment(issueKey, `Twinform filled ${changed.length} answer(s) the ServiceNow form computed while the requester typed:\n${[...lines, ...unusable].join('\n')}`);
   return { changed: changed.length };
 }

@@ -45,5 +45,6 @@ export async function listJson(prefix) {
 
 export const getValue = (k) => kvs.get(k);
 export const setValue = (k, v) => kvs.set(k, v);
+export const delValue = (k) => kvs.delete(k);
 export const getSecret = (k) => kvs.getSecret(k);
 export const setSecret = (k, v) => kvs.setSecret(k, v);

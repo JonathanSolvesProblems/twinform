@@ -42,7 +42,7 @@ test('the literal translation publishes 2 of the 7 sample items', () => {
     'Developer Laptop': 'differs',
     'New Starter Kit': 'same_except_flagged',
     'Shared Mailbox': 'same',
-    'Software Purchase': 'held_for_person',
+    'Software Purchase': 'differs',
     'VPN Access': 'same',
     'Vendor Account': 'held_for_person',
   });

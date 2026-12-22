@@ -1,7 +1,7 @@
 {
-  "askedAt": "2026-12-07T08:52:25.703Z",
-  "client": "Claude Code 2.1.260, claude -p",
-  "model": "claude-fable-5-1",
+  "askedAt": "2026-12-21T23:55:40.718Z",
+  "client": "Claude Code 2.1.354, claude -p",
+  "model": "claude-opus-5-6",
   "question": "What is left before we switch ServiceNow off? Use the twinform tools, and answer in under 70 words.",
   "calls": [
     {
@@ -9,14 +9,14 @@
       "input": {},
       "isError": false,
       "counts": {
-        "readAt": "2026-12-05T04:40:30.974Z",
+        "readAt": "2026-12-21T23:37:51.573Z",
         "items": 121,
-        "canGoNow": 51,
-        "published": 2,
-        "waitForAPerson": 57,
+        "canGoNow": 38,
+        "published": 4,
+        "waitForAPerson": 70,
         "notExplainedYet": 13
       }
     }
   ],
-  "answer": "Not done yet. Of 121 catalog items, 51 can go on the portal now, 57 wait for a person's decision, and 13 are not explained yet.\n\nBiggest decisions waiting: 29 items where a ServiceNow table has no Jira counterpart, 24 with a JSM platform gap, 18 with hidden fields.\n\nNot explained: 8 need a live check against the ServiceNow server, 5 differ outright.\n\nFull report: https://one-atlas-jnew.atlassian.net/browse/ITO-9642"
+  "answer": "ServiceNow can't be switched off yet. Of 121 catalog items:\n\n- **38** can go on the portal now. Only 4 items are published so far.\n- **70** need a person's decision, most often about ServiceNow tables with no Jira counterpart (29 items).\n- **13** aren't explained yet: 5 differ, 8 are unproven.\n\nTwinform doesn't cover approvals, routing or fulfilment, so set up those 7 processes in Jira Service Management first.\n\n[Full report: ITO-9642](https://one-atlas-jnew.atlassian.net/browse/ITO-9642)"
 }

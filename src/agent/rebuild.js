@@ -26,14 +26,23 @@ export function agentStartPlan(item) {
   return plan;
 }
 
-export async function rebuildItem(item, transport, { maxTurns = 40, budgetMs = Infinity, log = () => {} } = {}) {
+export async function rebuildItem(item, transport, options = {}) {
   const plan = agentStartPlan(item);
   const session = createSession(item, plan);
   const start = paritySummary(session.parity, 12);
-  const messages = [
-    { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: itemBrief(item, { ...plan, flags: [...plan.flags, ...plan.notes] }, start) },
-  ];
+  return runLoop({
+    session,
+    system: SYSTEM_PROMPT,
+    user: itemBrief(item, { ...plan, flags: [...plan.flags, ...plan.notes] }, start),
+    tools: TOOLS,
+    run: runTool,
+  }, transport, options);
+}
+
+// The loop itself, shared with a person's decision (decision.js): the model picks a tool, the tool
+// runs, its result goes back, until the model ends its turn.
+export async function runLoop({ session, system, user, tools, run }, transport, { maxTurns = 40, budgetMs = Infinity, log = () => {} } = {}) {
+  const messages = [{ role: 'system', content: system }, { role: 'user', content: user }];
   const trace = [];
   const usage = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
   let outcome = 'end_turn';
@@ -44,7 +53,7 @@ export async function rebuildItem(item, transport, { maxTurns = 40, budgetMs = I
     if (Date.now() - t0 > budgetMs) { outcome = 'time_budget'; break; } // model's end_turn is the stop
     let res;
     try {
-      res = await transport.chat({ messages, tools: TOOLS });
+      res = await transport.chat({ messages, tools });
     } catch (e) {
       outcome = 'model_error';
       trace.push({ turn, error: String(e.message || e).slice(0, 300) });
@@ -63,7 +72,7 @@ export async function rebuildItem(item, transport, { maxTurns = 40, budgetMs = I
         // it comes back as a tool error instead of ending a run whose turns are already paid.
         let result;
         try {
-          result = args ? runTool(session, name, args) : { isError: true, errorCategory: 'validation', isRetryable: true, description: 'Arguments were not valid JSON.' };
+          result = args ? run(session, name, args) : { isError: true, errorCategory: 'validation', isRetryable: true, description: 'Arguments were not valid JSON.' };
         } catch (e) {
           result = { isError: true, errorCategory: 'validation', isRetryable: true, description: `These arguments could not be used (${String(e.message || e).slice(0, 160)}). Check each field's type against the tool's schema and call it again.` };
         }

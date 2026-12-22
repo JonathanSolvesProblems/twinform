@@ -27,15 +27,17 @@ export class SampleCatalog {
   }
 
   // price, recurringPrice: numbers in dollars; frequency: ServiceNow's value, e.g. 'monthly'.
-  item({ name, shortDescription = '', description = '', category = 'Hardware', price = 0, recurringPrice = 0, frequency = '' }) {
+  // after: what happens once it is submitted ({ flow, group, delivery }), by name.
+  item({ name, shortDescription = '', description = '', category = 'Hardware', price = 0, recurringPrice = 0, frequency = '', after = {} }) {
     const id = sysId('item', name);
-    // Category stays empty in the record (no such category exists on a fresh instance); the
-    // display value keeps it for the admin page. Prices are displayed as an instance in US
+    // Category, flow and group stay empty in the record (none of them exists on a fresh instance);
+    // the display values keep their names for the admin page. Prices are displayed as an instance in US
     // dollars displays them.
     this.add('sc_cat_item', {
       sys_id: id, name, short_description: shortDescription, description, active: 'true', category: '',
       price: String(price), recurring_price: String(recurringPrice), recurring_frequency: frequency,
-    }, { category, price: dollars(price), recurring_price: dollars(recurringPrice), ...(frequency ? { recurring_frequency: frequency.replace(/^\w/, (x) => x.toUpperCase()) } : {}) });
+    }, { category, price: dollars(price), recurring_price: dollars(recurringPrice), ...(frequency ? { recurring_frequency: frequency.replace(/^\w/, (x) => x.toUpperCase()) } : {}),
+      ...(after.flow ? { flow_designer_flow: after.flow } : {}), ...(after.group ? { group: after.group } : {}), ...(after.delivery ? { delivery_time: after.delivery } : {}) });
     const item = new SampleItem(this, id, name);
     this.items.push(item);
     return item;

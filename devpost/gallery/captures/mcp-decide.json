@@ -1,0 +1,39 @@
+{
+  "askedAt": "2026-12-22T00:25:02.796Z",
+  "client": "Claude Code 2.1.354, claude -p",
+  "model": "claude-opus-5-6",
+  "question": "The owner of New Starter Kit decided: always ask where the equipment should be shipped, even when they do not work remotely. Have Twinform change the form.",
+  "calls": [
+    {
+      "tool": "item-status_development",
+      "input": {
+        "item": "New Starter Kit"
+      },
+      "isError": false,
+      "counts": {}
+    },
+    {
+      "tool": "rebuild-item_development",
+      "input": {
+        "item": "New Starter Kit",
+        "decision": "always ask where the equipment should be shipped, even when they do not work remotely"
+      },
+      "isError": false,
+      "counts": {}
+    },
+    {
+      "tool": "item-status_development",
+      "input": {
+        "item": "New Starter Kit"
+      },
+      "isError": false,
+      "counts": {}
+    }
+  ],
+  "answer": "Twinform made the change: the New Starter Kit form in JSM now asks \"Where should the equipment be shipped?\" for every new starter, remote or not. The check against ServiceNow covered all 4 test cases, and the only difference is the one the owner asked for: the question also appears when \"Will they work remotely?\" is No.\n\nThe form isn't cleared for the portal yet. Two points need a named person to accept them, and I can't do that from here:\n\n1. **Shipping address:** the question is required for everyone, so requesters must also fill it in for on-site starters. It can be made optional, but then it is optional for remote starters too. JSM can't show it to everyone and require it only for remote ones.\n2. **Equipment list (already waiting before this change):** JSM forms can't repeat rows, so the list is now one text box with one item per line. Requesters lose the item picker, the default quantity of 1 and the check that every row names an item.\n\nTwinform also notes that the ServiceNow item promises delivery in 2 days after submitting, and that this was not rebuilt in JSM. If people rely on that promise, it needs to be set up separately.\n\n**Question for the owner:** should the shipping address stay required for on-site starters? \"Always ask\" doesn't say whether an answer is mandatory, so Twinform kept it required. If they want it optional, tell me and I'll queue that change, which uses another paid run (limit 10 a day, 30 a month). If required is right, they can accept it as is.",
+  "then": {
+    "question": "What changed on New Starter Kit, and what is left before it can go on the portal? Answer in under 60 words.",
+    "calls": [],
+    "answer": "**Changed:** the form now asks every new starter where to ship the equipment, not only remote ones. The answer is required.\n\n**Left before the portal:** a named person must accept two differences:\n1. The shipping question also appears, and is required, for on-site starters.\n2. The Equipment list is one free-text box, without the item picker or default quantity."
+  }
+}

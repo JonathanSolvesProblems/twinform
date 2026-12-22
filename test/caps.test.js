@@ -30,6 +30,8 @@ test('the refusal does not say "does not behave the same" when only a decision i
   assert.equal(waiting, 'Held back: "Building Access Badge" behaves the same in every scenario, but one decision waits for a person. restricted_area is not on the JSM form.');
   const two = heldBackMessage('X', { status: 'same_except_flagged', diffs: [], losses: [{}, {}] }, 'a');
   assert.match(two, /but 2 decisions wait for a person\. a\.$/);
+  const held = heldBackMessage('Income', { status: 'held_for_person', diffs: [{}], losses: [{}, {}] }, '"Has Co-Borrower": ServiceNow hides it, JSM would show it, when the form opens');
+  assert.match(held, /^Held back: every difference in "Income" is explained, but 2 decisions wait for a person\. "Has Co-Borrower"/);
   const differs = heldBackMessage('Order Your Plants', { status: 'differs', diffs: [{}], losses: [] }, 'pot_size: ServiceNow hides it, JSM would show it, when the form opens');
   assert.match(differs, /^Held back: "Order Your Plants" does not behave the same yet\. pot_size/);
   assert.ok(waiting.startsWith('Held back'), 'the page shows a refusal as "Not published" only when it starts with "Held back"');

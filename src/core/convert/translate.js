@@ -13,7 +13,7 @@ export function questionFor(v) {
   const fromTable = (v.lookupTable || v.choiceTable) && !v.choices.length;
   switch (v.type) {
     case 'single_line': case 'wide_single_line': case 'duration': return { q: { ...base, type: 'ts' } };
-    case 'ip_address': return { q: { ...base, type: 'ts', regex: { pattern: '^(\\d{1,3}\\.){3}\\d{1,3}$', message: 'Enter an IPv4 address' } } };
+    case 'ip_address': return { q: { ...base, type: 'ts', regex: { pattern: '^((\\d{1,3}\\.){3}\\d{1,3}|[0-9A-Fa-f:]*:[0-9A-Fa-f:.]+)$', message: 'Enter an IP address' } } };
     case 'masked': return { q: { ...base, type: 'ts' }, flag: { kind: 'masked', detail: 'Masked input is shown in clear text on a JSM form.' } };
     case 'multi_line': case 'html': return { q: { ...base, type: 'tl' } };
     case 'email': return { q: { ...base, type: 'te' } };

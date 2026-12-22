@@ -1,0 +1,5 @@
+{
+ "width": 829,
+ "height": 400,
+ "shown": "All items Income Waits for a person 8 variables , 2 UI policies , 1 client script . Checked over 3 requester scenarios ( every combination of the answers that change the form ), by the Twinform agent . After it is submitted, ServiceNow promises delivery in 2 days . Twinform does not rebuild that part: set it up in Jira Service Management before cutover. Rebuild with the agent Publish to the portal Undo the last decision Not published Held back: every difference in \"Income\" is explained, but 5 decisions wait for a person. \"Has Co-Borrower\": ServiceNow hides it, JSM would show it, when the form opens. Twinform publishes an item only when every scenario behaves the same, or a person has accepted each difference by name."
+}

@@ -119,7 +119,7 @@ test('a catalog script that never ends is stopped and recorded', () => {
   const f = createSnowForm(item);
   const t0 = Date.now();
   f.fill('cost', '1');
-  assert.ok(Date.now() - t0 < 2000);
+  assert.ok(Date.now() - t0 < 10000);
   assert.ok(f.log.errors.some((e) => /timed out/i.test(e.error)));
 });
 

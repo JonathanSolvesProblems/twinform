@@ -1,0 +1,5 @@
+{
+ "width": 689,
+ "height": 428,
+ "shown": "All items Developer Laptop Same Published Open it on the portal 6 variables , 2 UI policies , 1 client script . Checked over 37 requester scenarios ( every combination of the answers that change the form ), by the Twinform agent . After it is submitted, ServiceNow promises delivery in 2 days . Twinform does not rebuild that part: set it up in Jira Service Management before cutover. Rebuild with the agent Publish to the portal Two steps left for you in Jira Add it to a portal group. Until then customers can open the form by its link, but do not see it on the portal. Jira gives apps no way to do this. Open the portal groups Hide the Summary. Jira asks every requester for one, and ServiceNow did not. In the request type's settings, open Summary, tick Use preset value and hide from portal and type a default, such as the item's name. Open the request type's settings"
+}

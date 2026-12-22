@@ -71,6 +71,11 @@ export function loadFacts() {
     for (const row of ['literal', 'rules', 'agent']) {
       out[`${k} current publishable ${row}`] = agent ? rows.filter((r) => ALONE.has(statusOf(r, row))).length : null;
       out[`${k} current unexplained ${row}`] = agent ? rows.filter((r) => statusOf(r, row) === 'differs').length : null;
+      out[`${k} current unproven ${row}`] = agent ? rows.filter((r) => statusOf(r, row) === 'unproven').length : null;
+      // What the app's page counts as "not explained yet": it differs, or nobody can say it does not.
+      // Named: someone wrote down what changed, and it waits for a person (or a person accepted it).
+      out[`${k} current named ${row}`] = agent ? rows.filter((r) => !ALONE.has(statusOf(r, row)) && !['differs', 'unproven'].includes(statusOf(r, row))).length : null;
+      out[`${k} current open ${row}`] = agent ? rows.filter((r) => ['differs', 'unproven'].includes(statusOf(r, row))).length : null;
     }
     return out;
   };
@@ -113,7 +118,7 @@ export function loadFacts() {
     ...liveFacts('demo', liveOf('demo')),
     ...liveFacts('corpus', liveOf('corpus')),
     // The items the gallery shows by name: their three rows and how many scenarios were played.
-    ...Object.fromEntries(['Developer Laptop', 'Order Your Plants', 'New Starter Kit'].flatMap((name) => {
+    ...Object.fromEntries(['Developer Laptop', 'Order Your Plants', 'New Starter Kit', 'Income'].flatMap((name) => {
       const r = ablation.rows.find((x) => x.name === name);
       const a = agent?.rows.find((x) => x.name === name);
       return [[`item ${name} literal`, r?.literal.status ?? null], [`item ${name} rules`, r?.rules.status ?? null],

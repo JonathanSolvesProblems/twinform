@@ -1,11 +1,13 @@
 // Requester scenarios for one catalog item: which values to try in which variables.
 //
 // The variables that change behaviour are the ones a UI policy condition reads, the ones an
-// onChange client script watches, and the ones a script reads with g_form.getValue. Each
-// gets a small domain: every choice, plus the values the conditions compare against, plus
-// empty. When the full product of domains is small it is used whole; otherwise every pair of
-// values across variables is covered (all-pairs), plus each value of each variable alone.
-// Deterministic: the same item always yields the same scenarios.
+// onChange client script watches, the ones a script reads with g_form.getValue, and, on the other
+// side, the ones the JSM form's own conditions and rules read: a rebuilt form that depends on a
+// question ServiceNow never looks at is wrong exactly when that question is varied. Each gets a
+// small domain: every choice, plus the values the conditions compare against, plus empty. When the
+// full product of domains is small it is used whole; otherwise every pair of values across
+// variables is covered (all-pairs), plus each value of each variable alone.
+// Deterministic: the same item and form always yield the same scenarios.
 
 import { termsOf } from '../snow/query.js';
 import { INPUT_TYPES } from '../snow/catalog.js';
@@ -14,13 +16,26 @@ import { choicesOf } from '../sim/snow.js';
 const TEXTUAL = new Set(['single_line', 'wide_single_line', 'multi_line', 'html', 'email', 'url', 'ip_address', 'duration', 'masked']);
 const NUMBER_HINT = /amount|value|price|cost|number|qty|quantity|count|payment|salary|income|total|rate/i;
 
-export function triggerVariables(item) {
+// The checks a JSM form's conditions and creation-time rules make, and the variables its rules read.
+function checksOf(plan) {
+  if (!plan) return [];
+  return [
+    ...(plan.questions || []).filter((q) => q.cond && plan.conditions?.[q.cond]).flatMap((q) => plan.conditions[q.cond].dnf.flat()),
+    ...(plan.rules || []).flatMap((r) => (r.when || []).flat()),
+  ];
+}
+const readByRules = (plan) => (plan?.rules || []).flatMap((r) => r.set || [])
+  .flatMap((x) => String(x.expr || '').replace(/'(?:\\.|[^'\\])*'/g, ' ').match(/[A-Za-z_][A-Za-z0-9_]*/g) || []);
+
+export function triggerVariables(item, plan = null) {
   const names = new Set();
   for (const p of item.policies) for (const t of termsOf(p.condition)) names.add(t.variable);
   for (const cs of item.clientScripts) {
     if (cs.type === 'onChange' && cs.variable) names.add(cs.variable);
     for (const m of cs.script.matchAll(/g_form\.get(?:Value|IntValue|DecimalValue|BooleanValue|DisplayValue)\(\s*['"]([A-Za-z0-9_]+)['"]/g)) names.add(m[1]);
   }
+  for (const c of checksOf(plan)) names.add(c.var);
+  for (const n of readByRules(plan)) names.add(n);
   const byName = new Map(item.variables.map((v) => [v.name, v]));
   return [...names].map((n) => byName.get(n)).filter((v) => v && INPUT_TYPES.has(v.type));
 }
@@ -34,7 +49,16 @@ export function canBeEmpty(v) {
   return !!v.includeNone || !v.mandatory;
 }
 
-export function domainOf(v, item) {
+// The day before, the day itself and the day after a date a condition compares with.
+const DAY = /^(\d{4}-\d{2}-\d{2})( \d{2}:\d{2}:\d{2})?$/;
+function around(value) {
+  const m = DAY.exec(value);
+  if (!m) return [];
+  const at = Date.parse(`${m[1]}T00:00:00Z`);
+  return Number.isNaN(at) ? [] : [-1, 0, 1].map((d) => new Date(at + d * 86400000).toISOString().slice(0, 10) + (m[2] || ''));
+}
+
+export function domainOf(v, item, plan = null) {
   const vals = new Set();
   const choices = choicesOf(v);
   if (choices.length) {
@@ -52,7 +76,16 @@ export function domainOf(v, item) {
         else if (['>', '>=', '<', '<='].includes(t.op) && t.value !== '' && !Number.isNaN(Number(t.value))) {
           const n = Number(t.value);
           vals.add(String(n - 1)); vals.add(String(n)); vals.add(String(n + 1));
-        } else if (t.op === 'IN') for (const x of t.value.split(',')) vals.add(x);
+        } else if (['>', '>=', '<', '<='].includes(t.op)) for (const x of around(t.value)) vals.add(x);
+        else if (t.op === 'IN') for (const x of t.value.split(',')) vals.add(x);
+      }
+    }
+    for (const c of checksOf(plan)) {
+      if (c.var !== v.name) continue;
+      for (const x of c.values || []) {
+        if (['contains', 'notcontains'].includes(c.op)) vals.add(`x ${x} x`);
+        else if (['gt', 'gte', 'lt', 'lte', 'between'].includes(c.op) && x !== '' && !Number.isNaN(Number(x))) for (const n of [-1, 0, 1]) vals.add(String(Number(x) + n));
+        else vals.add(String(x));
       }
     }
     if (v.type === 'date') vals.add('2027-01-15');
@@ -61,7 +94,20 @@ export function domainOf(v, item) {
     else if (TEXTUAL.has(v.type) && NUMBER_HINT.test(`${v.name} ${v.label}`)) { vals.add('250000'); vals.add('40000'); }
     else vals.add('sample text');
   }
-  return [...vals].slice(0, 16);
+  return [...vals];
+}
+
+// A long list, cut for the all-pairs search: its first values, and every value a condition or a
+// script names. Never the reason a named value goes untried.
+const LONG = 16;
+function shorten(domain, v, item, plan) {
+  if (domain.length <= LONG) return domain;
+  const named = new Set([
+    ...item.policies.flatMap((p) => termsOf(p.condition)).filter((t) => t.variable === v.name).flatMap((t) => [t.value, ...String(t.value).split(',')]),
+    ...checksOf(plan).filter((c) => c.var === v.name).flatMap((c) => c.values || []),
+  ]);
+  const code = [...item.clientScripts.map((c) => c.script), ...item.policies.flatMap((p) => [p.scriptTrue, p.scriptFalse])].join('\n');
+  return domain.filter((x, i) => i < LONG || x === '' || named.has(x) || code.includes(`'${x}'`) || code.includes(`"${x}"`));
 }
 
 // The value used to answer a mandatory question the scenario does not vary.
@@ -113,14 +159,22 @@ function allPairs(domains, maxRows) {
   return rows;
 }
 
-export function scenariosFor(item, { maxFull = 1024, maxPairs = 600 } = {}) {
-  const vars = triggerVariables(item);
-  const domains = vars.map((v) => domainOf(v, item));
+// method: 'none' (nothing the requester answers changes the form), 'exhaustive' (every combination),
+// 'all-pairs', or 'sampled' (all pairs, with a long list cut to its first values and the named ones).
+export function scenariosFor(item, { maxFull = 1024, maxPairs = 600, plan = null } = {}) {
+  const vars = triggerVariables(item, plan);
+  let domains = vars.map((v) => domainOf(v, item, plan));
   const out = [{ name: 'as loaded', values: {} }];
   if (!vars.length) return { vars: [], scenarios: out, method: 'none' };
   const size = domains.reduce((a, d) => a * d.length, 1);
   let rows;
   let method;
+  let cut = false;
+  if (size > maxFull) {
+    const short = domains.map((d, i) => shorten(d, vars[i], item, plan));
+    cut = short.some((d, i) => d.length < domains[i].length);
+    domains = short;
+  }
   if (size <= maxFull) {
     rows = [[]];
     for (const d of domains) {
@@ -142,6 +196,7 @@ export function scenariosFor(item, { maxFull = 1024, maxPairs = 600 } = {}) {
     if (!seen.has(key)) { seen.add(key); out.push({ name: `#${out.length}`, values }); }
   }
   if (method === 'all-pairs') {
+    if (cut) method = 'sampled';
     vars.forEach((v, i) => domains[i].forEach((val) => {
       const values = { [v.name]: val };
       const key = JSON.stringify(values);

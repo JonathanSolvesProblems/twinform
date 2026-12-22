@@ -9,6 +9,9 @@
 // The catalog read is kept in data/raw/ (gitignored: it is ServiceNow's demo content).
 
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { fork } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { readCatalog } from '../src/forge/servicenow.js';
 import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
 import { baselinePlan } from '../src/core/convert/baseline.js';
@@ -16,6 +19,27 @@ import { parityForItem, PUBLISHABLE } from '../src/core/parity/run.js';
 import { repairItem } from '../src/core/convert/repair.js';
 import { changesSince } from '../src/core/version.js';
 import { snowConn } from './env.js';
+
+// One item, both rows. Runs in a child process, so the catalog is spread over the machine's cores.
+function rowOf(item) {
+  const lit = parityForItem(item, baselinePlan(item));
+  const rep = PUBLISHABLE.has(lit.status) ? null : repairItem(item);
+  const r = rep ? rep.parity : lit;
+  return {
+    sysId: item.sysId, name: item.name, scenarios: lit.scenarios,
+    literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
+    rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0 },
+    // The engine changes that touch this item (src/core/version.js): an agent result recorded on
+    // an older engine is redone by the app, and tools/facts.js does not count it meanwhile.
+    engineChanges: changesSince(item, 1).map((c) => c.version),
+  };
+}
+const CLEAN = (r) => r.counts.differs === 0 && r.counts.unproven === 0;
+if (process.argv.includes('--one-by-one')) {
+  process.on('message', (item) => (item ? process.send(rowOf(item)) : process.exit(0)));
+  process.send(null);
+  await new Promise(() => {});
+}
 
 const sample = process.argv.includes('--sample');
 // Exported ServiceNow XML folders (e.g. the public fixtures from tools/fetch-fixtures.sh).
@@ -37,23 +61,24 @@ const items = catalog.items.filter((i) => i.variables.length);
 // they are reported as their own group, never as ServiceNow's demo catalog.
 const SAMPLE_IDS = new Set((SAMPLE_CATALOG.items || SAMPLE_CATALOG).map((i) => i.sysId));
 const groupOf = (item) => (folders.length || item.category === 'Twinform public corpus' ? 'public corpus' : sample || SAMPLE_IDS.has(item.sysId) ? 'sample' : 'ServiceNow demo catalog');
-const CLEAN = (r) => r.counts.differs === 0 && r.counts.unproven === 0;
 
-const rows = [];
-for (const item of items) {
-  const lit = parityForItem(item, baselinePlan(item));
-  const rep = PUBLISHABLE.has(lit.status) ? null : repairItem(item);
-  const r = rep ? rep.parity : lit;
-  rows.push({
-    sysId: item.sysId, name: item.name, group: groupOf(item), scenarios: lit.scenarios,
-    literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
-    rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0 },
-    // The engine changes that touch this item (src/core/version.js): an agent result recorded on
-    // an older engine is redone by the app, and tools/facts.js does not count it meanwhile.
-    engineChanges: changesSince(item, 1).map((c) => c.version),
+const rows = new Array(items.length);
+// The items with the most rules first, so the last process is not left alone with a slow one.
+const order = items.map((_, i) => i).sort((a, b) => (items[b].policies.length + items[b].clientScripts.length) - (items[a].policies.length + items[a].clientScripts.length));
+await Promise.all(Array.from({ length: Math.min(items.length, Math.max(1, availableParallelism() - 2)) }, () => new Promise((done, fail) => {
+  const child = fork(fileURLToPath(import.meta.url), ['--one-by-one']);
+  let at = null;
+  child.on('message', (row) => {
+    if (row) {
+      const { sysId, name, ...rest } = row;
+      rows[at] = { sysId, name, group: groupOf(items[at]), ...rest };
+      if (row.rules.tried) console.log(`${row.literal.status.padEnd(20)} -> ${row.rules.status.padEnd(20)} ${String(row.rules.tried).padStart(6)} tried ${String(row.rules.kept).padStart(3)} kept  ${name}`);
+    }
+    at = order.length ? order.shift() : null;
+    child.send(at === null ? 0 : items[at]);
   });
-  if (rep) console.log(`${lit.status.padEnd(20)} -> ${r.status.padEnd(20)} ${String(rep.tried).padStart(6)} tried ${String(rep.kept).padStart(3)} kept  ${item.name}`);
-}
+  child.on('exit', (code) => (code === 0 ? done() : fail(new Error(`${at === null ? 'a process' : items[at].name} failed with exit code ${code}`))));
+})));
 
 const tally = (k, group) => {
   const t = { items: 0, publishable: 0, clean: 0, byStatus: {} };

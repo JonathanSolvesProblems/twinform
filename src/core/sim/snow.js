@@ -43,6 +43,12 @@ export const ASSUMPTIONS = {
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
 
+// The time limit is there for a script that never ends, and it is measured on the clock: a short one
+// would call a harmless script unproven on a busy machine, so the same catalog could read
+// differently twice. A script that does run out is not started again for that item.
+const SCRIPT_MS = 5000;
+const endlessScripts = new WeakMap(); // item -> Map(script label -> the error)
+
 function initialValue(v, log) {
   if (isRequesterDefault(v)) return REQUESTER;
   if (v.defaultValue) {
@@ -299,7 +305,7 @@ export function createSnowForm(item) {
   // has no prototype, g_form and the stubs are built inside the context (INSTALL below), and they
   // reach this side through one function, `bridge`, that only takes and returns strings,
   // numbers and booleans, and never throws into the context. Known limit: a promise callback
-  // runs after the script, outside the 200 ms limit (Node's microtaskMode 'afterEvaluate' would
+  // runs after the script, outside the time limit (Node's microtaskMode 'afterEvaluate' would
   // bring it inside, but a timeout there aborts the process when async hooks are on), so a script
   // that loops forever in one holds the invocation until Forge stops it. None of the 305 scripts
   // of ServiceNow's demo catalog uses a promise, async or await.
@@ -330,12 +336,18 @@ export function createSnowForm(item) {
 
   const sandbox = Object.create(null);
   sandbox.__a = '[]';
-  const ctx = vm.createContext(sandbox);
-  vm.runInContext(INSTALL, ctx, { timeout: 200 })(bridge);
+  // eval and new Function are off inside, and a script that uses import() is not run (runScript):
+  // a rejected import hands the script an error made on this side, and with it this side's Function.
+  const ctx = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
+  vm.runInContext(INSTALL, ctx)(bridge); // our own code: no time limit to trip on a busy machine
   const compiled = new Map();
 
   function runScript(src, fnName, args, label) {
     if (!src || !src.trim()) return undefined;
+    if (/\bimport\b\s*(?:\(|\.|\/[*/])/.test(src)) {
+      log.unproven.push({ kind: 'script_error', api: label, detail: 'the script uses import(), which the stand-in does not run', in: label });
+      return undefined;
+    }
     const key = `${fnName}\u0000${src}`;
     let script = compiled.get(key);
     if (!script) {
@@ -352,16 +364,22 @@ export function createSnowForm(item) {
       compiled.set(key, script);
     }
     if (!script) return undefined;
+    const endless = endlessScripts.get(item);
+    if (endless?.has(label)) {
+      log.unproven.push({ kind: 'script_error', api: label, detail: endless.get(label), in: label });
+      return undefined;
+    }
     const prev = current;
     current = label;
     frames.push({ label, sawUnsupported: false });
     sandbox.__a = JSON.stringify(args);
     try {
-      const r = script.runInContext(ctx, { timeout: 200 });
+      const r = script.runInContext(ctx, { timeout: SCRIPT_MS });
       if (typeof r === 'string' && r.startsWith('__err__')) throw { scriptMessage: r.slice(7) };
       return r === '__nofn__' ? undefined : r;
     } catch (e) {
       const msg = e && typeof e.scriptMessage === 'string' ? e.scriptMessage : String(e && e.message ? e.message : e);
+      if (e?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') endlessScripts.set(item, (endlessScripts.get(item) || new Map()).set(label, msg.slice(0, 200)));
       log.errors.push({ in: label, error: msg.slice(0, 200) });
       log.unproven.push({ kind: 'script_error', api: label, detail: msg.slice(0, 200), in: label });
       return undefined;
@@ -489,6 +507,14 @@ export function createSnowForm(item) {
     return true;
   }
 
+  // The value ServiceNow would have filled in by itself (from the page link, a lookup) in a question the
+  // requester never sees: set as a script sets it, so what depends on it reacts.
+  function hold(name, value) {
+    if (!st(name)) return false;
+    setValue(name, value);
+    return true;
+  }
+
   function observe() {
     const out = {};
     for (const v of item.variables) {
@@ -511,5 +537,5 @@ export function createSnowForm(item) {
   }
 
   load();
-  return { item, log, fill, observe, submit, isVisible: isEffectivelyVisible, state };
+  return { item, log, fill, hold, observe, submit, isVisible: isEffectivelyVisible, state };
 }

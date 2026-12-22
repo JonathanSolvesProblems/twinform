@@ -149,9 +149,9 @@ modules:
       name: Rebuild one item
       function: rovo-rebuild
       actionVerb: TRIGGER
-      description: Queues a paid agent run on one item (limit 10 a day, 30 a month)
-        that reworks its JSM form and checks it again. Use only when the user asks
-        for the agent to rebuild an item; to see where an item stands, use Explain
+      description: Queues a paid agent run (10 a day, 30 a month) that reworks one
+        item's JSM form and checks it again. Use only when the user asks to rebuild
+        an item or says what its form should do instead. For its status, use Explain
         one item.
       inputs:
         item:
@@ -159,6 +159,13 @@ modules:
           type: string
           required: true
           description: The catalog item name, e.g. Developer Laptop.
+        decision:
+          title: What the owner decided
+          type: string
+          required: false
+          description: Optional. What the form should do instead, in the user's own
+            words, e.g. "ask Has Co-Borrower as a tick box". The agent then changes
+            only that. Leave empty to rebuild the item from ServiceNow.
     - key: accept-difference
       name: Accept a difference
       function: rovo-accept

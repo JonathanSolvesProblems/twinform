@@ -17,7 +17,7 @@ const RANK = ['same', 'same_on_submit', 'accepted', 'same_except_flagged', 'held
 const browser = await chromium.connectOverCDP('http://127.0.0.1:9333', { timeout: 8000 });
 const p = browser.contexts()[0].pages().filter((x) => !x.url().startsWith('devtools:')).pop();
 await p.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 60000 });
-await p.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
+await p.getByText('forms can go on the portal now').first().waitFor({ timeout: 60000 });
 const header = (await p.getByText('Agent runs on this site').first().innerText()).trim().replace(/[a-z0-9-]+\.service-now\.com/gi, '<personal developer instance>');
 await p.getByRole('tab', { name: 'Settings' }).click();
 await p.getByRole('button', { name: 'Show the results as JSON' }).click();

@@ -47,6 +47,30 @@ export async function unmarkWorkItem(issueKey) {
   }
 }
 
+// A Jira work item that asks a person to decide one catalog item's open differences: a subtask of
+// the migration work item where its space has a subtask type, else a work item of the same type
+// linked to it. lines: the description, one paragraph each.
+export async function createDecisionItem(migrationKey, { summary, lines }) {
+  const parent = await call(route`/rest/api/3/issue/${migrationKey}?fields=project,issuetype`);
+  const project = parent.fields.project;
+  const types = (await call(route`/rest/api/3/issue/createmeta/${project.key}/issuetypes?maxResults=100`))?.issueTypes || [];
+  const subtask = parent.fields.issuetype?.subtask ? null : types.find((t) => t.subtask);
+  // Jira refuses a description over 32,767 characters; the admin page has the whole list.
+  let room = 28000;
+  const content = lines.filter(Boolean).map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => (room -= t.length) > 0).map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }));
+  const create = (fields) => call(route`/rest/api/3/issue`, { method: 'POST', body: { fields: { project: { id: String(project.id) }, summary: summary.slice(0, 250), description: { type: 'doc', version: 1, content }, ...fields } } });
+  if (subtask) {
+    try {
+      return { key: (await create({ issuetype: { id: String(subtask.id) }, parent: { key: migrationKey } })).key, as: 'subtask' };
+    } catch (e) {
+      if (e.errorCategory !== 'validation') throw e; // a subtask type with fields of its own: use the linked form
+    }
+  }
+  const made = await create({ issuetype: { id: String(parent.fields.issuetype.id) } });
+  await call(route`/rest/api/3/issueLink`, { method: 'POST', body: { type: { name: 'Relates' }, inwardIssue: { key: made.key }, outwardIssue: { key: migrationKey } } }).catch(() => null);
+  return { key: made.key, as: 'linked' };
+}
+
 export async function commentOnWorkItem(issueKey, text) {
   const content = [{ type: 'paragraph', content: [{ type: 'text', text }] }];
   return call(route`/rest/api/3/issue/${issueKey}/comment`, { method: 'POST', body: { body: { type: 'doc', version: 1, content } } });

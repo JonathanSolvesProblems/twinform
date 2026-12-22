@@ -8,16 +8,18 @@
     "clean": "no scenario differs and none is unproven: every scenario behaves the same, whatever waits for a person"
   },
   "literal": {
+    "items": 7,
     "publishable": 2,
     "clean": 3,
     "byStatus": {
-      "differs": 2,
+      "differs": 3,
       "same_except_flagged": 1,
       "same": 2,
-      "held_for_person": 2
+      "held_for_person": 1
     }
   },
   "rules": {
+    "items": 7,
     "publishable": 3,
     "clean": 5,
     "byStatus": {
@@ -26,10 +28,36 @@
       "held_for_person": 2
     }
   },
+  "groups": {
+    "sample": {
+      "literal": {
+        "items": 7,
+        "publishable": 2,
+        "clean": 3,
+        "byStatus": {
+          "differs": 3,
+          "same_except_flagged": 1,
+          "same": 2,
+          "held_for_person": 1
+        }
+      },
+      "rules": {
+        "items": 7,
+        "publishable": 3,
+        "clean": 5,
+        "byStatus": {
+          "same_except_flagged": 2,
+          "same": 3,
+          "held_for_person": 2
+        }
+      }
+    }
+  },
   "rows": [
     {
       "sysId": "57bb97802b6cc1a0a69dcd57bf5eaecf",
       "name": "Building Access Badge",
+      "group": "sample",
       "scenarios": 9,
       "literal": {
         "status": "differs",
@@ -43,12 +71,14 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1419
-      }
+        "ms": 1082
+      },
+      "engineChanges": []
     },
     {
       "sysId": "ab22ada479f5696007c7c62c68d01fe7",
       "name": "Developer Laptop",
+      "group": "sample",
       "scenarios": 37,
       "literal": {
         "status": "differs",
@@ -62,12 +92,14 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 681
-      }
+        "ms": 910
+      },
+      "engineChanges": []
     },
     {
       "sysId": "9aee93249142de32d5ce2543e0a72bda",
       "name": "New Starter Kit",
+      "group": "sample",
       "scenarios": 4,
       "literal": {
         "status": "same_except_flagged",
@@ -82,11 +114,13 @@
         "kept": 0,
         "changes": 0,
         "ms": 3
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "51b314ed874d5a21020aa7aa2245753b",
       "name": "Shared Mailbox",
+      "group": "sample",
       "scenarios": 5,
       "literal": {
         "status": "same",
@@ -101,14 +135,16 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     },
     {
       "sysId": "3c5f3227cb30cccf04de219a4c07c9ca",
       "name": "Software Purchase",
+      "group": "sample",
       "scenarios": 46,
       "literal": {
-        "status": "held_for_person",
+        "status": "differs",
         "differences": 6,
         "clean": false
       },
@@ -119,12 +155,14 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 2290
-      }
+        "ms": 316
+      },
+      "engineChanges": []
     },
     {
       "sysId": "4ae861d3cb0cc7b20c51a0963c3c98e6",
       "name": "Vendor Account",
+      "group": "sample",
       "scenarios": 4,
       "literal": {
         "status": "held_for_person",
@@ -138,13 +176,15 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 11
-      }
+        "ms": 9
+      },
+      "engineChanges": []
     },
     {
       "sysId": "8fe1035b5c49eba4330404a22f767fdc",
       "name": "VPN Access",
-      "scenarios": 9,
+      "group": "sample",
+      "scenarios": 7,
       "literal": {
         "status": "same",
         "differences": 0,
@@ -158,7 +198,8 @@
         "kept": 0,
         "changes": 0,
         "ms": 0
-      }
+      },
+      "engineChanges": []
     }
   ]
 }

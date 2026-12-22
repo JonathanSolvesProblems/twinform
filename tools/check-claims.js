@@ -55,10 +55,39 @@ const PHRASINGS = [
   // differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1"
   { re: /Of (\d+) items from real public ServiceNow catalogs, a literal translation leaves (\d+) behaving differently with no named cause, fixed rules with the agent's own tools leave (\d+), and the agent leaves (\d+)/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained literal', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
-  // The tagline: "Copied field for field into JSM, 18 of 38 real ServiceNow forms behave differently with no
-  // named cause. Twinform leaves 2 and names every other difference for the person who decides."
-  { re: /Copied field for field into JSM, (\d+) of (\d+) real ServiceNow forms behave differently with no named cause\. Twinform leaves (\d+)/g,
-    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus current items', +m[2]], ['corpus current unexplained agent', +m[3]]] },
+  // The write-up's result, with the rest of the forms beside it: "38 forms from public ServiceNow
+  // catalogs", "Copied field for field, simple policies included, 18 of them behave differently and nothing
+  // says why. Fixed rules using the agent's own tools leave 9. The agent leaves 2." Then "Of the agent's
+  // other forms, 28 wait for a person, each with the change named, and 6 call ServiceNow's server and stay
+  // unproven" (what the copy and the rules leave unproven is in the README's table and on the slide).
+  { re: /(\d+) forms from public ServiceNow catalogs/g, facts: (m) => [['corpus current items', +m[1]]] },
+  { re: /[Cc]opied field for field,(?: simple policies included,)? (\d+) of (?:them|the (\d+)) behave differently and nothing says why\. Fixed rules using the agent's own tools leave (\d+)\. The agent leaves (\d+)\./g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ...(m[2] ? [['corpus current items', +m[2]]] : []), ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
+  { re: /(\d+) wait for a person, each with the change named, and (\d+) call ServiceNow's server and stay unproven/g,
+    facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', +m[2]]] },
+  { re: /[Oo]nly (\d+) of the (\d+) can go live without a person deciding something, whichever of the three does the work/g,
+    facts: (m) => [['corpus current publishable literal', +m[1]], ['corpus current publishable rules', +m[1]], ['corpus current publishable agent', +m[1]], ['corpus current items', +m[2]]] },
+  // "where the forms are simple, like ServiceNow's demo catalog, fixed rules are already enough": true
+  // while the agent leaves no fewer open than the rules do.
+  { re: /like ServiceNow's demo catalog, fixed rules are already enough/g,
+    facts: () => [['demo current open rules', FACTS['demo current open agent']], ['demo current unexplained rules', FACTS['demo current unexplained agent']]] },
+  // The Best Agents write-up: "On 38 public forms it leaves 2 that differ with nothing said, where fixed
+  // rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4".
+  { re: /On (\d+) public forms it leaves (\d+) that differ with nothing said, where fixed rules with the same tools leave (\d+); another (\d+) call ServiceNow's server and stay unproven, against (\d+)/g,
+    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unproven agent', +m[4]], ['corpus current unproven rules', +m[5]]] },
+  // The README's result table: a row per tier, the public forms split four ways, which add up to all of them.
+  { re: /\| (Copied field for field|Fixed rules, the agent's tools|The agent) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|/g,
+    facts: (m) => {
+      const t = m[1].startsWith('Copied') ? 'literal' : m[1].startsWith('Fixed') ? 'rules' : 'agent';
+      return [[`corpus current unexplained ${t}`, +m[2]], [`corpus current named ${t}`, +m[3]], [`corpus current unproven ${t}`, +m[4]], [`corpus current publishable ${t}`, +m[5]],
+        ['corpus current items', +m[2] + +m[3] + +m[4] + +m[5]]];
+    } },
+  // The live grade in plain words: "102 of 102 scenarios agree on its demo catalog and 58 of 58 on public
+  // forms. Another 49 and 145 call ServiceNow's server"; "On the JSM portal, 48 of 48 agree".
+  { re: /JSM portal, (\d+) of (\d+) agree/g, facts: (m) => [['jsm portal agreed', +m[1]], ['jsm portal scenarios', +m[2]]] },
+  { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on public forms\. Another (\d+) and (\d+) call ServiceNow's server/g,
+    facts: (m) => [['live portal demo agreed', +m[1]], ['live portal demo scenarios', +m[2]], ['live portal corpus agreed', +m[3]], ['live portal corpus scenarios', +m[4]],
+      ['live portal demo unproven', +m[5]], ['live portal corpus unproven', +m[6]]] },
   // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
   { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
     facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },

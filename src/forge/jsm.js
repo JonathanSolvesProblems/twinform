@@ -43,9 +43,16 @@ export async function callerIsJiraAdmin() {
   }
 }
 
+// Team-managed spaces are left out: Jira lets no app add a request type to one. When the space
+// kinds cannot be read, every service space is offered and Jira refuses the wrong one itself.
 export async function serviceDesks() {
-  const r = await call(route`/rest/servicedeskapi/servicedesk?limit=100`);
-  return (r.values || []).map((x) => ({ id: String(x.id), projectKey: x.projectKey, projectName: x.projectName }));
+  const [r, kinds] = await Promise.all([
+    call(route`/rest/servicedeskapi/servicedesk?limit=100`),
+    call(route`/rest/api/3/project/search?typeKey=service_desk&maxResults=100`).catch(() => null),
+  ]);
+  const teamManaged = new Set((kinds?.values || []).filter((p) => p.style === 'next-gen' || p.simplified).map((p) => p.key));
+  const all = (r.values || []).map((x) => ({ id: String(x.id), projectKey: x.projectKey, projectName: x.projectName }));
+  return { spaces: all.filter((x) => !teamManaged.has(x.projectKey)), leftOut: all.filter((x) => teamManaged.has(x.projectKey)).map((x) => x.projectName) };
 }
 
 export async function serviceDeskFor(projectKey) {
@@ -63,6 +70,12 @@ export async function requestTypes(serviceDeskId) {
     if (r.isLastPage !== false) break;
   }
   return out;
+}
+
+// The request types that are in at least one portal group. Jira shows only those on the portal's
+// pages; one in no group opens by its link alone, and the REST API can read a group but not set it.
+export async function listedRequestTypes(serviceDeskId) {
+  return new Set((await requestTypes(serviceDeskId)).filter((rt) => (rt.groupIds || []).length).map((rt) => String(rt.id)));
 }
 
 // The issue type most request types in the project use (normally "Service Request").

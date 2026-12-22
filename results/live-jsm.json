@@ -1,19 +1,19 @@
 {
- "readAt": "2026-12-07T23:37:41.326Z",
+ "readAt": "2026-12-22T00:08:51.678Z",
  "site": "<Jira site>",
  "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required.",
  "maxScenariosPerItem": null,
- "published": 3,
- "graded": 3,
- "scenarios": 45,
- "agreed": 45,
- "fieldChecks": 262,
+ "published": 4,
+ "graded": 4,
+ "scenarios": 48,
+ "agreed": 48,
+ "fieldChecks": 265,
  "fieldMisses": 0,
  "changedByConditions": 22,
  "changedAgreed": 22,
  "notRun": 0,
  "conditionsCovered": {
-  "sh": 6,
+  "sh": 7,
   "hide": 0,
   "fieldChecks": 2
  },
@@ -23,7 +23,7 @@
    "name": "Apple iPhone 13",
    "sysId": "ec80c13297968d1021983d1e6253af32",
    "requestTypeId": "320",
-   "formUpdated": "2026-12-05T03:24:34.932694334Z",
+   "formUpdated": null,
    "questions": 5,
    "conditions": {
     "sh": 1,
@@ -67,7 +67,7 @@
    "name": "Apple iPhone 13 pro",
    "sysId": "73b1bafa9752cd1021983d1e6253afb5",
    "requestTypeId": "321",
-   "formUpdated": "2026-12-07T22:56:16.012712480Z",
+   "formUpdated": null,
    "questions": 5,
    "conditions": {
     "sh": 1,
@@ -111,7 +111,7 @@
    "name": "Developer Laptop",
    "sysId": "ab22ada479f5696007c7c62c68d01fe7",
    "requestTypeId": "322",
-   "formUpdated": "2026-12-07T23:23:36.110244502Z",
+   "formUpdated": null,
    "questions": 6,
    "conditions": {
     "sh": 4,
@@ -448,6 +448,43 @@
       "admin_rights": "",
       "employment": "",
       "operating_system": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Income",
+   "sysId": "47a36e95137f9b806628b90a6144b0a5",
+   "requestTypeId": "356",
+   "formUpdated": null,
+   "questions": 1,
+   "conditions": {
+    "sh": 1,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 3,
+   "scenarios": 3,
+   "ran": 3,
+   "agree": 3,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "case_has_co_borrower": "true"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "case_has_co_borrower": "false"
      },
      "changedFromLoad": false,
      "disagreements": []

@@ -107,10 +107,10 @@ async function questionMap(page, clip, png, groups, file) {
 // in the video, by wrapping it in a span. In running text that leaves the layout as it was; a text
 // node that is the direct child of a flex or grid box, or SVG text, could move or vanish, so look
 // at each capture after a change. The page and every open shadow root in it are searched (Rovo's
-// chat draws inside one).
-const hideFloaters = (page) => page.evaluate((pattern) => {
-  window.scrollTo(0, 0);
-  for (const e of document.querySelectorAll('body *')) {
+// chat draws inside one). Rovo's chat is itself drawn over the page, so its capture only blurs.
+const hideFloaters = (page, { floaters = true } = {}) => page.evaluate(([pattern, hide]) => {
+  if (hide) window.scrollTo(0, 0);
+  for (const e of hide ? document.querySelectorAll('body *') : []) {
     const s = getComputedStyle(e);
     if (s.position !== 'fixed') continue;
     const r = e.getBoundingClientRect();
@@ -138,7 +138,7 @@ const hideFloaters = (page) => page.evaluate((pattern) => {
       s.appendChild(mid);
     }
   }
-}, brandPattern());
+}, [brandPattern(), floaters]);
 
 // Chrome's own capture at twice the pixels, so text stays sharp when a slide scales it (Playwright
 // captures an attached Chrome at CSS scale).
@@ -198,7 +198,7 @@ async function jsmForm(name, width, { literal = false } = {}) {
       const out = price ? [{ label: price.innerText.trim(), els: [price] }] : [];
       for (const e of document.querySelectorAll('[id^="pf-"], label[for^="pf-"]')) {
         if (!e.checkVisibility()) continue;
-        const m = (e.id || e.getAttribute('for') || '').match(/^pf-[0-9a-f-]{36}-[a-zA-Z]+-(\d+)/);
+        const m = (e.id || e.getAttribute('for') || '').match(/^pf-(?:[0-9a-f-]{36})?-[a-zA-Z]+-(\d+)/);
         if (!m) continue;
         if (!by.has(m[1])) by.set(m[1], { label: '', els: [] });
         const g = by.get(m[1]);
@@ -244,7 +244,79 @@ async function snowForm(name, width) {
 
 // The two forms are taken at two widths: the desktop width, and a narrow one (NARROW), where the
 // form fills the page and its text stays legible when the hero slide sets the two side by side.
-const NARROW = { jsm: 640, snow: 480 };
+// One item's page in the app, or the catalog, cropped to the parts a slide is about. `steps` drives
+// the page (nothing it does is written: answers on the twin view are played, not stored, and Publish is
+// clicked only on an item the app refuses); `parts` runs in the page and returns the elements the crop
+// must hold. The crop is refused if it would show the signed-in person or the ServiceNow instance.
+async function appShot(name, { item, width = 1240, height = 1700, steps, parts, arg, must = [], pad = 18, what }) {
+  const { page, cdp } = await signedInTab();
+  try {
+    await page.setViewportSize({ width, height });
+    await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.getByText('forms can go on the portal now').first().waitFor({ timeout: 90000 });
+    await page.waitForTimeout(1500);
+    if (item) {
+      await page.getByPlaceholder('Find an item').fill(item);
+      await page.waitForTimeout(900);
+      await page.getByRole('button', { name: item, exact: true }).first().click();
+      await page.getByText('Fill in both forms').first().waitFor({ timeout: 60000 });
+      await page.getByText(/^(Same questions|\d+ questions? differs?)$/).first().waitFor({ timeout: 60000 });
+      await page.waitForTimeout(1200);
+    }
+    if (steps) await steps(page);
+    await page.waitForTimeout(1200);
+    await hideFloaters(page);
+    const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
+    if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
+    const measure = () => page.evaluate(([fn, a, p]) => {
+      const heading = (t) => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].find((e) => (t instanceof RegExp ? t.test(e.innerText.trim()) : e.innerText.trim() === t));
+      const bordered = (e) => { let x = e; while (x && !(parseFloat(getComputedStyle(x).borderTopWidth) > 0 && x.getBoundingClientRect().width > 300)) x = x.parentElement; return x; };
+      const holding = (e, ...texts) => { let x = e; while (x && !texts.every((t) => (x.innerText || '').includes(t))) x = x.parentElement; return x; };
+      // eslint-disable-next-line no-new-func
+      const els = new Function('h', 'a', `return (${fn})(h, a)`)({ heading, bordered, holding }, a);
+      if (!els.length || els.some((e) => !e)) return { missing: els.map(Boolean) };
+      if (!window.tfScrolled) { window.tfScrolled = true; els[0].scrollIntoView({ block: 'start' }); let c = els[0].parentElement; while (c && !(c.scrollHeight > c.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(c).overflowY))) c = c.parentElement; const lift = Math.max(0, 100 - els[0].getBoundingClientRect().top); if (c) c.scrollTop -= lift; else window.scrollBy(0, -lift); }
+      const rs = els.map((e) => e.getBoundingClientRect());
+      const x = Math.min(...rs.map((r) => r.left)) - p;
+      const top = Math.min(...rs.map((r) => r.top)) - p;
+      const clip = { x, y: top + window.scrollY, width: Math.max(...rs.map((r) => r.right)) + p - x, height: Math.max(...rs.map((r) => r.bottom)) + p - top };
+      const shown = [];
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const q of range.getClientRects()) if (q.right > x && q.left < x + clip.width && q.bottom > top && q.top < top + clip.height) { shown.push(n.textContent); break; }
+      }
+      return { clip, shown: shown.join(' '), top, win: window.innerHeight, inView: top >= 0 && top + clip.height <= window.innerHeight };
+    }, [String(parts), arg ?? null, pad]);
+    await measure();
+    await page.waitForTimeout(700);
+    await hideFloaters(page);
+    const box = await measure();
+    if (box.missing) throw new Error(`parts of the page are missing: ${box.missing.join(', ')}`);
+    if (!box.inView) throw new Error(`the crop (${Math.round(box.clip.width)} x ${Math.round(box.clip.height)}) is not all on screen (top ${Math.round(box.top)}, window ${box.win})`);
+    const seen = box.shown.toLowerCase();
+    const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
+    if (names.some((n) => seen.includes(n.toLowerCase()))) throw new Error('the crop would show the signed-in person');
+    if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
+    for (const m of must) if (!box.shown.includes(m)) throw new Error(`the crop does not show "${m}"`);
+    await page.evaluate(() => document.activeElement?.blur());
+    await shot(cdp, `${OUT}/${name}.png`, box.clip);
+    writeFileSync(`${OUT}/${name}.json`, `${JSON.stringify({ width: Math.round(box.clip.width), height: Math.round(box.clip.height), shown: box.shown.replace(/\s+/g, ' ').trim() }, null, 1)}\n`);
+    log(name, 'Twinform admin page (Settings, Marketplace apps)', what);
+  } finally { await page.close(); }
+}
+
+// Pick an answer on the twin view, by the question's label, and wait until both forms were played.
+async function answerOn(page, question, option) {
+  await page.getByLabel(question, { exact: true }).first().click();
+  await page.getByRole('option', { name: option, exact: true }).first().click();
+  await page.waitForTimeout(3500);
+}
+
+// Income's request type on the developer site, published after the decision on slide 03.
+const INCOME_REQUEST_TYPE = '356';
+const NARROW = { jsm: 470, snow: 480 };
 
 const SHOTS = {
   'jsm-form': () => jsmForm('jsm-form', 1400),
@@ -253,82 +325,79 @@ const SHOTS = {
   'snow-form': () => snowForm('snow-form', 1400),
   'snow-form-narrow': () => snowForm('snow-form-narrow', NARROW.snow),
 
-  // The gate: Publish on an item held back, and the refusal that names why. New Starter Kit, a sample
-  // item every judge loads: every scenario is the same, but one decision waits for a person (its
-  // multi-row set becomes one long-text question), so the app refuses; the testing steps and the
-  // demo video show the same refusal on the judges' site.
-  async gate() {
-    const GATE_ITEM = 'New Starter Kit';
-    const { page, cdp } = await signedInTab();
+  // The catalog: what is ready, what waits, and the first rows.
+  catalog: () => appShot('catalog', {
+    pad: 14, height: 1300, width: 1500, what: 'the catalog page, sorted from Z: how many forms can go on the portal now, the filters and the first rows',
+    steps: async (page) => { const h = page.getByRole('button', { name: /Catalog item/ }).first(); const el = (await h.count()) ? h : page.getByText('Catalog item', { exact: true }).first(); await el.click(); await page.waitForTimeout(600); await el.click(); await page.waitForTimeout(600); },
+    parts: (h) => { const c = h.heading(/forms can go on the portal now$/); const rows = [...document.querySelectorAll('table tbody tr')]; return [h.bordered(c), document.querySelector('table thead'), rows[7]]; },
+    must: ['forms can go on the portal now', 'Waits for a person'],
+  }),
+
+  // The two forms side by side on the field-for-field copy: Linux picked, the question that differs marked.
+  'twin-literal': () => appShot('twin-literal', {
+    item: HERO_ITEM.name, what: `${HERO_ITEM.name}: the field-for-field copy beside ServiceNow with Linux picked; the docking station question is marked`,
+    steps: async (page) => { await page.getByRole('button', { name: 'Field-for-field copy' }).click(); await page.waitForTimeout(2500); await answerOn(page, HERO_ITEM.label, HERO_ITEM.option); },
+    parts: (h) => [h.bordered(h.heading('Fill in both forms'))],
+    must: ['1 question differs', 'ServiceNow does not ask this with these answers.'],
+  }),
+  'twin-rebuilt': () => appShot('twin-rebuilt', {
+    item: HERO_ITEM.name, what: `${HERO_ITEM.name}: the agent's rebuild beside ServiceNow with Linux picked; both hide the question`,
+    steps: (page) => answerOn(page, HERO_ITEM.label, HERO_ITEM.option),
+    parts: (h) => [h.bordered(h.heading('Fill in both forms'))],
+    must: ['Same questions'],
+  }),
+
+  // Income after its owner's decision: with the tick box ticked, the co-borrower section shows.
+  'income-ticked': () => appShot('income-ticked', {
+    item: 'Income', what: 'Income after the decision: "Has Co-Borrower" ticked, the co-borrower section shows on the JSM form',
+    steps: async (page) => { await page.getByLabel('Has Co-Borrower', { exact: true }).first().click(); await page.getByRole('option').nth(1).click(); await page.waitForTimeout(3500); },
+    parts: (h) => [h.bordered(h.heading('Fill in both forms'))],
+    must: ['Has Co-Borrower'],
+  }),
+  'income-decided': () => appShot('income-decided', {
+    item: 'Income', what: 'Income: what a person decided and what the agent did about it, each tool call with its reason',
+    parts: (h) => { const a = h.heading(/^What people decided/); const b = h.heading(/^What the agent decided/); return [a, a.parentElement, b, h.holding(b, 'Why')]; },
+    must: ['Ask "Has Co-Borrower" as a tick box'],
+  }),
+
+  // The gate: Publish on a form held back, and the refusal that names why. Refused before anything is written.
+  gate: () => appShot('gate', {
+    pad: 14, item: 'Income', what: 'Income: "Publish to the portal" clicked, the app refuses while differences wait for a person and says why; nothing was written',
+    steps: async (page) => { await page.getByRole('button', { name: 'Publish to the portal' }).click(); await page.getByText('Not published').first().waitFor({ timeout: 60000 }); },
+    parts: (h) => [h.heading('Income'), [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items'), [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'Publish to the portal'), [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('Not published') && e.innerText.length > 40)[0]],
+    must: ['Not published'],
+  }),
+
+  // The same form live on the JSM customer portal once its owner accepted what differs: the tick box
+  // they asked for, ticked, and the section it shows. Nothing is submitted.
+  async 'income-portal'() {
+    const { page, cdp } = await signedInTab(NARROW.jsm);
     try {
-      await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: GATE_ITEM, exact: true }).first().click();
-      await page.getByRole('button', { name: 'Publish to the portal' }).waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: 'Publish to the portal' }).click();
-      const msg = page.getByText('one decision waits for a person').first();
-      await msg.waitFor({ timeout: 60000 });
-      await page.waitForTimeout(800);
+      await page.goto(`${SITE}/servicedesk/customer/portal/${HERO_ITEM.portal}/create/${INCOME_REQUEST_TYPE}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForSelector('[id^="pf-"]', { timeout: 60000 });
+      await page.waitForTimeout(2500);
+      const seen = () => page.evaluate(() => [...document.querySelectorAll('label[id^="pf-"], legend[id^="pf-"], label[for^="pf-"]')].filter((e) => e.checkVisibility()).map((e) => e.innerText.replace(/\s*\*\s*$/, '').trim()));
+      const before = await seen();
+      if (before.includes('Income (Co-Borrower)')) throw new Error('income-portal: the co-borrower section shows before the box is ticked');
+      await page.getByLabel('Has Co-Borrower').first().click({ force: true });
+      await page.waitForTimeout(1500);
+      const after = await seen();
+      if (!after.includes('Income (Co-Borrower)')) throw new Error(`income-portal: ticking the box did not show the section (${after.join(', ')})`);
+      await page.evaluate(() => document.activeElement?.blur());
       await hideFloaters(page);
-      const box = await page.evaluate((name) => {
-        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === name);
-        const m = [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('Not published') && e.innerText.includes('Held back'))[0];
-        const back = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items');
-        const rs = [back, h, m].filter(Boolean).map((e) => e.getBoundingClientRect());
-        const x = Math.min(...rs.map((r) => r.left)) - 24;
-        const y = Math.min(...rs.map((r) => r.top + window.scrollY)) - 14;
-        return { x, y, width: Math.max(...rs.map((r) => r.right)) + 24 - x, height: Math.max(...rs.map((r) => r.bottom + window.scrollY)) + 10 - y };
-      }, GATE_ITEM);
-      await hideFloaters(page);
-      await shot(cdp, `${OUT}/gate.png`, box);
-      log('gate', 'Twinform admin page (Settings, Marketplace apps)', `${GATE_ITEM}: "Publish to the portal" clicked, the app refuses while one decision waits for a person and says why; nothing was written`);
+      const clip = await clipOf(page, '[id^="pf-"], label[for^="pf-"], legend[id^="pf-"]', 16);
+      await shot(cdp, `${OUT}/income-portal.png`, clip);
+      writeFileSync(`${OUT}/income-portal.json`, `${JSON.stringify({ requestType: INCOME_REQUEST_TYPE, before, after }, null, 1)}\n`);
+      log('income-portal', `JSM customer portal, IT Support, request type ${INCOME_REQUEST_TYPE}, ${NARROW.jsm} px wide`, 'Income as published after its owner accepted what differs: "Has Co-Borrower" ticked, so the co-borrower section shows; nothing submitted');
     } finally { await page.close(); }
   },
 
-  // A limit the product states about itself: on a published item, the step Twinform cannot do.
-  async 'summary-limit'() {
-    const { page, cdp } = await signedInTab();
-    try {
-      // A narrower window wraps the message, so the crop is tall enough to read on a slide.
-      await page.setViewportSize({ width: 1060, height: 1400 });
-      await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: HERO_ITEM.name, exact: true }).first().click();
-      await page.getByText('One step Twinform cannot do').first().waitFor({ timeout: 60000 });
-      await page.waitForTimeout(800);
-      await hideFloaters(page);
-      const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
-      if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
-      const box = await page.evaluate((name) => {
-        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === name);
-        const m = [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && e.innerText.startsWith('One step Twinform cannot do'))[0];
-        const back = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items');
-        const links = [...document.querySelectorAll('a')].filter((e) => e.innerText.trim() === 'Open it on the portal');
-        const rs = [back, h, m, ...links].filter(Boolean).map((e) => e.getBoundingClientRect());
-        const x = Math.min(...rs.map((r) => r.left)) - 24;
-        const y = Math.min(...rs.map((r) => r.top + window.scrollY)) - 14;
-        const clip = { x, y, width: Math.max(...rs.map((r) => r.right)) + 24 - x, height: Math.max(...rs.map((r) => r.bottom + window.scrollY)) + 12 - y };
-        const shown = [];
-        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-          const range = document.createRange();
-          range.selectNodeContents(n);
-          for (const q of range.getClientRects()) {
-            if (q.right > clip.x && q.left < clip.x + clip.width && q.bottom > clip.y && q.top < clip.y + clip.height) { shown.push(n.textContent); break; }
-          }
-        }
-        return { clip, found: Boolean(h && m && back), shown: shown.join(' ') };
-      }, HERO_ITEM.name);
-      if (!box.found) throw new Error('the item heading, the message or the back button is missing');
-      const names = [me.displayName, ...me.displayName.split(/\s+/).filter((w) => w.length >= 3), me.emailAddress].filter(Boolean);
-      const seen = box.shown.toLowerCase();
-      if (names.some((n) => seen.includes(n.toLowerCase()))) throw new Error('the crop would show the signed-in person');
-      if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
-      if (!/Use preset value and hide from portal/.test(box.shown)) throw new Error('the crop does not show the setting the message names');
-      await shot(cdp, `${OUT}/summary-limit.png`, box.clip);
-      log('summary-limit', 'Twinform admin page (Settings, Marketplace apps)', `${HERO_ITEM.name}, published: the item page names the step Twinform cannot do (hide Jira's Summary) and links to the setting; nothing was changed`);
-    } finally { await page.close(); }
-  },
+  // What Twinform cannot do in Jira, stated on a published form with the page each step is done on.
+  'left-for-you': () => appShot('left-for-you', {
+    pad: 14, item: HERO_ITEM.name, width: 1100, what: `${HERO_ITEM.name}, published: the item page names the steps Twinform cannot do and links to each setting; nothing was changed`,
+    parts: (h) => [h.heading('Developer Laptop'), [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === 'All items'), [...document.querySelectorAll('section, [role="alert"], [role="region"], div')].filter((e) => e.innerText && /^(One|Two) steps? left for you in Jira/.test(e.innerText) && e.innerText.length > 60)[0]],
+    must: ['Hide the Summary.'],
+  }),
 
   // The cutover panel on the work item that follows the migration. Its last line names the
   // ServiceNow instance the catalog was read from, so the crop stops above it.
@@ -495,7 +564,7 @@ const SHOTS = {
       if (/service-now\.com|dev\d{5,}/i.test(seen)) throw new Error('the crop would show the ServiceNow instance');
       // Its counts, kept beside it: the slide checks they are the panel's.
       const said = await page.evaluate(() => document.querySelector('[data-tf-capture="comment"] [data-testid$="-body"]').innerText);
-      const m = said.match(/(\d+) of (\d+) catalog items can go on the portal now\. (\d+) wait for a person.*?(\d+) (?:is|are) not explained yet/s);
+      const m = said.match(/(\d+) of (\d+) catalog items can go on the portal now(?: \([^)]*\))?\. (\d+) wait for a person.*?(\d+) (?:is|are) not explained yet/s);
       if (!m) throw new Error('the comment does not read as a Twinform update');
       await shot(cdp, `${OUT}/progress-comment.png`, clip);
       writeFileSync(`${OUT}/progress-comment.json`, `${JSON.stringify({ canGoNow: +m[1], items: +m[2], waitForAPerson: +m[3], notExplainedYet: +m[4] }, null, 2)}\n`);
@@ -575,6 +644,7 @@ const SHOTS = {
         for (const e of p.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 0;
       });
       await page.waitForTimeout(1200);
+      await hideFloaters(page, { floaters: false });
       // Grammarly's button sits in the input box; it is not part of Jira.
       await page.evaluate(() => { for (const e of document.querySelectorAll('[class*="grammarly"], grammarly-extension, grammarly-desktop-integration, grammarly-popups')) e.style.display = 'none'; });
       const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
@@ -616,7 +686,8 @@ const SHOTS = {
       // waiting for a person") or after it in brackets ("waiting for a person (57 items)").
       const either = (...res) => res.map((re) => num(re)).find((n) => n !== null) ?? null;
       const counts = {
-        canGoNow: num(/(\d+) (?:out )?of (\d+)/), items: num(/(\d+) (?:out )?of (\d+)/, 2),
+        // "38 of 121 items", "38 out of 121", or "38 items can go on the portal now, out of 121".
+        canGoNow: num(/(\d+)(?: items? can go on the portal now,?)? (?:out )?of (\d+)/), items: num(/(\d+)(?: items? can go on the portal now,?)? (?:out )?of (\d+)/, 2),
         waitForAPerson: either(/waiting for a person \((\d+) items?\)/i, /(\d+) items? (?:are )?waiting for a person/i),
         notExplainedYet: either(/not (?:yet )?explained(?: yet)? \((\d+) items?\)/i, /(\d+) items? (?:have differences that )?(?:are )?not (?:yet )?explained/i),
       };
@@ -641,31 +712,6 @@ const SHOTS = {
     }
   },
 
-  // What the agent decided, on the item it brought from "differs" to "same".
-  async 'agent-decisions'() {
-    const { page, cdp } = await signedInTab();
-    try {
-      await page.goto(ADMIN, { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.getByText('items can go on the portal now').first().waitFor({ timeout: 60000 });
-      await page.getByRole('button', { name: 'Developer Laptop', exact: true }).first().click();
-      const head = page.getByText(/^What the agent decided/).first();
-      await head.waitFor({ timeout: 60000 });
-      await page.waitForTimeout(800);
-      await hideFloaters(page);
-      const box = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.trim() === 'Developer Laptop');
-        const d = [...document.querySelectorAll('h1,h2,h3,h4')].find((e) => e.innerText.startsWith('What the agent decided'));
-        const table = d && (d.parentElement.querySelector('table') || d.nextElementSibling);
-        const rs = [h, d, table].filter(Boolean).map((e) => e.getBoundingClientRect());
-        const x = Math.min(...rs.map((r) => r.left)) - 24;
-        const y = Math.min(...rs.map((r) => r.top + window.scrollY)) - 14;
-        return { x, y, width: Math.max(...rs.map((r) => r.right)) + 24 - x, height: Math.min(1400, Math.max(...rs.map((r) => r.bottom + window.scrollY)) + 24 - y) };
-      });
-      await hideFloaters(page);
-      await shot(cdp, `${OUT}/agent-decisions.png`, box);
-      log('agent-decisions', 'Twinform admin page (Settings, Marketplace apps)', 'Developer Laptop: the item header and the agent\'s decisions, each tool call with its reason');
-    } finally { await page.close(); }
-  },
 };
 
 for (const [name, shot] of Object.entries(SHOTS)) {
