@@ -2,6 +2,8 @@
 
 These steps take a fresh Jira Service Management site from nothing to a rebuilt catalog item on the portal, in about 20 minutes (sections 1 to 4). No ServiceNow instance is needed: Twinform bundles a sample catalog of seven items. Agent runs are paid by the developer, not by you.
 
+Nothing to install yet? [Try both forms in the browser](try.html) plays the same seven sample items with the app's own code: pick an answer, step through what the agent did in a recorded run, accept what is left.
+
 What it writes to your site: a request type with its form in the space you choose, each time you publish an item, and comments on the one work item you name in section 6. **Hand over in Jira**, if you press it on an item, adds a work item under that one. Nothing else, and it never writes to ServiceNow.
 
 ## What you need

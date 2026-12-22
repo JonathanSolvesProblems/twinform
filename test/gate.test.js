@@ -10,7 +10,9 @@ import { createSession, runTool } from '../src/agent/tools.js';
 import { parityForItem, afterAccepting, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, PUBLISHABLE } from '../src/core/parity/run.js';
 import { scenariosFor } from '../src/core/parity/scenarios.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
-import { acceptLoss, undoDecision, itemDetail, publishItem, recheckStale } from '../src/forge/app.js';
+import { registerHooks } from 'node:module';
+import { createHash } from 'node:crypto';
+import { acceptLoss, undoDecision, itemDetail, publishItem, recheckStale, runRebuild } from '../src/forge/app.js';
 import { rovoItemStatus } from '../src/index.js';
 import { runDecisionTool } from '../src/agent/decision.js';
 import { ENGINE } from '../src/core/version.js';
@@ -151,11 +153,14 @@ test('a question the owner asked for may be required: what depends on it is comp
 // The app's own functions, on a storage kept in memory.
 function storage(entries) {
   const db = new Map();
-  const put = (k, o) => { db.set(k, { chunks: 1 }); db.set(`${k}#0`, JSON.stringify(o)); };
+  let writes = 0;
+  const put = (k, o) => { db.set(k, { chunks: 1, at: `write ${++writes}` }); db.set(`${k}#0`, JSON.stringify(o)); };
   for (const [k, o] of Object.entries(entries)) if (k === 'settings' || k.startsWith('job:') || k.startsWith('sum:')) db.set(k, o); else put(k, o);
   Object.assign(kvs, { get: async (k) => structuredClone(db.get(k)), set: async (k, o) => { db.set(k, structuredClone(o)); }, delete: async (k) => { db.delete(k); } });
-  return { read: (k) => JSON.parse(db.get(`${k}#0`)), put };
+  return { read: (k) => JSON.parse(db.get(`${k}#0`)), put, set: (k, o) => db.set(k, o), get: (k) => db.get(k) };
 }
+// The item's fingerprint, as the app keeps it.
+const formOf = (it) => createHash('sha256').update(JSON.stringify({ v: it.variables, p: it.policies, s: it.clientScripts, sets: it.sets }, (k, x) => (x === '' || x === false || x == null ? undefined : x))).digest('hex').slice(0, 16);
 
 test('an acceptance given on a page opened before the form changed is refused', async () => {
   const it = item('Vendor Account');
@@ -325,4 +330,134 @@ test('what is worked out after an acceptance is what playing every scenario agai
       assert.deepEqual(JSON.parse(JSON.stringify(result)), JSON.parse(JSON.stringify({ ...parityForItem(it, plan), plan })), it.name);
     }
   }
+});
+
+// An import that stopped after storing ServiceNow's new form and before storing its result. The person
+// had accepted "Budget is required"; ServiceNow now hides Budget.
+function stoppedImport() {
+  const vars = () => [v('reason', 'single_line'), v('budget', 'single_line', { label: 'Budget' }), v('note', 'single_line')];
+  const older = { ...made(vars()), sysId: 'x' };
+  const newer = { ...made(vars(), [policy('hide', '', [{ variable: 'budget', visible: 'false' }])]), sysId: 'x' };
+  const plan = agentStartPlan(older);
+  plan.questions.find((q) => q.var === 'budget').required = true;
+  plan.flags.push(agentFlag(['budget'], 'Budget is required on JSM.'));
+  acceptAll(older, plan);
+  const result = { ...parityForItem(older, plan), plan };
+  assert.equal(result.status, 'accepted');
+  return { older, newer, result, entries: { settings: { projectKey: 'ITS' }, index: { items: [{ sysId: 'x', name: 'Made' }] }, 'item:x': older, 'result:x': result, 'sum:x': { sysId: 'x', name: 'Made', status: 'accepted', fingerprint: formOf(older) } } };
+}
+
+test('a result from before results kept their form is still tied to the form it was made for', async () => {
+  for (const nightly of [false, true]) {
+    const { older, newer, entries } = stoppedImport();
+    const db = storage(entries);
+    if (nightly) assert.deepEqual(await recheckStale(), { checked: 1, left: 0 });
+    db.put('item:x', newer);
+    await assert.rejects(publishItem('x'), /Held back/, `nightly check first: ${nightly}`);
+    assert.equal(db.read('result:x').form, formOf(older), 'the next import still sees that the form changed');
+    assert.match((await itemDetail('x')).result.losses[0].words, /open again because the form changed since \("Budget": whether it is asked\)/);
+  }
+});
+
+test('a decision carried out after an import stopped halfway does not bring an acceptance back', async () => {
+  const { older, newer, entries } = stoppedImport();
+  const model = `export const list = async () => ({ models: [{ model: 'claude-opus-5-5', status: 'active' }] });
+    let turn = 0; const call = (name, args, i) => ({ id: 't' + i, type: 'function', function: { name, arguments: args } });
+    export const chat = async () => (turn++ ? { choices: [{ finish_reason: 'stop', message: { role: 'assistant', content: 'Done.' } }], usage: { input_tokens: 5, output_tokens: 5 } }
+      : { choices: [{ finish_reason: 'tool_calls', message: { role: 'assistant', content: '', tool_calls: [
+        call('set_question', { variable: 'note', required: true, reason: 'owner' }, 1),
+        call('flag_difference', { variables: ['note'], kind: 'person_decision', what_differs: 'Note is required.', proposal: 'keep' }, 2)] } }], usage: { input_tokens: 5, output_tokens: 5 } });`;
+  const hooks = registerHooks({ resolve: (s, c, next) => (s === '@forge/llm' ? { url: `data:text/javascript,${encodeURIComponent(model)}`, shortCircuit: true } : next(s, c)) });
+  try {
+    const db = storage({ ...entries, 'item:x': newer, 'result:x': { ...entries['result:x'], checkedOn: ENGINE, form: formOf(older) } });
+    db.set('job:x', { state: 'queued', at: new Date().toISOString(), token: '1', ask: 'Require the note' });
+    const record = await runRebuild('x', '1');
+    assert.equal(record.outcome, 'end_turn');
+    assert.ok(record.plan.questions.find((q) => q.var === 'note').required);
+    assert.ok(record.losses.some((f) => f.variables.includes('budget') && f.reopened), JSON.stringify(record.losses));
+    const note = (await itemDetail('x')).result.losses.find((l) => /Note is required/.test(l.words));
+    await acceptLoss('x', note.id, 'me');
+    await assert.rejects(publishItem('x'), /Held back.*Budget/);
+  } finally { hooks.deregister(); }
+});
+
+test('reading an item, or accepting on it, never writes over a run that ended meanwhile', async () => {
+  const it = { ...item('Developer Laptop'), sysId: 'x' };
+  const copy = baselinePlan(it);
+  const rebuilt = agentStartPlan(it);
+  const run = { ...parityForItem(it, rebuilt), plan: rebuilt, summary: 'The agent rebuilt this form.', checkedOn: ENGINE, form: formOf(it) };
+  // The run ends when the app looks at the job, after it read the older result.
+  const endsWhenRead = (db, key) => { const get = kvs.get; let ended = false; kvs.get = async (k) => { if (k === key && !ended) { ended = true; db.put('result:x', run); db.set('job:x', { state: 'done', at: new Date().toISOString() }); } return get(k); }; };
+  let db = storage({ 'item:x': it, 'result:x': { ...parityForItem(it, copy), plan: copy } });
+  endsWhenRead(db, 'job:x');
+  assert.equal((await itemDetail('x')).result.summary, run.summary);
+  assert.equal(db.read('result:x').summary, run.summary);
+  const kit = { ...item('New Starter Kit'), sysId: 'x' };
+  const plan = baselinePlan(kit);
+  db = storage({ 'item:x': kit, 'result:x': { ...parityForItem(kit, plan), plan, checkedOn: ENGINE, form: formOf(kit) } });
+  const { id } = (await itemDetail('x')).result.losses[0];
+  const get = kvs.get;
+  let read = 0;
+  kvs.get = async (k) => { const r = await get(k); if (k === 'result:x#0' && !read++) db.put('result:x', { ...run, summary: 'newer' }); return r; };
+  await assert.rejects(acceptLoss('x', id, 'me'), /changed while you were accepting/);
+  assert.equal(db.read('result:x').summary, 'newer');
+});
+
+test('one item that cannot be read does not stop the nightly check of the others', async () => {
+  const it = { ...item('Developer Laptop'), sysId: 'b' };
+  const plan = baselinePlan(it);
+  const r = { ...parityForItem(it, plan), plan };
+  storage({ index: { items: [{ sysId: 'a', name: 'A' }, { sysId: 'b', name: 'B' }] }, 'result:a': r, 'item:b': it, 'result:b': r });
+  const { error } = console;
+  console.error = () => {};
+  try { assert.deepEqual(await recheckStale(), { checked: 1, left: 0, failed: ['A'] }); } finally { console.error = error; }
+});
+
+test('only words about the default settle a default ServiceNow works out on its server', () => {
+  const it = made([v('company', 'reference', { label: 'Company', reference: 'core_company', defaultValue: 'javascript:gs.getUser().getCompanyID();' })], [], [script('Greet', 'onLoad', '', 'function onLoad(){ g_form.addInfoMessage("Hi"); }')]);
+  const told = (input) => {
+    const plan = agentStartPlan(it);
+    assert.ok(!runTool(createSession(it, plan), 'flag_difference', { variables: ['company'], kind: 'server_lookup', proposal: 'Keep it.', ...input }).isError);
+    return !lossesOf(it, plan).some((f) => f.kind === 'server_default');
+  };
+  assert.equal(told({ script: 'Greet', what_differs: 'The script shows a message by default, and JSM forms show none.' }), false);
+  assert.equal(told({ what_differs: 'Asked as text.' }), false);
+  assert.equal(told({ what_differs: 'ServiceNow pre-fills Company with the requester\'s own; on JSM the requester types it.' }), true);
+});
+
+test('what a person is told about a question follows the form as it is now', () => {
+  const set = { sysId: 't1', name: 'laptops', title: 'Laptops', type: 'one_to_many', linkOrder: 5 };
+  const it = { ...made([v('company', 'reference', { label: 'Company', reference: 'core_company', defaultValue: 'javascript:gs.getUser().getCompanyID();' }), v('kind', 'single_line'), v('row', 'mrvs_column', { variableSet: 't1', columnType: 'single_line' })]), sets: [set] };
+  const before = { plan: agentStartPlan(it) };
+  acceptAll(it, before.plan);
+  before.diffs = parityForItem(it, before.plan).diffs;
+  const after = (steps) => { const plan = structuredClone(before.plan); const s = createSession(it, plan); for (const x of steps) assert.ok(!runTool(s, 'set_question', { reason: 'r', ...x }).isError); carryAcceptances(it, plan, before); return lossesOf(it, plan).filter((f) => !f.acceptedBy); };
+  const starts = after([{ variable: 'company', default_value: 'ACME' }]).find((f) => f.kind === 'server_default');
+  assert.match(starts.detail, /On JSM it starts on "ACME" for everyone\.$/);
+  assert.match(starts.reopened, /open again because the form changed since/);
+  const off = after([{ variable: 'company', remove: true }, { variable: 'laptops', remove: true }]);
+  assert.match(off.find((f) => f.kind === 'server_default').detail, /It is not on the JSM form, so the request does not hold it\.$/);
+  assert.ok(!off.some((f) => /asked as/.test(f.detail)), JSON.stringify(off));
+  assert.match(off.find((f) => f.variables.includes('laptops')).detail, /The table "Laptops" is not on the JSM form/);
+  assert.ok(off.filter((f) => f.kind === 'always_hidden').every((f) => f.reopened));
+});
+
+test('an empty list says why Twinform has no choices for it', () => {
+  const why = (extra) => { const it = made([v('pick', 'list_collector', { label: 'Pick', mandatory: true, ...extra })]); return lossesOf(it, agentStartPlan(it)).find((f) => f.kind === 'cannot_answer')?.detail; };
+  assert.match(why({ listTable: 'sys_user_group' }), /the requester picks from the table "sys_user_group", and Twinform does not copy that table/);
+  assert.match(why({ type: 'lookup_select', choicesUnavailable: { table: 'gone', status: 400, reason: 'the instance has no such table' } }), /filled from the table "gone", and the instance has no such table/);
+  assert.match(why({ type: 'select' }), /Twinform found none in ServiceNow/);
+});
+
+test('one of two scripts with one name, carried over and flagged as well, still leaves the other to check', () => {
+  const twice = [script('Lookup', 'onChange', 'kind', "function onChange(c,o,n,l){ if(l) return; g_form.setDisplay('cost', n=='a'); g_form.showFieldMsg('kind','hi'); }"), script('Lookup', 'onLoad', '', "function onLoad(){ var ga=new GlideAjax('Budget'); ga.getXMLAnswer(function(a){ g_form.setValue('note', a); }); }")];
+  const it = made([v('kind', 'single_line'), v('cost', 'single_line'), v('note', 'single_line')], [], twice);
+  const plan = agentStartPlan(it);
+  const s = createSession(it, plan);
+  assert.ok(!runTool(s, 'set_visibility', { variable: 'cost', mode: 'show_when', when: [[{ variable: 'kind', op: 'eq', values: ['a'] }]], source: 'Lookup', reason: 'r' }).isError);
+  runTool(s, 'flag_difference', { variables: ['kind'], script: 'Lookup', kind: 'platform_gap', what_differs: 'The message beside Kind is not shown.', proposal: 'k' });
+  const other = () => lossesOf(it, plan).filter((f) => f.shared && !f.acceptedBy);
+  assert.match(other()[0]?.detail || '', /2 different client scripts on this form are called "Lookup", and only 1 of them is accounted for/);
+  acceptAll(it, plan);
+  assert.equal(other().length, 0, 'asked once');
 });

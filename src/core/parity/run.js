@@ -143,6 +143,22 @@ const PORTAL = new Set(['1', '10']);
 // A default ServiceNow works out on its server when the form opens ("javascript: ..."). The one that
 // means the person filling the form is carried over (requester_default).
 const serverDefault = (v) => /^javascript:/i.test(v.defaultValue || '') && !isRequesterDefault(v);
+// Whether words the agent or a person wrote on a question speak of its default. A flag about a script
+// never does, whatever question it names.
+const saysDefault = (f) => f.kind === 'server_default'
+  || (!f.script && /\bdefaults?\b|\bpre-?fill|\bfill(?:s|ed)? in\b/i.test([f.by === 'agent' || f.kind === DECIDED ? f.detail : '', ...(f.notes || []).map((n) => n.detail)].join(' ')));
+// What the translation says about how a question is asked. It says nothing once the question is off
+// the form: that it is not asked is what a person has to know then.
+const HOW_ASKED = new Set(['multi_row_set', 'reference', 'table_choices', 'masked', 'read_only']);
+const isGone = (f, onForm) => HOW_ASKED.has(f.kind) && f.by !== 'agent' && (f.variables || []).length > 0 && f.variables.every((n) => !onForm.has(n));
+// Losses worked out from the form as it is now. One that is open again is worded again.
+const WORKED_OUT = new Set(['server_default', 'always_hidden', 'client_script', 'policy_script', 'protected_script', 'script_unseen']);
+// Why a list has no choices on the JSM form, as far as Twinform looked.
+function whyEmpty(v) {
+  if (v?.type === 'list_collector') return `in ServiceNow the requester picks from the table "${v.listTable || v.reference}", and Twinform does not copy that table`;
+  if (v?.choicesUnavailable) return `in ServiceNow it is filled from the table "${v.choicesUnavailable.table}", and ${v.choicesUnavailable.reason}`;
+  return 'Twinform found none in ServiceNow';
+}
 const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{\s*\}/, '').trim();
 
 // Everything a person has to look at, accepted or not: every loss flag, the agent's own
@@ -151,28 +167,34 @@ const emptyPolicyScript = (s) => !s || !s.replace(/function onCondition\(\)\s*\{
 // in a flag.
 export function lossesOf(item, plan) {
   const flags = plan.flags || [];
-  const losses = flags.filter((f) => LOSS_KINDS.has(f.kind) || f.by === 'agent');
-  const ported = new Set([...(plan.rules || []).map((r) => r.source), ...(plan.carried || []).map((c) => c.source)]);
-  const named = new Set(flags.filter((f) => f.script).map((f) => f.script));
   const onForm = new Set((plan.questions || []).map((q) => q.var));
-  const flagged = new Set(flags.flatMap((f) => f.variables || []));
+  const gone = new Set(flags.filter((f) => isGone(f, onForm)));
+  const said = flags.filter((f) => !gone.has(f));
+  const losses = said.filter((f) => LOSS_KINDS.has(f.kind) || f.by === 'agent');
+  const ported = new Set([...(plan.rules || []).map((r) => r.source), ...(plan.carried || []).map((c) => c.source)]);
+  // "Two scripts share this name" (shared) is about their number. It names neither of them.
+  const named = new Set(flags.filter((f) => f.script && !f.shared).map((f) => f.script));
+  const flagged = new Set(said.flatMap((f) => f.variables || []));
+  // What the agent added to a flag about a question that is off the form since goes with the loss.
+  const notesOn = (name) => { const notes = [...gone].filter((f) => f.variables.includes(name)).flatMap((f) => f.notes || []); return notes.length ? { notes } : {}; };
   for (const q of (plan.questions || []).filter((x) => x.required && CHOICE_TYPES.has(x.type) && !(x.choices || []).length)) {
     const label = q.label || q.var;
-    losses.push({ kind: CANNOT_ANSWER, variables: [q.var], detail: `Nobody could send this form${q.cond ? ' when it asks this question' : ''}: "${label}" must be answered, and its list has no choices on the JSM form, because Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.`, proposal: `Do not require "${label}".` });
+    losses.push({ kind: CANNOT_ANSWER, variables: [q.var], detail: `Nobody could send this form${q.cond ? ' when it asks this question' : ''}: "${label}" must be answered, and its list has no choices on the JSM form: ${whyEmpty(item.variables.find((v) => v.name === q.var))}. This cannot be accepted. Decide something else for it.`, proposal: `Do not require "${label}".` });
   }
-  // Said by the agent in its own words, on a flag or a note, or already accepted: not said twice.
-  const told = new Set(flags.filter((f) => f.by === 'agent' || f.kind === DECIDED || f.kind === 'server_default' || (f.notes || []).length).flatMap((f) => f.variables || []));
+  // Said in the agent's or the owner's own words, or already accepted: not said twice.
+  const told = new Set(flags.filter(saysDefault).flatMap((f) => f.variables || []));
+  const startsOn = new Map((plan.questions || []).map((q) => [q.var, q.defaultValue]));
   for (const v of item.variables.filter((x) => INPUT_TYPES.has(x.type) && serverDefault(x) && !told.has(x.name))) {
-    losses.push({ kind: 'server_default', variables: [v.name], detail: `ServiceNow fills in "${v.label || v.name}" when the form opens, with a value it works out on its server (${v.defaultValue.replace(/\s+/g, ' ').slice(0, 120)}). ${onForm.has(v.name) ? 'On JSM it starts empty and the requester answers it.' : 'It is not on the JSM form, so the request does not hold it.'}` });
+    losses.push({ kind: 'server_default', variables: [v.name], detail: `ServiceNow fills in "${v.label || v.name}" when the form opens, with a value it works out on its server (${v.defaultValue.replace(/\s+/g, ' ').slice(0, 120)}). ${onForm.has(v.name) ? (startsOn.get(v.name) ? `On JSM it starts on "${startsOn.get(v.name)}" for everyone.` : 'On JSM it starts empty and the requester answers it.') : 'It is not on the JSM form, so the request does not hold it.'}` });
   }
   for (const t of tablesOf(item)) {
-    if (onForm.has(t.name) || flags.some((f) => f.kind !== 'multi_row_set' && (f.variables || []).includes(t.name))) continue;
-    losses.push({ kind: 'always_hidden', variables: [t.name], detail: `The table "${t.title || t.name}" is not on the JSM form, so a requester cannot fill it in.` });
+    if (onForm.has(t.name) || flags.some((f) => f.kind === 'always_hidden' && (f.variables || []).includes(t.name))) continue;
+    losses.push({ kind: 'always_hidden', variables: [t.name], detail: `The table "${t.title || t.name}" is not on the JSM form, so a requester cannot fill it in.`, ...notesOn(t.name) });
   }
   for (const v of item.variables.filter((x) => INPUT_TYPES.has(x.type))) {
     // An accepted one is in the flags (acceptLoss writes it there), so it is not added twice.
     if (onForm.has(v.name) || flagged.has(v.name)) continue;
-    losses.push({ kind: 'always_hidden', variables: [v.name], detail: `${v.name} is not on the JSM form. ServiceNow kept it hidden but stored it on the request, so anything that read it later (an approval, a fulfilment step) needs another source.` });
+    losses.push({ kind: 'always_hidden', variables: [v.name], detail: `${v.name} is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source.`, ...notesOn(v.name) });
   }
   for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
     if (named.has(cs.name)) continue;
@@ -189,9 +211,10 @@ export function lossesOf(item, plan) {
   for (const name of new Set(shared.map((x) => x.name))) {
     const same = shared.filter((x) => x.name === name);
     const different = new Set(same.map((x) => x.code)).size;
-    const spokenFor = flags.filter((f) => f.script === name).length + (ported.has(name) ? 1 : 0);
-    if (different < 2 || !spokenFor || spokenFor >= different) continue;
-    losses.push({ kind: same[0].kind, script: name, variables: [], detail: `${different} different ${same[0].what} on this form are called "${same[0].called}", and only ${spokenFor} of them ${spokenFor === 1 ? 'is' : 'are'} accounted for above. Check in ServiceNow what the other ${different - spokenFor === 1 ? 'one does' : 'ones do'}.` });
+    // One carried over and flagged may be the same one twice, so it counts once.
+    const spokenFor = Math.max(flags.filter((f) => f.script === name && !f.shared).length, ported.has(name) ? 1 : 0);
+    if (different < 2 || !spokenFor || spokenFor >= different || flags.some((f) => f.script === name && f.shared)) continue;
+    losses.push({ kind: same[0].kind, shared: true, script: name, variables: [], detail: `${different} different ${same[0].what} on this form are called "${same[0].called}", and only ${spokenFor} of them ${spokenFor === 1 ? 'is' : 'are'} accounted for above. Check in ServiceNow what the other ${different - spokenFor === 1 ? 'one does' : 'ones do'}.` });
   }
   // Carried over, but the script also does something the stand-in cannot run or compare (asks for a
   // role, waits on a timer, changes a list of options): parity cannot vouch for that part.
@@ -343,13 +366,30 @@ export function reopenChanged(item, plan, before) {
   for (const d of diffs) if (waited(d.var, d.dim) && !waits(d.var, d.dim)) add(d.var, 'waiting');
   const labelOf = new Map([...item.variables.map((v) => [v.name, v.label || v.name]), ...tablesOf(item).map((t) => [t.name, t.title || t.name])]);
   const submits = new Set(item.clientScripts.filter((c) => c.type === 'onSubmit').map((c) => c.name));
-  return accepted.filter((f) => {
+  const reopened = accepted.filter((f) => {
     const ways = (f.variables || []).filter((n) => added.has(n)).map((n) => `"${labelOf.get(n) || n}": ${[...new Set([...added.get(n)].map((d) => CHANGED[d]))].join(', ')}`);
     if (submits.has(f.script) && added.has('script')) ways.push('whether the form can be sent');
     if (!ways.length) return false;
     f.reopened = `Accepted on ${String(f.acceptedBy.at || '').slice(0, 10)}, and open again because the form changed since (${ways.join('; ')}).`;
     delete f.acceptedBy;
     return true;
+  });
+  // One Twinform worked out itself says what is true of the form now, or goes when it no longer is.
+  // How a question is asked gives way to its not being asked (and is said again if it comes back).
+  return reopened.flatMap((f) => {
+    const gone = isGone(f, is);
+    if (!gone && !(WORKED_OUT.has(f.kind) && f.by !== 'agent')) return [f];
+    const { reopened: why } = f;
+    if (gone) delete f.reopened; else plan.flags.splice(plan.flags.indexOf(f), 1);
+    return (gone ? f.variables : [null]).flatMap((name) => {
+      const now = lossesOf(item, plan).find((l) => (gone ? l.kind === 'always_hidden' && l.variables.includes(name)
+        : l.kind === f.kind && (l.script || '') === (f.script || '') && JSON.stringify(l.variables || []) === JSON.stringify(f.variables || [])));
+      if (!now) return [];
+      if (plan.flags.includes(now)) { if (!now.acceptedBy) now.reopened = now.reopened || why; return [now]; }
+      const again = { ...now, reopened: why };
+      plan.flags.push(again);
+      return [again];
+    });
   });
 }
 

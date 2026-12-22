@@ -180,6 +180,7 @@ export function showOf(c) {
 
 // A condition with one check on one choice question uses the plain choice input (co);
 // anything else uses groups of field checks: OR across groups, AND inside a group.
+const notAChoice = (ch) => `${ch.values.map((v) => (v === '' ? '(empty)' : `"${v}"`)).join(', ')}: a condition reads this value of ${ch.var}, which is not one of its choices`;
 function conditionInput(c, map) {
   const dnf = c.dnf || [];
   if (!dnf.length) return { error: 'empty condition' };
@@ -193,7 +194,7 @@ function conditionInput(c, map) {
   if (only && only.op === 'in' && CHOICE_TYPES.has(map.vars[only.var].type)) {
     const m = map.vars[only.var];
     const cids = only.values.map((v) => m.choices[v]).filter(Boolean);
-    if (cids.length !== only.values.length) return { error: `a value in ${only.values.join(', ')} is not a choice of ${only.var}` };
+    if (cids.length !== only.values.length) return { error: notAChoice(only) };
     return { input: { co: { cIds: { [m.qid]: cids } } } };
   }
   const groups = [];
@@ -204,7 +205,7 @@ function conditionInput(c, map) {
       let constraint = (ch.values || []).map(String);
       if (CHOICE_TYPES.has(m.type) && (ch.op === 'in' || ch.op === 'notin' || ch.op === 'eq' || ch.op === 'neq')) {
         constraint = constraint.map((v) => m.choices[v]);
-        if (constraint.some((x) => !x)) return { error: `a value in ${ch.values.join(', ')} is not a choice of ${ch.var}` };
+        if (constraint.some((x) => !x)) return { error: notAChoice(ch) };
       }
       checks.push({ fieldId: m.qid, type: FIELD_CHECK[ch.op], constraint });
     }
