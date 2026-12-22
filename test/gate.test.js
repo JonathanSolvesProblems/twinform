@@ -447,6 +447,24 @@ test('an empty list says why Twinform has no choices for it', () => {
   assert.match(why({ listTable: 'sys_user_group' }), /the requester picks from the table "sys_user_group", and Twinform does not copy that table/);
   assert.match(why({ type: 'lookup_select', choicesUnavailable: { table: 'gone', status: 400, reason: 'the instance has no such table' } }), /filled from the table "gone", and the instance has no such table/);
   assert.match(why({ type: 'select' }), /Twinform found none in ServiceNow/);
+  // ServiceNow takes this form and JSM never could. That is said, so it waits, and nobody can accept it.
+  const it = made([v('pick', 'lookup_select', { label: 'Pick', mandatory: true, lookupTable: 'gone', choicesUnavailable: { table: 'gone', status: 400, reason: 'the instance has no such table' } })]);
+  const plan = agentStartPlan(it);
+  const before = parityForItem(it, plan);
+  assert.ok(before.diffs.some((d) => d.dim === 'submit'), JSON.stringify(before.diffs));
+  assert.equal(before.status, 'held_for_person', JSON.stringify(before.unexplained));
+  for (const f of lossesOf(it, plan)) acceptLossInPlan(it, plan, flagId(f), me);
+  assert.equal(status(it, plan), 'held_for_person');
+});
+
+test('a script not carried over explains the answer of its question, not why only one form shows it', () => {
+  const it = made([v('home', 'single_line', { label: 'Home' }), v('other', 'single_line')], [policy('hide', 'other=a', [{ variable: 'home', visible: 'false' }])], [script('Fill home', 'onChange', 'home', 'function onChange(c,o,n,l){ if (l) return; g_form.addInfoMessage(n); }')]);
+  const plan = agentStartPlan(it);
+  delete plan.questions.find((q) => q.var === 'home').cond;
+  assert.ok(lossesOf(it, plan).some((f) => f.kind === 'client_script' && f.variables.includes('home')));
+  const r = parityForItem(it, plan);
+  assert.equal(r.status, 'differs');
+  assert.deepEqual(r.unexplained, ['home (visible)']);
 });
 
 test('one of two scripts with one name, carried over and flagged as well, still leaves the other to check', () => {
