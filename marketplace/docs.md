@@ -17,7 +17,7 @@ On the **Settings** tab:
 2. Enter the ServiceNow instance (for example `dev12345.service-now.com`), the user and the password, and press **Connect and test**. The password is kept in Forge secret storage.
 3. Optionally narrow the items with an encoded query on `sc_cat_item` (the default is `active=true`), and press **Import from ServiceNow**. A large catalog takes a minute or two; the page follows the import.
 
-Every night Twinform reads the catalog again. An item whose form changed in ServiceNow is checked again and sent back to the agent. An item deleted or deactivated in ServiceNow stays in the list until you press **Import from ServiceNow** again.
+Every night Twinform reads the catalog again. An item whose form changed in ServiceNow is checked again and sent back to the agent. If it was already published, the page, the panel on the work item and the Twinform agent say that the portal still has the older form, until you publish the new one. An item deleted or deactivated in ServiceNow stays in the list until you press **Import from ServiceNow** again.
 
 ## 2. Read the results
 

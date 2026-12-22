@@ -54,6 +54,10 @@ function Cutover({ left, adminPath, commentedAt, siteUrl }) {
         <Text><Strong>{left.publishedNotListed.length}</Strong> published {left.publishedNotListed.length === 1 ? 'form is' : 'forms are'} in no portal group yet, so customers only reach {left.publishedNotListed.length === 1 ? 'it' : 'them'} by link: {left.publishedNotListed.slice(0, 5).join(', ')}{left.publishedNotListed.length > 5 ? ' and others' : ''}.</Text>
       ) : null}
 
+      {(left.changedSincePublished || []).length ? (
+        <Text><Strong>{left.changedSincePublished.length}</Strong> published {left.changedSincePublished.length === 1 ? 'form has' : 'forms have'} changed since, and the portal keeps the old {left.changedSincePublished.length === 1 ? 'one' : 'ones'} until published again: {left.changedSincePublished.slice(0, 5).join(', ')}{left.changedSincePublished.length > 5 ? ' and others' : ''}.</Text>
+      ) : null}
+
       {(left.processesToSetUp || []).length ? (
         <Stack space="space.075">
           <Heading size="xsmall">Still to set up in Jira: what runs after a request</Heading>

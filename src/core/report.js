@@ -13,13 +13,14 @@ const PERSON = new Set(['same_except_flagged', 'held_for_person']);
 // open = not explained yet: differs (shown to behave differently, cause not named) plus unproven
 // (the ServiceNow form calls the server, so only the live check can decide; not shown to differ).
 export function countsOf(rows) {
-  const c = { items: rows.length, ready: 0, person: 0, open: 0, differs: 0, unproven: 0, agent: 0, published: 0 };
+  const c = { items: rows.length, ready: 0, person: 0, open: 0, differs: 0, unproven: 0, agent: 0, published: 0, older: 0 };
   for (const r of rows) {
     if (READY.has(r.status)) c.ready++;
     else if (PERSON.has(r.status)) c.person++;
     else { c.open++; if (r.status === 'differs') c.differs++; else c.unproven++; }
     if (r.by === 'agent') c.agent++;
     if (r.published) c.published++;
+    if (r.olderOnPortal) c.older++;
   }
   return c;
 }
@@ -29,7 +30,7 @@ export function countsOf(rows) {
 export const lastReportOn = (last, workItemKey) => (last && workItemKey && last.marked === workItemKey ? last : null);
 
 export const sameCounts = (a, b) => !!a && !!b
-  && ['items', 'ready', 'person', 'open', 'differs', 'unproven', 'agent'].every((k) => a[k] === b[k]);
+  && ['items', 'ready', 'person', 'open', 'differs', 'unproven', 'agent'].every((k) => a[k] === b[k]) && (a.older || 0) === (b.older || 0);
 
 // "13 are not explained yet: 5 behave differently for a reason nobody has named, and 8 call the
 // ServiceNow server, so only a live check can decide them."
@@ -162,6 +163,9 @@ export function whatIsLeft(rows, { reportUrl = null, limit = 10 } = {}) {
     processCount: processesOf(rows).length,
     // Published, but in no portal group: customers open it by its link only until a person adds it.
     publishedNotListed: rows.filter((r) => r.notListed).map((r) => r.name).sort(),
+    // Changed here (a decision, an undo, a change in ServiceNow) since it was published: the portal
+    // keeps the form it was given until someone publishes this one.
+    changedSincePublished: rows.filter((r) => r.olderOnPortal).map((r) => r.name).sort(),
     handedOver: rows.filter((r) => r.handover).map((r) => ({ item: r.name, workItem: r.handover.key })),
     report: reportUrl,
   };
@@ -176,6 +180,7 @@ export function progressComment({ now, before }) {
     `Twinform update: ${now.ready} of ${now.items} catalog items can go on the portal now${sign(delta('ready'))}.`,
     `${now.person} wait for a person to accept a named difference.`,
     now.differs !== undefined ? notExplainedSentence(now) : `${now.open} are not explained yet.`,
+    ...(now.older ? [`${now.older} published ${now.older === 1 ? 'form has' : 'forms have'} changed since: the portal keeps the old one until it is published again.`] : []),
     `The agent has rebuilt ${now.agent} items so far. The Twinform cutover panel on this work item lists what a person needs to decide.`,
   ].join(' ');
 }

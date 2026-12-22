@@ -124,10 +124,18 @@ export async function connectServiceNow({ instance, user, password }) {
   return testConnection();
 }
 
+// What publishing would write now: the form with its prices, and the rules that run on a new request,
+// as a short print. It is kept when a form is published (onportal:) and with each item's summary, so one that
+// changed after it went on the portal (a decision, an undo, a change in ServiceNow) says so.
+const formToPublish = (item, plan) => buildFormDesign(withPrices(plan, item), { intro: itemPriceLine(item) });
+export const printOf = (item, plan) => createHash('sha256').update(JSON.stringify([formToPublish(item, plan).design, plan.rules || []])).digest('hex').slice(0, 16);
+// A form published before prints were kept says nothing either way.
+const olderOnPortal = (there, print) => !!(there?.print && print && there.print !== print);
+
 function summaryOf(item, r) {
   return {
     sysId: item.sysId, name: item.name, status: r.status, by: r.by, scenarios: r.scenarios, counts: r.counts, accepted: r.acceptedLosses || 0,
-    differences: r.diffs.length, openLosses: r.losses.length, questions: r.questions, rules: (r.rules || []).length,
+    differences: r.diffs.length, openLosses: r.losses.length, questions: r.questions, rules: (r.rules || []).length, print: printOf(item, r.plan),
     at: new Date().toISOString(),
   };
 }
@@ -233,7 +241,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     const r = parityForItem(item, plan);
     await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
-    const sum = { ...summaryOf(item, r), fingerprint: fingerprint(item) };
+    const sum = { ...summaryOf(item, { ...r, plan }), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
     return sum;
   });
@@ -283,7 +291,7 @@ export async function resync() {
     const r = parityForItem(item, plan);
     await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
-    const entry = { ...summaryOf(item, r), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
+    const entry = { ...summaryOf(item, { ...r, plan }), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
     await setValue(`sum:${item.sysId}`, entry);
     if (prev) Object.assign(prev, entry); else idx.items.push(entry);
     changed.push(item);
@@ -380,8 +388,12 @@ export async function listItems() {
   // Each item's latest summary has its own key, so runs that finish together cannot
   // overwrite each other (the index is written only by import and the nightly resync).
   const sums = new Map((await listJson('sum:')).map((x) => [x.key.slice(4), x]));
+  const portal = new Map((await listJson('onportal:')).map((x) => [x.key.slice(9), x]));
   const jobs = new Map((await listJson('job:')).map((x) => [x.key.slice(4), { state: x.state, at: x.at, outcome: x.outcome }]));
-  return { ...idx, items: idx.items.map((i) => ({ ...i, ...(sums.get(i.sysId) || {}), key: undefined, published: pub.has(i.sysId), job: jobs.get(i.sysId) || null })) };
+  return { ...idx, items: idx.items.map((i) => {
+    const sum = { ...i, ...(sums.get(i.sysId) || {}) };
+    return { ...sum, key: undefined, published: pub.has(i.sysId), olderOnPortal: pub.has(i.sysId) && olderOnPortal(portal.get(i.sysId), sum.print), job: jobs.get(i.sysId) || null };
+  }) };
 }
 
 // Every item's last stored result, keyed by ServiceNow sys_id: the agent's row of the
@@ -405,7 +417,7 @@ export async function itemDetail(sysId) {
   const diffs = (result.diffs || []).map((d, i) => (i < 25 && Date.now() < until ? { ...d, example: simplestScenario(item, result.plan, d, { until }) } : d)).map((d) => ({ ...d, when: Object.entries(d.example.scenario || {}).map(([k, v]) => inWords(item)(k, v)).join(', ') }));
   const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(item, result.plan, l), words: wordsOf(l), canAccept: canAccept(l) })) };
   const handover = await getValue(`handover:${sysId}`);
-  return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
+  return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published: published && { ...published, older: olderOnPortal(await getValue(`onportal:${sysId}`), printOf(item, result.plan)) } };
 }
 
 // The twin view (src/core/parity/twin.js): one set of answers played into both forms, now. copy:
@@ -667,7 +679,7 @@ const firstDifference = firstDifferenceOf;
 // whether anything changed is decided from the small per-item summaries (a run, an import and
 // an acceptance each rewrite one), and the rows built from the large records are kept under
 // that hash: the report, the Rovo action and the MCP tool read them once per change.
-const summaryHash = (items) => createHash('sha256').update(JSON.stringify(items.map((i) => [i.sysId, i.status, i.by, i.openLosses, i.published, i.at]))).digest('hex').slice(0, 16);
+const summaryHash = (items) => createHash('sha256').update(JSON.stringify(items.map((i) => [i.sysId, i.status, i.by, i.openLosses, i.published, i.olderOnPortal, i.at]))).digest('hex').slice(0, 16);
 
 async function rowsFor(listed) {
   const hash = summaryHash(listed.items);
@@ -690,7 +702,7 @@ async function buildRows(items) {
     const pub = i.published ? await getJson(`published:${i.sysId}`) : null;
     const notes = (f, k) => (f.notes || []).map((n) => n[k]);
     return {
-      sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, published: !!i.published,
+      sysId: i.sysId, name: i.name, status: i.status, by: i.by, scenarios: i.scenarios, differences: i.differences, published: !!i.published, olderOnPortal: !!i.olderOnPortal,
       afterSubmit: item?.afterSubmit || null, handover: (await getValue(`handover:${i.sysId}`)) || null,
       portalPath: pub?.serviceDeskId ? `/servicedesk/customer/portal/${pub.serviceDeskId}/create/${pub.requestTypeId}` : null,
       flags: open.map((f) => ({ kind: f.kind, what: [f.detail, ...notes(f, 'detail')].join(' '), proposal: [f.proposal, ...notes(f, 'proposal')].filter(Boolean).join(' ') })),
@@ -790,12 +802,13 @@ export async function publishItem(sysId) {
   const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
   if (created) await setValue(`publishing:${sysId}`, { projectKey: settings.projectKey, requestTypeId: String(requestType.id) });
   // Prices are written into the form here, not into the plan: parity never reads them.
-  const { design, map } = buildFormDesign(withPrices(result.plan, item), { intro: itemPriceLine(item) });
+  const { design, map } = formToPublish(item, result.plan);
   const form = await jsm.saveFormTemplate(settings.projectKey, design, requestType.id, prior?.formId);
   const formId = form?.id || prior?.formId;
   // The portal id of a service project is its service desk id; the page builds the link with the site URL.
   const pub = { sysId, name: item.name, projectKey: settings.projectKey, serviceDeskId: String(sd.id), requestTypeId: String(requestType.id), requestTypeCreated: created, formId, status: result.status, at: new Date().toISOString() };
   await putJson(`published:${sysId}`, pub);
+  await setValue(`onportal:${sysId}`, { print: printOf(item, result.plan) });
   await touch();
   await putJson(`rt:${requestType.id}`, { sysId, formTemplateId: formId, map, rules: result.plan.rules || [] });
   if (started) await delValue(`publishing:${sysId}`);

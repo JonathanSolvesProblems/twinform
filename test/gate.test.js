@@ -12,7 +12,7 @@ import { scenariosFor } from '../src/core/parity/scenarios.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
 import { registerHooks } from 'node:module';
 import { createHash } from 'node:crypto';
-import { acceptLoss, undoDecision, itemDetail, publishItem, recheckStale, runRebuild } from '../src/forge/app.js';
+import { acceptLoss, undoDecision, itemDetail, listItems, publishItem, recheckStale, runRebuild } from '../src/forge/app.js';
 import { rovoItemStatus } from '../src/index.js';
 import { runDecisionTool } from '../src/agent/decision.js';
 import { ENGINE } from '../src/core/version.js';
@@ -157,7 +157,7 @@ function storage(entries) {
   const put = (k, o) => { db.set(k, { chunks: 1, at: `write ${++writes}` }); db.set(`${k}#0`, JSON.stringify(o)); };
   for (const [k, o] of Object.entries(entries)) if (k === 'settings' || k.startsWith('job:') || k.startsWith('sum:')) db.set(k, o); else put(k, o);
   Object.assign(kvs, { get: async (k) => structuredClone(db.get(k)), set: async (k, o) => { db.set(k, structuredClone(o)); }, delete: async (k) => { db.delete(k); } });
-  return { read: (k) => JSON.parse(db.get(`${k}#0`)), put, set: (k, o) => db.set(k, o), get: (k) => db.get(k) };
+  return { read: (k) => JSON.parse(db.get(`${k}#0`)), put, set: (k, o) => db.set(k, o), get: (k) => db.get(k), keys: (p) => [...db.keys()].filter((k) => k.startsWith(p) && !k.includes('#')) };
 }
 // The item's fingerprint, as the app keeps it.
 const formOf = (it) => createHash('sha256').update(JSON.stringify({ v: it.variables, p: it.policies, s: it.clientScripts, sets: it.sets }, (k, x) => (x === '' || x === false || x == null ? undefined : x))).digest('hex').slice(0, 16);
@@ -478,4 +478,48 @@ test('one of two scripts with one name, carried over and flagged as well, still 
   assert.match(other()[0]?.detail || '', /2 different client scripts on this form are called "Lookup", and only 1 of them is accounted for/);
   acceptAll(it, plan);
   assert.equal(other().length, 0, 'asked once');
+});
+
+test('a form that changed after it was published says the portal has the older one, until it is published again', async () => {
+  const it = { ...made([v('name', 'single_line', { mandatory: true }), v('case_no', 'single_line')], [policy('hide', '', [{ variable: 'case_no', visible: 'false' }])]), sysId: 'x' };
+  const plan = agentStartPlan(it);
+  acceptAll(it, plan);
+  assert.ok(PUBLISHABLE.has(status(it, plan)), status(it, plan));
+  const db = storage({ settings: { projectKey: 'ITS' }, index: { items: [{ sysId: 'x', name: it.name }] }, 'item:x': it, 'result:x': { ...parityForItem(it, plan), plan, checkedOn: ENGINE, form: formOf(it) } });
+  const query = kvs.query;
+  // Lists what is stored under a prefix, as the storage API does.
+  kvs.query = () => { let p = ''; const q = { where: (f, c) => { p = c?.values?.[0] ?? c?.value ?? ''; return q; }, limit: () => q, cursor: () => q, getMany: async () => ({ results: db.keys(p).map((key) => ({ key, value: db.get(key) })), nextCursor: undefined }) }; return q; };
+  const fetchBefore = global.__forge_fetch__;
+  const sent = [];
+  const answer = (o) => ({ ok: true, status: 200, headers: new Map(), text: async () => JSON.stringify(o), json: async () => o });
+  global.__forge_fetch__ = async (what, path, init) => {
+    const url = String(path);
+    if (init?.method === 'POST' || init?.method === 'PUT') sent.push(`${init.method} ${url}`);
+    if (/requesttype/.test(url)) return answer(init?.method === 'POST' ? { id: 7 } : { values: sent.length ? [{ id: 7, name: it.name, issueTypeId: '1' }] : [{ id: 1, name: 'Other', issueTypeId: '1' }] });
+    if (/servicedesk\?/.test(url)) return answer({ values: [{ id: 3, projectKey: 'ITS' }] });
+    return answer({ id: 'form-1' });
+  };
+  try {
+    await publishItem('x');
+    const shownNow = async () => [(await itemDetail('x')).published.older, (await listItems()).items[0].olderOnPortal];
+    assert.deepEqual(await shownNow(), [false, false]);
+    // The owner decided something else: the stored form is another one now, the portal's is not.
+    const s = createSession(it, structuredClone(plan));
+    runDecisionTool(s, 'set_question', { variable: 'name', required: false, reason: 'owner' });
+    runDecisionTool(s, 'flag_difference', { variables: ['name'], kind: 'person_decision', what_differs: 'The name is optional.', proposal: 'keep' });
+    db.put('result:x', { ...parityForItem(it, s.plan), plan: s.plan, form: formOf(it) });
+    db.put('before:x', { ...parityForItem(it, plan), plan, form: formOf(it) });
+    assert.deepEqual(await shownNow(), [true, true]);
+    await assert.rejects(publishItem('x'), /Held back/);
+    assert.match((await rovoItemStatus({ item: it.name })).published.changedSincePublished, /portal keeps the one published then/);
+    // Accepting changes neither form, so the portal still has the older one.
+    for (const l of (await itemDetail('x')).result.losses) await acceptLoss('x', l.id, 'me');
+    assert.deepEqual(await shownNow(), [true, true]);
+    await publishItem('x');
+    assert.deepEqual(await shownNow(), [false, false]);
+    // Taking the decision back leaves the decided form on the portal.
+    await undoDecision('x');
+    assert.deepEqual(await shownNow(), [true, true]);
+    assert.deepEqual(sent.filter((x) => /requesttype$/.test(x)).length, 1, 'one request type, whatever is published again');
+  } finally { global.__forge_fetch__ = fetchBefore; kvs.query = query; }
 });

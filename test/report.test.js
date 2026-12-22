@@ -10,7 +10,7 @@ const rows = [
 ];
 
 test('the counts split what is not explained into differs and unproven', () => {
-  assert.deepEqual(countsOf(rows), { items: 3, ready: 1, person: 1, open: 1, differs: 1, unproven: 0, agent: 2, published: 1 });
+  assert.deepEqual(countsOf(rows), { items: 3, ready: 1, person: 1, open: 1, differs: 1, unproven: 0, agent: 2, published: 1, older: 0 });
 });
 
 test('an unproven item is not said to differ', () => {
@@ -37,6 +37,19 @@ test('a comment that would repeat the last one is recognised', () => {
   // Counts stored before the split existed never match, so the first comment after it is written.
   assert.ok(!sameCounts(now, { items: 3, ready: 1, person: 1, open: 1, agent: 2 }));
   assert.ok(!sameCounts(now, null));
+});
+
+test('a form that changed after it was published is counted, listed and worth a comment', () => {
+  const later = [{ ...rows[0], olderOnPortal: true }, ...rows.slice(1)];
+  const now = countsOf(later);
+  assert.equal(now.older, 1);
+  assert.match(progressComment({ now, before: null }), /1 published form has changed since: the portal keeps the old one until it is published again\./);
+  assert.ok(!sameCounts(now, countsOf(rows)));
+  // Counts stored before this was counted match a catalog where nothing changed.
+  const { older, ...before } = countsOf(rows);
+  assert.ok(sameCounts(countsOf(rows), before));
+  assert.deepEqual(whatIsLeft(later).changedSincePublished, ['Laptop <Pro>']);
+  assert.deepEqual(whatIsLeft(rows).changedSincePublished, []);
 });
 
 test('what is left groups the decisions a person makes and lists what nobody explained', () => {

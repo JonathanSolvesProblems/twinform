@@ -149,7 +149,7 @@ export async function rovoListItems(payload) {
   const want = payload?.status;
   const rows = items.filter((i) => !want || i.status === want);
   if (!rows.length) return items.length ? `No item has status ${want}.` : 'No catalog has been imported yet. An admin imports one on the Twinform admin page.';
-  return { source, items: rows.map((i) => ({ name: i.name, status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published })) };
+  return { source, items: rows.map((i) => ({ name: i.name, status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published, ...(i.olderOnPortal ? { changedSincePublished: true } : {}) })) };
 }
 
 export async function rovoWhatIsLeft() {
@@ -170,7 +170,7 @@ export async function rovoItemStatus(payload) {
     flagsWaitingForAPerson: result.losses.map((f) => ({ id: f.id, kind: f.kind, variables: f.variables, what: wordsOf(f), ...(f.canAccept ? {} : { cannotBeAccepted: 'Nobody can accept this one. The form has to change first: the owner decides something else for it.' }), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
     afterSubmitNotRebuilt: item.afterSubmit || null,
-    agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
+    agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at, ...(published.older ? { changedSincePublished: 'The form here has changed since. The portal keeps the one published then until a Jira admin publishes it again.' } : {}) } : null,
   };
 }
 

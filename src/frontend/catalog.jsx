@@ -123,7 +123,8 @@ export function Catalog({ state, onOpen, refresh, view, setView, batch, setBatch
 
   const by = { all: items.length, ready: 0, waits: 0, open: 0, portal: items.filter((i) => i.published).length };
   for (const i of items) by[groupOf(i.status)]++;
-  const toPublish = items.filter((i) => PUBLISHABLE.has(i.status) && !i.published);
+  const toPublish = items.filter((i) => PUBLISHABLE.has(i.status) && (!i.published || i.olderOnPortal));
+  const older = items.filter((i) => i.olderOnPortal);
   const search = view.search.trim().toLowerCase();
   const shown = items.filter((i) => (view.filter === 'all' || (view.filter === 'portal' ? i.published : groupOf(i.status) === view.filter)) && (!search || i.name.toLowerCase().includes(search)));
 
@@ -141,6 +142,7 @@ export function Catalog({ state, onOpen, refresh, view, setView, batch, setBatch
           <ProgressBar value={by.ready / items.length} appearance={by.ready === items.length ? 'success' : 'default'} ariaLabel={`${by.ready} of ${items.length} ready`} />
           <Text>{[by.waits ? `${count(by.waits, 'form waits', 'forms wait')} for a person to decide.` : '', by.open ? `${count(by.open, 'form still differs', 'forms still differ')} or could not be proven the same.` : '', by.portal ? `${by.portal} published.` : ''].filter(Boolean).join(' ') || 'Nothing is left to decide.'}</Text>
           {unlisted.size && siteUrl && state.settings.projectKey ? <Text>{`${unlisted.size} published ${unlisted.size === 1 ? 'form is' : 'forms are'} in no portal group yet, so customers reach ${unlisted.size === 1 ? 'it' : 'them'} only by link. A person adds ${unlisted.size === 1 ? 'it' : 'them'}: Jira gives apps no way to. `}<Link href={`${siteUrl}${portalGroupsPath(state.settings.projectKey)}`} openNewTab>Open the portal groups</Link></Text> : null}
+          {older.length ? <Text>{`${count(older.length, 'published form has', 'published forms have')} changed since: ${older.slice(0, 5).map((i) => i.name).join(', ')}${older.length > 5 ? ' and others' : ''}. The portal keeps the old ${older.length === 1 ? 'one' : 'ones'} until published again.`}</Text> : null}
           {active && following ? <Text>{`${count(active, 'agent run')} queued or running. This page refreshes every 30 seconds.`}</Text> : null}
           {active && !following ? <Inline><Button onClick={() => { setSince(Date.now()); refresh(); }}>{`${count(active, 'agent run')} queued or running. Refresh`}</Button></Inline> : null}
           {tomorrow && !room ? <Text>{`${tomorrow} more start on their own ${resets}, when this site's limit of ${monthly ? `${state.usage.monthCap} runs a month` : `${state.usage.cap} runs a day`} resets.`}</Text> : null}
@@ -170,7 +172,7 @@ export function Catalog({ state, onOpen, refresh, view, setView, batch, setBatch
           { key: i.name.toLowerCase(), content: <Button appearance="link" spacing="none" onClick={() => onOpen(i.sysId)}>{i.name}</Button> },
           { key: RANK[groupOf(i.status)] + 0.1, content: <Status s={i.status} /> },
           { key: i.differences + 0.2, content: String(i.differences) }, { key: i.openLosses + 0.3, content: String(i.openLosses) }, { key: i.scenarios + 0.4, content: String(i.scenarios) },
-          { key: `by ${jobText(i)}`, content: jobText(i) }, { key: i.published ? 1.5 : 0.5, content: i.published ? (unlisted.has(i.sysId) ? 'By link' : 'Published') : '' },
+          { key: `by ${jobText(i)}`, content: jobText(i) }, { key: i.published ? 1.5 : 0.5, content: i.published ? (i.olderOnPortal ? 'Older form' : unlisted.has(i.sysId) ? 'By link' : 'Published') : '' },
         ] }))}
       />
       <Text size="small">{`Source: ${state.catalog.source?.instance || 'the bundled sample catalog'}. Agent runs on this site: ${state.usage.runs} of ${state.usage.cap} today, ${state.usage.month} of ${state.usage.monthCap} this month (Forge LLM, today ${k(tokens.input)} tokens read, ${k(tokens.output)} written).`}</Text>

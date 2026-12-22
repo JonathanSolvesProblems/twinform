@@ -130,9 +130,14 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
       {publishing ? <Text>The ready forms are still being published. This item can be changed once that ends.</Text> : null}
       <Problem r={msg} />
       {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live. Customers can open it by its link{unlisted ? ', and see it on the portal once it is in a portal group' : ''}.</Text></SectionMessage> : null}
-      {msg && msg.ok && msg.info === 'Undone' ? <SectionMessage appearance="success" title="Undone"><Text>The form is back to what it was before the last decision.{published ? ' The portal keeps the published form until you publish again.' : ''}</Text></SectionMessage> : null}
+      {msg && msg.ok && msg.info === 'Undone' ? <SectionMessage appearance="success" title="Undone"><Text>The form is back to what it was before the last decision.{published && !published.older ? ' The portal keeps the published form until you publish again.' : ''}</Text></SectionMessage> : null}
       {working ? <SectionMessage appearance="information" title={job.ask ? 'The agent is carrying out your decision' : 'The agent is working on this item'}><Text>{job.ask ? `"${job.ask}" ` : ''}{job.state === 'queued' ? 'It is queued.' : 'It is running.'} This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}{job.ask ? ` The decision was: "${job.ask}"` : ''}</Text></SectionMessage> : null}
+      {published?.older ? (
+        <SectionMessage appearance="warning" title="The portal still has the older form">
+          <Text>{`This form has changed since it was published on ${published.at.slice(0, 10)}. The portal keeps the one published then until ${PUBLISHABLE.has(result.status) ? 'you press Publish to the portal again' : 'this one can be published'}.`}</Text>
+        </SectionMessage>
+      ) : null}
       {published && published.projectKey && published.requestTypeId ? <LeftForYou published={published} unlisted={unlisted} siteUrl={siteUrl} /> : null}
 
       <Box xcss={CARD}><TwinView sysId={sysId} byAgent={result.by === 'agent'} jump={jump} version={`${result.by}|${result.ms || 0}|${(result.asks || []).length}`} waiting={(result.losses || []).length} /></Box>
