@@ -5,11 +5,12 @@
 import { asApp, asUser, route } from '@forge/api';
 
 export class JsmError extends Error {
-  constructor(message, { status, retryable = false, category = 'transient' } = {}) {
+  constructor(message, { status, retryable = false, category = 'transient', takenBy } = {}) {
     super(message);
     this.status = status;
     this.isRetryable = retryable;
     this.errorCategory = category;
+    if (takenBy) this.takenBy = takenBy; // the request type that already has the name
   }
 }
 
@@ -96,8 +97,9 @@ export async function ensureRequestType(serviceDeskId, { id, name, description, 
   const mine = id ? existing.find((rt) => String(rt.id) === String(id)) : null;
   if (mine) return { requestType: mine, created: false };
   const shortName = name.slice(0, 60);
-  if (existing.some((rt) => rt.name === shortName)) {
-    throw new JsmError(`The service space already has a request type named "${shortName}" that Twinform did not make, so Twinform will not put its form on it. Rename that request type, or publish to another service space.`, { category: 'business' });
+  const taken = existing.find((rt) => rt.name === shortName);
+  if (taken) {
+    throw new JsmError(`The service space already has a request type named "${shortName}" that Twinform did not make, so Twinform will not put its form on it. Rename that request type, or publish to another service space.`, { category: 'business', takenBy: String(taken.id) });
   }
   const issueTypeId = await issueTypeFor(serviceDeskId, existing);
   const rt = await call(route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {

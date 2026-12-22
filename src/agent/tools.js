@@ -155,7 +155,7 @@ export function paritySummary(result, limit = 8) {
     more_differences: Math.max(0, result.diffs.length - limit),
     unproven: result.unproven.slice(0, 6),
     unexplained: result.unexplained.slice(0, 12),
-    open_losses: result.losses.map((l) => `${l.kind}: ${l.script || (l.variables || []).join(', ')}${canAccept(l) ? '' : ` (${l.detail})`}`).slice(0, 12),
+    open_losses: result.losses.map((l) => `${l.kind}: ${l.script || (l.variables || []).join(', ')}${canAccept(l) && l.kind !== 'script_unseen' ? '' : ` (${l.detail})`}`).slice(0, 12),
   };
 }
 

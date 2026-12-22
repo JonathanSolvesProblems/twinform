@@ -11,6 +11,16 @@ const SAMPLE_IDS = new Set((SAMPLE_CATALOG.items || SAMPLE_CATALOG).map((i) => i
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
 
+// The public forms the copy gets wrong that are one form published several times, or share the section
+// it gets wrong. Read from the forms' questions, policies and scripts, not computed.
+const SAME_CASE = {
+  Cleanup: 'cloud operation', Deprovision: 'cloud operation', Start: 'cloud operation', Stop: 'cloud operation',
+  'Enduring Enclave': 'enclave', 'Episodic Enclave': 'enclave',
+  Assets: 'co-borrower section', Expenses: 'co-borrower section', Income: 'co-borrower section', Liabilities: 'co-borrower section',
+};
+// Questions the live grader left out of the forms it could settle.
+const leftOutOf = (j) => j.leftOut.filter((l) => j.items.some((i) => i.sysId === l.sysId && i.decided > 0));
+
 export const ALONE = new Set(['same', 'same_on_submit']); // publishable with no person
 
 export function loadFacts() {
@@ -29,6 +39,10 @@ export function loadFacts() {
     [`live portal ${label} unproven`]: j?.unproven ?? null,
     // The forms with at least one scenario the grader could settle: on the others every scenario calls the server.
     [`live portal ${label} settled forms`]: j ? j.items.filter((i) => i.decided > 0).length : null,
+    [`live portal ${label} forms changed by scripts`]: j ? j.items.filter((i) => i.rows.some((r) => r.changedFromLoad && !r.standInUnproven)).length : null,
+    // Questions on those forms that the instance could not show, because it lacks their table.
+    [`live portal ${label} questions left out of settled forms`]: j ? leftOutOf(j).length : null,
+    [`live portal ${label} settled forms missing questions`]: j ? new Set(leftOutOf(j).map((l) => l.sysId)).size : null,
   });
   const groupOf = new Map(ablation.rows.map((r) => [r.sysId, r.group]));
   // An agent result recorded on an engine older than a change that touches its item is redone by
@@ -87,6 +101,9 @@ export function loadFacts() {
   const copied = ablation.rows.filter((r) => r.group === 'public corpus' && r.literal.status === 'differs');
   // The forms where no question differs in any scenario, whatever waits for a person.
   const noneDiffer = (of) => ablation.rows.filter((r) => r.group === 'public corpus' && of(r)?.differences === 0).length;
+  const left = (of) => ablation.rows.filter((r) => r.group === 'public corpus').reduce((n, r) => n + (of(r)?.differences ?? 0), 0);
+  const plant = ablation.rows.find((r) => r.name === 'Create/Update Plant');
+  const notes = existsSync('results/agent-notes.json') ? read('results/agent-notes.json') : null;
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
     'assumptions on the JSM side': `J1 to J${Object.keys(JSM).length}`,
@@ -110,8 +127,19 @@ export function loadFacts() {
     'demo unexplained literal': unexplained('ServiceNow demo catalog', 'literal'),
     'demo unexplained rules': unexplained('ServiceNow demo catalog', 'rules'),
     'demo unexplained agent': agent ? unexplained('ServiceNow demo catalog', 'agent') : null,
-    'corpus copies that behave differently': copied.filter((r) => r.literal.differences > 0).length,
-    'corpus copies Jira cannot build': copied.filter((r) => r.literal.differences === 0).length,
+    'corpus copies that behave differently': copied.filter((r) => !r.literal.cannotBuild).length,
+    'corpus copies Jira cannot build': copied.filter((r) => r.literal.cannotBuild > 0).length,
+    'corpus wrong copies named by the agent': agent ? copied.filter((r) => !['differs', 'unproven'].includes(rowOf.get(r.sysId).status)).length : null,
+    'corpus wrong copies the agent cannot prove': agent ? copied.filter((r) => rowOf.get(r.sysId).status === 'unproven').length : null,
+    'corpus wrong copies that are different cases': new Set(copied.map((r) => SAME_CASE[r.name] ?? r.name)).size,
+    // Every single difference left on the public forms, one by one.
+    'corpus differences left literal': left((r) => r.literal),
+    'corpus differences left rules': left((r) => r.rules),
+    'corpus differences left agent': agent ? left((r) => rowOf.get(r.sysId)) : null,
+    'plant form differences the agent leaves over the rules': agent && plant ? rowOf.get(plant.sysId).differences - plant.rules.differences : null,
+    // A required question with an empty list: nobody could send the form, so nobody can accept it.
+    'corpus forms nobody can accept as they are': notes ? notes.forms.filter((f) => f.notes.some((n) => n.kind === 'cannot be answered')).length : null,
+    'corpus kinds of note the rules write': new Set(ablation.rows.filter((r) => r.group === 'public corpus').flatMap((r) => r.rules.notes ?? []).map((n) => n.detail.replace(/"[^"]*"/g, '').replace(/: .*/, ''))).size,
     'corpus no question differs rules': noneDiffer((r) => r.rules),
     'corpus no question differs agent': agent ? noneDiffer((r) => rowOf.get(r.sysId)) : null,
     'corpus most changes tried by the rules': Math.max(...ablation.rows.filter((r) => r.group === 'public corpus').map((r) => r.rules.tried)),

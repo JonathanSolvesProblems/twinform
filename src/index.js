@@ -83,9 +83,7 @@ export async function rebuildWorker(event) {
 export async function onRequestCreated(event) {
   const issue = event?.issue;
   if (!issue?.key) return;
-  const { projectKey } = await app.getSettings();
-  const key = issue.fields?.project?.key || issue.key.split('-')[0];
-  if (!projectKey || key !== projectKey) return;
+  if (!(await app.publishesIn(issue.fields?.project?.key || issue.key.split('-')[0]))) return;
   try {
     await app.applyRulesOnCreate(issue.key);
   } catch (e) {
@@ -145,12 +143,17 @@ const LABEL = {
   differs: 'held: it behaves differently and the difference is not explained', unproven: 'held: the ServiceNow side calls the server, so only the live check can decide',
 };
 
+// Several ServiceNow items can share a name. Asked about, the first is described and the others are named
+// by id; asked to change one, nothing is changed until the id says which.
+const whichOne = (hit) => `${hit.sameName.length} catalog items are called "${hit.name}". Say which one by its id: ${hit.sameName.map((i) => `${i.id} (${LABEL[i.status] || i.status})`).join('; ')}.`;
+
 export async function rovoListItems(payload) {
   const { items, source } = await app.listItems();
   const want = payload?.status;
   const rows = items.filter((i) => !want || i.status === want);
   if (!rows.length) return items.length ? `No item has status ${want}.` : 'No catalog has been imported yet. An admin imports one on the Twinform admin page.';
-  return { source, items: rows.map((i) => ({ name: i.name, status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published, ...(i.olderOnPortal ? { changedSincePublished: true } : {}) })) };
+  const shares = (i) => items.filter((x) => x.name.toLowerCase() === i.name.toLowerCase()).length > 1;
+  return { source, items: rows.map((i) => ({ name: i.name, ...(shares(i) ? { id: i.sysId } : {}), status: i.status, meaning: LABEL[i.status] || i.status, scenarios: i.scenarios, differences: i.differences, openLosses: i.openLosses, published: i.published, ...(i.olderOnPortal ? { changedSincePublished: true } : {}) })) };
 }
 
 export async function rovoWhatIsLeft() {
@@ -164,7 +167,7 @@ export async function rovoItemStatus(payload) {
   const { item, result, published } = await app.itemDetail(hit.sysId);
   const LISTED = 8;
   return {
-    item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
+    item: item.name, ...(hit.sameName ? { othersWithThisName: `This is the first of ${hit.sameName.length} items with this name. ${whichOne(hit)}` } : {}), status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, LISTED).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
     ...(result.diffs.length > LISTED ? { differencesNotListed: result.diffs.length - LISTED } : {}),
     ...((result.tablesShownDifferently || []).length ? { tablesShownDifferently: result.tablesShownDifferently.map((t) => ({ table: t.label, what: t.snow ? 'ServiceNow shows it and the JSM form does not' : 'ServiceNow hides it and the JSM form shows it', scenarios: t.scenarios })) } : {}),
@@ -186,6 +189,7 @@ const adminOnly = async (what) => {
 export async function rovoRebuildItem(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
+  if (hit.sameName) return whichOne(hit);
   const refused = await adminOnly('start an agent run');
   if (refused) return refused;
   try {
@@ -202,6 +206,7 @@ export async function rovoRebuildItem(payload) {
 export async function rovoAcceptDifference(payload, context) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
+  if (hit.sameName) return whichOne(hit);
   // Only an id: a number would name whatever flag sits at that place now, which moves up each
   // time one is accepted.
   const id = String(payload?.flag || '').trim();

@@ -7,7 +7,7 @@
 // tracking, no external font or image. Then try.html, the one page with a script (tools/build-try.js).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { buildTry, NAV } from './build-try.js';
+import { buildTry, NAV, ICON } from './build-try.js';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const support = arg('--support');
@@ -65,7 +65,7 @@ footer{margin-top:48px;font-size:14px;color:#5A5F68}`;
 
 const page = (title, body) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><style>${CSS}</style></head>
+<title>${esc(title)}</title>${ICON}<style>${CSS}</style></head>
 <body><main>${NAV}
 ${body}
 <footer>Twinform, a Forge app for Jira Service Management, by JonathanSolvesProblems.</footer></main></body></html>

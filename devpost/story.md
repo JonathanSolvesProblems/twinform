@@ -55,13 +55,13 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Accomplishments that I'm proud of
 
-I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them come out wrong: 12 behave differently, and 4 have a section Jira can't build. Twinform names every one of those differences. The one form it can't settle depends on ServiceNow's server, so it stays marked unproven.
+I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them come out wrong: 9 behave differently, and 7 have a rule Jira can't build. (Some are near copies of each other, so think of it as 7 different cases.) Twinform names what changed on 15 of those. The last one depends on ServiceNow's server, so it stays marked unproven.
 
-Naming a difference turned out not to need a model: fixed rules with the agent's own tools leave none unnamed either. But their note is always the same, "these fields behave differently, a person reviews them". The agent reads the old script, says what was lost in words the owner understands, and suggests what to do instead. On one form it found a bug in ServiceNow's own sample app: two questions that can never show, because their policy waits for "own" from a tick box that's only ever ticked or not. I checked on the real portal, and it's right.
+Naming a difference turned out not to need a model: fixed rules with the agent's own tools name them all. But they only write two notes: "these fields behave differently" and "this script could not be reproduced", and either way a person has to work out why. The agent reads the old script, says what was lost in words the owner understands, and suggests what to do instead. On one form it found a bug in ServiceNow's own sample app: two questions that can never show, because their policy waits for "own" from a tick box that's only ever ticked or not. I checked on the real portal, and it's right.
 
 Then the owner answers in a sentence, and the agent changes the form and checks it again. That's the part rules can't do.
 
-The decisions stay with people. Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. A note only counts for the exact question or script it names, and whether it's right is for the person who accepts it to judge.
+The decisions stay with people. Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. On 9 of the 35 nobody can just accept: a required list is empty, because its choices didn't come with the public files, so the owner has to change something first. A note only counts for the exact question or script it names, and whether it's right is for the person who accepts it to judge.
 
 My test site holds 121 forms: those, the demo catalog and a few I wrote. One click published 34 of them in 60 seconds, each checked again on the way. Everything that's ready is live now, by link until an admin adds it to a portal group. The other 83 are held back, each with the reason written on it.
 

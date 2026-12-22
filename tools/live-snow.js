@@ -16,6 +16,7 @@
 //                                           app's own reader (tools/snow-load.js loads them)
 //   node tools/live-snow.js --demo          ServiceNow's own demo catalog (active items with questions)
 //   node tools/live-snow.js --max 10        at most 10 scenarios per item, spread evenly over its list
+//   node tools/live-snow.js --demo --item "Name"   that item only, every scenario of it, printed and not written
 //   node tools/live-snow.js --headed        watch it
 // Writes results/live-snow-<sample|corpus|demo>.json.
 //
@@ -43,14 +44,15 @@ import { CORPUS_CATEGORY } from './corpus.js';
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : undefined; };
 const source = args.includes('--corpus') ? 'corpus' : args.includes('--demo') ? 'demo' : 'sample';
-const max = Number(opt('max')) || (source === 'sample' ? Infinity : 20);
+const only = opt('item');
+const max = Number(opt('max')) || (source === 'sample' || only ? Infinity : 20);
 const headed = args.includes('--headed');
 const conn = snowConn();
 const hasQuestions = (i) => i.variables.some((v) => INPUT_TYPES.has(v.type));
 const read = async (itemQuery) => (await readCatalog({ itemQuery, conn, fetchFn: fetch })).items.filter(hasQuestions);
-const allItems = source === 'corpus' ? await read(`category=${CORPUS_CATEGORY}`)
+const allItems = source === 'corpus' ? await read(`category=${CORPUS_CATEGORY}${only ? `^name=${only}` : ''}`)
   // As tools/ablation.js groups it: not the corpus, and not the seven sample items written for this project.
-  : source === 'demo' ? (await read('active=true')).filter((i) => i.category !== 'Twinform public corpus' && !(SAMPLE_CATALOG.items || SAMPLE_CATALOG).some((s) => s.sysId === i.sysId))
+  : source === 'demo' ? (await read(`active=true${only ? `^name=${only}` : ''}`)).filter((i) => i.category !== 'Twinform public corpus' && !(SAMPLE_CATALOG.items || SAMPLE_CATALOG).some((s) => s.sysId === i.sysId))
   : (SAMPLE_CATALOG.items || SAMPLE_CATALOG);
 // Up to n scenarios, spread evenly over the list, so a cap does not keep only the first ones.
 const spread = (list, n) => (list.length <= n ? list : Array.from({ length: n }, (_, k) => list[Math.floor((k * list.length) / n)]));
@@ -70,7 +72,7 @@ const missingTable = (v) => INPUT_TYPES.has(v.type) && tableOf(v) && !present.ha
 // The item as this instance can render it: variables on a missing table are left out of both sides.
 const leftOut = [];
 const items = [];
-for (const item of allItems) {
+for (const item of allItems.filter((i) => !only || i.name === only)) {
   const gone = item.variables.filter(missingTable);
   for (const v of gone) leftOut.push({ item: item.name, sysId: item.sysId, variable: v.name, table: tableOf(v) });
   const kept = { ...item, variables: item.variables.filter((v) => !missingTable(v)) };
@@ -241,6 +243,7 @@ console.log(`
 ${agreed} of ${total} scenarios: the stand-in and the live portal show the same form. ${fieldMisses} field disagreements over ${fieldChecks} variable observations.`);
 console.log(`In ${changedByScripts} of them a script or UI policy changed what the form shows; ${changedAgreed} of those agree.`);
 console.log(`Not counted: ${unproven} scenario(s) the stand-in calls unproven (it makes no claim on them), ${errors} that could not run, ${leftOut.length} question(s) on a table this instance does not have, ${skipped.length} item(s) skipped (${[...new Set(skipped.map((x) => x.why.split(':')[0]))].join('; ') || 'none'}).`);
+if (only) process.exit(0); // a look at one item, not a result
 mkdirSync('results', { recursive: true });
 const outFile = `results/live-snow-${source}.json`;
 writeFileSync(outFile, `${JSON.stringify({

@@ -5,7 +5,7 @@ import {
   Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable, TextArea, Label, Spinner, Code, Strong, Link, User,
 } from '@forge/react';
 import { view as bridgeView } from '@forge/bridge';
-import { summaryParts } from './summary.js';
+import { summaryParts, kindWords, unexplainedWords } from './summary.js';
 import { TwinView } from './twin.jsx';
 import { PUBLISHABLE, STATUS, Status, count, call, Problem, SpacePicker, portalGroupsPath } from './common.jsx';
 
@@ -59,7 +59,7 @@ function Decide({ text, setText, onSend, busy, room, job, done, waiting }) {
 // made again stays listed, with the reason.
 const Who = ({ id }) => (id ? <User accountId={id} /> : <Text>A person whose Atlassian account has closed</Text>);
 const row = (f, i, last) => ({ key: `a${i}`, cells: [
-  { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: <Text>{f.words}</Text> }, { key: 'p', content: <Who id={f.by} /> },
+  { key: 'k', content: <Lozenge>{kindWords(f.kind)}</Lozenge> }, { key: 'w', content: <Text>{f.words}</Text> }, { key: 'p', content: <Who id={f.by} /> },
   { key: 'd', content: (f.at || '').slice(0, 10) }, { key: 'x', content: last },
 ] });
 const heads = (last) => ({ cells: [{ key: 'k', content: 'Kind', width: 13 }, { key: 'w', content: 'What was accepted', width: last ? 36 : 48 }, { key: 'p', content: 'By', width: 16 }, { key: 'd', content: 'On', width: 11 }, { key: 'x', content: last, width: last ? 24 : 12 }] });
@@ -131,6 +131,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
   if (!d) return msg ? <Problem r={msg} /> : <Spinner label="Loading" />;
   const { item, result, published, job, handover } = d;
   const open = (result.losses || []);
+  const writtenOn = ((result.decisions || [])[(result.decisions || []).length - 1]?.at || '').slice(0, 10);
   const working = live(job);
   const locked = working || !!busy || publishing; // one change at a time: two at once would overwrite each other
   const act = async (name, payload, label) => {
@@ -195,6 +196,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
         <SectionMessage appearance="discovery" title="What the agent says">
           <Stack space="space.100">
             {summaryParts(result.summary).map((para, i) => <Text key={i}>{para.map((s, k) => (s.bold ? <Strong key={k}>{s.text}</Strong> : s.text))}</Text>)}
+            {writtenOn ? <Text size="small">{`Written on ${writtenOn}, when it last worked on this form. Everything below is worked out again each time the form is checked.`}</Text> : null}
           </Stack>
         </SectionMessage>
       ) : null}
@@ -214,7 +216,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
         <Text size="small">Each scenario fills the form in once, from top to bottom; a requester who changes an answer back is not played.{(result.hiddenValues || []).length ? ` ServiceNow also stores an answer for questions it hides (${result.hiddenValues.slice(0, 6).map((h) => `${h.var} = ${h.value}`).join(', ')}); the JSM request leaves them empty.` : ''}</Text>
         {(result.tablesShownDifferently || []).map((t) => <Text key={t.var}><Strong>{`The "${t.label}" table: `}</Strong>{`${t.snow ? 'ServiceNow shows it and this form does not' : 'ServiceNow hides it and this form shows it'}, in ${t.scenarios} of ${result.scenarios} scenarios. Check that before accepting it.`}</Text>)}
         {result.diffs.length > 25 ? <Text size="small">{`And ${result.diffs.length - 25} more.`}</Text> : null}
-        {result.unexplained && result.unexplained.length ? <SectionMessage appearance="warning" title="Not explained yet"><Text>{result.unexplained.join('; ')}</Text></SectionMessage> : null}
+        {result.unexplained && result.unexplained.length ? <SectionMessage appearance="warning" title="Not explained yet"><Text>{`${unexplainedWords(result.unexplained, result.diffs).join('; ')}.`}</Text></SectionMessage> : null}
       </Stack>
 
       <Stack space="space.150">
@@ -227,7 +229,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
           <DynamicTable
             head={{ cells: [{ key: 'k', content: 'Kind' }, { key: 'w', content: 'What changes' }, { key: 'p', content: 'Proposal' }, { key: 'a', content: '' }] }}
             rows={open.map((f, i) => ({ key: `f${i}`, cells: [
-              { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: f.words || f.detail },
+              { key: 'k', content: <Lozenge>{kindWords(f.kind)}</Lozenge> }, { key: 'w', content: f.words || f.detail },
               { key: 'p', content: proposalOf(f) },
               { key: 'a', content: (
                 <Stack space="space.050">

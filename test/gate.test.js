@@ -13,7 +13,7 @@ import { parseQuery, termsOf } from '../src/core/snow/query.js';
 import { registerHooks } from 'node:module';
 import { createHash } from 'node:crypto';
 import { acceptLoss, undoDecision, itemDetail, listItems, publishItem, recheckStale, runRebuild } from '../src/forge/app.js';
-import { rovoItemStatus } from '../src/index.js';
+import { rovoItemStatus, rovoRebuildItem, rovoAcceptDifference } from '../src/index.js';
 import { runDecisionTool } from '../src/agent/decision.js';
 import { ENGINE } from '../src/core/version.js';
 
@@ -522,4 +522,19 @@ test('a form that changed after it was published says the portal has the older o
     assert.deepEqual(await shownNow(), [true, true]);
     assert.deepEqual(sent.filter((x) => /requesttype$/.test(x)).length, 1, 'one request type, whatever is published again');
   } finally { global.__forge_fetch__ = fetchBefore; kvs.query = query; }
+});
+
+test('items that share a name are told apart: the first is described, and none is changed by name alone', async () => {
+  const it = (id) => ({ ...made([v('a', 'single_line')]), sysId: id, name: 'Deprovision' });
+  const res = (x) => { const plan = agentStartPlan(x); return { ...parityForItem(x, plan), plan }; };
+  storage({ settings: { projectKey: 'ITS' }, index: { items: ['x', 'y'].map((id) => ({ sysId: id, name: 'Deprovision', status: 'same' })) }, 'item:x': it('x'), 'result:x': res(it('x')), 'item:y': it('y'), 'result:y': res(it('y')), 'rt:7': { sysId: 'x', rules: [] } });
+  assert.match((await rovoItemStatus({ item: 'deprovision' })).othersWithThisName, /first of 2 items with this name.*x \(behaves the same\); y \(behaves the same\)/);
+  assert.equal((await rovoItemStatus({ item: 'y' })).othersWithThisName, undefined);
+  assert.match(await rovoRebuildItem({ item: 'Deprovision' }), /^2 catalog items are called "Deprovision"\. Say which one by its id/);
+  assert.match(await rovoAcceptDifference({ item: 'Deprovision', flag: 'f1-a' }), /Say which one by its id/);
+  // The second one cannot take the portal name the first one has, and is told so.
+  const before = global.__forge_fetch__;
+  const answer = (o) => ({ ok: true, status: 200, headers: new Map(), text: async () => JSON.stringify(o), json: async () => o });
+  global.__forge_fetch__ = async (what, path) => (/servicedesk\?/.test(String(path)) ? answer({ values: [{ id: 3, projectKey: 'ITS' }] }) : answer({ values: [{ id: 7, name: 'Deprovision', issueTypeId: '1' }] }));
+  try { await assert.rejects(publishItem('y'), /already on the portal, from another ServiceNow item with the same name/); } finally { global.__forge_fetch__ = before; }
 });

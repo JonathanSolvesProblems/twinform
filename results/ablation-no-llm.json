@@ -111,7 +111,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -133,7 +134,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 6,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -142,7 +144,7 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 13961,
+        "ms": 7297,
         "notes": [
           {
             "kind": "other",
@@ -241,7 +243,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -263,7 +266,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -285,7 +289,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -294,7 +299,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 6,
         "notes": []
       },
       "engineChanges": [
@@ -310,7 +315,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -332,7 +338,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -354,7 +361,8 @@
       "literal": {
         "status": "differs",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 1
       },
       "rules": {
         "status": "same_except_flagged",
@@ -363,7 +371,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 15,
+        "ms": 27,
         "notes": []
       },
       "engineChanges": []
@@ -376,7 +384,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -400,7 +409,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -422,7 +432,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -444,7 +455,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -466,7 +478,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -490,7 +503,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -512,7 +526,8 @@
       "literal": {
         "status": "differs",
         "differences": 5,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 2
       },
       "rules": {
         "status": "held_for_person",
@@ -521,7 +536,7 @@
         "tried": 248,
         "kept": 2,
         "changes": 6,
-        "ms": 44713,
+        "ms": 36263,
         "notes": [
           {
             "kind": "server_lookup",
@@ -540,7 +555,8 @@
       "literal": {
         "status": "differs",
         "differences": 5,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -549,7 +565,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 4392,
+        "ms": 3153,
         "notes": []
       },
       "engineChanges": []
@@ -562,7 +578,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -571,7 +588,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": [
@@ -587,7 +604,8 @@
       "literal": {
         "status": "unproven",
         "differences": 1,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -596,7 +614,7 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 2931,
+        "ms": 3476,
         "notes": [
           {
             "kind": "other",
@@ -630,7 +648,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -655,7 +674,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -664,7 +684,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 228,
+        "ms": 67,
         "notes": []
       },
       "engineChanges": []
@@ -677,7 +697,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -686,7 +707,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 78,
+        "ms": 75,
         "notes": []
       },
       "engineChanges": []
@@ -699,7 +720,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -721,7 +743,8 @@
       "literal": {
         "status": "differs",
         "differences": 3,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 1
       },
       "rules": {
         "status": "held_for_person",
@@ -730,7 +753,7 @@
         "tried": 447,
         "kept": 3,
         "changes": 4,
-        "ms": 7487,
+        "ms": 10151,
         "notes": [
           {
             "kind": "other",
@@ -749,7 +772,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -758,7 +782,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 7,
         "notes": []
       },
       "engineChanges": []
@@ -771,7 +795,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -793,7 +818,8 @@
       "literal": {
         "status": "differs",
         "differences": 10,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -802,7 +828,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 403,
+        "ms": 426,
         "notes": [
           {
             "kind": "server_lookup",
@@ -817,11 +843,12 @@
       "sysId": "346f077643140210cf6f07dcc4b8f2df",
       "name": "Create a Standalone Schema",
       "group": "ServiceNow demo catalog",
-      "scenarios": 5,
+      "scenarios": 9,
       "literal": {
         "status": "unproven",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -830,7 +857,7 @@
         "tried": 42,
         "kept": 2,
         "changes": 2,
-        "ms": 1412,
+        "ms": 1970,
         "notes": [
           {
             "kind": "server_lookup",
@@ -856,7 +883,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -878,7 +906,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -900,7 +929,8 @@
       "literal": {
         "status": "differs",
         "differences": 16,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -909,7 +939,7 @@
         "tried": 2513,
         "kept": 12,
         "changes": 12,
-        "ms": 21635,
+        "ms": 23355,
         "notes": [
           {
             "kind": "other",
@@ -931,7 +961,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -953,7 +984,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 0,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -962,7 +994,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 5,
         "notes": []
       },
       "engineChanges": []
@@ -975,7 +1007,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -984,7 +1017,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 29,
+        "ms": 63,
         "notes": []
       },
       "engineChanges": []
@@ -997,7 +1030,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1006,7 +1040,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 81,
+        "ms": 66,
         "notes": []
       },
       "engineChanges": []
@@ -1019,7 +1053,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1041,7 +1076,8 @@
       "literal": {
         "status": "differs",
         "differences": 1,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1050,7 +1086,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 3753,
+        "ms": 3533,
         "notes": []
       },
       "engineChanges": []
@@ -1063,7 +1099,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1087,7 +1124,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1109,7 +1147,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1118,7 +1157,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 5,
         "notes": []
       },
       "engineChanges": []
@@ -1131,7 +1170,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1140,7 +1180,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 5,
         "notes": []
       },
       "engineChanges": []
@@ -1153,7 +1193,8 @@
       "literal": {
         "status": "differs",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1162,7 +1203,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 2337,
+        "ms": 1733,
         "notes": []
       },
       "engineChanges": []
@@ -1175,7 +1216,8 @@
       "literal": {
         "status": "differs",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1184,7 +1226,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 1837,
+        "ms": 1756,
         "notes": []
       },
       "engineChanges": []
@@ -1197,7 +1239,8 @@
       "literal": {
         "status": "differs",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 1
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1206,7 +1249,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 22,
+        "ms": 27,
         "notes": []
       },
       "engineChanges": []
@@ -1219,7 +1262,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1228,7 +1272,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -1241,7 +1285,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1263,7 +1308,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1272,7 +1318,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -1285,7 +1331,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1294,7 +1341,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": [
@@ -1310,7 +1357,8 @@
       "literal": {
         "status": "unproven",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1319,7 +1367,7 @@
         "tried": 80,
         "kept": 1,
         "changes": 1,
-        "ms": 5773,
+        "ms": 4765,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1360,7 +1408,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 0,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1369,7 +1418,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 1,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1388,7 +1437,8 @@
       "literal": {
         "status": "differs",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 1
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1397,7 +1447,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 26,
+        "ms": 10,
         "notes": []
       },
       "engineChanges": []
@@ -1410,7 +1460,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1434,7 +1485,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1443,7 +1495,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": [
@@ -1458,7 +1510,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1467,7 +1520,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 6,
         "notes": []
       },
       "engineChanges": [
@@ -1483,7 +1536,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1505,7 +1559,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1527,7 +1582,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1536,7 +1592,7 @@
         "tried": 4,
         "kept": 1,
         "changes": 1,
-        "ms": 10,
+        "ms": 39,
         "notes": []
       },
       "engineChanges": [
@@ -1551,7 +1607,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1573,7 +1630,8 @@
       "literal": {
         "status": "differs",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 1
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1582,7 +1640,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 15,
+        "ms": 23,
         "notes": []
       },
       "engineChanges": []
@@ -1591,20 +1649,21 @@
       "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
       "name": "Loan",
       "group": "public corpus",
-      "scenarios": 145,
+      "scenarios": 865,
       "literal": {
         "status": "differs",
         "differences": 8,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 2
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 8,
+        "differences": 9,
         "clean": false,
-        "tried": 90,
-        "kept": 2,
-        "changes": 8,
-        "ms": 44570,
+        "tried": 225,
+        "kept": 3,
+        "changes": 9,
+        "ms": 15591,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1613,7 +1672,7 @@
           },
           {
             "kind": "other",
-            "detail": "These fields behave differently on the JSM form: loan_type, loan_duration, loan_schedule, loan_amount, existing_property.",
+            "detail": "These fields behave differently on the JSM form: loan_type, loan_duration, loan_schedule, existing_property, loan_amount.",
             "proposal": "A person reviews them."
           }
         ]
@@ -1628,7 +1687,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1648,20 +1708,21 @@
       "sysId": "00766c3c67271300dbfdbb2d07415ae8",
       "name": "Manage Knowledge Ownership Group",
       "group": "ServiceNow demo catalog",
-      "scenarios": 13,
+      "scenarios": 31,
       "literal": {
         "status": "differs",
         "differences": 10,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
         "differences": 6,
         "clean": false,
-        "tried": 635,
+        "tried": 631,
         "kept": 6,
         "changes": 6,
-        "ms": 5507,
+        "ms": 12739,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1687,7 +1748,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1712,7 +1774,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1721,7 +1784,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -1734,7 +1797,8 @@
       "literal": {
         "status": "unproven",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1743,7 +1807,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 188,
+        "ms": 265,
         "notes": [
           {
             "kind": "other",
@@ -1762,7 +1826,8 @@
       "literal": {
         "status": "unproven",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1771,7 +1836,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 153,
+        "ms": 273,
         "notes": [
           {
             "kind": "other",
@@ -1790,7 +1855,8 @@
       "literal": {
         "status": "unproven",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1799,7 +1865,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 34220,
+        "ms": 21768,
         "notes": [
           {
             "kind": "other",
@@ -1823,7 +1889,8 @@
       "literal": {
         "status": "unproven",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1832,7 +1899,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 34052,
+        "ms": 21907,
         "notes": [
           {
             "kind": "other",
@@ -1856,7 +1923,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -1865,7 +1933,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": [
@@ -1881,7 +1949,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1903,7 +1972,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1925,7 +1995,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -1934,7 +2005,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 6,
         "notes": []
       },
       "engineChanges": []
@@ -1947,7 +2018,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1969,7 +2041,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -1991,7 +2064,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2000,7 +2074,7 @@
         "tried": 7,
         "kept": 1,
         "changes": 1,
-        "ms": 7,
+        "ms": 34,
         "notes": []
       },
       "engineChanges": [
@@ -2016,7 +2090,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2025,7 +2100,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": []
@@ -2038,7 +2113,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2060,7 +2136,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2069,7 +2146,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 3,
+        "ms": 13,
         "notes": []
       },
       "engineChanges": [
@@ -2085,7 +2162,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 1,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2110,7 +2188,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2132,7 +2211,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2154,7 +2234,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2176,7 +2257,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2185,7 +2267,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 125,
+        "ms": 164,
         "notes": [
           {
             "kind": "other",
@@ -2211,7 +2293,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2220,7 +2303,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -2233,7 +2316,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 0,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2255,7 +2339,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2264,7 +2349,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -2277,7 +2362,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2301,7 +2387,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2323,7 +2410,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2332,7 +2420,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 7,
         "notes": []
       },
       "engineChanges": [
@@ -2347,7 +2435,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 4,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2356,7 +2445,7 @@
         "tried": 5,
         "kept": 1,
         "changes": 1,
-        "ms": 2,
+        "ms": 11,
         "notes": []
       },
       "engineChanges": [
@@ -2371,7 +2460,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2380,7 +2470,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": [
@@ -2396,7 +2486,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2405,7 +2496,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 4,
         "notes": []
       },
       "engineChanges": [
@@ -2420,7 +2511,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2442,7 +2534,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2467,7 +2560,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2476,7 +2570,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 7,
         "notes": []
       },
       "engineChanges": [
@@ -2492,7 +2586,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2514,7 +2609,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2538,7 +2634,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2560,7 +2657,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2569,7 +2667,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 4,
         "notes": []
       },
       "engineChanges": []
@@ -2582,7 +2680,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2604,7 +2703,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2626,7 +2726,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2648,7 +2749,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2673,7 +2775,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2695,7 +2798,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2720,7 +2824,8 @@
       "literal": {
         "status": "differs",
         "differences": 6,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2729,7 +2834,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 224,
+        "ms": 638,
         "notes": [
           {
             "kind": "other",
@@ -2748,7 +2853,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -2770,7 +2876,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2779,7 +2886,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 59,
+        "ms": 75,
         "notes": []
       },
       "engineChanges": []
@@ -2792,7 +2899,8 @@
       "literal": {
         "status": "unproven",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2801,7 +2909,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 578,
+        "ms": 334,
         "notes": [
           {
             "kind": "other",
@@ -2820,7 +2928,8 @@
       "literal": {
         "status": "unproven",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2829,7 +2938,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 887,
+        "ms": 317,
         "notes": [
           {
             "kind": "other",
@@ -2848,7 +2957,8 @@
       "literal": {
         "status": "differs",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2857,7 +2967,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 116,
+        "ms": 86,
         "notes": []
       },
       "engineChanges": []
@@ -2870,7 +2980,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 12,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2879,7 +2990,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1237,
+        "ms": 2974,
         "notes": [
           {
             "kind": "server_lookup",
@@ -2908,7 +3019,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -2917,7 +3029,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -2930,7 +3042,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2939,7 +3052,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -2952,7 +3065,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 9,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -2961,7 +3075,7 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 14319,
+        "ms": 7981,
         "notes": [
           {
             "kind": "other",
@@ -3065,7 +3179,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -3090,7 +3205,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 1,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -3099,7 +3215,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3,
+        "ms": 9,
         "notes": [
           {
             "kind": "server_lookup",
@@ -3123,7 +3239,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -3132,7 +3249,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 2,
         "notes": []
       },
       "engineChanges": []
@@ -3145,7 +3262,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -3167,7 +3285,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -3176,7 +3295,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -3189,7 +3308,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -3198,7 +3318,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 3,
         "notes": []
       },
       "engineChanges": [
@@ -3214,7 +3334,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 2,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -3223,7 +3344,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": [

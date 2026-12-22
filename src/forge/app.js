@@ -98,8 +98,18 @@ export async function saveSettings(patch) {
     if (s.workItemKey) await workitem.markWorkItem(s.workItemKey);
     if (before.workItemKey && before.workItemKey !== s.workItemKey) await workitem.unmarkWorkItem(before.workItemKey).catch(() => {});
   }
+  // Forms already published in the space before this one stay on its portal, so their creation rules
+  // keep running there (publishesIn).
+  if (before.projectKey && before.projectKey !== s.projectKey) s.spaces = [...new Set([...(before.spaces || []), before.projectKey])];
   await setValue('settings', s);
   return s;
+}
+
+// Whether a request raised in this space can be one of Twinform's: the space it publishes to now, or
+// one it published to before.
+export async function publishesIn(key) {
+  const { projectKey, spaces = [] } = await getSettings();
+  return !!key && (key === projectKey || spaces.includes(key));
 }
 
 // The cutover panel on the migration work item: the same state the Rovo agent and the MCP tools
@@ -354,7 +364,13 @@ export async function findItem(nameOrId) {
   const idx = (await getJson('index')) || { items: [] };
   const want = String(nameOrId || '').trim().toLowerCase();
   if (!want) return null; // every name contains the empty string
-  return idx.items.find((i) => i.sysId === nameOrId) || idx.items.find((i) => i.name.toLowerCase() === want) || idx.items.find((i) => i.name.toLowerCase().includes(want)) || null;
+  const byId = idx.items.find((i) => i.sysId === nameOrId);
+  if (byId) return byId;
+  // ServiceNow lets several items share a name. The first is given with all their ids (sameName), so
+  // nobody is told about one, or changes one, thinking it is another.
+  const named = idx.items.filter((i) => i.name.toLowerCase() === want);
+  if (named.length) return named.length > 1 ? { ...named[0], sameName: named.map((i) => ({ id: i.sysId, status: i.status })) } : named[0];
+  return idx.items.find((i) => i.name.toLowerCase().includes(want)) || null;
 }
 
 export async function jobStatus(sysId) {
@@ -809,7 +825,11 @@ export async function publishItem(sysId) {
   const started = await getValue(`publishing:${sysId}`);
   const prior = [last, started].find((p) => p && p.projectKey === settings.projectKey);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
-  const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' });
+  const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' }).catch(async (e) => {
+    // The name can be taken by another ServiceNow item of the same name that Twinform published.
+    if (!e.takenBy || !(await getJson(`rt:${e.takenBy}`))) throw e;
+    throw new AppError(`"${item.name}" is already on the portal, from another ServiceNow item with the same name, and a service space takes each name once. Rename one of the two items in ServiceNow and import again, or publish this one to another service space.`, 'business');
+  });
   if (created) await setValue(`publishing:${sysId}`, { projectKey: settings.projectKey, requestTypeId: String(requestType.id) });
   // Prices are written into the form here, not into the plan: parity never reads them.
   const { design, map } = formToPublish(item, result.plan);

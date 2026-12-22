@@ -12,7 +12,7 @@ import { buildFormDesign } from '../src/core/jsm/forms.js';
 import { REQUESTER } from '../src/core/rules/engine.js';
 import { eraseAccountIn } from '../src/core/privacy.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
-import { acceptLoss, takeBack, itemDetail } from '../src/forge/app.js';
+import { acceptLoss, takeBack, itemDetail, saveSettings, publishesIn } from '../src/forge/app.js';
 
 const item = (n) => structuredClone(SAMPLE_CATALOG.items.find((i) => i.name === n));
 const me = { accountId: '5be24ad8b1653240376955d2', at: '2026-12-21T12:00:00.000Z' };
@@ -170,4 +170,18 @@ test('it is not said twice when the agent named it, and not said when the form c
   scripted.clientScripts = [{ sysId: 's', name: 'flag', type: 'onChange', variable: 'income', uiType: '10', order: 1, script: "function onChange(c,o,n){ g_form.setValue('has_co', n ? 'true' : 'false'); }" }];
   assert.equal(conditionLoss(scripted, agentStartPlan(scripted)).length, 0);
   assert.equal(SAMPLE_CATALOG.items.flatMap((x) => conditionLoss(x, agentStartPlan(x))).length, 0);
+});
+
+// Forms already on a portal stay there when the admin picks another service space, and so do their rules.
+test('creation rules keep running in a space Twinform published to before', async () => {
+  storage({});
+  assert.equal(await publishesIn('ITS'), false);
+  await saveSettings({ projectKey: 'ITS' });
+  await saveSettings({ projectKey: 'HR' });
+  await saveSettings({ dailyRuns: 5 });
+  assert.equal(await publishesIn('HR'), true);
+  assert.equal(await publishesIn('ITS'), true);
+  assert.equal(await publishesIn('OPS'), false);
+  await saveSettings({ projectKey: 'ITS' });
+  assert.equal(await publishesIn('HR'), true);
 });

@@ -8,7 +8,7 @@ import { scenariosFor } from './parity/scenarios.js';
 import { play } from './parity/run.js';
 import { INPUT_TYPES } from './snow/catalog.js';
 
-export const ENGINE = 6;
+export const ENGINE = 7;
 
 // Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
 // is touched when one of the corrections can change what its form does:
@@ -49,6 +49,10 @@ export const ENGINE_CHANGES = [
   // So does version 6: a JSM question no longer starts on the person filling the form, and a policy that
   // depends on something ServiceNow fills in from outside the form is told, whoever rebuilt the form.
   { version: 6, what: 'the comparison is stricter', affects: () => false },
+  // So does version 7: a script named as carried over counts only when the answers tried made it do
+  // something, the typed values a script compares with are tried, and messages, alerts and changed
+  // wording wait for a person like everything else no stand-in can compare.
+  { version: 7, what: 'the comparison is stricter', affects: () => false },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.

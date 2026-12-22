@@ -27,7 +27,9 @@ function rowOf(item) {
   const r = rep ? rep.parity : lit;
   return {
     sysId: item.sysId, name: item.name, scenarios: lit.scenarios,
-    literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
+    literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit),
+      // Rules on the copied form that JSM refuses, so the form could not be made as it is.
+      cannotBuild: lit.publishProblems.length },
     rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0,
       // What the rules tell a person, to read beside the agent's (results/agent-notes.json).
       notes: (rep?.plan.flags || []).filter((f) => f.by === 'agent').map((f) => ({ kind: f.kind, detail: f.detail, proposal: f.proposal })) },

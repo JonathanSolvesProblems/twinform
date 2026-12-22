@@ -46,11 +46,14 @@ select,input[type=text],input[type=date],textarea{font:inherit;color:inherit;wid
 footer{margin-top:48px;font-size:14px;color:var(--soft)}
 @media(max-width:640px){main{padding:24px 14px 48px}#twin{gap:8px}.q{padding:8px 10px}.q .name{font-size:14px}}`;
 
+// The app's icon, in the page itself so a tab shows it and nothing else is fetched.
+export const ICON = `<link rel="icon" type="image/png" href="data:image/png;base64,${readFileSync('marketplace/icon-32.png').toString('base64')}">`;
+
 export const NAV = '<nav><a href="index.html">User guide</a><a href="try.html">Try both forms</a><a href="judges.html">Testing guide</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></nav>';
 
 const HTML = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twinform: try both forms</title>
+<title>Twinform: try both forms</title>${ICON}
 <meta name="description" content="A ServiceNow request form beside its copy in Jira Service Management. Answer either one and see what changed.">
 <style>${CSS}</style></head>
 <body><main>${NAV}

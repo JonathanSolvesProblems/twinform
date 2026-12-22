@@ -66,6 +66,9 @@ test('a script carried over is held when it also uses what the stand-in cannot r
     ["function onLoad() { setTimeout(function () { g_form.setDisplay('a', false); }, 500); }", /timer/],
     ["function onLoad() { g_form.removeOption('plan', 'pro'); }", /list of choices/],
     ["function onLoad() { if (!confirm('Sure?')) g_form.setDisplay('a', false); }", /confirm/],
+    ["function onLoad() { g_form.setDisplay('a', false); g_form.addErrorMessage('Allow six weeks'); }", /message to the requester/],
+    ["function onLoad() { g_form.setDisplay('a', false); alert('Not supported'); }", /message to the requester/],
+    ["function onLoad() { g_form.setDisplay('a', false); g_form.setLabelOf('plan', 'Package'); }", /wording/],
   ]) {
     const it = item([v('a', 'single_line'), v('plan', 'select', { choices: choices(['basic', 'pro']) })], { clientScripts: [script('s', body)] });
     const s = createSession(it, agentStartPlan(it));
@@ -74,7 +77,50 @@ test('a script carried over is held when it also uses what the stand-in cannot r
     assert.match(lossesOf(it, s.plan).find((l) => l.kind === 'script_unseen')?.detail || '', what);
   }
   // Words in a comment or a message are not code, and who the requester is can be carried over.
-  assert.deepEqual(unseenIn("function onLoad() { // setTimeout( window.x\n g_form.addInfoMessage('see top.html'); g_form.setValue('u', g_user.userID); }"), []);
+  assert.deepEqual(unseenIn("function onLoad() { // setTimeout( window.x\n g_form.setValue('note', 'see top.html or alert(1)'); g_form.setValue('u', g_user.userID); }"), []);
+});
+
+// A change can name any script as its source. The claim is only worth something where the script did
+// something in ServiceNow and both forms still agreed.
+test('a script named as carried over counts only when the answers tried made it do something', () => {
+  const held = (it, tool, input) => {
+    const s = createSession(it, agentStartPlan(it));
+    runTool(s, tool, { source: 's', reason: 'claims the script', ...input });
+    return s;
+  };
+  // It reacts to nothing the requester can answer here.
+  const idle = held(item([v('a', 'single_line'), v('b', 'single_line')], { clientScripts: [script('s', "function onLoad() { if (g_form.getValue('b') == 'x' + 'y') g_form.setDisplay('a', false); }")] }), 'set_question', { variable: 'a', required: false });
+  assert.equal(idle.parity.status, 'same_except_flagged');
+  assert.match(idle.parity.losses.find((l) => l.kind === 'script_unseen').detail, /none of the answers Twinform tried made it do anything/);
+  // Said once, whoever asks, and gone when the agent says what the script is for.
+  assert.equal(lossesOf(idle.item, idle.plan).filter((l) => l.script === 's').length, 1);
+  runTool(idle, 'flag_difference', { variables: ['a'], script: 's', kind: 'client_script', what_differs: 'Hides a for one code nobody uses.', proposal: 'Accept.' });
+  assert.ok(!lossesOf(idle.item, idle.plan).some((l) => l.kind === 'script_unseen'));
+  // One that did something, with both forms agreeing, is carried over.
+  const os = v('os', 'select', { choices: choices(['mac', 'linux']) });
+  const real = held(item([os, v('dock', 'single_line')], { clientScripts: [script('s', "function onChange(c, o, n) { g_form.setDisplay('dock', n != 'linux'); }", 'os')] }), 'set_visibility', { variable: 'dock', mode: 'hide_when', when: [[{ variable: 'os', op: 'in', values: ['linux'] }]] });
+  assert.equal(real.parity.status, 'same');
+});
+
+test('the typed values a script compares with are tried', () => {
+  const it = (body, extra = {}) => item([v('code', 'single_line'), v('why', 'single_line')], { clientScripts: [{ ...script('s', body), ...extra }] });
+  const on = { type: 'onChange', variable: 'code' };
+  const vip = it("function onChange(c, o, n) { g_form.setDisplay('why', n != 'VIP'); g_form.setMandatory('why', n.indexOf('EXT-') == 0); }", on);
+  for (const x of ['VIP', 'EXT-', 'x EXT- x']) assert.ok(domainOf(vip.variables[0], vip).includes(x), x);
+  // A change that names the script and does nothing no longer passes for it.
+  const s = createSession(vip, agentStartPlan(vip));
+  runTool(s, 'set_visibility', { variable: 'why', mode: 'always', source: 's', reason: 'no visible effect' });
+  assert.equal(s.parity.status, 'differs');
+  for (const dim of ['visible', 'mandatory']) assert.ok(s.parity.diffs.some((d) => d.var === 'why' && d.dim === dim), dim);
+  // A check on the length is tried just under it, on it and just over it, and the block it makes is seen.
+  const long = it("function onSubmit() { var x = g_form.getValue('code'); if (x.length > 20) return false; }", { type: 'onSubmit' });
+  assert.deepEqual(domainOf(long.variables[0], long).filter((x) => /^x+$/.test(x)).map((x) => x.length), [19, 20, 21]);
+  const l = createSession(long, agentStartPlan(long));
+  runTool(l, 'set_question', { variable: 'why', required: false, source: 's', reason: 'claims the check' });
+  assert.equal(l.parity.status, 'differs');
+  // A number a script compares an amount with, and the ones beside it.
+  const n = item([v('amount', 'single_line'), v('why', 'single_line')], { clientScripts: [script('s', "function onChange(c, o, x) { g_form.setMandatory('why', parseInt(x, 10) > 500); }", 'amount')] });
+  for (const x of ['499', '500', '501']) assert.ok(domainOf(n.variables[0], n).includes(x), x);
 });
 
 test('"asked as text" does not explain that a field is required on one side only', () => {
