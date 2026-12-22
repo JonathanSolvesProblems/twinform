@@ -29,9 +29,10 @@ export function summaryParts(text) {
 const KIND = {
   reference: 'looked up in a table', table_choices: 'list from a table', multi_row_set: 'table asked as text',
   always_hidden: 'not on the form', read_only: 'can be changed', read_only_lost: 'can be changed', masked: 'not masked',
-  unsupported_type: 'type of question', client_script: 'script', policy_script: 'script in a policy',
+  unsupported_type: 'part of the form', client_script: 'script', policy_script: 'script in a policy',
   protected_script: 'hidden script', script_unseen: 'script to check', policy_condition: 'filled in from outside',
   person_decision: 'your decision', requester_default: 'starts empty', server_default: 'filled in by ServiceNow',
+  policy_unseen: 'policy to check', note_condition: 'note for some answers', attachment: 'attachment not asked for', format_check: 'format of the answer',
   tick_group: 'one box of several', cannot_answer: 'cannot be answered', server_lookup: 'looked up on the server', value_after_submit: 'filled in after sending',
   url_parameter: 'from the page link', not_needed: 'no effect', platform_gap: 'not possible in Jira', other: 'other',
 };

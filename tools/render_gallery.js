@@ -164,7 +164,7 @@ function split(rows) {
   const PARTS = [
     { key: 'publishable', text: 'Can go live, nobody has to decide', style: `background:${ACCENT};color:#fff` },
     { key: 'named', text: "Change named, needs a person's decision", style: `background:#BFE3D3;color:${INK}` },
-    { key: 'unproven', text: "Calls ServiceNow's server, unexplained", style: `background:${stripes};color:${INK}` },
+    { key: 'unproven', text: "Uses code only ServiceNow can run", style: `background:${stripes};color:${INK}` },
     { key: 'unexplained', text: 'Comes out wrong, and no note names it', style: `background:${RED};color:#fff` },
   ];
   return `<div class="legend four">${PARTS.map((p) => `<span><i style="${p.style}"></i>${p.text}</span>`).join('')}</div>
@@ -180,7 +180,7 @@ function split(rows) {
 // the ones the check cannot decide and does not count.
 function meters(rows) {
   const w = (n, r) => (100 * n) / Math.max(r.whole + r.unproven, 1);
-  return `<div class="legend"><span><i style="background:${ACCENT}"></i>The portal does what the simulator said</span><span><i style="background:repeating-linear-gradient(135deg, ${GRAY} 0 4px, #E9EAEC 4px 11px)"></i>Calls ServiceNow's server: marked unproven, not counted</span></div>
+  return `<div class="legend"><span><i style="background:${ACCENT}"></i>The portal does what the simulator said</span><span><i style="background:repeating-linear-gradient(135deg, ${GRAY} 0 4px, #E9EAEC 4px 11px)"></i>Uses code only ServiceNow can run: marked unproven, not counted</span></div>
   <div class="bars" style="grid-template-columns: 370px 1fr 330px">${rows.map((r) => `
     <div class="name">${esc(r.name)}${r.small ? `<small>${esc(r.small)}</small>` : ''}</div>
     <div class="meter"><i style="width:${w(r.part, r)}%;border-radius:0"></i>${r.unproven ? `<i class="un" style="left:${w(r.whole, r)}%;width:${w(r.unproven, r)}%"></i>` : ''}</div>
@@ -258,8 +258,8 @@ function rovoSaid(r, re) {
 // The panel's "not explained yet", in words.
 function notExplained() {
   const { differs, unproven } = panelCounts();
-  if (!differs && unproven === 1) return 'The one not explained yet calls ServiceNow\'s server, which the check cannot run: a person tries it by hand.';
-  return `Of the ${differs + unproven} not explained yet, ${differs} have a difference nobody has named and ${unproven} call ServiceNow's server: a person tries those by hand.`;
+  if (!differs && unproven === 1) return 'The one not explained yet uses code only ServiceNow can run: a person tries it by hand.';
+  return `Of the ${differs + unproven} not explained yet, ${differs} have a difference nobody has named and ${unproven} use code only ServiceNow can run: a person tries those by hand.`;
 }
 
 const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).src}" alt=""><div class="side">${side}</div></div>`;
@@ -482,9 +482,9 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
       { name: "ServiceNow's portal, demo catalog", small: `up to ${mostPerItem('demo')} scenarios an item`, unproven: need('live portal demo unproven'), part: need('live portal demo agreed'), whole: need('live portal demo scenarios') },
       { name: "ServiceNow's portal, public forms", small: `up to ${mostPerItem('corpus')} scenarios an item`, unproven: need('live portal corpus unproven'), part: need('live portal corpus agreed'), whole: need('live portal corpus scenarios') },
       { name: 'JSM customer portal', small: `${need('jsm portal forms')} published forms, one with ${need('item Developer Laptop jsm portal scenarios')} scenarios`, unproven: 0, part: need('jsm portal agreed'), whole: need('jsm portal scenarios') },
-    ])}<div class="note">These are the scores after the fixes. ServiceNow's portal proved my simulator wrong seven times, for example a required empty question that shows itself when a policy hides it. JSM's proved it wrong once: the portal ignores a "hide" condition that the API saves. Each one became code with a test.</div></div>`,
+    ])}<div class="note">These are the scores after the fixes. ServiceNow's portal proved my simulator wrong ${need('corrections from the ServiceNow portal')} times, for example a required empty question that shows itself when a policy hides it. JSM's proved it wrong once: the portal ignores a "hide" condition that the API saves. Each one became code with a test.</div></div>`,
     badge: 'results/live-snow-sample.json, -demo.json, -corpus.json, live-jsm.json · node tools/live-snow.js, live-jsm.js',
-    caption: 'A scenario that calls ServiceNow\'s server is marked unproven and never counted as agreeing.',
+    caption: 'A scenario that needs code only ServiceNow can run is marked unproven and never counted as agreeing.',
     check: () => mostPerItem('sample') === null && need('live portal agreed') === need('live portal scenarios'),
   },
   {
@@ -538,7 +538,7 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
     body: () => `${shotRow('left-for-you', `
       <p>Jira adds a Summary question that ServiceNow never asked, and gives apps no way to hide it or to put a request type in a portal group. So a published form names each step and links to the page where you do it.</p>
       <p>Whether the form is in a group is read from Jira each time, so the step goes away once you have done it.</p>
-      <p>Approvals and workflows are named beside the form, not rebuilt.</p>`)}`,
+      <p>The ServiceNow workflow and group behind a form are named beside it, not rebuilt. Approvals are neither read nor rebuilt.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('left-for-you').day} · tools/capture_gallery.js left-for-you`,
     caption: 'The page names the steps an app can\'t do in Jira, and links to each one.',
     check: () => /left for you in Jira/.test(shownOn('left-for-you')),

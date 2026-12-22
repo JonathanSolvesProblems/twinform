@@ -55,6 +55,7 @@ export function termToCheck(term, varsByName) {
   if (!v) return { error: `condition reads ${term.field}, which is not a variable on this item` };
   if (!INPUT_TYPES.has(v.type)) return { error: `condition reads ${v.name}, a ${v.type} that is not a question` };
   const val = term.value;
+  if (/^javascript:/i.test(val)) return { error: `condition compares ${v.name} with a value ServiceNow works out (${val.slice(0, 60)})` };
   if (v.type === 'checkbox') {
     if ((term.op === '=' && val === 'true') || (term.op === '!=' && val === 'false')) return { check: { var: v.name, op: 'in', values: ['true'] } };
     if ((term.op === '=' && val === 'false') || (term.op === '!=' && val === 'true')) return { check: { var: v.name, op: 'notin', values: ['true'] } };

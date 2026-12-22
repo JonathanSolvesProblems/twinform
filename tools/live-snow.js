@@ -92,7 +92,7 @@ const context = await browser.newContext({ viewport: { width: 1400, height: 1000
 // Each worker has its own page; `page` is the one of whoever is asking.
 const mine = new AsyncLocalStorage();
 const first = await context.newPage();
-const page = new Proxy({}, { get: (_, k) => { const p = mine.getStore() || first; return typeof p[k] === 'function' ? p[k].bind(p) : p[k]; } });
+const page = new Proxy({}, { get: (_, k) => { const p = mine.getStore()?.page || first; return typeof p[k] === 'function' ? p[k].bind(p) : p[k]; } });
 await page.goto(`https://${conn.instance}/login.do`, { waitUntil: 'domcontentloaded', timeout: 90000 });
 await page.fill('#user_name', conn.user);
 await page.fill('#user_password', conn.password);
@@ -173,8 +173,14 @@ async function fillLive(v, value) {
 
 async function playLive(item, scenario, inputs) {
   await openItem(item);
-  for (const v of inputs) {
-    if (Object.prototype.hasOwnProperty.call(scenario.values, v.name)) await fillLive(v, scenario.values[v.name]);
+  // In form order, then again for a question that only a later answer put on screen, as play() does.
+  const done = new Set();
+  for (let pass = 0, more = true; more && pass < 4; pass++) {
+    more = false;
+    for (const v of inputs) {
+      if (done.has(v.name) || !Object.prototype.hasOwnProperty.call(scenario.values, v.name)) continue;
+      if (await fillLive(v, scenario.values[v.name])) { done.add(v.name); more = true; }
+    }
   }
   for (let pass = 0; pass < 3; pass++) {
     const obs = await observeLive(inputs);
@@ -193,12 +199,14 @@ async function playLive(item, scenario, inputs) {
 }
 
 // The questions that stop Submit on each side, a group of tick boxes named by its first box. An attachment
-// is left out: the grader cannot upload one.
+// and a widget are left out: the grader cannot upload a file or work a widget. Any other name the portal lists
+// that the stand-in does not know (a table with no row yet) is kept, so it counts as a disagreement.
 function stopsSubmit(item, inputs, missing, unanswered) {
   const groups = boxGroups(item);
   const nameOf = (n) => groups.get(n)?.boxes[0] ?? n;
-  const known = new Set(inputs.filter((v) => v.type !== 'attachment').map((v) => v.name));
-  const tidy = (names) => [...new Set(names.filter((n) => known.has(n)).map(nameOf))].sort();
+  const asked = new Set(inputs.map((v) => v.name));
+  const left = new Set(item.variables.filter((v) => v.type === 'attachment' || (!asked.has(v.name) && v.type !== 'mrvs_column')).map((v) => v.name));
+  const tidy = (names) => [...new Set(names.filter((n) => !left.has(n)).map(nameOf))].sort();
   return { standIn: tidy(missing), live: tidy(unanswered.map((x) => x.box ?? x.name)) };
 }
 
@@ -221,9 +229,17 @@ function disagreements(inputs, predicted, live) {
 
 // A page that loads too slowly, or never answers, says nothing about either form: it is tried again.
 const within = (ms, work) => { let t; return Promise.race([work, new Promise((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${ms / 1000} s`)), ms); })]).finally(() => clearTimeout(t)); };
+// Each try after the first has a page of its own: a late answer of the one before would otherwise go on
+// filling in the form being read.
 async function patiently(fn, times = 3) {
   for (let k = 1; ; k++) {
-    try { return await within(150000, fn()); } catch (e) { if (e.portal || k === times) throw e; await settle(5000); }
+    try { return await within(150000, fn()); } catch (e) {
+      if (e.portal || k === times) throw e;
+      await new Promise((r) => { setTimeout(r, 5000); });
+      const [slot, old] = [mine.getStore(), mine.getStore().page];
+      slot.page = await context.newPage();
+      await within(15000, old.close()).catch(() => {});
+    }
   }
 }
 
@@ -277,7 +293,7 @@ async function grade({ item, k }) {
   report.push({ sysId: item.sysId, name: item.name, questions: inputs.length, scenariosInItem: scenarios.length, scenarios: rows.length, decided: decided.length, agree, unproven: ran.length - decided.length, errors: notRun, rows, k });
 }
 const pages = [first, ...await Promise.all(Array.from({ length: Math.max(1, Math.min(Number(opt('pages')) || 4, queue.length)) - 1 }, () => context.newPage()))];
-await Promise.all(pages.map((p) => mine.run(p, async () => { for (let next = queue.shift(); next; next = queue.shift()) await grade(next); })));
+await Promise.all(pages.map((p) => mine.run({ page: p }, async () => { for (let next = queue.shift(); next; next = queue.shift()) await grade(next); })));
 await within(15000, browser.close()).catch(() => {}); // the results are in hand either way
 report.sort((a, b) => a.k - b.k).forEach((r) => { delete r.k; });
 

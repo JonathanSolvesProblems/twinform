@@ -137,7 +137,7 @@ export function TwinView({ sysId, byAgent, jump, version, waiting }) {
         <Text>{data.differ ? (data.open ? 'With these answers, a requester would notice.' : literal && byAgent ? 'Copying a form field by field is known to lose these.' : 'Every difference here is explained: a person decided it, or it waits for one.') : 'With these answers, both forms ask, require and show the same.'}</Text>
         {busy ? <Spinner size="small" label="Playing both forms" /> : null}
       </Inline>
-      {data.unproven.length ? <Text size="small">{`This ServiceNow form also calls its server (${data.unproven.slice(0, 3).join(', ')}), which Twinform cannot run, so the left side may be missing what the server would fill in.`}</Text> : null}
+      {data.unproven.length ? <Text size="small">{`This ServiceNow form also uses code only ServiceNow can run (${data.unproven.slice(0, 3).join(', ')}), so the left side may be missing what that code would do.`}</Text> : null}
       <Stack space="space.075">
         <Inline space="space.150">
           <Box xcss={half}><Heading size="xsmall">ServiceNow</Heading></Box>

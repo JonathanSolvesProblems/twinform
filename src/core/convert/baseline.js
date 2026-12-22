@@ -92,11 +92,14 @@ export function baselinePlan(item) {
     }
 
     // Mandatory.
+    // (What a policy does to a section, it does to every question inside it.)
+    const called = [v.name, ...(anc.get(v.name) || [])];
     const manActs = [];
-    for (const p of item.policies) for (const a of p.actions) if (a.variable === v.name && a.mandatory !== 'ignore') manActs.push({ p, a });
+    for (const p of item.policies) for (const a of p.actions) if (called.includes(a.variable) && a.mandatory !== 'ignore') manActs.push({ p, a });
     if (manActs.length) {
-      const own = rules.length ? rules[rules.length - 1] : null;
-      const sameRule = manActs.length === 1 && own && own.policy === manActs[0].p &&
+      const all = rules.every((r) => r.t === 'sh') ? rules : rules.slice(-1);
+      const own = all.find((r) => r.policy === manActs[0].p) || null;
+      const sameRule = manActs.length === 1 && own &&
         ((own.t === 'sh' && manActs[0].a.mandatory === 'true' && manActs[0].p.reverseIfFalse) ||
          (own.t === 'hide' && manActs[0].a.mandatory === 'false'));
       if (sameRule) {
@@ -116,7 +119,7 @@ export function baselinePlan(item) {
       creationRules.push({ id: `Requester as ${v.name}`, name: `Requester as ${v.name}`, source: 'default value', when: null, set: [{ var: v.name, expr: 'requester()', onlyIfEmpty: true }] });
       flags.push({ kind: 'requester_default', variables: [v.name], detail: `ServiceNow fills "${v.label || v.name}" with the person filling the form${req ? ' and requires it' : ''}. On JSM it starts empty${req ? ' and optional' : ''}, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would ${req ? 'stop the form' : 'submit it empty'}.` });
     }
-    if (v.readOnly || item.policies.some((p) => p.actions.some((a) => a.variable === v.name && a.readOnly !== 'ignore'))) {
+    if (v.readOnly || item.policies.some((p) => p.actions.some((a) => called.includes(a.variable) && a.readOnly !== 'ignore'))) {
       flags.push({ kind: 'read_only', variables: [v.name], detail: `"${v.label || v.name}" is read-only in ServiceNow${v.readOnly ? '' : ' in some cases'}. A JSM form question cannot be read-only, so the requester can change it.` });
     }
     questions.push(q);

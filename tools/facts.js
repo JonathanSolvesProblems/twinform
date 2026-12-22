@@ -103,10 +103,15 @@ export function loadFacts() {
   // The forms where no question differs in any scenario, whatever waits for a person.
   const noneDiffer = (of) => ablation.rows.filter((r) => r.group === 'public corpus' && of(r)?.differences === 0).length;
   const left = (of) => ablation.rows.filter((r) => r.group === 'public corpus').reduce((n, r) => n + (of(r)?.differences ?? 0), 0);
+  const sections = existsSync('results/live-sections.json') ? read('results/live-sections.json') : null;
   const notes = existsSync('results/agent-notes.json') ? read('results/agent-notes.json') : null;
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
     'assumptions on the JSM side': `J1 to J${Object.keys(JSM).length}`,
+    // A1 to A11 were written before the first live grading; every later one is a correction the live portal forced.
+    'corrections from the ServiceNow portal': Object.keys(SNOW).length - 11,
+    'live portal sections': sections?.sections ?? null,
+    'live portal section items': sections?.items?.length ?? null,
     // The read covers every active item; the seven sample items written for this project are on
     // the instance too and are not ServiceNow's (all seven have variables).
     'active items in the demo catalog': live.items - live.results.filter((r) => SAMPLE_IDS.has(r.sysId)).length,

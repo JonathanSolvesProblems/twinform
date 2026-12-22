@@ -140,12 +140,14 @@ export async function resync() {
 const LABEL = {
   same: 'behaves the same', same_on_submit: 'same once submitted (a value is computed on creation)', accepted: 'publishable, with differences a person accepted',
   same_except_flagged: 'behaves the same, but something was lost on the way and waits for a person', held_for_person: 'held: every difference is named, a person must accept them',
-  differs: 'held: it behaves differently and the difference is not explained', unproven: 'held: the ServiceNow side calls the server, so only the live check can decide',
+  differs: 'held: it behaves differently and the difference is not explained', unproven: 'held: the ServiceNow side uses code only ServiceNow can run, so only the live check can decide',
 };
 
 // Several ServiceNow items can share a name. Asked about, the first is described and the others are named
 // by id; asked to change one, nothing is changed until the id says which.
 const whichOne = (hit) => `${hit.sameName.length} catalog items are called "${hit.name}". Say which one by its id: ${hit.sameName.map((i) => `${i.id} (${LABEL[i.status] || i.status})`).join('; ')}.`;
+
+const whichPart = (hit, said) => `${hit.couldBe.length} catalog items have "${said}" in their name: ${hit.couldBe.slice(0, 10).map((n) => `"${n}"`).join(', ')}${hit.couldBe.length > 10 ? ` and ${hit.couldBe.length - 10} more` : ''}. Say which one by its full name.`;
 
 export async function rovoListItems(payload) {
   const { items, source } = await app.listItems();
@@ -164,6 +166,7 @@ export async function rovoWhatIsLeft() {
 export async function rovoItemStatus(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}". Ask for the list of items.`;
+  if (hit.couldBe) return whichPart(hit, payload.item);
   const { item, result, published } = await app.itemDetail(hit.sysId);
   const LISTED = 8;
   return {
@@ -189,6 +192,7 @@ const adminOnly = async (what) => {
 export async function rovoRebuildItem(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
+  if (hit.couldBe) return whichPart(hit, payload.item);
   if (hit.sameName) return whichOne(hit);
   const refused = await adminOnly('start an agent run');
   if (refused) return refused;
@@ -206,6 +210,7 @@ export async function rovoRebuildItem(payload) {
 export async function rovoAcceptDifference(payload, context) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}".`;
+  if (hit.couldBe) return whichPart(hit, payload.item);
   if (hit.sameName) return whichOne(hit);
   // Only an id: a number would name whatever flag sits at that place now, which moves up each
   // time one is accepted.

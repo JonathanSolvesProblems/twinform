@@ -253,8 +253,14 @@ async function observeLive(design, map) {
 
 async function playLive(rt, design, map, item, scenario, inputs) {
   await openForm(rt);
-  for (const v of inputs) {
-    if (Object.prototype.hasOwnProperty.call(scenario.values, v.name)) await fillLive(design, map, v.name, scenario.values[v.name]);
+  // In form order, then again for a question that only a later answer put on screen, as play() does.
+  const done = new Set();
+  for (let pass = 0, more = true; more && pass < 4; pass++) {
+    more = false;
+    for (const v of inputs) {
+      if (done.has(v.name) || !Object.prototype.hasOwnProperty.call(scenario.values, v.name)) continue;
+      if (await fillLive(design, map, v.name, scenario.values[v.name])) { done.add(v.name); more = true; }
+    }
   }
   for (let pass = 0; pass < 3; pass++) {
     const obs = await observeLive(design, map);

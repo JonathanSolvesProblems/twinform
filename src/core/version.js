@@ -8,7 +8,7 @@ import { scenariosFor } from './parity/scenarios.js';
 import { play } from './parity/run.js';
 import { INPUT_TYPES } from './snow/catalog.js';
 
-export const ENGINE = 8;
+export const ENGINE = 9;
 
 // Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
 // is touched when one of the corrections can change what its form does:
@@ -34,7 +34,7 @@ function inAScenario(item, holds) {
   }
   return false;
 }
-const makesMandatory = (item) => item.policies.some((p) => p.actions.some((a) => a.mandatory !== 'ignore')) || item.clientScripts.some((s) => /setMandatory\s*\(/.test(s.script));
+const makesMandatory = (item) => item.policies.some((p) => p.actions.some((a) => a.mandatory !== 'ignore')) || [...item.clientScripts.map((s) => s.script), ...item.policies.filter((p) => p.runScripts).flatMap((p) => [p.scriptTrue, p.scriptFalse])].some((s) => /setMandatory\s*\(/.test(s || ''));
 const fires = (item, rule) => makesMandatory(item) && inAScenario(item, (form) => form.log.platform.some((x) => x.rule === rule));
 function firesA13(item) { return fires(item, 'A13'); }
 
@@ -43,6 +43,9 @@ function firesA13(item) { return fires(item, 'A13'); }
 const touchedByRequiredRules = (item) => fires(item, 'A17')
   || (item.variables.some((v) => v.type === 'checkbox') && (makesMandatory(item) || item.variables.some((v) => v.type === 'checkbox' && v.mandatory))
     && inAScenario(item, (form) => { const now = form.observe(); return item.variables.some((v) => v.type === 'checkbox' && now[v.name]?.mandatory); }));
+
+// Version 9: what a policy or a script does to a whole section reaches the questions inside it (A19 to A21).
+const touchedBySectionRules = (item) => ['A19', 'A20', 'A21'].some((rule) => inAScenario(item, (form) => form.log.platform.some((x) => x.rule === rule)));
 
 export const ENGINE_CHANGES = [
   { version: 2, what: 'a default of the person filling the form (gs.getUserID()) is now carried over', affects: (item) => item.variables.some(isRequesterDefault) },
@@ -63,6 +66,7 @@ export const ENGINE_CHANGES = [
   // wording wait for a person like everything else no stand-in can compare.
   { version: 7, what: 'the comparison is stricter', affects: () => false },
   { version: 8, what: 'the ServiceNow side now behaves as the live portal does when a question becomes required: a locked empty one can be answered, and a box left unticked is not an answer', affects: touchedByRequiredRules },
+  { version: 9, what: 'the ServiceNow side now behaves as the live portal does when a whole section is required, locked or hidden', affects: touchedBySectionRules },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.

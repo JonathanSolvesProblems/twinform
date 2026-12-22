@@ -11,7 +11,7 @@ const READY = new Set(['same', 'same_on_submit', 'accepted']);
 const PERSON = new Set(['same_except_flagged', 'held_for_person']);
 
 // open = not explained yet: differs (shown to behave differently, cause not named) plus unproven
-// (the ServiceNow form calls the server, so only the live check can decide; not shown to differ).
+// (the ServiceNow form uses code only ServiceNow can run, so only the live check can decide; not shown to differ).
 export function countsOf(rows) {
   const c = { items: rows.length, ready: 0, person: 0, open: 0, differs: 0, unproven: 0, agent: 0, published: 0, older: 0 };
   for (const r of rows) {
@@ -32,11 +32,11 @@ export const lastReportOn = (last, workItemKey) => (last && workItemKey && last.
 export const sameCounts = (a, b) => !!a && !!b
   && ['items', 'ready', 'person', 'open', 'differs', 'unproven', 'agent'].every((k) => a[k] === b[k]) && (a.older || 0) === (b.older || 0);
 
-// "13 are not explained yet: 5 behave differently for a reason nobody has named, and 8 call the
-// ServiceNow server, so only a live check can decide them."
+// "13 are not explained yet: 5 behave differently for a reason nobody has named, and 8 use code only
+// ServiceNow can run, so only a live check can decide them."
 export function notExplainedSentence(c) {
   const parts = [c.differs && `${c.differs} ${c.differs === 1 ? 'behaves' : 'behave'} differently for a reason nobody has named`,
-    c.unproven && `${c.unproven} ${c.unproven === 1 ? 'calls' : 'call'} the ServiceNow server, so only a live check can decide ${c.unproven === 1 ? 'it' : 'them'}`].filter(Boolean);
+    c.unproven && `${c.unproven} ${c.unproven === 1 ? 'uses' : 'use'} code only ServiceNow can run, so only a live check can decide ${c.unproven === 1 ? 'it' : 'them'}`].filter(Boolean);
   return `${c.open} ${c.open === 1 ? 'is' : 'are'} not explained yet${parts.length ? `: ${parts.join(', and ')}` : ''}.`;
 }
 
@@ -70,7 +70,7 @@ const DECISION = {
   always_hidden: 'a field ServiceNow kept hidden is left off the JSM form',
   read_only: 'a read-only field becomes editable',
   masked: 'a masked field shows what the requester types',
-  unsupported_type: 'a field type JSM forms do not have',
+  unsupported_type: 'a part of the form JSM forms do not have',
   client_script: 'a client script was not carried over',
   policy_script: 'a policy script was not carried over',
   protected_script: 'a script ServiceNow hides cannot be read or rebuilt',
@@ -80,6 +80,10 @@ const DECISION = {
   requester_default: 'a field that defaults to the requester starts empty and is filled on submit',
   server_default: 'a value ServiceNow worked out on its server when the form opened is typed by the requester',
   tick_group: 'ServiceNow asks for any one box of a group, and the JSM form for one in particular',
+  policy_unseen: 'no answer tried brings a policy into effect, so it was not compared',
+  note_condition: 'a note ServiceNow shows for some answers only is shown with the question it stands before',
+  attachment: 'ServiceNow requires an attachment, and the JSM form does not ask for one',
+  format_check: 'ServiceNow checks the format of an answer, and the JSM form accepts any text',
   cannot_answer: 'a required question has an empty list, so nobody could send the form: change it',
   // The kinds the agent's flag_difference tool records (src/agent/tools.js). "other" keeps the
   // generic wording, since the agent's own sentence on each item says what it is.
@@ -91,11 +95,11 @@ const DECISION = {
   platform_gap: 'something a JSM form cannot do',
 };
 
-// An unproven item's form calls the ServiceNow server, which the comparison cannot run, so the
-// difference it shows was seen without that server and is said to be.
+// An unproven item's form uses code the comparison cannot run (a server call, a ServiceNow script
+// library), so the difference it shows was seen without it and is said to be.
 const firstDifferenceShown = (r) => {
   if (!r.firstDifference) return null;
-  return r.status === 'unproven' ? `only a live check can decide, since its form calls the ServiceNow server; without the server, ${r.firstDifference}` : r.firstDifference;
+  return r.status === 'unproven' ? `only a live check can decide, since its form uses code only ServiceNow can run; without that code, ${r.firstDifference}` : r.firstDifference;
 };
 
 // "What is left before we switch ServiceNow off?": the counts, the decisions waiting for a

@@ -22,6 +22,7 @@ function Cutover({ left, adminPath, commentedAt, siteUrl }) {
           {by.Unproven ? <Lozenge appearance="removed">Unproven {by.Unproven}</Lozenge> : null}
         </Inline>
       </Stack>
+      {left.notAllRead ? <Text>{left.notAllRead}</Text> : null}
       {left.notCompared ? <Text size="small">{left.notCompared}</Text> : null}
 
       {left.decisionsWaiting.length ? (

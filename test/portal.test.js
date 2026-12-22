@@ -1,5 +1,5 @@
 // Platform rules the live Service Portal taught the ServiceNow stand-in (tools/live-snow.js):
-// A13 to A18 in src/core/sim/snow.js. Each test is the smallest form that shows the rule.
+// A13 to A18 in src/core/sim/snow.js (A19 to A21: test/sections.test.js). Each test is the smallest form that shows the rule.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

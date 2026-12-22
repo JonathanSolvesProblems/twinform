@@ -1,0 +1,349 @@
+{
+ "readAt": "2026-12-22T10:37:43.454Z",
+ "instance": "<personal developer instance>",
+ "sections": 17,
+ "said": {
+  "requiring a section requires the question inside it": "17 of 17",
+  "and another question inside it": "11 of 11",
+  "one question can still be released by itself": "17 of 17",
+  "releasing a section releases a question required by itself": "17 of 17",
+  "locking a section locks the question inside it": "17 of 17",
+  "unlocking it unlocks the question": "17 of 17",
+  "a required question with no answer stays open when its section is locked": "17 of 17",
+  "unlocking a section that was not locked leaves a question locked by itself": "17 of 17",
+  "hiding a section hides the question inside it": "17 of 17",
+  "requiring an empty question inside a hidden section shows the section again": "17 of 17",
+  "hiding a section is refused while a required question inside is empty": "17 of 17",
+  "hiding a section is refused while a required box inside is unticked": "2 of 2"
+ },
+ "items": [
+  {
+   "item": "Amazon Linux v1",
+   "rows": [
+    {
+     "section": "u_general_info",
+     "isVariableSet": true,
+     "question": "StackName",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    },
+    {
+     "section": "u_provision",
+     "isVariableSet": true,
+     "question": "Amazon_Linux_v1_SSHLocation",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Borrower",
+   "rows": [
+    {
+     "section": "borrower_container",
+     "isVariableSet": false,
+     "question": "name",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true,
+     "hidingItIsRefusedWhileARequiredBoxIsUnticked": true
+    }
+   ]
+  },
+  {
+   "item": "Catalog UI Policy Actions",
+   "rows": [
+    {
+     "section": "choose_the_question",
+     "isVariableSet": false,
+     "question": "catalog_variable",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Co-Borrower",
+   "rows": [
+    {
+     "section": "borrower_container",
+     "isVariableSet": false,
+     "question": "name",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true,
+     "hidingItIsRefusedWhileARequiredBoxIsUnticked": true
+    }
+   ]
+  },
+  {
+   "item": "Create a new Export Set",
+   "rows": [
+    {
+     "section": "where_to_export",
+     "isVariableSet": false,
+     "question": "file_path",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Employment",
+   "rows": [
+    {
+     "section": "rpvs_b_current_employment",
+     "isVariableSet": true,
+     "question": "b_company",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Help Now",
+   "rows": [
+    {
+     "section": "Information",
+     "isVariableSet": false,
+     "question": "company",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    },
+    {
+     "section": "provide_incident_details",
+     "isVariableSet": false,
+     "question": "short_description",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Loan",
+   "rows": [
+    {
+     "section": "container_start",
+     "isVariableSet": false,
+     "question": "street",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    },
+    {
+     "section": "property_set",
+     "isVariableSet": true,
+     "question": "street",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Manage Knowledge Ownership Group",
+   "rows": [
+    {
+     "section": "container_start1",
+     "isVariableSet": false,
+     "question": "request_type",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Record Plants",
+   "rows": [
+    {
+     "section": "basic_plant_details",
+     "isVariableSet": false,
+     "question": "name",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    },
+    {
+     "section": "watering_schedule_details",
+     "isVariableSet": false,
+     "question": "u_water_every_days",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "Submit Tissue Request",
+   "rows": [
+    {
+     "section": "container_1",
+     "isVariableSet": false,
+     "question": "principal_investigator",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  },
+  {
+   "item": "TesBP",
+   "rows": [
+    {
+     "section": "u_general_info",
+     "isVariableSet": true,
+     "question": "StackName",
+     "requiringItRequiresTheQuestion": true,
+     "andAnotherOne": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    },
+    {
+     "section": "u_provision",
+     "isVariableSet": true,
+     "question": "Virtual_Server_NodeName",
+     "requiringItRequiresTheQuestion": true,
+     "oneCanStillBeReleased": true,
+     "releasingItReleasesTheQuestion": true,
+     "lockingItLocksTheQuestion": true,
+     "unlockingItUnlocksTheQuestion": true,
+     "aRequiredEmptyQuestionStaysOpen": true,
+     "unlockingASectionThatWasNotLockedDoesNothing": true,
+     "hidingItHidesTheQuestion": true,
+     "requiringAnEmptyQuestionInsideShowsItAgain": true,
+     "hidingItIsRefusedWhileARequiredQuestionIsEmpty": true
+    }
+   ]
+  }
+ ]
+}

@@ -236,7 +236,8 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     // So does a literal form on which a person has accepted something.
     const prevItem = prev && (prev.by === 'agent' || prev.status === 'accepted' || prev.accepted) ? await getJson(`item:${item.sysId}`) : null;
     await putJson(`item:${item.sysId}`, item);
-    const stored = prevItem ? await getJson(`result:${item.sysId}`) : null;
+    // Read for every item seen before: its list of what no longer counts is kept too.
+    const stored = prev ? await getJson(`result:${item.sysId}`) : null;
     if (prevItem && (stored?.form || prev.fingerprint || fingerprint(prevItem)) === fp) {
       const old = stored;
       const since = old?.plan?.by === 'agent' ? changesSince(item, old.engine) : [];
@@ -260,11 +261,12 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     await setValue(`sum:${item.sysId}`, sum);
     return sum;
   });
-  await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString() });
+  const more = catalog.truncated ? { truncated: catalog.truncated } : {};
+  await putJson('index', { source: catalog.source || { sample: true }, kind: source, itemQuery: itemQuery || '', items: index, at: new Date().toISOString(), ...more });
   await touch();
   const counts = {};
   for (const s of index) counts[s.status] = (counts[s.status] || 0) + 1;
-  return { items: index.length, read: catalog.items.length, keptAgentWork: kept, agentWorkToRedo: redo, counts, source };
+  return { items: index.length, read: catalog.items.length, keptAgentWork: kept, agentWorkToRedo: redo, counts, source, ...more };
 }
 
 // A live catalog can be a hundred items or more: the read and the storage writes run in the
@@ -370,7 +372,10 @@ export async function findItem(nameOrId) {
   // nobody is told about one, or changes one, thinking it is another.
   const named = idx.items.filter((i) => i.name.toLowerCase() === want);
   if (named.length) return named.length > 1 ? { ...named[0], sameName: named.map((i) => ({ id: i.sysId, status: i.status })) } : named[0];
-  return idx.items.find((i) => i.name.toLowerCase().includes(want)) || null;
+  // Part of a name is enough when it fits one item. When it fits several (couldBe), nobody is told about the
+  // first of them as if it were the one meant.
+  const partly = idx.items.filter((i) => i.name.toLowerCase().includes(want));
+  return partly.length > 1 ? { ...partly[0], couldBe: partly.map((i) => i.name) } : partly[0] || null;
 }
 
 export async function jobStatus(sysId) {
@@ -636,11 +641,12 @@ export async function runRebuild(sysId, token) {
   const settings = await getSettings();
   const model = await pickModel(settings.model);
   const before = ask ? (await itemAndResult(sysId)).result : null;
+  const from = ask && (before?.by === 'agent' ? before.plan : agentStartPlan(item));
   const limits = { maxTurns: 30, budgetMs: 11 * 60 * 1000 };
   // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
   // always recorded and its lane always continues.
   const r = ask
-    ? await applyDecision(item, before?.by === 'agent' ? before.plan : agentStartPlan(item), ask, forgeTransport(model), limits)
+    ? await applyDecision(item, from, ask, forgeTransport(model), limits)
     : await rebuildItem(item, forgeTransport(model), limits);
   // No model turn at all (Forge LLM refused every call, for example where it is not available):
   // nothing was decided, so the item keeps its previous result and the run is given back.
@@ -663,12 +669,21 @@ export async function runRebuild(sysId, token) {
     // Half a decision is not what the owner asked for: the item stays as it was.
     throw new AppError(`The agent stopped before it finished (${r.outcome.replace(/_/g, ' ')}), so nothing was changed on this item. Ask again, perhaps in two smaller steps.`, 'transient', true);
   }
+  const formOfPlan = (p) => JSON.stringify([p.questions, p.conditions, p.rules || [], p.flags || []]);
+  if (ask && formOfPlan(r.plan) === formOfPlan(from)) {
+    // A decision the agent could not carry out, or that is not about this form, is not one the form follows.
+    throw new AppError(`The agent did not change this form. It said: ${r.summary || 'nothing'}`, 'business');
+  }
   const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE, form: fingerprint(item) };
   // What a person accepted, before or while the agent worked, stays accepted wherever the same
   // difference is still there in the same words. A difference the agent worded anew is asked again,
   // and so is one whose question the form now also changes in another way.
   let now = await getJson(`result:${sysId}`);
   if (now?.plan) now = (await upToDate(sysId, item, now)).result;
+  if (r.outcome !== 'end_turn' && (now?.by === 'agent' || acceptedOf(now?.plan || {}).length)) {
+    // Half a rebuild does not replace a finished one, nor a form somebody accepted.
+    throw new AppError(`The agent stopped before it finished (${r.outcome.replace(/_/g, ' ')}), so this form stays as it was. Press Rebuild with the agent to try again.`, 'transient', true);
+  }
   if ((now?.plan?.flags || []).some((f) => f.acceptedBy)) {
     carryAcceptances(item, record.plan, now);
     Object.assign(record, parityForItem(item, record.plan), { plan: record.plan });
@@ -681,7 +696,7 @@ export async function runRebuild(sysId, token) {
     await putJson(`before:${sysId}`, now); // what "Undo" goes back to
   } else if ((now?.asks || []).length) {
     await putJson(`before:${sysId}`, now); // started again without the decisions, as a person asked: "Undo" brings them back
-  } else {
+  } else if (!(now?.dropped || []).length) { // rebuilt once more: "Undo" still goes back to the form with the decisions
     await delJson(`before:${sysId}`);
   }
   await storeResult(sysId, record);
@@ -777,7 +792,7 @@ export async function whatIsLeftNow() {
   // built from the settings: a stored one could still name an earlier work item.
   const s = await getSettings();
   const reportUrl = s.workItemKey && s.siteUrl ? `${s.siteUrl.replace(/\/$/, '')}/browse/${s.workItemKey}` : null;
-  return { source: listed.source?.instance || 'the sample catalog bundled with Twinform', readAt: listed.source?.readAt || null, ...whatIsLeft(rows, { reportUrl }) };
+  return { source: listed.source?.instance || 'the sample catalog bundled with Twinform', readAt: listed.source?.readAt || null, ...(listed.truncated ? { notAllRead: `ServiceNow has more items than the ${listed.truncated} one import reads (the first by name). These counts cover only those: narrow the query on Twinform's admin page to read others.` } : {}), ...whatIsLeft(rows, { reportUrl }) };
 }
 
 export async function writeReport({ force = false } = {}) {
@@ -840,11 +855,18 @@ export async function publishItem(sysId) {
   // type and form. A request type made by a publish that then failed is found again the same way.
   const last = await getJson(`published:${sysId}`);
   const started = await getValue(`publishing:${sysId}`);
-  const prior = [last, started].find((p) => p && p.projectKey === settings.projectKey);
+  let prior = [last, started].find((p) => p && p.projectKey === settings.projectKey);
   const sd = await jsm.serviceDeskFor(settings.projectKey);
-  const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' }).catch(async (e) => {
+  const wanted = { name: item.name, description: item.shortDescription, helpText: 'Rebuilt from ServiceNow by Twinform.' };
+  const { requestType, created } = await jsm.ensureRequestType(sd.id, { id: prior?.requestTypeId, ...wanted }).catch(async (e) => {
+    const holder = e.takenBy ? await getJson(`rt:${e.takenBy}`) : null;
+    if (!holder) throw e;
+    // This same item, published here before it went to another space: its request type and form are used again.
+    if (holder.sysId === sysId) {
+      prior = { requestTypeId: e.takenBy, formId: holder.formTemplateId };
+      return jsm.ensureRequestType(sd.id, { id: e.takenBy, ...wanted });
+    }
     // The name can be taken by another ServiceNow item of the same name that Twinform published.
-    if (!e.takenBy || !(await getJson(`rt:${e.takenBy}`))) throw e;
     throw new AppError(`"${item.name}" is already on the portal, from another ServiceNow item with the same name, and a service space takes each name once. Rename one of the two items in ServiceNow and import again, or publish this one to another service space.`, 'business');
   });
   if (created) await setValue(`publishing:${sysId}`, { projectKey: settings.projectKey, requestTypeId: String(requestType.id) });
@@ -904,6 +926,9 @@ export async function takeBack(sysId, id) {
   if ((await writtenAt(sysId)) !== read) throw new AppError('The form changed meanwhile. Look at it again as it is now.', 'business', true);
   await storeResult(sysId, r);
   await updateIndex(sysId, summaryOf(item, r));
+  // The form "Undo" goes back to holds the same acceptance: undoing a decision does not bring it back.
+  const earlier = await getJson(`before:${sysId}`);
+  if (earlier?.plan && takeBackInPlan(earlier.plan, id, new Date().toISOString())) await putJson(`before:${sysId}`, earlier);
   return { status: r.status, openLosses: r.losses.length };
 }
 
@@ -943,11 +968,14 @@ export async function handOver(sysId) {
 // account is only sent when it is due, so most runs read one small key and stop.
 const PRIVACY_KEY = 'privacy:accounts';
 
+// Every stored result, and every form "Undo" goes back to: an item that is no longer in the imported
+// catalog keeps its own.
 async function eachResult(fn) {
-  const { items } = await listItems();
-  for (const i of items) {
-    const result = await getJson(`result:${i.sysId}`);
-    if (result?.plan) await fn(i.sysId, result);
+  for (const prefix of ['result:', 'before:']) {
+    for (const { key } of await listJson(prefix)) {
+      const result = await getJson(key);
+      if (result?.plan) await fn(key, result);
+    }
   }
 }
 
@@ -974,12 +1002,11 @@ export async function reportPersonalData({ now = Date.now() } = {}) {
   }
   let erased = 0;
   if (closed.length) {
-    await eachResult(async (sysId, result) => {
+    await eachResult(async (key, result) => {
       const n = closed.reduce((sum, id) => sum + eraseAccountIn(result, id), 0);
-      if (n) { erased += n; await putJson(`result:${sysId}`, result); }
-      // The copy "Undo" goes back to holds the same acceptances.
-      const before = hasEarlierForm(result) ? await getJson(`before:${sysId}`) : null;
-      if (before && closed.reduce((sum, id) => sum + eraseAccountIn(before, id), 0)) await putJson(`before:${sysId}`, before);
+      if (!n) return;
+      if (key.startsWith('result:')) erased += n; // a form "Undo" goes back to holds the same acceptances
+      await putJson(key, result);
     });
     for (const id of closed) delete index[id];
   }

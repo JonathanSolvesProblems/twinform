@@ -21,6 +21,9 @@ const FACTS = loadFacts();
 const num = (s) => (/^none$/i.test(s) ? 0 : /^one$/i.test(s) ? 1 : /^two$/i.test(s) ? 2 : +s);
 const PHRASINGS = [
   { re: /\(A1 to A(\d+)\)/g, facts: (m) => [['assumptions on the ServiceNow side', `A1 to A${m[1]}`]] },
+  // "ServiceNow's proved me wrong ten times", "after ten corrections the live portal forced".
+  { re: /(?:proved me wrong|come after) (seven|eight|nine|ten|eleven|twelve) (?:times|corrections)/g, facts: (m) => [['corrections from the ServiceNow portal', 7 + ['seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(m[1])]] },
+  { re: /on (\d+) sections of (\d+) items/g, facts: (m) => [['live portal sections', +m[1]], ['live portal section items', +m[2]]] },
   { re: /\(J1 to J(\d+)\)/g, facts: (m) => [['assumptions on the JSM side', `J1 to J${m[1]}`]] },
   { re: /(\d+) active items, (\d+) with variables/g, facts: (m) => [['active items in the demo catalog', +m[1]], ['demo items with variables', +m[2]]] },
   // "demo catalog (83 items), publishable with no person: literal 48, rules 49, agent 49"
@@ -113,9 +116,9 @@ const PHRASINGS = [
         ['corpus current items', +m[2] + +m[3] + +m[4] + +m[5]]];
     } },
   // The live grade in plain words: "102 of 102 scenarios agree on its demo catalog and 58 of 58 on 24 of the
-  // public forms. Another 49 and 145 call ServiceNow's server"; "On the JSM portal, 48 of 48 agree".
+  // public forms. Another 49 and 145 use code only ServiceNow can run"; "On the JSM portal, 48 of 48 agree".
   { re: /JSM portal, (\d+) of (\d+) agree/g, facts: (m) => [['jsm portal agreed', +m[1]], ['jsm portal scenarios', +m[2]]] },
-  { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on (\d+) of the public forms\. Another (\d+) and (\d+) call ServiceNow's server/g,
+  { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on (\d+) of the public forms\. Another (\d+) and (\d+) use code only ServiceNow can run/g,
     facts: (m) => [['live portal demo agreed', +m[1]], ['live portal demo scenarios', +m[2]], ['live portal corpus agreed', +m[3]], ['live portal corpus scenarios', +m[4]],
       ['live portal corpus settled forms', +m[5]], ['live portal demo unproven', +m[6]], ['live portal corpus unproven', +m[7]]] },
   // "all 290 graded scenarios agree on both, and Submit is stopped in 77 of them"
@@ -165,6 +168,9 @@ const RETIRED = [
   { re: /accepts? (?:it|the box|a tick box)?\s*(?:left )?unticked/i, why: 'ServiceNow\'s portal does not send a form whose required tick box is unticked' },
   { re: /(?:note is always the same|write the same note every time)/, why: 'the fixed rules write two kinds of note' },
   { re: /[Ff]ixed rules[^.|]{0,60} leave (?:7|9)\b/, why: 'the fixed rules were missing two steps the agent had; with them they leave none unnamed' },
+  { re: /names? every one of (?:those|them|the) differences\.(?! Except)/, why: 'one public form depends on ServiceNow\'s server, so it stays unproven' },
+  { re: /(?:55|151|and \d+) call ServiceNow's server/, why: 'most of those scenarios use one of ServiceNow\'s script libraries, not a server call' },
+  { re: /[Aa]pprovals and workflows are named/, why: 'approval rules are not read at all' },
   { re: /only (?:the one deciding|who decides) changes/i, why: 'the rules had fewer steps than the agent when this was written' },
   { re: /fully automatic|no human (?:needed|involved)/i, why: 'every difference Twinform cannot remove waits for a person by design' },
 ];
@@ -176,6 +182,14 @@ const DOCS = ['README.md', 'skills/catalog-cutover/SKILL.md', 'prompts/agent-pro
   ...(existsSync('devpost') ? readdirSync('devpost').filter((f) => f.endsWith('.md') && f !== 'demo-script.md').map((f) => join('devpost', f)) : [])];
 
 const checks = [];
+// What the agent wrote is not mine to reword, but a note its own portal disproved is not left in the results.
+if (existsSync('results/agent-notes.json')) {
+  const notes = readFileSync('results/agent-notes.json', 'utf8');
+  for (const r of RETIRED.filter((x) => /unticked|never be sent/.test(x.re.source))) {
+    const m = notes.match(new RegExp(r.re.source, 'i'));
+    checks.push({ doc: 'results/agent-notes.json', line: 'notes', fact: `no note says "${r.re.source.slice(0, 40)}"`, said: m ? m[0] : 'none', is: r.why, ok: !m });
+  }
+}
 for (const doc of DOCS.filter(existsSync)) {
   const text = readFileSync(doc, 'utf8');
   const lineOf = (i) => text.slice(0, i).split('\n').length;

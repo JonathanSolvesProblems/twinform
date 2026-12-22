@@ -56,9 +56,12 @@ const val = (row, f) => (row[f] && typeof row[f] === 'object' ? row[f].value : r
 
 // itemQuery: an encoded query on sc_cat_item, e.g. "active=true^sc_catalogsLIKE<id>" or "nameIN...".
 // conn and fetchFn let the same reader run outside Forge (tools/snow-read.js).
-export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, conn: given, fetchFn } = {}) {
+// One import reads at most MAX_ITEMS items. The catalog says when the query has more (truncated).
+export const MAX_ITEMS = 500;
+export async function readCatalog({ itemQuery = 'active=true', maxItems = MAX_ITEMS, conn: given, fetchFn } = {}) {
   const conn = { ...(given || (await connection())), ...(fetchFn ? { fetch: fetchFn } : {}) };
-  const items = (await getRows(conn, 'sc_cat_item', `${itemQuery}^sys_class_nameINsc_cat_item,sc_cat_item_producer^ORDERBYname`)).slice(0, maxItems);
+  const found = await getRows(conn, 'sc_cat_item', `${itemQuery}^sys_class_nameINsc_cat_item,sc_cat_item_producer^ORDERBYname`, undefined, maxItems + 1);
+  const items = found.slice(0, maxItems);
   const itemIds = items.map((r) => val(r, 'sys_id'));
   // What hangs off the items directly, and the variable-set links, in one round.
   const [links, itemVars, itemPolicies, itemScripts] = await Promise.all([
@@ -93,6 +96,7 @@ export async function readCatalog({ itemQuery = 'active=true', maxItems = 200, c
     ...scripts.map((r) => recordFromTableApi('catalog_script_client', r)),
   ];
   const catalog = buildCatalog(records, { instance: conn.instance, readAt: new Date().toISOString() });
+  if (found.length > maxItems) catalog.truncated = maxItems;
 
   // Choices that live in a table: copy the current rows as fixed choices, and say so. Each
   // distinct source is read once, all of them together, and a lookup reads only its two fields.

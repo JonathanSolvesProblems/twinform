@@ -16,7 +16,7 @@ test('the counts split what is not explained into differs and unproven', () => {
 test('an unproven item is not said to differ', () => {
   assert.equal(notExplainedSentence(countsOf(rows)), '1 is not explained yet: 1 behaves differently for a reason nobody has named.');
   const mixed = [...rows, { ...rows[2], sysId: 'd', name: 'Lease', status: 'unproven' }, { ...rows[2], sysId: 'e', name: 'Stop', status: 'unproven' }];
-  assert.equal(notExplainedSentence(countsOf(mixed)), '3 are not explained yet: 1 behaves differently for a reason nobody has named, and 2 call the ServiceNow server, so only a live check can decide them.');
+  assert.equal(notExplainedSentence(countsOf(mixed)), '3 are not explained yet: 1 behaves differently for a reason nobody has named, and 2 use code only ServiceNow can run, so only a live check can decide them.');
   assert.equal(notExplainedSentence(countsOf(rows.slice(0, 2))), '0 are not explained yet.');
 });
 
@@ -76,7 +76,7 @@ test('a kind the agent records has its own decision, and an unknown one the gene
 
 test('an unproven item says its difference was seen without the ServiceNow server', () => {
   const left = whatIsLeft([{ ...rows[2], status: 'unproven' }]);
-  assert.deepEqual(left.notExplained, [{ item: 'Loan', status: 'Unproven', firstDifference: 'only a live check can decide, since its form calls the ServiceNow server; without the server, amount: value differs' }]);
+  assert.deepEqual(left.notExplained, [{ item: 'Loan', status: 'Unproven', firstDifference: 'only a live check can decide, since its form uses code only ServiceNow can run; without that code, amount: value differs' }]);
   assert.deepEqual(left.notExplainedByStatus, { Unproven: 1 });
 });
 
