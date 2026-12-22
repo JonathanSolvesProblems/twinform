@@ -7,7 +7,7 @@ import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign, answerFor } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, wordsOf } from '../core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, wordsOf } from '../core/parity/run.js';
 import { twinState, controlsOf, simplestScenario, firstDifferentAnswers, inWords } from '../core/parity/twin.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn, afterSubmitText } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
@@ -333,7 +333,7 @@ export async function itemDetail(sysId) {
   // is opened (never stored), within two seconds; past that the scenario it was found on is shown.
   const until = Date.now() + 2000;
   const diffs = (result.diffs || []).map((d, i) => (i < 25 && Date.now() < until ? { ...d, example: simplestScenario(item, result.plan, d, { until }) } : d)).map((d) => ({ ...d, when: Object.entries(d.example.scenario || {}).map(([k, v]) => inWords(item)(k, v)).join(', ') }));
-  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: flagId(l), words: wordsOf(l) })) };
+  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(result.plan, l), words: wordsOf(l) })) };
   const handover = await getValue(`handover:${sysId}`);
   return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
 }
@@ -573,10 +573,11 @@ export async function runRebuild(sysId, token) {
 
 // Back to the form as it was before the last decision was carried out. The run stays paid for.
 export async function undoDecision(sysId) {
+  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item. Wait for it to finish first.', 'business', true);
   const item = await getJson(`item:${sysId}`);
   const before = await getJson(`before:${sysId}`);
   if (!item || !before?.plan) throw new AppError('There is no earlier form to go back to on this item.', 'validation');
-  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item. Wait for it to finish first.', 'business', true);
+  reopenChanged(item, before.plan, { plan: structuredClone(before.plan), diffs: before.diffs });
   const r = parityForItem(item, before.plan);
   await putJson(`result:${sysId}`, { ...before, ...r, plan: before.plan });
   await delJson(`before:${sysId}`);
@@ -732,14 +733,21 @@ export async function publishItem(sysId) {
 }
 
 // A person accepts one open loss by its number in the list; it becomes an accepted flag.
-// ref: the loss's id (flagId), or its position in the open list (the page's older form).
+// ref: the loss's id as the page and Rovo list it (shownId), its bare flagId, or its position in the open list (the page's older form).
 export async function acceptLoss(sysId, ref, accountId) {
   if (!accountId || accountId === 'unknown') throw new AppError('Twinform could not tell who you are, so it cannot record the acceptance in your name.', 'permission');
+  // Asked first: a run that ends between the two would otherwise be overwritten by the older form.
+  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item, so what you are accepting may be about to change. Wait for it to finish first.', 'business', true);
   const item = await getJson(`item:${sysId}`);
   const result = await getJson(`result:${sysId}`);
   if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
-  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item, so what you are accepting may be about to change. Wait for it to finish first.', 'business', true);
   const at = new Date().toISOString();
+  if (typeof ref === 'string' && ref.includes('-')) {
+    const [flag] = ref.split('-');
+    const now = lossesOf(item, result.plan).find((f) => !f.acceptedBy && flagId(f) === flag);
+    if (now && shownId(result.plan, now) !== ref) throw new AppError('The form changed since you were shown this difference. Look at it again as it is now, then accept it.', 'business', true);
+    ref = flag;
+  }
   const target = acceptLossInPlan(item, result.plan, ref, { accountId, at });
   if (!target) throw new AppError(typeof ref === 'string' ? `There is no open difference with id ${ref} on this item (it may be accepted already). Ask for the item's flags again.` : `There is no open difference number ${ref + 1}.`, 'validation');
   const r = parityForItem(item, result.plan);
@@ -751,7 +759,8 @@ export async function acceptLoss(sysId, ref, accountId) {
 
 // Whether the work item an item was handed over on already names every difference that waits now.
 // One made before the ids were kept is trusted for as many differences as it listed.
-const handedOver = (prior, open) => (prior.flags ? open.every((f) => prior.flags.includes(flagId(f))) : open.length <= prior.differences);
+const askedAs = (f) => `${flagId(f)}${f.reopened ? ' again' : ''}`;
+const handedOver = (prior, open) => (prior.flags ? open.every((f) => prior.flags.includes(askedAs(f))) : open.length <= prior.differences);
 
 // Hand an item's open differences to the person who owns it: one Jira work item under the
 // migration's, listing each difference and the proposed fix. It asks for the decision; accepting
@@ -777,7 +786,7 @@ export async function handOver(sysId) {
       'A Jira administrator records each acceptance on the Twinform admin page (Settings, Marketplace apps, Twinform). The form stays off the portal until then.',
     ],
   });
-  const made = { key, as, differences: open.length, flags: open.map(flagId), at: new Date().toISOString() };
+  const made = { key, as, differences: open.length, flags: open.map(askedAs), at: new Date().toISOString() };
   await setValue(`handover:${sysId}`, made);
   await touch();
   await setValue('rows:hash', ''); // the cached rows do not name this work item yet

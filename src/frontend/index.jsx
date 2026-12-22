@@ -95,7 +95,8 @@ function App() {
   const [batch, setBatch] = useState(null); // publishing every ready form goes on while an item is open
   const refresh = useCallback(async () => {
     const r = await call('state');
-    if (r.ok) setState(r.data); else setErr(r);
+    // A new object on a failure too, so the page's own refresh keeps going (catalog.jsx).
+    if (r.ok) { setState(r.data); setErr(null); } else { setErr(r); setState((s) => s && { ...s }); }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
   // The report links back to this site; the backend has no other way to learn its address.

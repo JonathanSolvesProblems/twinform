@@ -87,11 +87,18 @@ export function compare(item, snow, jsm) {
     diffs.push({ var: '(form)', dim: 'submit', snow: snow.submitted.ok ? 'accepted' : `blocked: ${snow.submitted.missing.join(', ') || 'script'}`, jsm: jsm.submitted.ok ? 'accepted' : `blocked: ${jsm.submitted.missing.join(', ')}` });
   } else if (snow.submitted.ok) {
     for (const v of inputs) {
-      if (!snow.observed[v.name].visible) continue;
       const cb = v.type === 'checkbox';
       const a = norm(snow.submitted.values[v.name], cb);
       const b = norm(jsm.submitted.values[v.name], cb);
+      // Hidden on both forms: an answer JSM does not have is told beside the result (hiddenValues), but
+      // one a rule writes there, where ServiceNow stores nothing or something else, is a difference.
+      if (!snow.observed[v.name].visible && (jsm.observed[v.name]?.visible || !b)) continue;
       if (a !== b) diffs.push({ var: v.name, dim: 'value_submitted', snow: a, jsm: b });
+    }
+    // The scenarios answer no table, so whatever JSM stores for one was written by a rule or a default.
+    for (const t of tablesOf(item)) {
+      const b = norm(jsm.submitted.values[t.name]);
+      if (b) diffs.push({ var: t.name, dim: 'value_submitted', snow: '', jsm: b });
     }
   }
   return diffs;
@@ -161,6 +168,10 @@ export function lossesOf(item, plan) {
     if (named.has(key)) continue;
     if (p.scriptsHidden) losses.push({ kind: 'protected_script', script: key, variables: [], detail: `Policy "${p.name}" runs scripts ServiceNow hides (a protected application), so they cannot be read or rebuilt.` });
     else if (!ported.has(key)) losses.push({ kind: 'policy_script', script: key, variables: [], detail: `Policy "${p.name}" runs a script that was not carried over.` });
+    else {
+      const unseen = unseenIn(`${p.scriptTrue || ''}\n${p.scriptFalse || ''}`);
+      if (unseen.length) losses.push({ kind: 'script_unseen', script: key, variables: [], detail: `The script of policy "${p.name}" was carried over, but it also uses ${unseen.join(', ')}, which Twinform cannot run or compare. Check by hand what that part does.` });
+    }
   }
   return losses;
 }
@@ -182,6 +193,17 @@ export function flagId(f) {
   return `f${h.toString(36)}`;
 }
 
+// The form a loss was shown on: its questions, conditions and rules, and whether the loss is open
+// again. The admin page and Rovo accept "<flagId>-<this>", so an acceptance given on a page opened
+// before the form changed is refused instead of covering a form that person never saw.
+export function shownOn(plan, f) {
+  const s = JSON.stringify([plan.questions || [], plan.conditions || {}, plan.rules || [], f.reopened || '']);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(36);
+}
+export const shownId = (plan, f) => `${flagId(f)}-${shownOn(plan, f)}`;
+
 // A person accepts one open loss, named by its id (flagId) or by its position in the open list
 // as lossesOf gives it. The loss is stamped on its flag, or added as a flag when it was computed
 // (a script, a removed field). Returns the accepted loss, or null when there is no such open loss.
@@ -196,6 +218,19 @@ export function acceptLossInPlan(item, plan, ref, stamp) {
   return target;
 }
 
+// One scenario on both forms. A held question (heldBy) that JSM fills in by itself, because it is
+// required or starts on an answer, gives ServiceNow the same answer: what depends on it is compared
+// with both forms knowing it.
+function playBoth(item, published, sc, inputs, held) {
+  const jsm = play(createJsmForm(published), item, sc, inputs);
+  const values = { ...sc.values };
+  for (const name of held) {
+    const o = jsm.observed[name];
+    if (!Object.hasOwn(values, name) && o?.visible && o.value !== '' && o.value !== 'false') values[name] = o.value;
+  }
+  return { jsm, snow: playSnow(item, { values }, inputs, held) };
+}
+
 // What the JSM form of a plan shows differently from ServiceNow in one scenario, one entry per question
 // and per way it differs, with what the JSM form does there. A form that would not submit counts against
 // each field that blocked it.
@@ -205,9 +240,15 @@ function differencesIn(item, plan) {
   const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type));
   const held = heldBy(item, plan);
   return (sc) => {
-    const snow = playSnow(item, sc, inputs, held);
-    const jsm = play(createJsmForm(published), item, sc, inputs);
-    const out = compare(item, snow, jsm).flatMap((d) => (d.var === '(form)' ? blockersOf(d).map((name) => ({ name, dim: 'submit', jsm: d.jsm === 'accepted' })) : [{ name: d.var, dim: d.dim, jsm: d.jsm }]));
+    const { snow, jsm } = playBoth(item, published, sc, inputs, held);
+    const out = compare(item, snow, jsm).flatMap((d) => {
+      if (d.var === '(form)') return blockersOf(d).map((name) => ({ name, dim: 'submit', jsm: d.jsm === 'accepted' }));
+      const one = { name: d.var, dim: d.dim, jsm: d.jsm };
+      // Asked by JSM only: whether it is required and what it starts on are part of what differs there.
+      if (d.dim !== 'visible' || !d.jsm) return [one];
+      const j = jsm.observed[d.var];
+      return [one, { name: d.var, dim: 'mandatory', jsm: j.mandatory }, { name: d.var, dim: 'value_live', jsm: j.value }];
+    });
     for (const t of tablesOf(item)) {
       const j = jsm.observed[t.name];
       if (snow.tables[t.name] !== !!j?.visible || j?.mandatory) out.push({ name: t.name, dim: 'table', jsm: `${!!j?.visible} ${!!j?.mandatory}` });
@@ -219,7 +260,7 @@ function differencesIn(item, plan) {
 // The fields that blocked a submit ("blocked: a, b"), or "script".
 const blockersOf = (d) => [d.snow, d.jsm].filter((x) => typeof x === 'string' && x.startsWith('blocked: ')).flatMap((x) => x.slice(9).split(', '));
 
-const CHANGED = { visible: 'whether it is asked', mandatory: 'whether it is required', readOnly: 'whether it can be changed', value_live: 'its answer', value_submitted: 'its answer', submit: 'whether the form can be sent', table: 'whether the table is asked', form: 'whether it is on the form' };
+const CHANGED = { visible: 'whether it is asked', mandatory: 'whether it is required', readOnly: 'whether it can be changed', value_live: 'its answer', value_submitted: 'its answer', submit: 'whether the form can be sent', table: 'whether the table is asked', form: 'whether it is on the form', waiting: 'a difference nobody had accepted yet' };
 
 // An acceptance covers what the person was shown, and no more. A flag names its questions, not each
 // way they differ, so when the form changes again (an agent run, a decision) the flag would also
@@ -233,7 +274,7 @@ export function reopenChanged(item, plan, before) {
   const add = (name, dim) => added.set(name, (added.get(name) || new Set()).add(dim));
   const on = (p) => new Set((p.questions || []).map((q) => q.var));
   const [was, is] = [on(before.plan), on(plan)];
-  for (const v of item.variables) if (was.has(v.name) !== is.has(v.name)) add(v.name, 'form');
+  for (const v of [...item.variables, ...tablesOf(item)]) if (was.has(v.name) !== is.has(v.name)) add(v.name, 'form');
   const [then, now] = [differencesIn(item, before.plan), differencesIn(item, plan)];
   const key = (d) => `${d.name}|${d.dim}|${d.jsm}`;
   const seen = new Set();
@@ -247,10 +288,16 @@ export function reopenChanged(item, plan, before) {
     }
   }
   // The same form checked by a newer Twinform can show a difference the older check missed.
+  const diffs = parityForItem(item, plan).diffs.filter((d) => d.var !== '(form)');
   const listed = new Set((before.diffs || []).map((d) => `${d.var}|${d.dim}`));
   if (before.diffs && JSON.stringify(before.plan.questions) === JSON.stringify(plan.questions)) {
-    for (const d of parityForItem(item, plan).diffs) if (d.var !== '(form)' && !listed.has(`${d.var}|${d.dim}`)) add(d.var, d.dim);
+    for (const d of diffs) if (!listed.has(`${d.var}|${d.dim}`)) add(d.var, d.dim);
   }
+  // A difference that still waited for a person, named by a flag nobody had accepted, does not become
+  // accepted because that flag is gone and an accepted one names the same question.
+  const waited = explainer(lossesOf(item, before.plan).filter((f) => !f.acceptedBy));
+  const waits = explainer(lossesOf(item, plan).filter((f) => !f.acceptedBy));
+  for (const d of diffs) if (waited(d.var, d.dim) && !waits(d.var, d.dim)) add(d.var, 'waiting');
   const labelOf = new Map([...item.variables.map((v) => [v.name, v.label || v.name]), ...tablesOf(item).map((t) => [t.name, t.title || t.name])]);
   const submits = new Set(item.clientScripts.filter((c) => c.type === 'onSubmit').map((c) => c.name));
   return accepted.filter((f) => {
@@ -331,7 +378,7 @@ export function statusOf(item, plan, counts, diffs, unproven, problems) {
   const onSubmitScripts = item.clientScripts.filter((c) => c.type === 'onSubmit').map((c) => c.name);
   const explained = (d) => {
     if (d.var !== '(form)') return covers(d.var, d.dim);
-    const names = blockersOf(d);
+    const names = d.blockers || blockersOf(d.example || d);
     if (!names.length) return false;
     return names.every((n) => (n === 'script' ? onSubmitScripts.some((s) => coveredScripts.has(s)) : covers(n, 'mandatory') || covers(n, 'visible')));
   };
@@ -349,7 +396,7 @@ export function parityForItem(item, plan, opts = {}) {
   const { scenarios, vars, method, space } = scenariosFor(item, { ...opts, plan });
   const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type));
   const held = heldBy(item, plan);
-  const labelOf = new Map(inputs.map((v) => [v.name, v.label]));
+  const labelOf = new Map([...inputs.map((v) => [v.name, v.label]), ...tablesOf(item).map((t) => [t.name, t.title])]);
   const counts = { same: 0, same_on_submit: 0, differs: 0, unproven: 0 };
   const diffIndex = new Map();
   const unprovenWhy = new Map();
@@ -359,8 +406,7 @@ export function parityForItem(item, plan, opts = {}) {
   const hiddenValues = new Map();
   const tables = new Map();
   for (const sc of scenarios) {
-    const snow = playSnow(item, sc, inputs, held);
-    const jsm = play(createJsmForm(published), item, sc, inputs);
+    const { snow, jsm } = playBoth(item, published, sc, inputs, held);
     const unproven = snow.unproven.length > 0;
     for (const v of inputs) {
       const kept = snow.submitted.ok && !snow.observed[v.name].visible && norm(snow.submitted.values[v.name], v.type === 'checkbox');
@@ -382,7 +428,9 @@ export function parityForItem(item, plan, opts = {}) {
     for (const d of diffs) {
       const key = `${d.var}|${d.dim}`;
       if (!diffIndex.has(key)) diffIndex.set(key, { var: d.var, ...(labelOf.get(d.var) ? { label: labelOf.get(d.var) } : {}), dim: d.dim, scenarios: 0, example: { scenario: sc.values, snow: d.snow, jsm: d.jsm } });
-      diffIndex.get(key).scenarios++;
+      const entry = diffIndex.get(key);
+      entry.scenarios++;
+      if (d.var === '(form)') entry.blockers = [...new Set([...(entry.blockers || []), ...blockersOf(d)])];
     }
     if (diffs.length && examples.length < 3) examples.push({ scenario: sc.values, grade, diffs: diffs.slice(0, 6) });
   }

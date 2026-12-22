@@ -62,7 +62,8 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
 
   const load = useCallback(async () => {
     const r = await call('item', { sysId });
-    if (r.ok) setD(r.data); else setMsg(r);
+    // A failed read keeps what is on the page; a new object restarts the polling below when a run is live.
+    if (r.ok) setD(r.data); else { setMsg(r); setD((x) => x && { ...x }); }
   }, [sysId]);
   useEffect(() => { load(); }, [load]);
   const publishedAt = d?.published?.at;

@@ -183,7 +183,7 @@ modules:
           title: Flag id
           type: string
           required: true
-          description: The flag's id as listed by Explain one item, for example f1x2y3z.
+          description: The flag's id as listed by Explain one item, for example f1x2y3z-k4m5n6.
             Not a number. To accept several flags, call this once for each id.
 
   function:

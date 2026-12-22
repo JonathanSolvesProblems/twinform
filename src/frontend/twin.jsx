@@ -57,10 +57,12 @@ export function TwinView({ sysId, byAgent, jump, version, waiting }) {
 
   const asks = useRef(0);
   const shown = useRef(null);
+  const lastAsked = useRef([null, 'literal']); // what "Try again" sends once more
   const latest = useRef(null); // the answers picked so far, ahead of the last reply: two quick picks both count
 
   const play = useCallback(async (nextAnswers, nextCopy) => {
     const ask = ++asks.current;
+    lastAsked.current = [nextAnswers, nextCopy];
     if (nextAnswers) { latest.current = nextAnswers; setAnswers(nextAnswers); }
     setBusy(true);
     const r = await call('twin', { sysId, copy: nextCopy, ...(nextAnswers ? { answers: nextAnswers } : {}) });
@@ -89,7 +91,7 @@ export function TwinView({ sysId, byAgent, jump, version, waiting }) {
   const failed = error ? (
     <SectionMessage appearance="error" title="The two forms could not be played">
       <Text>{error}</Text>
-      <Inline><Button spacing="compact" isDisabled={busy} onClick={() => play(latest.current, copy)}>Try again</Button></Inline>
+      <Inline><Button spacing="compact" isDisabled={busy} onClick={() => play(...lastAsked.current)}>Try again</Button></Inline>
     </SectionMessage>
   ) : null;
   if (!data) return failed || <Spinner label="Playing both forms" />;

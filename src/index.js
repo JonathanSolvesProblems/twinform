@@ -3,7 +3,7 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks, callerIsJiraAdmin } from './forge/jsm.js';
-import { lossesOf, flagId, wordsOf } from './core/parity/run.js';
+import { lossesOf, shownId, wordsOf } from './core/parity/run.js';
 import { getJson, getValue, setValue } from './forge/store.js';
 
 // Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
@@ -160,7 +160,7 @@ export async function rovoItemStatus(payload) {
   return {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
     differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
-    flagsWaitingForAPerson: open.map((f) => ({ id: flagId(f), kind: f.kind, variables: f.variables, what: wordsOf(f), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
+    flagsWaitingForAPerson: open.map((f) => ({ id: shownId(result.plan, f), kind: f.kind, variables: f.variables, what: wordsOf(f), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
     afterSubmitNotRebuilt: item.afterSubmit || null,
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,
@@ -197,7 +197,7 @@ export async function rovoAcceptDifference(payload, context) {
   // Only an id: a number would name whatever flag sits at that place now, which moves up each
   // time one is accepted.
   const id = String(payload?.flag || '').trim();
-  if (!/^f[0-9a-z]+$/.test(id)) return 'Give the flag\'s id as "Explain one item" lists it (for example f1x2y3z). Numbers are not accepted, because they change after each acceptance.';
+  if (!/^f[0-9a-z]+-[0-9a-z]+$/.test(id)) return 'Give the flag\'s id as "Explain one item" lists it (for example f1x2y3z-k4m5n6). Numbers are not accepted, because they change after each acceptance.';
   const refused = await adminOnly('accept a difference');
   if (refused) return refused;
   try {

@@ -12,6 +12,7 @@
 import { termsOf } from '../snow/query.js';
 import { INPUT_TYPES } from '../snow/catalog.js';
 import { choicesOf } from '../sim/snow.js';
+import { parseExpr, varsOf } from '../rules/engine.js';
 
 const TEXTUAL = new Set(['single_line', 'wide_single_line', 'multi_line', 'html', 'email', 'url', 'ip_address', 'duration', 'masked']);
 const NUMBER_HINT = /amount|value|price|cost|number|qty|quantity|count|payment|salary|income|total|rate/i;
@@ -26,6 +27,24 @@ function checksOf(plan) {
 }
 const readByRules = (plan) => (plan?.rules || []).flatMap((r) => r.set || [])
   .flatMap((x) => String(x.expr || '').replace(/'(?:\\.|[^'\\])*'/g, ' ').match(/[A-Za-z_][A-Za-z0-9_]*/g) || []);
+
+// The values a rule's expression names, for each question it reads: if(lower(team) == 'sales', ...) is
+// only exercised by the answer "sales". A number is tried with its neighbours.
+function literalsInRules(plan, name) {
+  const out = new Set();
+  const walk = (t) => {
+    if (!t) return;
+    if (t.k === 'lit' && typeof t.v === 'string' && t.v.trim()) out.add(t.v);
+    if (t.k === 'lit' && typeof t.v === 'number') for (const n of [-1, 0, 1]) out.add(String(t.v + n));
+    for (const x of [t.a, t.b, ...(t.args || [])]) walk(x);
+  };
+  for (const x of (plan?.rules || []).flatMap((r) => r.set || [])) {
+    let tree;
+    try { tree = parseExpr(x.expr); } catch { continue; } // a rule that does not parse is refused elsewhere
+    if (varsOf(tree).has(name)) walk(tree);
+  }
+  return [...out].slice(0, 12);
+}
 
 export function triggerVariables(item, plan = null) {
   const names = new Set();
@@ -88,6 +107,7 @@ export function domainOf(v, item, plan = null) {
         else vals.add(String(x));
       }
     }
+    if (TEXTUAL.has(v.type)) for (const x of literalsInRules(plan, v.name)) vals.add(x);
     if (v.type === 'date') vals.add('2027-01-15');
     else if (v.type === 'date_time') vals.add('2027-01-15 09:30:00');
     else if (v.type === 'reference' || v.type === 'requested_for') vals.add('ref-1');

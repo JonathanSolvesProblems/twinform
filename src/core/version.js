@@ -8,7 +8,7 @@ import { scenariosFor } from './parity/scenarios.js';
 import { play } from './parity/run.js';
 import { INPUT_TYPES } from './snow/catalog.js';
 
-export const ENGINE = 4;
+export const ENGINE = 5;
 
 // Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
 // is touched when one of the corrections can change what its form does:
@@ -42,6 +42,9 @@ export const ENGINE_CHANGES = [
   // explanation no longer covers another difference, and a script that does something no stand-in
   // can see waits for a person. The import plays every stored plan again, so no plan is redone.
   { version: 4, what: 'the comparison is stricter', affects: () => false },
+  // So does version 5: what JSM stores for a question ServiceNow hides, the values a rule names, what a
+  // carried policy script does besides, and every field that blocks a submit.
+  { version: 5, what: 'the comparison is stricter', affects: () => false },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.
