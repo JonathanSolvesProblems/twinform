@@ -12,7 +12,7 @@ import { scenariosFor } from '../src/core/parity/scenarios.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
 import { registerHooks } from 'node:module';
 import { createHash } from 'node:crypto';
-import { acceptLoss, undoDecision, itemDetail, listItems, publishItem, recheckStale, runRebuild } from '../src/forge/app.js';
+import { acceptLoss, undoDecision, itemDetail, listItems, publishItem, recheckStale, requestRebuild, runRebuild } from '../src/forge/app.js';
 import { rovoItemStatus, rovoRebuildItem, rovoAcceptDifference } from '../src/index.js';
 import { runDecisionTool } from '../src/agent/decision.js';
 import { ENGINE } from '../src/core/version.js';
@@ -379,6 +379,31 @@ test('a decision carried out after an import stopped halfway does not bring an a
     await acceptLoss('x', note.id, 'me');
     await assert.rejects(publishItem('x'), /Held back.*Budget/);
   } finally { hooks.deregister(); }
+});
+
+test('a rebuild that would drop what the owner decided has to be asked for, and can be undone', async () => {
+  const it = { ...made([v('kind', 'single_line'), v('note', 'single_line')]), sysId: 'x' };
+  const plan = agentStartPlan(it);
+  runDecisionTool(createSession(it, plan), 'set_question', { variable: 'note', required: true, reason: 'owner' });
+  const asks = [{ text: 'Always require the note', at: '2026-12-20T10:00:00.000Z' }];
+  const db = storage({ index: { items: [{ sysId: 'x', name: it.name }] }, 'item:x': it, 'result:x': { ...parityForItem(it, plan), plan, asks, checkedOn: ENGINE, form: formOf(it) } });
+  await assert.rejects(requestRebuild('x'), /already does what its owner decided: "Always require the note".*nothing was started/);
+  assert.match(await rovoRebuildItem({ item: it.name }), /administrator|already does what its owner decided/);
+  assert.ok(!db.get('job:x'), 'nothing queued, nothing spent');
+  const model = `export const list = async () => ({ models: [{ model: 'claude-opus-5-5', status: 'active' }] });
+    export const chat = async () => ({ choices: [{ finish_reason: 'stop', message: { role: 'assistant', content: 'Done.' } }], usage: { input_tokens: 5, output_tokens: 5 } });`;
+  const hooks = registerHooks({ resolve: (s, c, next) => (s === '@forge/llm' ? { url: `data:text/javascript,${encodeURIComponent(model)}`, shortCircuit: true } : next(s, c)) });
+  try {
+    db.set('job:x', { state: 'queued', at: new Date().toISOString(), token: '1' });
+    await runRebuild('x', '1');
+  } finally { hooks.deregister(); }
+  const again = await itemDetail('x');
+  assert.ok(!again.result.plan.questions.find((q) => q.var === 'note').required);
+  assert.deepEqual([again.result.asks, again.result.dropped, again.canUndo], [undefined, asks, true], 'the page still lists the decision, and the form can come back');
+  await undoDecision('x');
+  const back = await itemDetail('x');
+  assert.ok(back.result.plan.questions.find((q) => q.var === 'note').required);
+  assert.deepEqual([back.result.asks, back.canUndo], [asks, false]);
 });
 
 test('reading an item, or accepting on it, never writes over a run that ended meanwhile', async () => {

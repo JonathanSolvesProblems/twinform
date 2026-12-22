@@ -14,7 +14,7 @@
 // (a table turned into text, a read-only field made editable, a script not carried over)
 // holds the item at "same_except_flagged" until a person accepts it by name.
 
-import { createSnowForm, effectKey, isRequesterDefault } from '../sim/snow.js';
+import { createSnowForm, boxGroups, effectKey, isRequesterDefault } from '../sim/snow.js';
 import { createJsmForm } from '../sim/jsm.js';
 import { unseenIn } from '../sim/unseen.js';
 import { buildFormDesign, CHOICE_TYPES } from '../jsm/forms.js';
@@ -129,7 +129,7 @@ export function heldBy(item, plan) {
 // Flags for behaviour the scenarios do not compare, so parity alone cannot clear them.
 export const LOSS_KINDS = new Set([
   'multi_row_set', 'read_only', 'masked', 'reference', 'table_choices', 'unsupported_type',
-  'client_script', 'policy_script', 'always_hidden', 'protected_script', 'requester_default', 'script_unseen', 'server_default', 'policy_condition',
+  'client_script', 'policy_script', 'always_hidden', 'protected_script', 'requester_default', 'script_unseen', 'server_default', 'policy_condition', 'tick_group',
 ]);
 // A required question whose list of choices is empty on the JSM form: nobody could send that form. No
 // person can accept it away; the form has to change first.
@@ -153,7 +153,7 @@ const saysDefault = (f) => f.kind === 'server_default'
 const HOW_ASKED = new Set(['multi_row_set', 'reference', 'table_choices', 'masked', 'read_only']);
 const isGone = (f, onForm) => HOW_ASKED.has(f.kind) && f.by !== 'agent' && (f.variables || []).length > 0 && f.variables.every((n) => !onForm.has(n));
 // Losses worked out from the form as it is now. One that is open again is worded again.
-const WORKED_OUT = new Set(['server_default', 'policy_condition', 'always_hidden', 'client_script', 'policy_script', 'protected_script', 'script_unseen']);
+const WORKED_OUT = new Set(['server_default', 'policy_condition', 'always_hidden', 'client_script', 'policy_script', 'protected_script', 'script_unseen', 'tick_group']);
 // Why a list has no choices on the JSM form, as far as Twinform looked.
 function whyEmpty(v) {
   if (v?.type === 'list_collector') return `in ServiceNow the requester picks from the table "${v.listTable || v.reference}", and Twinform does not copy that table`;
@@ -244,6 +244,14 @@ export function lossesOf(item, plan) {
     const detail = `In ServiceNow, whether ${list(acts.map((n) => labelOf.get(n)))} ${acts.length === 1 ? 'is' : 'are'} asked or required depends on ${what} (policy "${policy}"). Requesters never see ${reads.length === 1 ? 'that question' : 'those questions'}: ServiceNow fills ${reads.length === 1 ? 'it' : 'them'} in from outside the form, which a JSM form cannot do. The two forms were only compared with ${reads.length === 1 ? 'it' : 'them'} not filled in.`;
     if (flags.some((f) => f.kind === 'policy_condition' && f.detail === detail) || losses.some((f) => f.detail === detail)) continue;
     losses.push({ kind: 'policy_condition', variables: acts, detail, proposal: `Ask ${what} on the JSM form.` });
+  }
+  // Tick boxes that follow one another are one question to ServiceNow's portal, and several to a JSM form.
+  for (const { boxes } of new Set(boxGroups(item).values())) {
+    if (boxes.length < 2) continue;
+    const must = (plan.questions || []).filter((q) => boxes.includes(q.var) && q.required);
+    if (!must.length || flags.some((f) => (f.kind === 'tick_group' || spoken.includes(f)) && must.every((q) => (f.variables || []).includes(q.var)))) continue;
+    const labelOf = (n) => item.variables.find((v) => v.name === n)?.label || n;
+    losses.push({ kind: 'tick_group', variables: must.map((q) => q.var), detail: `ServiceNow accepts the form once any one of ${list(boxes.map(labelOf))} is ticked. A JSM form can only require one box by itself, so there ${list(must.map((q) => q.label || q.var))} must be ticked even when another one is.`, proposal: `Do not require ${list(must.map((q) => q.label || q.var))}, or ask the ${boxes.length} boxes as one question with several choices.` });
   }
   for (const cs of item.clientScripts.filter((x) => PORTAL.has(String(x.uiType)))) {
     if (named.has(cs.name)) continue;
@@ -482,7 +490,7 @@ const VALUES = ['value_live', 'value_submitted'];
 const EXPLAINS = {
   reference: new Set(VALUES), table_choices: new Set(VALUES), masked: new Set(VALUES),
   requester_default: new Set([...VALUES, 'mandatory']), read_only: new Set(['readOnly']),
-  always_hidden: new Set(), policy_condition: new Set(), multi_row_set: new Set(), [CANNOT_ANSWER]: new Set(), server_default: new Set(VALUES),
+  always_hidden: new Set(), policy_condition: new Set(), tick_group: new Set(['mandatory']), multi_row_set: new Set(), [CANNOT_ANSWER]: new Set(), server_default: new Set(VALUES),
   // "The script on this question was not carried over", in Twinform's own words, can account for the
   // question's answer. It does not say why only one form shows the question or requires it.
   client_script: new Set(VALUES), protected_script: new Set(VALUES), script_unseen: new Set(VALUES),

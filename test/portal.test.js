@@ -1,11 +1,13 @@
 // Platform rules the live Service Portal taught the ServiceNow stand-in (tools/live-snow.js):
-// A13 to A16 in src/core/sim/snow.js. Each test is the smallest form that shows the rule.
+// A13 to A18 in src/core/sim/snow.js. Each test is the smallest form that shows the rule.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSnowForm } from '../src/core/sim/snow.js';
+import { createSnowForm, boxGroups } from '../src/core/sim/snow.js';
 import { defaultFor } from '../src/core/convert/translate.js';
-import { domainOf } from '../src/core/parity/scenarios.js';
+import { domainOf, triggerVariables } from '../src/core/parity/scenarios.js';
+import { parityForItem } from '../src/core/parity/run.js';
+import { baselinePlan } from '../src/core/convert/baseline.js';
 import { buildCatalog } from '../src/core/snow/catalog.js';
 import { changesSince } from '../src/core/version.js';
 
@@ -63,4 +65,42 @@ test('A16: a select without "-- None --" cannot be emptied by the requester', ()
   assert.equal(form.observe().site.value, 'CNS');
   const withNone = variable({ name: 'site', type: 'select', includeNone: true, choices: [choice('CNS')] });
   assert.ok(domainOf(withNone, item([withNone])).includes(''));
+});
+
+const always = (actions) => ({ sysId: 'p', name: 'p', order: 100, active: true, onLoad: true, reverseIfFalse: false, appliesCatalog: true, appliesTo: 'item', catItem: 'item', variableSet: '', rawCondition: '', condition: null, runScripts: false, scriptTrue: '', scriptFalse: '', scriptsHidden: false, uiType: '0', actions });
+const act = (name, o) => ({ sysId: `a-${name}`, variable: name, order: 100, visible: 'ignore', mandatory: 'ignore', readOnly: 'ignore', cleared: false, ...o });
+
+test('A17: a locked question with no value can be answered once it is made mandatory; one with a value stays locked', () => {
+  const it = item([variable({ name: 'cost', type: 'single_line', readOnly: true }), variable({ name: 'owner', type: 'single_line', readOnly: true, defaultValue: 'kept' })], [always([act('cost', { mandatory: 'true' }), act('owner', { mandatory: 'true' })])]);
+  const seen = createSnowForm(it).observe();
+  assert.deepEqual([seen.cost.readOnly, seen.cost.mandatory], [false, true]);
+  assert.equal(seen.owner.readOnly, true);
+  assert.deepEqual(changesSince(it, 7).map((c) => c.version), [8]);
+});
+
+test('A18: a mandatory box has to be ticked, and one ticked box answers for the boxes beside it', () => {
+  const box = (name, o) => variable({ name, type: 'checkbox', defaultValue: 'false', ...o });
+  const it = item([box('email', { mandatory: true }), box('phone'), variable({ name: 'note', type: 'single_line' }), box('agree')]);
+  const groups = boxGroups(it);
+  assert.deepEqual([groups.get('email').boxes, groups.get('agree').boxes], [['email', 'phone'], ['agree']]);
+  const form = createSnowForm(it);
+  assert.deepEqual(form.submit().missing, ['email'], 'left unticked, the form is not sent');
+  form.fill('phone', 'true');
+  assert.deepEqual(form.submit().missing, [], 'the other box of the group is enough');
+  // The scenarios try the whole group, and a JSM form that needs the one box says so to a person.
+  assert.deepEqual(triggerVariables(it).map((v) => v.name).sort(), ['email', 'phone']);
+  const r = parityForItem(it, baselinePlan(it));
+  assert.ok(r.losses.some((l) => l.kind === 'tick_group' && /any one of "?email"? (and|or) "?phone"? is ticked/.test(l.detail)), JSON.stringify(r.losses));
+  assert.notEqual(r.status, 'same');
+  assert.deepEqual(changesSince(it, 7).map((c) => c.version), [8]);
+  assert.deepEqual(changesSince(item([box('agree')]), 7), [], 'a box nobody has to tick is not touched');
+});
+
+test('A1 and A2 with tick boxes: the first of a group is kept on the page while it is required, the others are not', () => {
+  const box = (name, o) => variable({ name, type: 'checkbox', defaultValue: 'false', mandatory: true, ...o });
+  const hideAll = [always(['first', 'second'].map((n) => act(n, { visible: 'false' })))];
+  const seen = createSnowForm(item([box('first'), box('second')], hideAll)).observe();
+  assert.deepEqual([seen.first.visible, seen.second.visible], [true, false]);
+  const labelled = createSnowForm(item([variable({ name: 'l', type: 'label' }), box('first'), box('second')], hideAll)).observe();
+  assert.deepEqual([labelled.first.visible, labelled.second.visible], [false, false], 'under a label none is kept');
 });

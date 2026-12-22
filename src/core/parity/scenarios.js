@@ -11,7 +11,7 @@
 
 import { termsOf } from '../snow/query.js';
 import { INPUT_TYPES } from '../snow/catalog.js';
-import { choicesOf } from '../sim/snow.js';
+import { choicesOf, boxGroups } from '../sim/snow.js';
 import { parseExpr, varsOf } from '../rules/engine.js';
 
 const TEXTUAL = new Set(['single_line', 'wide_single_line', 'multi_line', 'html', 'email', 'url', 'ip_address', 'duration', 'masked']);
@@ -76,6 +76,15 @@ export function triggerVariables(item, plan = null) {
   }
   for (const c of checksOf(plan)) names.add(c.var);
   for (const n of readByRules(plan)) names.add(n);
+  // A tick box that may have to be ticked is tried unticked too, with the others of its group: one ticked
+  // box answers for them all on ServiceNow's portal, and only for itself on a JSM form.
+  const groups = boxGroups(item);
+  for (const v of item.variables.filter((x) => x.type === 'checkbox')) {
+    const required = v.mandatory || (plan?.questions || []).some((q) => q.var === v.name && q.required)
+      || item.policies.some((p) => p.actions.some((a) => a.variable === v.name && a.mandatory !== 'ignore'))
+      || item.clientScripts.some((cs) => cs.script.includes(v.name) && /setMandatory\s*\(/.test(cs.script));
+    if (required) for (const n of groups.get(v.name).boxes) names.add(n);
+  }
   const byName = new Map(item.variables.map((v) => [v.name, v]));
   return [...names].map((n) => byName.get(n)).filter((v) => v && INPUT_TYPES.has(v.type));
 }

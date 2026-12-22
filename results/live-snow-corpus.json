@@ -1,7 +1,7 @@
 {
- "readAt": "2026-12-22T00:35:11.898Z",
+ "readAt": "2026-12-22T08:59:58.604Z",
  "instance": "<personal developer instance>",
- "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
+ "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; the required questions still unanswered (what stops Submit) are read from the portal's own list; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
  "source": "public corpus, read from the instance",
  "maxScenariosPerItem": 20,
  "counted": "scenarios the stand-in decides (it calls nothing it cannot run); an unproven one is listed with its rows but not counted",
@@ -12,6 +12,8 @@
  "fieldMisses": 0,
  "changedByScripts": 15,
  "changedAgreed": 15,
+ "submitCompared": 58,
+ "submitStopped": 18,
  "unproven": 151,
  "errors": 0,
  "leftOut": [
@@ -241,12 +243,20 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -266,6 +276,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
@@ -297,12 +309,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, UserGroup",
+       "live": "Amazon_Linux_v1_SSHLocation, UserGroup"
       }
      ]
     },
@@ -322,12 +342,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -347,12 +375,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -372,6 +408,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
@@ -384,6 +422,12 @@
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName"
       }
      ]
     },
@@ -403,12 +447,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -428,6 +480,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
@@ -440,6 +494,12 @@
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName"
       }
      ]
     },
@@ -459,6 +519,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
@@ -471,6 +533,12 @@
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName"
       }
      ]
     },
@@ -490,12 +558,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -515,12 +591,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -540,12 +624,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -565,12 +657,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -590,12 +690,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, StackName"
       }
      ]
     },
@@ -615,12 +723,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Amazon_Linux_v1_KeyName",
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName",
+       "live": "Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName"
       }
      ]
     },
@@ -640,6 +756,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
@@ -652,6 +770,12 @@
        "dim": "value",
        "standIn": "",
        "live": "admin-Default"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "Amazon_Linux_v1_KeyName, Amazon_Linux_v1_SSHLocation, StackName, UserGroup",
+       "live": "Amazon_Linux_v1_SSHLocation, ScheduleTimeZone, StackName, UserGroup"
       }
      ]
     },
@@ -661,12 +785,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -676,12 +808,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -691,12 +831,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -706,6 +854,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -725,6 +875,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -733,6 +885,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -741,6 +895,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -760,6 +916,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -779,6 +937,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -796,6 +956,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -813,6 +975,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -830,6 +994,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -847,6 +1013,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -864,6 +1032,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -881,6 +1051,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -898,6 +1070,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -915,6 +1089,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_current_home",
@@ -941,6 +1117,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -960,6 +1138,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -979,6 +1159,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -988,6 +1170,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -997,6 +1181,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1006,6 +1192,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1015,6 +1203,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1034,6 +1224,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1053,6 +1245,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1061,6 +1255,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1069,6 +1265,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1077,6 +1275,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1096,6 +1296,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1115,6 +1317,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1134,6 +1338,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1142,6 +1348,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1150,6 +1358,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1169,6 +1379,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1177,6 +1389,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1185,6 +1399,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1204,6 +1420,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1212,6 +1430,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1220,6 +1440,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1239,6 +1461,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1247,6 +1471,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1255,6 +1481,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1274,6 +1502,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1283,6 +1513,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1292,6 +1524,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1301,6 +1535,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1310,6 +1546,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1329,6 +1567,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1337,6 +1577,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1345,6 +1587,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1364,6 +1608,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1383,6 +1629,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1402,6 +1650,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1410,6 +1660,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1418,6 +1670,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1426,7 +1680,7 @@
    "sysId": "9259b6ca13fb1f806628b90a6144b0d3",
    "name": "Loan",
    "questions": 12,
-   "scenariosInItem": 73,
+   "scenariosInItem": 433,
    "scenarios": 20,
    "decided": 0,
    "agree": 0,
@@ -1437,6 +1691,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1450,12 +1706,56 @@
      "scenario": {
       "has_properties": "true",
       "new_property": "true",
-      "down_payment": "",
-      "property_value": "250000",
+      "down_payment": "-1",
+      "property_value": "",
+      "zip": "sample text"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "true",
+      "new_property": "true",
+      "down_payment": "0",
+      "property_value": "0",
       "zip": ""
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "true",
+      "new_property": "true",
+      "down_payment": "1",
+      "property_value": "1",
+      "zip": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "new_property",
@@ -1470,49 +1770,13 @@
       "has_properties": "true",
       "new_property": "true",
       "down_payment": "250000",
-      "property_value": "",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "true",
-      "new_property": "true",
-      "down_payment": "250000",
       "property_value": "250000",
-      "zip": "sample text"
+      "zip": "new"
      },
      "changedFromLoad": false,
      "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "true",
-      "new_property": "true",
-      "down_payment": "40000",
-      "property_value": "",
-      "zip": "sample text"
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1532,6 +1796,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1545,69 +1811,77 @@
      "scenario": {
       "has_properties": "true",
       "new_property": "false",
-      "down_payment": "",
-      "property_value": "250000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "true",
-      "new_property": "false",
-      "down_payment": "250000",
-      "property_value": "",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "true",
-      "new_property": "false",
-      "down_payment": "250000",
-      "property_value": "40000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "true",
-      "new_property": "false",
-      "down_payment": "40000",
+      "down_payment": "-1",
       "property_value": "",
       "zip": "sample text"
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "true",
+      "new_property": "false",
+      "down_payment": "0",
+      "property_value": "0",
+      "zip": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "true",
+      "new_property": "false",
+      "down_payment": "1",
+      "property_value": "1",
+      "zip": "new"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "true",
+      "new_property": "false",
+      "down_payment": "250000",
+      "property_value": "250000",
+      "zip": "new"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1627,6 +1901,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1640,50 +1916,77 @@
      "scenario": {
       "has_properties": "false",
       "new_property": "true",
-      "down_payment": "",
+      "down_payment": "-1",
+      "property_value": "-1",
+      "zip": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "false",
+      "new_property": "true",
+      "down_payment": "0",
+      "property_value": "0",
+      "zip": ""
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "false",
+      "new_property": "true",
+      "down_payment": "1",
+      "property_value": "1",
+      "zip": "new"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "false",
+      "new_property": "true",
+      "down_payment": "250000",
       "property_value": "250000",
       "zip": "sample text"
      },
      "changedFromLoad": false,
      "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "false",
-      "new_property": "true",
-      "down_payment": "250000",
-      "property_value": "",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "false",
-      "new_property": "true",
-      "down_payment": "250000",
-      "property_value": "40000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1698,30 +2001,13 @@
       "has_properties": "false",
       "new_property": "true",
       "down_payment": "40000",
-      "property_value": "250000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "false",
-      "new_property": "true",
-      "down_payment": "40000",
       "property_value": "40000",
       "zip": "sample text"
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1735,12 +2021,56 @@
      "scenario": {
       "has_properties": "false",
       "new_property": "false",
-      "down_payment": "",
-      "property_value": "250000",
-      "zip": "sample text"
+      "down_payment": "-1",
+      "property_value": "-1",
+      "zip": ""
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "false",
+      "new_property": "false",
+      "down_payment": "0",
+      "property_value": "0",
+      "zip": "new"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": [
+      {
+       "var": "new_property",
+       "dim": "visible",
+       "standIn": true,
+       "live": false
+      }
+     ]
+    },
+    {
+     "scenario": {
+      "has_properties": "false",
+      "new_property": "false",
+      "down_payment": "1",
+      "property_value": "1",
+      "zip": "new"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1755,49 +2085,13 @@
       "has_properties": "false",
       "new_property": "false",
       "down_payment": "250000",
-      "property_value": "",
+      "property_value": "250000",
       "zip": "sample text"
      },
      "changedFromLoad": false,
      "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "false",
-      "new_property": "false",
-      "down_payment": "250000",
-      "property_value": "40000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
-     "disagreements": [
-      {
-       "var": "new_property",
-       "dim": "visible",
-       "standIn": true,
-       "live": false
-      }
-     ]
-    },
-    {
-     "scenario": {
-      "has_properties": "false",
-      "new_property": "false",
-      "down_payment": "40000",
-      "property_value": "250000",
-      "zip": ""
-     },
-     "changedFromLoad": false,
-     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "new_property",
@@ -1824,6 +2118,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1832,6 +2128,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1840,6 +2138,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1859,6 +2159,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1867,6 +2169,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1875,6 +2179,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1894,12 +2200,20 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -1909,6 +2223,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1917,12 +2233,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "raid_2",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -1932,12 +2256,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "nlu_trainer",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -1947,12 +2279,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "unload",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -1962,6 +2302,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1970,6 +2312,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1978,12 +2322,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "ST",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -1993,12 +2345,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "SI",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2008,6 +2368,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2016,6 +2378,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2024,12 +2388,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "SEARCH_QNA_MODEL",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2039,12 +2411,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "ON",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2054,6 +2434,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2062,12 +2444,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "popular_items",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2077,6 +2467,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2085,6 +2477,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2093,6 +2487,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2101,6 +2497,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2109,6 +2507,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2128,12 +2528,20 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2143,6 +2551,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2151,12 +2561,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "raid_2",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2166,12 +2584,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "nlu_trainer",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2181,12 +2607,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "unload",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2196,6 +2630,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2204,6 +2640,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2212,12 +2650,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "ST",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2227,12 +2673,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "SI",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2242,6 +2696,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2250,6 +2706,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2258,12 +2716,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "SEARCH_QNA_MODEL",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2273,12 +2739,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "ON",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2288,6 +2762,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2296,12 +2772,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "popular_items",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -2311,6 +2795,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2319,6 +2805,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2327,6 +2815,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2335,6 +2825,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2343,6 +2835,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2362,6 +2856,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2373,6 +2869,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2384,6 +2882,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2395,6 +2895,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2406,6 +2908,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2417,6 +2921,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2428,6 +2934,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2439,6 +2947,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2450,6 +2960,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2461,6 +2973,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2472,6 +2986,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2483,6 +2999,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2494,6 +3012,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2505,6 +3025,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2516,6 +3038,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2527,6 +3051,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2538,6 +3064,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2549,6 +3077,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2560,6 +3090,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2571,6 +3103,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -2590,6 +3124,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2609,6 +3145,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2628,6 +3166,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2647,6 +3187,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2666,6 +3208,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2674,6 +3218,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2682,6 +3228,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2701,6 +3249,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2709,6 +3259,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2717,6 +3269,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2736,6 +3290,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2755,6 +3311,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2771,6 +3329,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2787,6 +3347,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2803,6 +3365,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2819,6 +3383,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2835,6 +3401,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2851,6 +3419,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2867,6 +3437,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2883,6 +3455,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2899,6 +3473,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2915,6 +3491,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2931,6 +3509,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2947,6 +3527,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2963,6 +3545,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -2971,6 +3555,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2979,6 +3565,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2987,6 +3575,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2995,6 +3585,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -3003,6 +3595,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -3011,6 +3605,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -3030,12 +3626,20 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -3054,6 +3658,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "Virtual_Server_Network",
@@ -3084,6 +3690,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
@@ -3102,6 +3710,12 @@
        "dim": "value",
        "standIn": "sample text",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName",
+       "live": "ScheduleTimeZone, StackName"
       }
      ]
     },
@@ -3120,12 +3734,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "raid_2",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3144,6 +3766,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -3161,12 +3785,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3185,12 +3817,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "provider",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3209,6 +3849,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -3226,12 +3868,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "raid_2",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3250,12 +3900,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "related_list",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3274,12 +3932,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "related_list",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3298,12 +3964,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "provider",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3322,6 +3996,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -3339,6 +4015,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -3356,6 +4034,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -3373,12 +4053,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "151",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3397,12 +4085,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "raid_2",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "StackName, Virtual_Server_NodeName",
+       "live": "ScheduleTimeZone, StackName, Virtual_Server_NodeName"
       }
      ]
     },
@@ -3412,12 +4108,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     },
@@ -3427,6 +4131,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -3435,12 +4141,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "ScheduleTimeZone",
        "dim": "value",
        "standIn": "processing",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "ScheduleTimeZone"
       }
      ]
     }

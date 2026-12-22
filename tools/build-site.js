@@ -57,10 +57,10 @@ function toHtml(md) {
 }
 
 const CSS = `body{margin:0;background:#F5F3EE;color:#16181D;font:17px/1.6 'Segoe UI',system-ui,sans-serif}
-main{max-width:780px;margin:0 auto;padding:40px 24px 64px}nav{display:flex;gap:20px;font-size:15px;margin-bottom:24px}
+main{max-width:780px;margin:0 auto;padding:40px 24px 64px}nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:24px}
 h1{font-size:34px;line-height:1.2;margin:0 0 16px}h2{font-size:23px;margin:36px 0 8px}a{color:#0B6E4C}
 code{font:14px Consolas,monospace;background:#fff;border:1px solid #E3E0D8;border-radius:4px;padding:1px 4px}
-table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}th,td{border:1px solid #E3E0D8;padding:8px 10px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px;overflow-wrap:anywhere}p,li,code,a{overflow-wrap:anywhere}th,td{border:1px solid #E3E0D8;padding:8px 10px;text-align:left;vertical-align:top}
 footer{margin-top:48px;font-size:14px;color:#5A5F68}`;
 
 const page = (title, body) => `<!DOCTYPE html>

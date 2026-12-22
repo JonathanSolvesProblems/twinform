@@ -62,7 +62,8 @@
       "literal": {
         "status": "differs",
         "differences": 5,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -71,7 +72,8 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1082
+        "ms": 5287,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -83,7 +85,8 @@
       "literal": {
         "status": "differs",
         "differences": 1,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -92,7 +95,8 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 910
+        "ms": 6872,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -104,7 +108,8 @@
       "literal": {
         "status": "same_except_flagged",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same_except_flagged",
@@ -113,7 +118,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 9,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -125,7 +131,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -134,7 +141,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -146,7 +154,8 @@
       "literal": {
         "status": "differs",
         "differences": 6,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -155,7 +164,14 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 316
+        "ms": 1423,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: unit_price, total_cost.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -167,7 +183,8 @@
       "literal": {
         "status": "held_for_person",
         "differences": 1,
-        "clean": false
+        "clean": false,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
@@ -176,7 +193,19 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 9
+        "ms": 37,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Look up the supplier\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: vendor_id.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -188,7 +217,8 @@
       "literal": {
         "status": "same",
         "differences": 0,
-        "clean": true
+        "clean": true,
+        "cannotBuild": 0
       },
       "rules": {
         "status": "same",
@@ -197,7 +227,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     }

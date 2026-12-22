@@ -165,7 +165,8 @@ modules:
           required: false
           description: Optional. What the form should do instead, in the user's own
             words, e.g. "ask Has Co-Borrower as a tick box". The agent then changes
-            only that. Leave empty to rebuild the item from ServiceNow.
+            only that. Leave empty to rebuild the item from ServiceNow; that is
+            refused on a form that already carries a decision of its owner.
     - key: accept-difference
       name: Accept a difference
       function: rovo-accept

@@ -2,7 +2,7 @@
 // agent did.
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable, TextArea, Label, Spinner, Code, Strong, Link, User,
+  Box, Stack, Inline, Heading, Text, Button, ButtonGroup, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable, TextArea, Label, Spinner, Code, Strong, Link, User,
 } from '@forge/react';
 import { view as bridgeView } from '@forge/bridge';
 import { summaryParts, kindWords, unexplainedWords } from './summary.js';
@@ -100,6 +100,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
   const [ask, setAsk] = useState('');
   const [sent, setSent] = useState(null); // the decisions there were when one was sent from this page, to say here when it is carried out
   const [needSpace, setNeedSpace] = useState(false);
+  const [startOver, setStartOver] = useState(false); // asking first: a rebuild would drop what the owner decided
   const [unlisted, setUnlisted] = useState(null); // null until Jira has answered
   useEffect(() => { bridgeView.getContext().then((c) => setSiteUrl(c?.siteUrl || '')).catch(() => {}); }, []);
 
@@ -142,6 +143,8 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
     await load(); onChanged();
     return r;
   };
+  const decided = result.asks || [];
+  const dropped = (result.dropped || []).filter((a) => !decided.some((x) => x.text === a.text));
   const publish = () => (state.settings.projectKey || !PUBLISHABLE.has(result.status) ? act('publish', { sysId }, 'Published') : setNeedSpace(true));
   const send = async () => { const before = (result.asks || []).length; const r = await act('ask', { sysId, ask }, 'Ask'); if (r.ok) { setSent(before); setAsk(''); } };
   const done = sent !== null && !working && job?.state !== 'failed' && (result.asks || []).length > sent ? result.asks[result.asks.length - 1].text : '';
@@ -161,9 +164,9 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
         {item.prices ? <Text><Strong>Prices:</Strong> {[item.prices.line ? `the form opens with "${item.prices.line}"` : '', item.prices.pricedChoices ? `${count(item.prices.pricedChoices, 'choice')} ${item.prices.pricedChoices === 1 ? 'shows its' : 'show their'} price as in ServiceNow` : ''].filter(Boolean).join(', and ')}. Jira Service Management adds no order total and keeps no price on the request.</Text> : null}
         {item.afterSubmit ? <Text><Strong>After it is submitted,</Strong> ServiceNow {item.afterSubmit}. Twinform does not rebuild that part: set it up in Jira Service Management before cutover.</Text> : null}
         <Inline space="space.100" alignBlock="center" shouldWrap>
-          <LoadingButton appearance={PUBLISHABLE.has(result.status) ? 'default' : 'primary'} isLoading={busy === 'Rebuild'} isDisabled={locked && busy !== 'Rebuild'} onClick={() => act('rebuild', { sysId }, 'Rebuild')}>Rebuild with the agent</LoadingButton>
+          <LoadingButton appearance={PUBLISHABLE.has(result.status) || result.by === 'agent' ? 'default' : 'primary'} isLoading={busy === 'Rebuild'} isDisabled={locked && busy !== 'Rebuild'} onClick={() => (decided.length ? setStartOver(true) : act('rebuild', { sysId }, 'Rebuild'))}>Rebuild with the agent</LoadingButton>
           <LoadingButton appearance={PUBLISHABLE.has(result.status) ? 'primary' : 'default'} isLoading={busy === 'Published'} isDisabled={locked && busy !== 'Published'} onClick={publish}>Publish to the portal</LoadingButton>
-          {d.canUndo ? <LoadingButton appearance="subtle" isLoading={busy === 'Undone'} isDisabled={locked && busy !== 'Undone'} onClick={() => act('undo', { sysId }, 'Undone')}>Undo the last decision</LoadingButton> : null}
+          {d.canUndo ? <LoadingButton appearance="subtle" isLoading={busy === 'Undone'} isDisabled={locked && busy !== 'Undone'} onClick={() => act('undo', { sysId }, 'Undone')}>{decided.length ? 'Undo the last decision' : 'Undo the rebuild'}</LoadingButton> : null}
         </Inline>
       </Stack>
 
@@ -172,10 +175,22 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
           <SpacePicker id="item-space" onSaved={() => { setNeedSpace(false); act('publish', { sysId }, 'Published'); }} />
         </SectionMessage>
       ) : null}
+      {startOver && decided.length && !working ? (
+        <SectionMessage appearance="warning" title={decided.length === 1 ? 'Start again without this decision?' : `Start again without these ${decided.length} decisions?`}>
+          <Stack space="space.100">
+            {decided.map((a) => <Text key={a.at}>{`"${a.text}" (${a.at.slice(0, 10)})`}</Text>)}
+            <Text>A rebuild starts from ServiceNow's form, so the new one will not do this. To change the form as it is, write it under "Decide something else" instead. "Undo the rebuild" brings this form back.</Text>
+            <ButtonGroup>
+              <Button appearance="warning" isDisabled={locked} onClick={() => { setStartOver(false); act('rebuild', { sysId, dropDecisions: true }, 'Rebuild'); }}>Start again without {decided.length === 1 ? 'it' : 'them'}</Button>
+              <Button appearance="subtle" onClick={() => setStartOver(false)}>Keep the form</Button>
+            </ButtonGroup>
+          </Stack>
+        </SectionMessage>
+      ) : null}
       {publishing ? <Text>The ready forms are still being published. This item can be changed once that ends.</Text> : null}
       <Problem r={msg} />
       {msg && msg.ok && msg.info === 'Published' ? <SectionMessage appearance="success" title="Published"><Text>The request type and its form are live. Customers can open it by its link{unlisted ? ', and see it on the portal once it is in a portal group' : ''}.</Text></SectionMessage> : null}
-      {msg && msg.ok && msg.info === 'Undone' ? <SectionMessage appearance="success" title="Undone"><Text>The form is back to what it was before the last decision.{published && !published.older ? ' The portal keeps the published form until you publish again.' : ''}</Text></SectionMessage> : null}
+      {msg && msg.ok && msg.info === 'Undone' ? <SectionMessage appearance="success" title="Undone"><Text>The form is back to what it was before.{published && !published.older ? ' The portal keeps the published form until you publish again.' : ''}</Text></SectionMessage> : null}
       {working ? <SectionMessage appearance="information" title={job.ask ? 'The agent is carrying out your decision' : 'The agent is working on this item'}><Text>{job.ask ? `"${job.ask}" ` : ''}{job.state === 'queued' ? 'It is queued.' : 'It is running.'} This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}{job.ask ? ` The decision was: "${job.ask}"` : ''}</Text></SectionMessage> : null}
       {published?.older ? (
@@ -249,6 +264,18 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
         <Stack space="space.100">
           <Heading size="small">What people decided ({result.asks.length})</Heading>
           {result.asks.map((a) => <Text key={a.at}><Strong>{a.at.slice(0, 10)}</Strong> "{a.text}" ({label(a.from) === label(a.to) ? `${label(a.to)}, before and after` : `${label(a.from)}, then ${label(a.to)}`})</Text>)}
+        </Stack>
+      ) : null}
+      {dropped.length ? (
+        <Stack space="space.100">
+          <Heading size="small">Decided earlier, and not in this form ({dropped.length})</Heading>
+          <Text>The form was started again from ServiceNow's after these.</Text>
+          {dropped.map((a) => (
+            <Inline key={a.at} space="space.100" alignBlock="center" shouldWrap>
+              <Text><Strong>{a.at.slice(0, 10)}</Strong> "{a.text}"</Text>
+              <Button spacing="compact" appearance="subtle" isDisabled={working} onClick={() => setAsk(a.text)}>Ask for it again</Button>
+            </Inline>
+          ))}
         </Stack>
       ) : null}
       {(result.decisions || []).length ? (

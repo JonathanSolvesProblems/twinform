@@ -32,7 +32,7 @@ const KIND = {
   unsupported_type: 'type of question', client_script: 'script', policy_script: 'script in a policy',
   protected_script: 'hidden script', script_unseen: 'script to check', policy_condition: 'filled in from outside',
   person_decision: 'your decision', requester_default: 'starts empty', server_default: 'filled in by ServiceNow',
-  cannot_answer: 'cannot be answered', server_lookup: 'looked up on the server', value_after_submit: 'filled in after sending',
+  tick_group: 'one box of several', cannot_answer: 'cannot be answered', server_lookup: 'looked up on the server', value_after_submit: 'filled in after sending',
   url_parameter: 'from the page link', not_needed: 'no effect', platform_gap: 'not possible in Jira', other: 'other',
 };
 export const kindWords = (kind) => KIND[kind] || String(kind || '').replace(/_/g, ' ');

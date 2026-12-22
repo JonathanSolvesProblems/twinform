@@ -254,7 +254,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     const lapsed = lapsedFrom(stored, plan, STARTED_OVER, new Date().toISOString());
-    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed });
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed, dropped: droppedFrom(stored) });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const sum = { ...summaryOf(item, { ...r, plan }), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
@@ -306,7 +306,7 @@ export async function resync() {
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
     const lapsed = lapsedFrom(old, plan, STARTED_OVER, new Date().toISOString());
-    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed });
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed, dropped: droppedFrom(old) });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const entry = { ...summaryOf(item, { ...r, plan }), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
     await setValue(`sum:${item.sysId}`, entry);
@@ -442,7 +442,7 @@ export async function itemDetail(sysId) {
   const lapsed = (result.lapsed || []).map((f) => ({ kind: f.kind, words: f.detail, by: f.acceptedBy?.accountId, at: f.acceptedBy?.at, why: f.why, since: f.at }));
   const withIds = { ...result, diffs, accepted, lapsed, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(item, result.plan, l), words: wordsOf(l), canAccept: canAccept(l) })) };
   const handover = await getValue(`handover:${sysId}`);
-  return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published: published && { ...published, older: olderOnPortal(await getValue(`onportal:${sysId}`), printOf(item, result.plan)) } };
+  return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: hasEarlierForm(result) && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published: published && { ...published, older: olderOnPortal(await getValue(`onportal:${sysId}`), printOf(item, result.plan)) } };
 }
 
 // The twin view (src/core/parity/twin.js): one set of answers played into both forms, now. copy:
@@ -472,7 +472,9 @@ async function updateIndex(sysId, summary) {
 // Who asked is not kept: an account ID is personal data, and the run does not need it.
 // ask: what the item's owner decided, in their words (src/agent/decision.js). With it the agent
 // changes the form as it is now; without it the item is rebuilt from ServiceNow's.
-export async function requestRebuild(sysId, { ask } = {}) {
+// That second kind starts again without what the owner decided, so on a form that carries a
+// decision it has to be asked for in so many words (dropDecisions).
+export async function requestRebuild(sysId, { ask, dropDecisions } = {}) {
   const decision = typeof ask === 'string' ? ask.replace(/\s+/g, ' ').trim() : '';
   if (ask !== undefined && decision.length < 5) throw new AppError('Say what the form should do instead, for example "Ask Has Co-Borrower as a tick box and show the section when it is ticked".', 'validation');
   if (decision.length > ASK_MAX) throw new AppError(`Keep the decision under ${ASK_MAX} characters.`, 'validation');
@@ -483,6 +485,11 @@ export async function requestRebuild(sysId, { ask } = {}) {
   if (isLive(await getValue(`job:${sysId}`))) {
     if (decision) throw new AppError('The agent is already working on this item. Send the decision when it has finished.', 'business', true);
     return { queued: true, already: true };
+  }
+  const asked = decision || dropDecisions === true ? [] : (await getJson(`result:${sysId}`))?.asks || [];
+  if (asked.length) {
+    const said = asked.map((a) => `"${a.text}"`).join(' and ');
+    throw new AppError(`This form already does what its owner decided: ${said}. A rebuild starts again from ServiceNow's form, without ${asked.length === 1 ? 'that decision' : 'those decisions'}, so nothing was started. To change the form as it is, say what it should do instead. To start again anyway, open the item in Twinform and press Rebuild with the agent.`, 'business');
   }
   const s = await getSettings();
   const r = await runRoom(s);
@@ -667,10 +674,13 @@ export async function runRebuild(sysId, token) {
     Object.assign(record, parityForItem(item, record.plan), { plan: record.plan });
   }
   record.lapsed = lapsedFrom(now, record.plan, MADE_AGAIN, new Date().toISOString());
+  record.dropped = ask ? now?.dropped : droppedFrom(now);
   if (ask) {
     record.decisions = [...(now?.decisions || []), ...r.decisions.map((d) => ({ ...d, asked: true }))];
     record.asks = [...(now?.asks || []), { text: ask, at: new Date().toISOString(), from: now?.status, to: record.status }];
     await putJson(`before:${sysId}`, now); // what "Undo" goes back to
+  } else if ((now?.asks || []).length) {
+    await putJson(`before:${sysId}`, now); // started again without the decisions, as a person asked: "Undo" brings them back
   } else {
     await delJson(`before:${sysId}`);
   }
@@ -680,7 +690,14 @@ export async function runRebuild(sysId, token) {
   return record;
 }
 
-// Back to the form as it was before the last decision was carried out. The run stays paid for.
+// What the owner had decided on a form that starts again without it. The page keeps listing it.
+const droppedFrom = (old) => ((old?.asks || []).length ? [...(old.dropped || []), ...old.asks] : old?.dropped);
+// A form that was changed as its owner decided, or rebuilt without what they had decided, can go
+// back to the one before.
+const hasEarlierForm = (result) => [result.asks, result.dropped].some((x) => (x || []).length > 0);
+
+// Back to the form as it was before the last decision was carried out, or before a rebuild that
+// started again without the decisions. The run stays paid for.
 export async function undoDecision(sysId) {
   if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item. Wait for it to finish first.', 'business', true);
   if (importing(await getValue('job:import'))) throw new AppError('The catalog is being imported, so this form may be about to change. Wait for the import to finish first.', 'business', true);
@@ -961,7 +978,7 @@ export async function reportPersonalData({ now = Date.now() } = {}) {
       const n = closed.reduce((sum, id) => sum + eraseAccountIn(result, id), 0);
       if (n) { erased += n; await putJson(`result:${sysId}`, result); }
       // The copy "Undo" goes back to holds the same acceptances.
-      const before = result.asks ? await getJson(`before:${sysId}`) : null;
+      const before = hasEarlierForm(result) ? await getJson(`before:${sysId}`) : null;
       if (before && closed.reduce((sum, id) => sum + eraseAccountIn(before, id), 0)) await putJson(`before:${sysId}`, before);
     });
     for (const id of closed) delete index[id];

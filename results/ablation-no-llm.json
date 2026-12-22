@@ -13,19 +13,19 @@
     "clean": 64,
     "byStatus": {
       "same_except_flagged": 24,
-      "held_for_person": 31,
+      "held_for_person": 32,
       "same": 36,
-      "differs": 21,
+      "differs": 20,
       "unproven": 9
     }
   },
   "rules": {
     "items": 121,
     "publishable": 37,
-    "clean": 74,
+    "clean": 75,
     "byStatus": {
-      "same_except_flagged": 37,
-      "held_for_person": 47,
+      "same_except_flagged": 38,
+      "held_for_person": 46,
       "same": 37
     }
   },
@@ -60,8 +60,8 @@
         "publishable": 2,
         "clean": 10,
         "byStatus": {
-          "held_for_person": 9,
-          "differs": 16,
+          "held_for_person": 10,
+          "differs": 15,
           "same_except_flagged": 4,
           "same": 2,
           "unproven": 7
@@ -70,10 +70,10 @@
       "rules": {
         "items": 38,
         "publishable": 2,
-        "clean": 18,
+        "clean": 19,
         "byStatus": {
-          "held_for_person": 20,
-          "same_except_flagged": 16,
+          "held_for_person": 19,
+          "same_except_flagged": 17,
           "same": 2
         }
       }
@@ -144,7 +144,7 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 7297,
+        "ms": 10055,
         "notes": [
           {
             "kind": "other",
@@ -299,7 +299,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 6,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": [
@@ -371,7 +371,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 27,
+        "ms": 103,
         "notes": []
       },
       "engineChanges": []
@@ -536,7 +536,7 @@
         "tried": 248,
         "kept": 2,
         "changes": 6,
-        "ms": 36263,
+        "ms": 67412,
         "notes": [
           {
             "kind": "server_lookup",
@@ -565,7 +565,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 3153,
+        "ms": 15319,
         "notes": []
       },
       "engineChanges": []
@@ -588,7 +588,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 17,
         "notes": []
       },
       "engineChanges": [
@@ -614,7 +614,7 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 3476,
+        "ms": 14855,
         "notes": [
           {
             "kind": "other",
@@ -658,7 +658,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 13,
         "notes": []
       },
       "engineChanges": [
@@ -684,7 +684,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 67,
+        "ms": 335,
         "notes": []
       },
       "engineChanges": []
@@ -707,7 +707,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 75,
+        "ms": 246,
         "notes": []
       },
       "engineChanges": []
@@ -730,7 +730,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 23,
         "notes": []
       },
       "engineChanges": []
@@ -742,27 +742,23 @@
       "scenarios": 5,
       "literal": {
         "status": "differs",
-        "differences": 3,
+        "differences": 2,
         "clean": false,
         "cannotBuild": 1
       },
       "rules": {
-        "status": "held_for_person",
-        "differences": 1,
-        "clean": false,
-        "tried": 447,
-        "kept": 3,
-        "changes": 4,
-        "ms": 10151,
-        "notes": [
-          {
-            "kind": "other",
-            "detail": "These fields behave differently on the JSM form: owned.",
-            "proposal": "A person reviews them."
-          }
-        ]
+        "status": "same_except_flagged",
+        "differences": 0,
+        "clean": true,
+        "tried": 223,
+        "kept": 1,
+        "changes": 2,
+        "ms": 27650,
+        "notes": []
       },
-      "engineChanges": []
+      "engineChanges": [
+        8
+      ]
     },
     {
       "sysId": "e56a7ffe41011300964ff05369414ebd",
@@ -782,7 +778,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 7,
+        "ms": 11,
         "notes": []
       },
       "engineChanges": []
@@ -828,7 +824,7 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 426,
+        "ms": 1761,
         "notes": [
           {
             "kind": "server_lookup",
@@ -857,7 +853,7 @@
         "tried": 42,
         "kept": 2,
         "changes": 2,
-        "ms": 1970,
+        "ms": 11375,
         "notes": [
           {
             "kind": "server_lookup",
@@ -927,30 +923,36 @@
       "group": "public corpus",
       "scenarios": 7,
       "literal": {
-        "status": "differs",
-        "differences": 16,
+        "status": "held_for_person",
+        "differences": 8,
         "clean": false,
         "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 5,
+        "differences": 8,
         "clean": false,
-        "tried": 2513,
-        "kept": 12,
-        "changes": 12,
-        "ms": 23355,
+        "tried": 4,
+        "kept": 1,
+        "changes": 1,
+        "ms": 271,
         "notes": [
           {
+            "kind": "server_lookup",
+            "detail": "Client script \"Autopopulate Plant Record\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
             "kind": "other",
-            "detail": "These fields behave differently on the JSM form: requested_for, plant, pottery_type_2.",
+            "detail": "These fields behave differently on the JSM form: requested_for, name_1, description_1, planting_method_1, date_planted_1, pottery_type_1, amount_of_water_required_1.",
             "proposal": "A person reviews them."
           }
         ]
       },
       "engineChanges": [
         2,
-        3
+        3,
+        8
       ]
     },
     {
@@ -994,7 +996,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5,
+        "ms": 13,
         "notes": []
       },
       "engineChanges": []
@@ -1017,7 +1019,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 63,
+        "ms": 316,
         "notes": []
       },
       "engineChanges": []
@@ -1040,7 +1042,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 66,
+        "ms": 304,
         "notes": []
       },
       "engineChanges": []
@@ -1086,7 +1088,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 3533,
+        "ms": 16726,
         "notes": []
       },
       "engineChanges": []
@@ -1157,7 +1159,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5,
+        "ms": 34,
         "notes": []
       },
       "engineChanges": []
@@ -1180,7 +1182,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 5,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -1203,7 +1205,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 1733,
+        "ms": 8880,
         "notes": []
       },
       "engineChanges": []
@@ -1226,7 +1228,7 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 1756,
+        "ms": 9278,
         "notes": []
       },
       "engineChanges": []
@@ -1249,7 +1251,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 27,
+        "ms": 73,
         "notes": []
       },
       "engineChanges": []
@@ -1272,7 +1274,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -1318,7 +1320,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -1367,7 +1369,7 @@
         "tried": 80,
         "kept": 1,
         "changes": 1,
-        "ms": 4765,
+        "ms": 22963,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1447,7 +1449,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 10,
+        "ms": 31,
         "notes": []
       },
       "engineChanges": []
@@ -1520,7 +1522,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 6,
+        "ms": 10,
         "notes": []
       },
       "engineChanges": [
@@ -1592,7 +1594,7 @@
         "tried": 4,
         "kept": 1,
         "changes": 1,
-        "ms": 39,
+        "ms": 149,
         "notes": []
       },
       "engineChanges": [
@@ -1640,7 +1642,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 23,
+        "ms": 58,
         "notes": []
       },
       "engineChanges": []
@@ -1663,7 +1665,7 @@
         "tried": 225,
         "kept": 3,
         "changes": 9,
-        "ms": 15591,
+        "ms": 20953,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1722,7 +1724,7 @@
         "tried": 631,
         "kept": 6,
         "changes": 6,
-        "ms": 12739,
+        "ms": 41806,
         "notes": [
           {
             "kind": "server_lookup",
@@ -1758,7 +1760,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 9,
         "notes": []
       },
       "engineChanges": [
@@ -1784,7 +1786,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 19,
         "notes": []
       },
       "engineChanges": []
@@ -1807,7 +1809,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 265,
+        "ms": 1728,
         "notes": [
           {
             "kind": "other",
@@ -1836,7 +1838,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 273,
+        "ms": 1653,
         "notes": [
           {
             "kind": "other",
@@ -1865,7 +1867,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 21768,
+        "ms": 23010,
         "notes": [
           {
             "kind": "other",
@@ -1899,7 +1901,7 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 21907,
+        "ms": 22870,
         "notes": [
           {
             "kind": "other",
@@ -2005,7 +2007,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 6,
+        "ms": 14,
         "notes": []
       },
       "engineChanges": []
@@ -2074,7 +2076,7 @@
         "tried": 7,
         "kept": 1,
         "changes": 1,
-        "ms": 34,
+        "ms": 28,
         "notes": []
       },
       "engineChanges": [
@@ -2100,7 +2102,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -2146,7 +2148,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 13,
+        "ms": 29,
         "notes": []
       },
       "engineChanges": [
@@ -2267,7 +2269,7 @@
         "tried": 3,
         "kept": 1,
         "changes": 1,
-        "ms": 164,
+        "ms": 983,
         "notes": [
           {
             "kind": "other",
@@ -2303,7 +2305,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -2326,7 +2328,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 9,
         "notes": []
       },
       "engineChanges": []
@@ -2349,7 +2351,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -2420,7 +2422,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 7,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": [
@@ -2445,7 +2447,7 @@
         "tried": 5,
         "kept": 1,
         "changes": 1,
-        "ms": 11,
+        "ms": 10,
         "notes": []
       },
       "engineChanges": [
@@ -2470,7 +2472,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 10,
         "notes": []
       },
       "engineChanges": [
@@ -2496,7 +2498,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4,
+        "ms": 9,
         "notes": []
       },
       "engineChanges": [
@@ -2521,7 +2523,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 9,
         "notes": []
       },
       "engineChanges": []
@@ -2667,7 +2669,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 4,
+        "ms": 9,
         "notes": []
       },
       "engineChanges": []
@@ -2690,7 +2692,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": []
@@ -2745,26 +2747,33 @@
       "sysId": "c78b8ca197fa811021983d1e6253af85",
       "name": "Set a delegate for a direct report",
       "group": "ServiceNow demo catalog",
-      "scenarios": 1,
+      "scenarios": 17,
       "literal": {
         "status": "held_for_person",
-        "differences": 2,
+        "differences": 3,
         "clean": false,
         "cannotBuild": 0
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 2,
+        "differences": 3,
         "clean": false,
-        "tried": 2,
-        "kept": 0,
-        "changes": 0,
-        "ms": 1,
-        "notes": []
+        "tried": 4,
+        "kept": 1,
+        "changes": 1,
+        "ms": 74,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: user, approvals.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": [
         2,
-        3
+        3,
+        8
       ]
     },
     {
@@ -2834,7 +2843,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 638,
+        "ms": 1823,
         "notes": [
           {
             "kind": "other",
@@ -2886,7 +2895,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 75,
+        "ms": 295,
         "notes": []
       },
       "engineChanges": []
@@ -2909,7 +2918,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 334,
+        "ms": 1702,
         "notes": [
           {
             "kind": "other",
@@ -2938,7 +2947,7 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 317,
+        "ms": 1716,
         "notes": [
           {
             "kind": "other",
@@ -2967,7 +2976,7 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 86,
+        "ms": 266,
         "notes": []
       },
       "engineChanges": []
@@ -2990,7 +2999,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2974,
+        "ms": 7743,
         "notes": [
           {
             "kind": "server_lookup",
@@ -3052,7 +3061,7 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 5,
         "notes": []
       },
       "engineChanges": []
@@ -3075,7 +3084,7 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 7981,
+        "ms": 10052,
         "notes": [
           {
             "kind": "other",
@@ -3215,7 +3224,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 9,
+        "ms": 30,
         "notes": [
           {
             "kind": "server_lookup",
@@ -3249,7 +3258,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2,
+        "ms": 3,
         "notes": []
       },
       "engineChanges": []
@@ -3295,7 +3304,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1,
+        "ms": 0,
         "notes": []
       },
       "engineChanges": []
@@ -3318,7 +3327,7 @@
         "tried": 2,
         "kept": 0,
         "changes": 0,
-        "ms": 3,
+        "ms": 1,
         "notes": []
       },
       "engineChanges": [

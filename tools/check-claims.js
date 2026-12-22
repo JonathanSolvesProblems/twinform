@@ -71,13 +71,12 @@ const PHRASINGS = [
   { re: /(?:they only write|rules only have) (two) notes/g, facts: (m) => [['corpus kinds of note the rules write', num(m[1])]] },
   // Naming a difference needs no model: "fixed rules with the agent's own tools name them all".
   { re: /[Ff]ixed rules with the agent's own tools name them all/g, facts: () => [['corpus current unexplained rules', 0], ['corpus current unproven rules', 0]] },
-  // How different the copy's 16 are from each other: "The 16 come down to 7 different cases".
+  // How different the copy's 15 are from each other: "The 15 come down to 6 different cases".
   { re: /(?:The (\d+) come down to|think of it as) (\d+) different cases/g,
     facts: (m) => [...(m[1] ? [['corpus current unexplained literal', +m[1]]] : []), ['corpus wrong copies that are different cases', +m[2]]] },
   // Every difference, one by one: "113 differences are left after the copy, 66 after the rules and 83 after the agent".
   { re: /(\d+) differences are left after the copy, (\d+) after the rules and (\d+) after the agent/g,
     facts: (m) => [['corpus differences left literal', +m[1]], ['corpus differences left rules', +m[2]], ['corpus differences left agent', +m[3]]] },
-  { re: /The agent leaves (\d+) more than the rules on one form, "Create\/Update Plant"/g, facts: (m) => [['plant form differences the agent leaves over the rules', +m[1]]] },
   // The forms nobody can accept as they are: "On 9 of those, accepting is not enough", "On 9 of the 35 nobody can just accept".
   { re: /On (\d+) of (?:those, accepting is not enough|the (\d+) nobody can just accept)/g,
     facts: (m) => [['corpus forms nobody can accept as they are', +m[1]], ...(m[2] ? [['corpus current named agent', +m[2]]] : [])] },
@@ -119,6 +118,9 @@ const PHRASINGS = [
   { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on (\d+) of the public forms\. Another (\d+) and (\d+) call ServiceNow's server/g,
     facts: (m) => [['live portal demo agreed', +m[1]], ['live portal demo scenarios', +m[2]], ['live portal corpus agreed', +m[3]], ['live portal corpus scenarios', +m[4]],
       ['live portal corpus settled forms', +m[5]], ['live portal demo unproven', +m[6]], ['live portal corpus unproven', +m[7]]] },
+  // "all 290 graded scenarios agree on both, and Submit is stopped in 77 of them"
+  { re: /all (\d+) graded scenarios agree on both, and Submit is stopped in (\d+) of them/g,
+    facts: (m) => [['live portal all graded', +m[1]], ['live portal all agreed', +m[1]], ['live portal all stopped at submit', +m[2]]] },
   { re: /Those scenarios are on (\d+) of the public forms/g, facts: (m) => [['live portal corpus settled forms', +m[1]]] },
   // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
   { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
@@ -158,6 +160,9 @@ const RETIRED = [
   { re: /approvals included/i, why: 'approval mapping is not built' },
   // Found on 22 December 2026: the rules version was missing two steps the agent's tools allow (a section Jira
   // cannot build, and naming what blocks a submit), and 7 forms were counted against it for that.
+  // Found on 22 December 2026 on ServiceNow's own portal (A17 and A18 in src/core/sim/snow.js).
+  { re: /can never be sent/i, why: 'making a locked empty question mandatory unlocks it on ServiceNow\'s portal, so the plant form can be sent' },
+  { re: /accepts? (?:it|the box|a tick box)?\s*(?:left )?unticked/i, why: 'ServiceNow\'s portal does not send a form whose required tick box is unticked' },
   { re: /(?:note is always the same|write the same note every time)/, why: 'the fixed rules write two kinds of note' },
   { re: /[Ff]ixed rules[^.|]{0,60} leave (?:7|9)\b/, why: 'the fixed rules were missing two steps the agent had; with them they leave none unnamed' },
   { re: /only (?:the one deciding|who decides) changes/i, why: 'the rules had fewer steps than the agent when this was written' },

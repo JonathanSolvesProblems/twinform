@@ -1,18 +1,20 @@
 {
- "readAt": "2026-12-22T00:23:42.364Z",
+ "readAt": "2026-12-22T08:56:14.993Z",
  "instance": "<personal developer instance>",
- "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
+ "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; the required questions still unanswered (what stops Submit) are read from the portal's own list; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
  "source": "ServiceNow demo catalog, read from the instance",
  "maxScenariosPerItem": 20,
  "counted": "scenarios the stand-in decides (it calls nothing it cannot run); an unproven one is listed with its rows but not counted",
  "unprovenNote": "A scenario the stand-in calls unproven (a server call) is not settled by this run: the instance may not hold the server code it calls (for example the VendorLookup script include).",
- "scenarios": 102,
- "agreed": 102,
- "fieldChecks": 423,
+ "scenarios": 123,
+ "agreed": 123,
+ "fieldChecks": 586,
  "fieldMisses": 0,
- "changedByScripts": 17,
- "changedAgreed": 17,
- "unproven": 49,
+ "changedByScripts": 20,
+ "changedAgreed": 20,
+ "submitCompared": 123,
+ "submitStopped": 15,
+ "unproven": 55,
  "errors": 0,
  "leftOut": [],
  "skipped": [
@@ -48,6 +50,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -67,6 +71,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -75,6 +81,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -83,6 +91,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -91,6 +101,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -110,6 +122,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -118,6 +132,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -126,6 +142,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -134,6 +152,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -153,6 +173,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -172,6 +194,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -191,6 +215,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -210,6 +236,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -229,6 +257,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -248,6 +278,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -267,6 +299,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -286,6 +320,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -305,6 +341,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -324,6 +362,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -341,6 +381,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -358,6 +400,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -375,6 +419,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -392,6 +438,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -409,6 +457,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -426,6 +476,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -443,6 +495,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -460,6 +514,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -477,6 +533,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -494,6 +552,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -511,6 +571,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -528,6 +590,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -545,6 +609,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -562,6 +628,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -579,6 +647,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -596,6 +666,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -613,6 +685,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -630,6 +704,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -647,6 +723,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "cleared",
@@ -673,6 +751,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -692,6 +772,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -711,6 +793,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -730,12 +814,20 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "mid_server",
        "dim": "value",
        "standIn": "filled",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "mid_server"
       }
      ]
     },
@@ -747,6 +839,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -757,6 +851,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -767,6 +863,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -777,6 +875,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -787,6 +887,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -797,12 +899,20 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "mid_server",
        "dim": "value",
        "standIn": "sample text",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "mid_server"
       }
      ]
     },
@@ -814,6 +924,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -824,12 +936,20 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": [
       {
        "var": "mid_server",
        "dim": "value",
        "standIn": "sample text",
        "live": ""
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "can be sent",
+       "live": "mid_server"
       }
      ]
     }
@@ -839,23 +959,31 @@
    "sysId": "346f077643140210cf6f07dcc4b8f2df",
    "name": "Create a Standalone Schema",
    "questions": 4,
-   "scenariosInItem": 5,
-   "scenarios": 5,
+   "scenariosInItem": 9,
+   "scenarios": 9,
    "decided": 0,
    "agree": 0,
-   "unproven": 5,
+   "unproven": 9,
    "errors": 0,
    "rows": [
     {
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": [
       {
        "var": "schema_id",
        "dim": "value",
        "standIn": "",
        "live": "1"
+      },
+      {
+       "var": "(form)",
+       "dim": "submit",
+       "standIn": "schema_id",
+       "live": "can be sent"
       }
      ]
     },
@@ -866,6 +994,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -875,6 +1005,52 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": ".",
+      "input_source_choices": "attachment"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": ".",
+      "input_source_choices": "JSON"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": "x . x",
+      "input_source_choices": "attachment"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "schema_id": "x . x",
+      "input_source_choices": "JSON"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -884,6 +1060,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -893,6 +1071,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -912,6 +1092,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -931,6 +1113,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -950,6 +1134,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -969,6 +1155,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -978,6 +1166,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -987,6 +1177,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -996,6 +1188,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1005,6 +1199,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1024,6 +1220,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1043,6 +1241,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1062,6 +1262,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1081,6 +1283,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1100,6 +1304,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1119,6 +1325,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1138,6 +1346,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1157,6 +1367,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1176,6 +1388,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1184,6 +1398,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1192,6 +1408,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1211,6 +1429,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1230,6 +1450,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1249,6 +1471,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1268,6 +1492,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1287,6 +1513,8 @@
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1297,6 +1525,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1307,6 +1537,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1317,6 +1549,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1327,6 +1561,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1337,6 +1573,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1347,6 +1585,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1357,6 +1597,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1367,6 +1609,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1386,6 +1630,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1394,17 +1640,19 @@
    "sysId": "00766c3c67271300dbfdbb2d07415ae8",
    "name": "Manage Knowledge Ownership Group",
    "questions": 7,
-   "scenariosInItem": 13,
-   "scenarios": 13,
-   "decided": 9,
-   "agree": 9,
-   "unproven": 4,
+   "scenariosInItem": 31,
+   "scenarios": 20,
+   "decided": 14,
+   "agree": 14,
+   "unproven": 6,
    "errors": 0,
    "rows": [
     {
      "scenario": {},
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1415,16 +1663,32 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
      "scenario": {
       "request_type": "create_group",
       "ownership_group": "",
-      "name": "sample text"
+      "name": ",g_form.getValue("
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "",
+      "name": ","
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1435,6 +1699,32 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "ref-1",
+      "name": "edit_group"
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "create_group",
+      "ownership_group": "ref-1",
+      "name": ","
+     },
+     "changedFromLoad": true,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1445,16 +1735,32 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
      "scenario": {
       "request_type": "edit_group",
       "ownership_group": "",
-      "name": ""
+      "name": "edit_group"
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "",
+      "name": ",g_form.getValue("
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1465,16 +1771,32 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
      "scenario": {
       "request_type": "edit_group",
       "ownership_group": "ref-1",
-      "name": ""
+      "name": "edit_group"
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "edit_group",
+      "ownership_group": "ref-1",
+      "name": ",g_form.getValue("
+     },
+     "changedFromLoad": true,
+     "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1485,6 +1807,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": true,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1495,16 +1819,32 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
      "scenario": {
       "request_type": "",
       "ownership_group": "",
-      "name": "sample text"
+      "name": ",g_form.getValue("
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "",
+      "name": ","
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
@@ -1515,16 +1855,32 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     },
     {
      "scenario": {
       "request_type": "",
       "ownership_group": "ref-1",
-      "name": "sample text"
+      "name": "edit_group"
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "request_type": "",
+      "ownership_group": "ref-1",
+      "name": ","
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1544,6 +1900,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1563,6 +1921,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1582,6 +1942,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1601,6 +1963,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1620,6 +1984,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1639,6 +2005,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1647,6 +2015,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1655,6 +2025,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1663,6 +2035,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1671,6 +2045,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1690,6 +2066,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1698,6 +2076,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1706,6 +2086,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1714,6 +2096,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -1733,6 +2117,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1752,6 +2138,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1760,6 +2148,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1768,6 +2158,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1787,6 +2179,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1806,6 +2200,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1825,6 +2221,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1844,6 +2242,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1863,6 +2263,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1882,6 +2284,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1901,6 +2305,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1909,6 +2315,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1917,6 +2325,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1936,6 +2346,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1944,6 +2356,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -1952,6 +2366,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1971,6 +2387,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -1990,6 +2408,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2009,6 +2429,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2028,6 +2450,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2047,6 +2471,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2066,6 +2492,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2074,6 +2502,8 @@
      },
      "changedFromLoad": true,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     },
     {
@@ -2082,6 +2512,8 @@
      },
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2101,6 +2533,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2120,6 +2554,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2128,10 +2564,10 @@
    "sysId": "c78b8ca197fa811021983d1e6253af85",
    "name": "Set a delegate for a direct report",
    "questions": 8,
-   "scenariosInItem": 1,
-   "scenarios": 1,
-   "decided": 1,
-   "agree": 1,
+   "scenariosInItem": 17,
+   "scenarios": 17,
+   "decided": 17,
+   "agree": 17,
    "unproven": 0,
    "errors": 0,
    "rows": [
@@ -2139,6 +2575,216 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "true",
+      "notifications": "true",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "true",
+      "notifications": "true",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "true",
+      "notifications": "false",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "true",
+      "notifications": "false",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "false",
+      "notifications": "true",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "false",
+      "notifications": "true",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "false",
+      "notifications": "false",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "true",
+      "assignments": "false",
+      "notifications": "false",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "true",
+      "notifications": "true",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "true",
+      "notifications": "true",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "true",
+      "notifications": "false",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "true",
+      "notifications": "false",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "false",
+      "notifications": "true",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "false",
+      "notifications": "true",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "false",
+      "notifications": "false",
+      "invitations": "true"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "approvals": "false",
+      "assignments": "false",
+      "notifications": "false",
+      "invitations": "false"
+     },
+     "changedFromLoad": false,
+     "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": true,
      "disagreements": []
     }
    ]
@@ -2158,6 +2804,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2177,6 +2825,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2196,6 +2846,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2215,6 +2867,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2234,6 +2888,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2253,6 +2909,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2272,6 +2930,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2291,6 +2951,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]
@@ -2310,6 +2972,8 @@
      "scenario": {},
      "changedFromLoad": false,
      "standInUnproven": false,
+     "submitCompared": true,
+     "stopped": false,
      "disagreements": []
     }
    ]

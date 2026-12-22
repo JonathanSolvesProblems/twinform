@@ -8,7 +8,7 @@ import { scenariosFor } from './parity/scenarios.js';
 import { play } from './parity/run.js';
 import { INPUT_TYPES } from './snow/catalog.js';
 
-export const ENGINE = 7;
+export const ENGINE = 8;
 
 // Version 3 corrects the ServiceNow stand-in against the live portal (tools/live-snow.js). An item
 // is touched when one of the corrections can change what its form does:
@@ -24,16 +24,25 @@ const touchedByPortalCorrections = (item) =>
 // (An empty answer is no longer offered where a requester cannot give one: that removes
 // scenarios, which can only keep or improve an earlier result, so it touches nothing.)
 
-function firesA13(item) {
+// Whether something is true of an item's ServiceNow form in any of its scenarios.
+function inAScenario(item, holds) {
   const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type));
-  if (!item.policies.some((p) => p.actions.some((a) => a.mandatory !== 'ignore')) && !item.clientScripts.some((s) => /setMandatory\s*\(/.test(s.script))) return false;
   for (const sc of scenariosFor(item).scenarios) {
     const form = createSnowForm(item);
     play(form, item, sc, inputs);
-    if (form.log.platform.some((x) => x.rule === 'A13')) return true;
+    if (holds(form)) return true;
   }
   return false;
 }
+const makesMandatory = (item) => item.policies.some((p) => p.actions.some((a) => a.mandatory !== 'ignore')) || item.clientScripts.some((s) => /setMandatory\s*\(/.test(s.script));
+const fires = (item, rule) => makesMandatory(item) && inAScenario(item, (form) => form.log.platform.some((x) => x.rule === rule));
+function firesA13(item) { return fires(item, 'A13'); }
+
+// Version 8 corrects two more rules against the live portal: a locked empty question that becomes
+// mandatory can be answered (A17), and a box left unticked is no answer (A18).
+const touchedByRequiredRules = (item) => fires(item, 'A17')
+  || (item.variables.some((v) => v.type === 'checkbox') && (makesMandatory(item) || item.variables.some((v) => v.type === 'checkbox' && v.mandatory))
+    && inAScenario(item, (form) => { const now = form.observe(); return item.variables.some((v) => v.type === 'checkbox' && now[v.name]?.mandatory); }));
 
 export const ENGINE_CHANGES = [
   { version: 2, what: 'a default of the person filling the form (gs.getUserID()) is now carried over', affects: (item) => item.variables.some(isRequesterDefault) },
@@ -53,6 +62,7 @@ export const ENGINE_CHANGES = [
   // something, the typed values a script compares with are tried, and messages, alerts and changed
   // wording wait for a person like everything else no stand-in can compare.
   { version: 7, what: 'the comparison is stricter', affects: () => false },
+  { version: 8, what: 'the ServiceNow side now behaves as the live portal does when a question becomes required: a locked empty one can be answered, and a box left unticked is not an answer', affects: touchedByRequiredRules },
 ];
 
 // The changes since `built` (agent work with no version predates versioning: 1) that touch item.

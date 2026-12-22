@@ -33,7 +33,7 @@ ui.define('writeReport', safe(() => app.writeReport({ force: true })));
 ui.define('connect', safe((p) => app.connectServiceNow(p)));
 ui.define('import', safe(({ source, itemQuery }) => (source === 'servicenow' ? app.requestImport(itemQuery) : app.importCatalog({ source: 'sample' }))));
 ui.define('item', safe(async ({ sysId }) => ({ ...(await app.itemDetail(sysId)), job: await app.jobStatus(sysId) })));
-ui.define('rebuild', safe(({ sysId }) => app.requestRebuild(sysId)));
+ui.define('rebuild', safe(({ sysId, dropDecisions }) => app.requestRebuild(sysId, { dropDecisions: dropDecisions === true })));
 ui.define('ask', safe(({ sysId, ask }) => app.requestRebuild(sysId, { ask: String(ask ?? '') })));
 ui.define('undo', safe(({ sysId }) => app.undoDecision(sysId)));
 ui.define('rebuildAll', safe(() => app.requestRebuildAll()));

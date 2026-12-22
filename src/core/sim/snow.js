@@ -24,7 +24,7 @@ export const checkboxDefault = (v) => (v.type === 'checkbox' && /^(true|false)$/
 
 export const ASSUMPTIONS = {
   A1: 'g_form.setDisplay(false) on a mandatory variable with no value does nothing (the platform keeps it visible).',
-  A2: 'g_form.setReadOnly(true) on a mandatory variable with no value does nothing.',
+  A2: 'g_form.setReadOnly(true) on a mandatory variable with no value does nothing. (A1 and A2 hold for an unticked box when it opens an unlabelled group of boxes, as one on its own does; the portal does hide or lock the others.)',
   A3: 'A UI policy action with "Clear the variable value" clears the value when the policy condition is true.',
   A4: 'Form load order: defaults, onLoad client scripts, onChange client scripts with isLoading=true, then UI policies marked On load, in order.',
   A5: 'On a change: onChange client scripts for that variable run first, then the UI policies whose condition names it, in order.',
@@ -39,6 +39,8 @@ export const ASSUMPTIONS = {
   A14: 'Choices with the same order number are listed by value, ignoring case (src/core/snow/catalog.js), so a select box without "Include none" starts on the first of them by value (seen on the live portal on Loaner Laptop, Request for Backup, Install Software, Create a Standalone Schema).',
   A15: 'A checkbox default written "True" or "FALSE" is the value "true" or "false" (seen on the live portal on Developer Laptop (Mac)).',
   A16: 'A requester cannot empty a select box or Yes/No without "Include none", nor a multiple choice that starts on a choice; scenarios do not offer that answer and the stand-in refuses it (seen on the live portal on Submit Tissue Request).',
+  A17: 'g_form.setMandatory(true) on a read-only variable with no value makes it editable, so the requester can answer it, and it stays so (seen on the live portal on Software Purchase, Vendor Account and Create/Update Plant).',
+  A18: 'An unticked box is no answer. Tick boxes that follow one another are one group, and when one of them is mandatory the portal asks for any one of the group to be ticked before it sends the form (seen on the live portal on 12 items with tick boxes, tools/live-boxes.js).',
 };
 
 const PORTAL_UI_TYPES = new Set(['1', '10']);
@@ -75,6 +77,26 @@ export function choicesOf(v) {
     return out;
   }
   return v.choices.map((c) => ({ value: c.value, label: c.label }));
+}
+
+// The groups the portal puts tick boxes in: the ones that follow one another, with the label before them if
+// there is one. By box name; each group is { boxes, labelled }. (A18)
+export function boxGroups(item) {
+  const groups = new Map();
+  let open = null;
+  let set = null;
+  let before = '';
+  for (const v of item.variables) {
+    if (v.type !== 'checkbox') open = null;
+    else {
+      if (!open || set !== v.variableSet) open = { boxes: [], labelled: before === 'label' };
+      open.boxes.push(v.name);
+      groups.set(v.name, open);
+    }
+    set = v.variableSet;
+    before = v.type;
+  }
+  return groups;
 }
 
 // Runs once inside each form's context and builds, there, every global a catalog script can
@@ -188,6 +210,13 @@ export function createSnowForm(item) {
   };
 
   const st = (name) => state.get(name);
+  const boxes = boxGroups(item);
+  const isBox = (name) => boxes.has(name);
+  const ticked = (name) => st(name)?.value === 'true';
+  // No answer yet: nothing in the question, or a box left unticked (A18).
+  const noAnswer = (name) => (isBox(name) ? !ticked(name) : st(name).value === '');
+  // Whether the portal refuses to hide or lock it while it is mandatory with no answer (A1, A2).
+  const held = (name) => vars.has(name) && noAnswer(name) && (!isBox(name) || (!boxes.get(name).labelled && boxes.get(name).boxes[0] === name));
   const isEffectivelyVisible = (name) => {
     const s = st(name);
     if (!s || !s.visible) return false;
@@ -223,7 +252,7 @@ export function createSnowForm(item) {
     const s = st(name);
     if (!s) return;
     wrote(name, 'setDisplay');
-    if (!show && s.mandatory && s.value === '' && vars.has(name)) return; // A1
+    if (!show && s.mandatory && held(name)) return; // A1
     if (s.visible !== !!show) acted();
     s.visible = !!show;
   }
@@ -234,9 +263,14 @@ export function createSnowForm(item) {
     if (!s) return;
     if (s.mandatory !== !!m) acted();
     s.mandatory = !!m;
-    if (m && s.value === '' && vars.has(name) && !s.visible) { // A13
+    if (!m || !vars.has(name) || !noAnswer(name)) return;
+    if (!s.visible) { // A13
       s.visible = true;
       log.platform.push({ rule: 'A13', in: name });
+    }
+    if (s.readOnly) { // A17
+      s.readOnly = false;
+      log.platform.push({ rule: 'A17', in: name });
     }
   }
 
@@ -244,7 +278,7 @@ export function createSnowForm(item) {
     const s = st(name);
     if (!s) return;
     wrote(name, 'setReadOnly');
-    if (ro && s.mandatory && s.value === '') return; // A2
+    if (ro && s.mandatory && held(name)) return; // A2
     if (s.readOnly !== !!ro) acted();
     s.readOnly = !!ro;
   }
@@ -537,7 +571,8 @@ export function createSnowForm(item) {
 
   function submit() {
     const obs = observe();
-    const missing = Object.entries(obs).filter(([, o]) => o.mandatory && o.value === '').map(([n]) => n);
+    // A18: one ticked box answers for its group.
+    const missing = Object.entries(obs).filter(([n, o]) => o.mandatory && (isBox(n) ? !boxes.get(n).boxes.some(ticked) : o.value === '')).map(([n]) => n);
     let blocked = false;
     for (const cs of scripts.filter((s) => s.type === 'onSubmit')) {
       if (runCs(cs, 'onSubmit', []) === false) { blocked = true; log.effects.add(effectKey(`script:${cs.name}`, cs.script)); }

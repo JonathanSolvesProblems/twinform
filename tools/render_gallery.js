@@ -101,6 +101,7 @@ const CSS = `
   .shotrow { display: flex; gap: 44px; align-items: flex-start; margin-top: 26px; }
   .shotrow.two > div:first-child { flex: none; width: 790px; } .shotrow.two > div > img { display: block; width: 100%; margin-bottom: 22px; }
   .slide.capture h1 { font-size: 46px; margin-top: 30px; }
+  .slide.dense h1 { font-size: 45px; margin-top: 26px; } .slide.dense .sub { margin-top: 12px; font-size: 23px; }
   .shotrow img { flex: none; max-width: 930px; max-height: 600px; border-radius: 14px; border: 1.5px solid ${LINE}; background: ${CARD}; }
   .side { flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 22px; line-height: 1.5; color: ${INK}; }
   .side p + p { margin-top: 16px; }
@@ -131,12 +132,12 @@ const CSS = `
   .ring span { position: absolute; right: -8px; top: 50%; transform: translate(100%, -50%); padding-left: 14px; font-family: 'Segoe UI', sans-serif; font-size: 18px; line-height: 1.3; color: #C9372C; font-weight: 600; width: 190px; }
   .pair .chip.off { border-color: #C9372C; color: #C9372C; }
   .card.tight { padding: 18px 32px 16px; } .card.tight .legend { margin-bottom: 14px; font-size: 18px; } .card.tight .bars { row-gap: 10px !important; } .card.tight .track.two, .card.tight .track.two .bar { height: 42px; } .card.tight .bars .name { font-size: 20px; } .card.tight .bars .name small { font-size: 15px; }
-  .said { display: grid; grid-template-columns: 420px 1fr; gap: 10px 24px; margin-top: 16px; font-family: 'Segoe UI', sans-serif; }
-  .said p { grid-column: 1 / -1; font-size: 20px; color: ${INK2}; }
+  .said { display: grid; grid-template-columns: 420px 1fr; gap: 10px 24px; margin-top: 14px; font-family: 'Segoe UI', sans-serif; }
+  .said p { grid-column: 1 / -1; font-size: 22px; color: ${INK2}; }
   .said > div { background: ${CARD}; border: 1.5px solid ${LINE}; border-left: 6px solid ${GRAY}; border-radius: 12px; padding: 14px 20px 16px; }
   .said > div.on { border-left-color: ${ACCENT}; }
   .said b { display: block; font-family: Bahnschrift, 'Segoe UI', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 6px; }
-  .said q { display: block; font-size: 19px; line-height: 1.4; color: ${INK}; } .said q.to { margin-top: 8px; }
+  .said q { display: block; font-size: 19.5px; line-height: 1.38; color: ${INK}; } .said q.to { margin-top: 8px; }
   .said small { display: block; margin: 9px 0 4px; font-size: 16px; color: ${INK2}; }
   .chip { display: inline-block; font-family: 'Segoe UI', sans-serif; font-size: 17px; padding: 4px 12px; border-radius: 999px; border: 1.5px solid ${INK2}; color: ${INK}; margin-right: 8px; }
 `;
@@ -269,20 +270,14 @@ const shotRow = (name, side) => `<div class="shotrow"><img src="${capture(name).
 // the portal for comparison only (Twinform's own publish refuses it).
 const HERO = { name: 'Developer Laptop', snow: 'snow-form-narrow', jsm: 'jsm-form-narrow', literal: 'jsm-literal-form-narrow', first: 'Are you an employee or a contractor?', last: 'Do you need local administrator rights?', hidden: 'Include a docking station' };
 
-// What the fixed rules and the agent each wrote about the same question, word for word from the results
-// files. bug: what the agent found wrong in the ServiceNow form itself. live: ServiceNow's own portal was
-// graded on every scenario of that form, and it behaves as both say.
-function BOTH_SAID(name = 'Co-Borrower', variable = 'owned') {
-  const rules = JSON.parse(readFileSync('results/ablation-no-llm.json', 'utf8')).rows.find((r) => r.name === name).rules.notes.find((n) => n.detail.includes(variable));
-  const { notes } = JSON.parse(readFileSync('results/agent-notes.json', 'utf8')).forms.find((x) => x.name === name);
-  const sentence = (re) => { const n = notes.find((x) => re.test(x.detail)); if (!n) throw new Error(`slide result: no note of the agent's says ${re}`); return n.detail.match(re)[0]; };
-  const seen = JSON.parse(readFileSync('results/live-snow-corpus.json', 'utf8')).items.find((x) => x.name === name);
-  return {
-    rules,
-    agent: sentence(/ServiceNow marks "Home is Owned by Borrower\(s\)" as mandatory.*?so on JSM it is optional\./),
-    bug: sentence(/ServiceNow never shows "Property Value".*?the condition is never met\./),
-    live: seen.decided === seen.scenariosInItem && seen.agree === seen.decided,
-  };
+// What the fixed rules and the agent each wrote about the same script, word for word from the results files.
+const SCRIPT = { form: 'Amazon Linux v1', name: 'On submit validation' };
+function BOTH_SAID({ form, name } = SCRIPT) {
+  const rules = JSON.parse(readFileSync('results/ablation-no-llm.json', 'utf8')).rows.find((r) => r.name === form).rules.notes.find((n) => n.detail.includes(`"${name}"`));
+  const agent = JSON.parse(readFileSync('results/agent-notes.json', 'utf8')).forms.find((x) => x.name === form).notes.find((n) => n.detail.includes(`"${name}"`));
+  const first = agent?.detail.match(/On submit, ServiceNow runs .*?during provisioning\./);
+  if (!rules || !first) throw new Error(`slide result: no pair of notes on "${name}"`);
+  return { rules, agent: { detail: first[0], proposal: agent.proposal } };
 }
 
 const SLIDES = [
@@ -352,25 +347,26 @@ const SLIDES = [
   },
   {
     id: 'result',
+    layout: 'dense',
     headline: () => `Copied, ${need('corpus current unexplained literal')} of ${need('corpus current items')} public forms come out wrong. Fixed rules can name what changed. The agent can say why.`,
     sub: () => `From ${need('corpus repositories')} public ServiceNow catalogs on GitHub. The rules get the agent's own tools, but no model.`,
     body: () => {
-      const { rules, agent, bug } = BOTH_SAID();
+      const { rules, agent } = BOTH_SAID();
       const words = (n) => esc(n).replace(/`/g, '');
       return `<div class="card tight">${split([
       { name: 'Copied field for field', small: 'fields and policies, no repair', tier: 'literal' },
       { name: 'Fixed rules', small: "the agent's tools, no model", tier: 'rules' },
       { name: 'The agent', small: 'Claude on Forge LLM', tier: 'agent' },
     ])}</div>
-    <div class="said"><p>What each wrote about the same question on "Co-Borrower", from ServiceNow's sample loan app:</p>
+    <div class="said"><p>What each wrote about the same script, "${SCRIPT.name}" on "${SCRIPT.form}":</p>
       <div><b>Fixed rules</b><q>${words(rules.detail)}</q><q class="to">${words(rules.proposal)}</q></div>
-      <div class="on"><b>The agent</b><q>${words(agent)}</q><small>It also found this on the same form, and ServiceNow's own portal agrees:</small><q>${words(bug)}</q></div>
+      <div class="on"><b>The agent</b><q>${words(agent.detail)}</q><q class="to">${words(agent.proposal)}</q></div>
     </div>`;
     },
     badge: 'results/ablation-no-llm.json, agent-catalog.json, agent-notes.json · node tools/ablation.js',
     caption: 'The same forms with Claude switched off: what the model adds, and what it does not.',
     check: () => need('corpus current publishable literal') === need('corpus current publishable agent') && need('corpus current publishable rules') === need('corpus current publishable agent')
-      && need('corpus current unexplained rules') === 0 && need('corpus current unexplained agent') === 0 && BOTH_SAID().live,
+      && need('corpus current unexplained rules') === 0 && need('corpus current unexplained agent') === 0,
   },
   {
     id: 'catalog',
@@ -480,13 +476,13 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
   {
     id: 'graded-live',
     headline: () => 'The check is graded on the real portals',
-    sub: () => 'Twinform plays both forms in simulators. A script then answers the same forms on ServiceNow\'s Service Portal and on the JSM customer portal, and compares which questions are shown, which are required, and each value. It never submits, so what happens after Submit is not graded.',
+    sub: () => 'Twinform plays both forms in simulators. A script then answers the same forms on ServiceNow\'s Service Portal and on the JSM customer portal, and compares which questions are shown, which are required, and each value; on ServiceNow, also what stops Submit. It never submits, so what happens after Submit is not graded.',
     body: () => `<div class="card">${meters([
       { name: "ServiceNow's portal, samples", small: 'every scenario', unproven: need('live portal unproven'), part: need('live portal agreed'), whole: need('live portal scenarios') },
       { name: "ServiceNow's portal, demo catalog", small: `up to ${mostPerItem('demo')} scenarios an item`, unproven: need('live portal demo unproven'), part: need('live portal demo agreed'), whole: need('live portal demo scenarios') },
       { name: "ServiceNow's portal, public forms", small: `up to ${mostPerItem('corpus')} scenarios an item`, unproven: need('live portal corpus unproven'), part: need('live portal corpus agreed'), whole: need('live portal corpus scenarios') },
       { name: 'JSM customer portal', small: `${need('jsm portal forms')} published forms, one with ${need('item Developer Laptop jsm portal scenarios')} scenarios`, unproven: 0, part: need('jsm portal agreed'), whole: need('jsm portal scenarios') },
-    ])}<div class="note">These are the scores after the fixes. ServiceNow's portal proved my simulator wrong five times, for example a required empty question that shows itself when a policy hides it. JSM's proved it wrong once: the portal ignores a "hide" condition that the API saves. Each one became code with a test.</div></div>`,
+    ])}<div class="note">These are the scores after the fixes. ServiceNow's portal proved my simulator wrong seven times, for example a required empty question that shows itself when a policy hides it. JSM's proved it wrong once: the portal ignores a "hide" condition that the API saves. Each one became code with a test.</div></div>`,
     badge: 'results/live-snow-sample.json, -demo.json, -corpus.json, live-jsm.json · node tools/live-snow.js, live-jsm.js',
     caption: 'A scenario that calls ServiceNow\'s server is marked unproven and never counted as agreeing.',
     check: () => mostPerItem('sample') === null && need('live portal agreed') === need('live portal scenarios'),

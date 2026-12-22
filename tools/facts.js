@@ -30,6 +30,7 @@ export function loadFacts() {
   const liveSnow = existsSync('results/live-snow-sample.json') ? read('results/live-snow-sample.json') : null;
   // The same grader on ServiceNow's demo catalog and on the public corpus, when they have been run.
   const liveOf = (k) => (existsSync(`results/live-snow-${k}.json`) ? read(`results/live-snow-${k}.json`) : null);
+  const liveTotal = (of) => ['sample', 'demo', 'corpus'].reduce((n, k) => { const j = liveOf(k); return n === null || of(j ?? {}) == null ? null : n + of(j); }, 0);
   const liveFacts = (label, j) => ({
     [`live portal ${label} scenarios`]: j?.scenarios ?? null,
     [`live portal ${label} agreed`]: j?.agreed ?? null,
@@ -102,7 +103,6 @@ export function loadFacts() {
   // The forms where no question differs in any scenario, whatever waits for a person.
   const noneDiffer = (of) => ablation.rows.filter((r) => r.group === 'public corpus' && of(r)?.differences === 0).length;
   const left = (of) => ablation.rows.filter((r) => r.group === 'public corpus').reduce((n, r) => n + (of(r)?.differences ?? 0), 0);
-  const plant = ablation.rows.find((r) => r.name === 'Create/Update Plant');
   const notes = existsSync('results/agent-notes.json') ? read('results/agent-notes.json') : null;
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
@@ -136,7 +136,6 @@ export function loadFacts() {
     'corpus differences left literal': left((r) => r.literal),
     'corpus differences left rules': left((r) => r.rules),
     'corpus differences left agent': agent ? left((r) => rowOf.get(r.sysId)) : null,
-    'plant form differences the agent leaves over the rules': agent && plant ? rowOf.get(plant.sysId).differences - plant.rules.differences : null,
     // A required question with an empty list: nobody could send the form, so nobody can accept it.
     'corpus forms nobody can accept as they are': notes ? notes.forms.filter((f) => f.notes.some((n) => n.kind === 'cannot be answered')).length : null,
     'corpus kinds of note the rules write': new Set(ablation.rows.filter((r) => r.group === 'public corpus').flatMap((r) => r.rules.notes ?? []).map((n) => n.detail.replace(/"[^"]*"/g, '').replace(/: .*/, ''))).size,
@@ -155,6 +154,10 @@ export function loadFacts() {
     'live portal scenarios changed by scripts': liveSnow?.changedByScripts ?? null,
     'live portal changed and agreed': liveSnow?.changedAgreed ?? null,
     'live portal unproven': liveSnow?.unproven ?? null,
+    // The three runs together: the grader also compares which unanswered questions stop Submit.
+    'live portal all graded': liveTotal((j) => j.submitCompared),
+    'live portal all agreed': liveTotal((j) => j.agreed),
+    'live portal all stopped at submit': liveTotal((j) => j.submitStopped),
     ...liveFacts('demo', liveOf('demo')),
     ...liveFacts('corpus', liveOf('corpus')),
     // The items the gallery shows by name: their three rows and how many scenarios were played.

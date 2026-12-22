@@ -1,0 +1,435 @@
+{
+ "readAt": "2026-12-22T09:01:32.189Z",
+ "instance": "<personal developer instance>",
+ "boxes": 30,
+ "said": {
+  "a required box left unticked is an unanswered question": "30 of 30",
+  "it still is once another box of its group is ticked": "0 of 18",
+  "a hidden one is shown when it becomes required": "30 of 30",
+  "a locked one is unlocked when it becomes required": "30 of 30",
+  "the first box of a group with no label, required: hiding it is refused": "16 of 16",
+  "the same box: locking it is refused": "16 of 16",
+  "any other box, required: hiding it is refused": "1 of 14",
+  "any other box: locking it is refused": "1 of 14"
+ },
+ "items": [
+  {
+   "item": "Assets",
+   "rows": [
+    {
+     "box": "case_has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Borrower",
+   "rows": [
+    {
+     "box": "case_has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "has_historic_homes",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "new_current_home",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "owned",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Building Access Badge",
+   "rows": [
+    {
+     "box": "restricted_area",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Catalog UI Policy Actions",
+   "rows": [
+    {
+     "box": "cleared",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Co-Borrower",
+   "rows": [
+    {
+     "box": "case_has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "same_home_as_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "owned",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Developer Laptop",
+   "rows": [
+    {
+     "box": "docking_station",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Developer Laptop (Mac)",
+   "rows": [
+    {
+     "box": "acrobat",
+     "place": 1,
+     "boxesInGroup": 3,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "photoshop",
+     "place": 2,
+     "boxesInGroup": 3,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Employment",
+   "rows": [
+    {
+     "box": "case_has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Expenses",
+   "rows": [
+    {
+     "box": "case_has_co_borrower",
+     "place": 1,
+     "boxesInGroup": 1,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Loan",
+   "rows": [
+    {
+     "box": "has_properties",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "new_property",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Sales Laptop",
+   "rows": [
+    {
+     "box": "powerpoint",
+     "place": 1,
+     "boxesInGroup": 4,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "acrobat",
+     "place": 2,
+     "boxesInGroup": 4,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Set a delegate for a direct report",
+   "rows": [
+    {
+     "box": "approvals",
+     "place": 1,
+     "boxesInGroup": 4,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "assignments",
+     "place": 2,
+     "boxesInGroup": 4,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Standard Laptop",
+   "rows": [
+    {
+     "box": "acrobat",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "photoshop",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": true,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  },
+  {
+   "item": "Submit Tissue Request",
+   "rows": [
+    {
+     "box": "he",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "special_stains",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "he2",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "special_stains2",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "he3",
+     "place": 1,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": true,
+     "staysOpenWhenLocked": true,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    },
+    {
+     "box": "special_stains3",
+     "place": 2,
+     "boxesInGroup": 2,
+     "underALabel": false,
+     "unansweredWhileUnticked": true,
+     "unansweredOnceAnotherIsTicked": false,
+     "staysShownWhenHidden": false,
+     "staysOpenWhenLocked": false,
+     "requiringShowsIt": true,
+     "requiringUnlocksIt": true
+    }
+   ]
+  }
+ ]
+}
