@@ -25,13 +25,13 @@ const ABOUT = {
 
 const CSS = `:root{--ink:#16181D;--soft:#5A5F68;--paper:#F5F3EE;--card:#fff;--line:#E3E0D8;--green:#0B6E4C;--red:#B3261E;--redbg:#FCEEEC;--amber:#7A5200;--amberbg:#FDF5E2}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:32px 24px 64px}nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px;margin-bottom:28px}a{color:var(--green)}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 12px;text-wrap:balance}h2{font-size:22px;margin:40px 0 8px}h3{font-size:15px;margin:0;color:var(--soft)}
+main{max-width:1080px;margin:0 auto;padding:20px 24px 64px}nav{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-bottom:16px}a{color:var(--green)}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 8px;text-wrap:balance}.lead,#about{max-width:none;margin:0 0 8px}h2{font-size:22px;margin:40px 0 8px}h3{font-size:15px;margin:0;color:var(--soft)}
 p{margin:0 0 12px;max-width:72ch}button{font:inherit;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7FC8AC;outline-offset:2px}
-.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pick button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;color:var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pick button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:15px;color:var(--ink)}
 .pick button:hover{border-color:var(--soft)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between;margin-top:20px}
-#verdict,#gate{font-weight:600;margin:14px 0}#gate:focus{outline:none}.bad{color:var(--red)}.waits{color:var(--amber)}.good{color:var(--green)}.bad::before{content:'\\2715\\00a0\\00a0'}.waits::before{content:'\\25CB\\00a0\\00a0'}.good::before{content:'\\2713\\00a0\\00a0'}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;justify-content:space-between}.bar .pick{margin:4px 0}
+#verdict,#gate{font-weight:600;margin:10px 0}#gate:focus{outline:none}.bad{color:var(--red)}.waits{color:var(--amber)}.good{color:var(--green)}.bad::before{content:'\\2715\\00a0\\00a0'}.waits::before{content:'\\25CB\\00a0\\00a0'}.good::before{content:'\\2713\\00a0\\00a0'}
 #twin{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:stretch}
 .q{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.q p{margin:0}.q .name{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 .gone{background:none;border-style:dashed;color:var(--soft);font-size:15px}.wrong{border:2px solid var(--red);background:var(--redbg)}.named{border:2px solid #C98A00;background:var(--amberbg)}.named .why{color:var(--amber)!important}.q .why{color:var(--red);font-size:14px;margin-top:6px}
@@ -55,7 +55,7 @@ const HTML = `<!DOCTYPE html>
 <style>${CSS}</style></head>
 <body><main>${NAV}
 <h1>Answer one form, and watch what its copy does</h1>
-<p>On the left, a ServiceNow request form. On the right, the same form moved to Jira Service Management (JSM). Answer either one: both react, and whatever a requester would notice turns red. That is the check Twinform runs on a whole catalog before anything goes live.</p>
+<p class="lead">On the left, a ServiceNow request form. On the right, the same form moved to Jira Service Management (JSM). Answer either one: both react, and whatever a requester would notice turns red. That is the check Twinform runs on a whole catalog before anything goes live.</p>
 <div class="pick" id="items" role="group" aria-label="Which form"></div>
 <p id="about"></p>
 <div class="bar"><div class="pick" id="copies" role="group" aria-label="Which JSM form"><button type="button" data-copy="literal">Copied field for field</button><button type="button" data-copy="rebuilt">Rebuilt by the agent</button></div>
