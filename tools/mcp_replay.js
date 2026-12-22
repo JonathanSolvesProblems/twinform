@@ -20,9 +20,10 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // The question exactly as asked, its length instruction included: this is labelled a replay of
 // the recorded run, and slide 07 shows the same words.
 const question = rec.question;
-// A link in the answer is shown as the work item key it points at, not the site's address.
-const answer = rec.answer.replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1');
-const paras = answer.split(/\n\s*\n/).map((p) => blurBrands(esc(p)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b([A-Z][A-Z0-9]+-\d+)\b/g, '<u>$1</u>'));
+// A link in the answer, written out or as Markdown, is shown as the work item key it points at,
+// not the site's address. Each line of a list is a line of its own, with a bullet.
+const answer = rec.answer.replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g, '$1').replace(/https?:\/\/[^\s)]+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1');
+const paras = answer.split(/\n+/).map((p) => p.trim().replace(/^[-*]\s+/, '• ')).filter(Boolean).map((p) => blurBrands(esc(p)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\b([A-Z][A-Z0-9]+-\d+)\b/g, '<u>$1</u>'));
 const counts = rec.calls.map((c) => c.counts || {});
 const when = new Date(rec.askedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 

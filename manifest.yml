@@ -73,7 +73,7 @@ modules:
     - key: twinform-agent
       name: Twinform
       description: Rebuilds a ServiceNow service catalog in Jira Service Management
-        and proves each item behaves the same.
+        and checks each item behaves the same.
       prompt: resource:twinform-prompts;agent-prompt.md
       conversationStarters:
         - What is left before we switch ServiceNow off?

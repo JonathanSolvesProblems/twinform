@@ -15,11 +15,13 @@ const DIM = { visible: 'shown', mandatory: 'required', readOnly: 'read-only', va
 // How the scenarios were chosen (src/core/parity/scenarios.js).
 const METHOD = { none: 'the form as it opens: no answer changes what it asks', exhaustive: 'every combination of the answers that change the form', 'all-pairs': 'every pair of the answers that change the form', sampled: 'pairs of answers, with long lists cut to their first choices and the ones a rule names' };
 const CARD = { padding: 'space.200', borderRadius: 'border.radius', borderWidth: 'border.width', borderStyle: 'solid', borderColor: 'color.border', backgroundColor: 'elevation.surface.raised' };
+const label = (status) => (STATUS[status] || [null, status])[1];
 const live = (job) => !!job && ['queued', 'running'].includes(job.state);
 
 // What the owner decided instead, in their own words. The agent changes the form, every scenario is
 // played again, and what then differs on purpose comes back here to be accepted.
-function Decide({ text, setText, onSend, busy, room, working }) {
+function Decide({ text, setText, onSend, busy, room, job, done, waiting }) {
+  const working = live(job);
   return (
     <Stack space="space.100">
       <Heading size="small">Decide something else</Heading>
@@ -30,6 +32,25 @@ function Decide({ text, setText, onSend, busy, room, working }) {
         <LoadingButton isLoading={busy} isDisabled={working || !room || text.trim().length < 5} onClick={onSend}>Send to the agent</LoadingButton>
         {room ? null : <Text size="small">This site has used its agent runs for now.</Text>}
       </Inline>
+      {/* The message at the top of the page is out of view from here. */}
+      {working ? (
+        <SectionMessage appearance="information" title={job.ask ? 'The agent is carrying out your decision' : 'The agent is working on this item'}>
+          <Text>{job.ask ? `"${job.ask}" ` : ''}This takes from half a minute to a few minutes, and the result appears here on its own.</Text>
+        </SectionMessage>
+      ) : null}
+      {!working && job?.state === 'failed' && job.ask ? (
+        <SectionMessage appearance="error" title="The agent could not carry out your decision">
+          <Stack space="space.100">
+            <Text>{`"${job.ask}" ${job.error}`}</Text>
+            {text ? null : <Inline><Button spacing="compact" onClick={() => setText(job.ask)}>Put it back in the box</Button></Inline>}
+          </Stack>
+        </SectionMessage>
+      ) : null}
+      {done ? (
+        <SectionMessage appearance={waiting ? 'information' : 'success'} title="The agent has finished">
+          <Text>{`"${done}" Both forms were played again. ${waiting ? `${count(waiting, 'point')} ${waiting === 1 ? 'waits' : 'wait'} for a person, in the list above.` : 'Nothing waits for a person.'}`}</Text>
+        </SectionMessage>
+      ) : null}
     </Stack>
   );
 }
@@ -56,6 +77,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
   const [siteUrl, setSiteUrl] = useState('');
   const [jump, setJump] = useState(null);
   const [ask, setAsk] = useState('');
+  const [sent, setSent] = useState(null); // the decisions there were when one was sent from this page, to say here when it is carried out
   const [needSpace, setNeedSpace] = useState(false);
   const [unlisted, setUnlisted] = useState(null); // null until Jira has answered
   useEffect(() => { bridgeView.getContext().then((c) => setSiteUrl(c?.siteUrl || '')).catch(() => {}); }, []);
@@ -99,7 +121,8 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
     return r;
   };
   const publish = () => (state.settings.projectKey || !PUBLISHABLE.has(result.status) ? act('publish', { sysId }, 'Published') : setNeedSpace(true));
-  const send = async () => { const r = await act('ask', { sysId, ask }, 'Ask'); if (r.ok) setAsk(''); };
+  const send = async () => { const before = (result.asks || []).length; const r = await act('ask', { sysId, ask }, 'Ask'); if (r.ok) { setSent(before); setAsk(''); } };
+  const done = sent !== null && !working && job?.state !== 'failed' && (result.asks || []).length > sent ? result.asks[result.asks.length - 1].text : '';
   const proposalOf = (f) => [f.proposal, ...(f.notes || []).map((n) => n.proposal)].filter(Boolean).join(' ');
 
   return (
@@ -189,13 +212,13 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
             ] }))}
           />
         ) : <Text>Nothing.</Text>}
-        <Decide text={ask} setText={setAsk} onSend={send} busy={busy === 'Ask'} room={state.usage.room > 0} working={working} />
+        <Decide text={ask} setText={setAsk} onSend={send} busy={busy === 'Ask'} room={state.usage.room > 0} job={job} done={done} waiting={open.length} />
       </Stack>
 
       {(result.asks || []).length ? (
         <Stack space="space.100">
           <Heading size="small">What people decided ({result.asks.length})</Heading>
-          {result.asks.map((a) => <Text key={a.at}><Strong>{a.at.slice(0, 10)}</Strong> "{a.text}" ({(STATUS[a.from] || [null, a.from])[1]}, {a.from === a.to ? 'before and after' : `then ${(STATUS[a.to] || [null, a.to])[1]}`})</Text>)}
+          {result.asks.map((a) => <Text key={a.at}><Strong>{a.at.slice(0, 10)}</Strong> "{a.text}" ({label(a.from) === label(a.to) ? `${label(a.to)}, before and after` : `${label(a.from)}, then ${label(a.to)}`})</Text>)}
         </Stack>
       ) : null}
       {(result.decisions || []).length ? (

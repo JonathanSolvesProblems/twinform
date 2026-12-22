@@ -22,17 +22,17 @@
 </style></head><body>
 <h1>Any MCP client can ask Twinform what is left</h1>
 <div class="sub">The question names no tool. The open-source catalog-cutover skill picks Twinform's MCP tools, which answer from the stored parity results.</div>
-<div class="badge">Replay of a recorded run, 11 Dec 2026 · devpost/gallery/captures/mcp-skill.json</div>
+<div class="badge">Replay of a recorded run, 22 Dec 2026 · devpost/gallery/captures/mcp-skill.json</div>
 <div class="term">
   <div class="step ask on"><span class="p">&gt;</span> <span id="q"></span><span class="cursor" id="cur"></span></div>
   <div class="step skill" data-wait="700">skill <b>catalog-cutover</b> chosen from the question</div>
   <div class="step call" data-wait="900"><span class="dot"></span>twinform · <b>what-is-left</b></div>
-  <div class="step result" data-wait="1100">↳ 121 items · 37 can go now · 71 wait for a person · 13 not explained yet</div>
+  <div class="step result" data-wait="1100">↳ 121 items · 38 can go now · 82 wait for a person · 1 not explained yet</div>
   <div class="step answer" data-wait="500" id="ans"></div>
 </div>
 <script>
 const Q = "What is left before we switch ServiceNow off? Answer in under 70 words.";
-const P = ["<b>37 of 121 items can go on the portal now</b> (3 published).","<b>71 wait for a person.</b> Largest group: a ServiceNow table with no Jira counterpart asked as text (29 items, e.g. Big Data Analysis). Each item's owner accepts, on the Twinform admin page.","<b>13 unexplained:</b> 8 unproven, needing a live check (<span class=\"tf-blur\">Amazon</span> Linux v1), 5 differ (Order Your Plants requires requested_for in ServiceNow, not JSM).","<u>ITO-9642</u>"];
+const P = ["Not yet: 38 of 121 forms are ready.","• <b>82 await their item owners' decisions</b>, e.g. ServiceNow table fields becoming text (34 items). Barcode Scanning Test is in <u>ITO-9643</u>.","• <b>Borrower is unproven</b>: it needs a live check.","• <b>All 38 published forms</b> still need adding to a portal group.","• <b>Approvals, routing and fulfilment</b> weren't compared: 7 processes to set up, starting with &quot;Service Catalog item request&quot; (33 forms).","<u>ITO-9642</u>"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   await sleep(1200);

@@ -8,7 +8,7 @@
 //       a live clip at the page's own pace; --scroll moves down the page while filming
 //       [--steps "click Developer Laptop; wait 3; scrollto What the agent decided; wait 2"]
 //       acts on the page while filming: click <visible text>, css <selector> (clicks it),
-//       scrollto <visible text>, scroll <px>, wait <seconds>, type <plain text> (into the focused
+//       scrollto <visible text>, scroll <px>, wait <seconds>, gone <text>, type <plain text> (into the focused
 //       box; never a secret), pick <JSM question label> = <option>. A drawn pointer glides to each
 //       target first (the screencast does not show the real cursor). The clip lasts until the
 //       steps end plus a short hold, or <seconds>, whichever is longer.
@@ -231,6 +231,13 @@ async function runSteps(steps) {
   for (const s of steps) {
     const [, verb, arg] = s.match(/^(\w+)\s*(.*)$/) || [];
     if (verb === 'wait') await p.waitForTimeout(Number(arg) * 1000);
+    // gone <text>: waits (up to two minutes) until no frame shows the text, such as "is working".
+    else if (verb === 'gone') {
+      const end = Date.now() + 120000;
+      const there = async () => { for (const f of p.frames()) if (await f.getByText(arg, { exact: false }).first().isVisible().catch(() => false)) return true; return false; };
+      await p.waitForTimeout(3000);
+      while (Date.now() < end && await there()) await p.waitForTimeout(500);
+    }
     else if (verb === 'scroll') { await p.mouse.wheel(0, Number(arg)); await p.waitForTimeout(600); }
     // type <text>: types into whatever has focus, at a reading pace. Only plain visible text (a
     // default value), never a password or token: the step and its text are in the command line.
@@ -343,7 +350,8 @@ if (cmd === 'record') {
   const t0 = Date.now();
   if (steps.length) {
     await p.waitForTimeout(1200);
-    await runSteps(steps);
+    // A step that misses ends the steps, not the clip: what was filmed until then is kept.
+    try { await runSteps(steps); } catch (e) { console.log(`step failed, clip kept: ${e.message.split('\n')[0]}`); process.exitCode = 1; }
     await p.waitForTimeout(1500);
   }
   const end = t0 + seconds * 1000;
@@ -392,4 +400,4 @@ const line = `- ${started.toISOString()} \`${base}.mp4\` (${cmd}, ${a}${cmd === 
 if (!existsSync(join(OUT, 'LOG.md'))) writeFileSync(join(OUT, 'LOG.md'), '# B-roll log\n\nOne line per clip: when it was filmed, the file, what it shows.\n\n');
 appendFileSync(join(OUT, 'LOG.md'), line);
 console.log(`saved ${mp4}`);
-process.exit(0);
+process.exit(process.exitCode || 0);
