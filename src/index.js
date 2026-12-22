@@ -43,6 +43,7 @@ ui.define('twin', safe(({ sysId, answers, copy }) => app.twin(sysId, { answers, 
 ui.define('handOver', safe(({ sysId }) => app.handOver(sysId)));
 ui.define('publish', safe(({ sysId }) => app.publishItem(sysId)));
 ui.define('accept', safe(({ sysId, id, index }, ctx) => app.acceptLoss(sysId, typeof id === 'string' && id ? id : Number(index), accountOf(ctx))));
+ui.define('takeBack', safe(({ sysId, id }) => app.takeBack(sysId, String(id || ''))));
 export const resolver = ui.getDefinitions();
 
 // The cutover panel on the migration work item is seen by anyone who can open that work item, so

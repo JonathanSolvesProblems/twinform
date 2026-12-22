@@ -2,7 +2,7 @@
 // agent did.
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable, TextArea, Label, Spinner, Code, Strong, Link,
+  Box, Stack, Inline, Heading, Text, Button, LoadingButton, Lozenge, Badge, SectionMessage, DynamicTable, TextArea, Label, Spinner, Code, Strong, Link, User,
 } from '@forge/react';
 import { view as bridgeView } from '@forge/bridge';
 import { summaryParts } from './summary.js';
@@ -51,6 +51,27 @@ function Decide({ text, setText, onSend, busy, room, job, done, waiting }) {
           <Text>{`"${done}" Both forms were played again. ${waiting ? `${count(waiting, 'point')} ${waiting === 1 ? 'waits' : 'wait'} for a person, in the list above.` : 'Nothing waits for a person.'}`}</Text>
         </SectionMessage>
       ) : null}
+    </Stack>
+  );
+}
+
+// Who accepted what, and when. Each can be taken back; one that stopped counting because the form was
+// made again stays listed, with the reason.
+const Who = ({ id }) => (id ? <User accountId={id} /> : <Text>A person whose Atlassian account has closed</Text>);
+const row = (f, i, last) => ({ key: `a${i}`, cells: [
+  { key: 'k', content: <Lozenge>{f.kind.replace(/_/g, ' ')}</Lozenge> }, { key: 'w', content: <Text>{f.words}</Text> }, { key: 'p', content: <Who id={f.by} /> },
+  { key: 'd', content: (f.at || '').slice(0, 10) }, { key: 'x', content: last },
+] });
+const heads = (last) => ({ cells: [{ key: 'k', content: 'Kind', width: 13 }, { key: 'w', content: 'What was accepted', width: last ? 36 : 48 }, { key: 'p', content: 'By', width: 16 }, { key: 'd', content: 'On', width: 11 }, { key: 'x', content: last, width: last ? 24 : 12 }] });
+
+function Accepted({ accepted, lapsed, locked, busy, onTakeBack }) {
+  if (!accepted.length && !lapsed.length) return null;
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Accepted ({accepted.length})</Heading>
+      {accepted.length ? <DynamicTable head={heads('')} rows={accepted.map((f, i) => row(f, i, <LoadingButton spacing="compact" isLoading={busy === `Take back ${f.id}`} isDisabled={locked && busy !== `Take back ${f.id}`} onClick={() => onTakeBack(f.id)}>Take back</LoadingButton>))} /> : null}
+      {lapsed.length ? <Text>{count(lapsed.length, 'earlier acceptance')} no longer {lapsed.length === 1 ? 'counts' : 'count'}, because the form was made again since:</Text> : null}
+      {lapsed.length ? <DynamicTable head={heads('Why it no longer counts')} rows={lapsed.map((f, i) => row(f, `l${i}`, <Text>{`On ${(f.since || '').slice(0, 10)}, ${f.why}.`}</Text>))} /> : null}
     </Stack>
   );
 }
@@ -157,8 +178,13 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
       {working ? <SectionMessage appearance="information" title={job.ask ? 'The agent is carrying out your decision' : 'The agent is working on this item'}><Text>{job.ask ? `"${job.ask}" ` : ''}{job.state === 'queued' ? 'It is queued.' : 'It is running.'} This page refreshes on its own.</Text></SectionMessage> : null}
       {job && job.state === 'failed' ? <SectionMessage appearance="error" title="The last agent run failed"><Text>{job.error}{job.ask ? ` The decision was: "${job.ask}"` : ''}</Text></SectionMessage> : null}
       {published?.older ? (
-        <SectionMessage appearance="warning" title="The portal still has the older form">
-          <Text>{`This form has changed since it was published on ${published.at.slice(0, 10)}. The portal keeps the one published then until ${PUBLISHABLE.has(result.status) ? 'you press Publish to the portal again' : 'this one can be published'}.`}</Text>
+        <SectionMessage appearance="warning" title={`The portal still has the form published on ${published.at.slice(0, 10)}`}>
+          <Text>{`The form on this page is not the one on the portal: it has changed since. The portal keeps the published one until ${PUBLISHABLE.has(result.status) ? 'you press Publish to the portal again' : 'this one can be published'}.`}</Text>
+        </SectionMessage>
+      ) : null}
+      {published && !published.older && !PUBLISHABLE.has(result.status) ? (
+        <SectionMessage appearance="warning" title="On the portal, and waiting for a person again">
+          <Text>This form was published when every difference was accepted, and that is no longer so. Twinform does not take a form off the portal: accept what waits below, or hide the request type in Jira.</Text>
         </SectionMessage>
       ) : null}
       {published && published.projectKey && published.requestTypeId ? <LeftForYou published={published} unlisted={unlisted} siteUrl={siteUrl} /> : null}
@@ -184,7 +210,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
               { key: 'b', content: <Button spacing="compact" onClick={() => setJump({ n: (jump?.n || 0) + 1, answers: x.example.scenario || {} })}>Show it above</Button> },
             ] }))}
           />
-        ) : <Text>None. Every scenario shows, requires and submits the same.</Text>}
+        ) : <Text>{(result.publishProblems || []).length ? 'None in the scenarios, but Jira cannot build this form as it stands. See below.' : 'None. Every scenario shows, requires and submits the same.'}</Text>}
         <Text size="small">Each scenario fills the form in once, from top to bottom; a requester who changes an answer back is not played.{(result.hiddenValues || []).length ? ` ServiceNow also stores an answer for questions it hides (${result.hiddenValues.slice(0, 6).map((h) => `${h.var} = ${h.value}`).join(', ')}); the JSM request leaves them empty.` : ''}</Text>
         {(result.tablesShownDifferently || []).map((t) => <Text key={t.var}><Strong>{`The "${t.label}" table: `}</Strong>{`${t.snow ? 'ServiceNow shows it and this form does not' : 'ServiceNow hides it and this form shows it'}, in ${t.scenarios} of ${result.scenarios} scenarios. Check that before accepting it.`}</Text>)}
         {result.diffs.length > 25 ? <Text size="small">{`And ${result.diffs.length - 25} more.`}</Text> : null}
@@ -214,6 +240,8 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
         ) : <Text>Nothing.</Text>}
         <Decide text={ask} setText={setAsk} onSend={send} busy={busy === 'Ask'} room={state.usage.room > 0} job={job} done={done} waiting={open.length} />
       </Stack>
+
+      <Accepted accepted={result.accepted || []} lapsed={result.lapsed || []} locked={locked} busy={busy} onTakeBack={(id) => act('takeBack', { sysId, id }, `Take back ${id}`)} />
 
       {(result.asks || []).length ? (
         <Stack space="space.100">

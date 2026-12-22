@@ -4,7 +4,7 @@
 
 import { CHECK_OPS, CHOICE_TYPES } from '../core/jsm/forms.js';
 import { dnfKey } from '../core/convert/translate.js';
-import { validateRule } from '../core/rules/engine.js';
+import { validateRule, REQUESTER } from '../core/rules/engine.js';
 import { parityForItem, STRUCTURAL_KINDS, canAccept } from '../core/parity/run.js';
 
 const checkSchema = {
@@ -244,6 +244,7 @@ export function runTool(session, name, input) {
       if (input.remove === false && !back) return err('validation', `${input.variable} was not removed.`);
       const q = back ? back.q : qs.get(input.variable);
       if (!q) return err('validation', `${input.variable} is not a question on this form.`);
+      if (input.default_value === REQUESTER) return err('validation', `A JSM question cannot start on the person filling the form. Use add_rule with requester() to fill ${input.variable} when the request is created.`);
       if (input.default_value !== undefined && input.default_value !== '' && CHOICE_TYPES.has(q.type) && !q.checkbox && !(q.choices || []).some((c) => c.value === input.default_value)) {
         return err('validation', `${input.default_value} is not a choice value of ${q.var}.`);
       }

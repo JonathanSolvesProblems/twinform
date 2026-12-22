@@ -28,9 +28,9 @@ Source: Live captures, Twinform admin page and JSM customer portal, 2026-12-21 �
 
 ## 05-result.png
 
-The same forms with Claude switched off, so you can see what the model adds and what it does not.
+The same forms with Claude switched off: what the model adds, and what it does not.
 
-Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/ablation.js
+Source: results/ablation-no-llm.json, agent-catalog.json, agent-notes.json · node tools/ablation.js
 
 ## 06-catalog.png
 

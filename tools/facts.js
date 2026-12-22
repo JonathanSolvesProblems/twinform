@@ -27,6 +27,8 @@ export function loadFacts() {
     [`live portal ${label} scenarios changed by scripts`]: j?.changedByScripts ?? null,
     [`live portal ${label} changed and agreed`]: j?.changedAgreed ?? null,
     [`live portal ${label} unproven`]: j?.unproven ?? null,
+    // The forms with at least one scenario the grader could settle: on the others every scenario calls the server.
+    [`live portal ${label} settled forms`]: j ? j.items.filter((i) => i.decided > 0).length : null,
   });
   const groupOf = new Map(ablation.rows.map((r) => [r.sysId, r.group]));
   // An agent result recorded on an engine older than a change that touches its item is redone by
@@ -80,6 +82,11 @@ export function loadFacts() {
     return out;
   };
   const G = ablation.groups;
+  // The copy's "differs" is two things: the forms were played and behaved differently, or a section of
+  // the form cannot be built in Jira as it was copied (nothing was found different, and it still fails).
+  const copied = ablation.rows.filter((r) => r.group === 'public corpus' && r.literal.status === 'differs');
+  // The forms where no question differs in any scenario, whatever waits for a person.
+  const noneDiffer = (of) => ablation.rows.filter((r) => r.group === 'public corpus' && of(r)?.differences === 0).length;
   return {
     'assumptions on the ServiceNow side': `A1 to A${Object.keys(SNOW).length}`,
     'assumptions on the JSM side': `J1 to J${Object.keys(JSM).length}`,
@@ -103,6 +110,11 @@ export function loadFacts() {
     'demo unexplained literal': unexplained('ServiceNow demo catalog', 'literal'),
     'demo unexplained rules': unexplained('ServiceNow demo catalog', 'rules'),
     'demo unexplained agent': agent ? unexplained('ServiceNow demo catalog', 'agent') : null,
+    'corpus copies that behave differently': copied.filter((r) => r.literal.differences > 0).length,
+    'corpus copies Jira cannot build': copied.filter((r) => r.literal.differences === 0).length,
+    'corpus no question differs rules': noneDiffer((r) => r.rules),
+    'corpus no question differs agent': agent ? noneDiffer((r) => rowOf.get(r.sysId)) : null,
+    'corpus most changes tried by the rules': Math.max(...ablation.rows.filter((r) => r.group === 'public corpus').map((r) => r.rules.tried)),
     'corpus unexplained literal': unexplained('public corpus', 'literal'),
     'corpus unexplained rules': unexplained('public corpus', 'rules'),
     'corpus unexplained agent': agent ? unexplained('public corpus', 'agent') : null,

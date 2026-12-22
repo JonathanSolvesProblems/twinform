@@ -1,6 +1,6 @@
 # Twinform privacy policy
 
-Last updated: 8 December 2026
+Last updated: 22 December 2026
 
 Twinform is a Forge app for Jira Service Management, made by JonathanSolvesProblems (Jonathan
 Andrei, Ontario, Canada). It runs entirely on Atlassian's Forge platform. I run no server of my
@@ -18,8 +18,11 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   enters, kept in Forge secret storage.
 - **Settings**: the JSM service space to publish to, the key of the work item that follows the
   migration, the site address, and the agent run counters for the day and the month.
+- **What the owner of a form decided**: the sentence a person types under "Decide something else",
+  with its date, kept with that item. Do not type personal data in it.
 - **Who accepted a difference**: when a person accepts a difference by name, Twinform keeps their
-  Atlassian account ID and the date on that difference. This is the only personal data it keeps.
+  Atlassian account ID and the date on that difference, also after the acceptance stops counting
+  because the form was made again. This is the only personal data it keeps on its own.
   It keeps no names, email addresses or other profile details, and it does not keep who asked
   for an agent run.
 
@@ -29,8 +32,8 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   Table API requests (GET) for the catalog tables, using the credentials entered. It never writes
   to ServiceNow. This is the only address outside Atlassian it calls (`*.service-now.com`,
   `*.servicenow.com`).
-- **Forge LLM**: when a person asks the agent to rebuild an item, the item's definition and the
-  parity results are sent to Forge LLM, Atlassian's hosted model service (Claude models), under
+- **Forge LLM**: when a person asks the agent to rebuild an item, the item's definition, the
+  parity results and any decision typed for that item are sent to Forge LLM, Atlassian's hosted model service (Claude models), under
   Atlassian's terms for Forge LLM. Requests raised on the portal and requesters' answers are not
   sent to it.
 - **Rovo and MCP clients**: when a person on your site asks the Twinform Rovo agent, or an MCP
@@ -42,7 +45,8 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   connect an MCP client can ask these questions. Starting an agent run or accepting a difference
   through Rovo or MCP is refused unless the person asking is a Jira administrator.
 - **Your Jira site**: Twinform creates request types and forms in the service space you choose,
-  comments on the migration work item, marks that work item so its cutover panel shows, and, on a
+  comments on the migration work item, marks that work item so its cutover panel shows, creates a
+  work item under it when a person presses "Hand over in Jira", and, on a
   new request of a rebuilt request type, fills in the values ServiceNow would have computed and
   says so in an internal comment on the request.
 

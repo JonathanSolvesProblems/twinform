@@ -117,7 +117,7 @@ export function baselinePlan(item) {
       flags.push({ kind: 'requester_default', variables: [v.name], detail: `ServiceNow fills "${v.label || v.name}" with the person filling the form${req ? ' and requires it' : ''}. On JSM it starts empty${req ? ' and optional' : ''}, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would ${req ? 'stop the form' : 'submit it empty'}.` });
     }
     if (v.readOnly || item.policies.some((p) => p.actions.some((a) => a.variable === v.name && a.readOnly !== 'ignore'))) {
-      flags.push({ kind: 'read_only', variables: [v.name], detail: 'JSM form questions cannot be read-only.' });
+      flags.push({ kind: 'read_only', variables: [v.name], detail: `"${v.label || v.name}" is read-only in ServiceNow${v.readOnly ? '' : ' in some cases'}. A JSM form question cannot be read-only, so the requester can change it.` });
     }
     questions.push(q);
   }

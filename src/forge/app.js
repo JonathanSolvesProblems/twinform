@@ -7,7 +7,7 @@ import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign, answerFor } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, wordsOf, canAccept, afterAccepting } from '../core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, takeBackInPlan, acceptedOf, lapsedFrom, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, wordsOf, canAccept, afterAccepting } from '../core/parity/run.js';
 import { twinState, controlsOf, simplestScenario, firstDifferentAnswers, inWords } from '../core/parity/twin.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn, afterSubmitText } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
@@ -208,6 +208,10 @@ async function eachLimit(list, n, fn) {
   return out;
 }
 
+// Why an acceptance no longer counts, in the words the item page shows.
+const STARTED_OVER = 'the form changed in ServiceNow, so it was made again';
+const MADE_AGAIN = 'the agent made the form again and words this difference another way';
+
 // Read the catalog (live instance or the bundled sample) and check the literal translation.
 export async function importCatalog({ source = 'sample', itemQuery } = {}) {
   const catalog = source === 'servicenow' ? await readCatalog({ itemQuery }) : SAMPLE_CATALOG;
@@ -239,7 +243,8 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     }
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
-    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
+    const lapsed = lapsedFrom(stored, plan, STARTED_OVER, new Date().toISOString());
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const sum = { ...summaryOf(item, { ...r, plan }), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
@@ -286,10 +291,12 @@ export async function resync() {
     // only for an entry written before fingerprints were kept.
     const before = prev ? prev.fingerprint || fingerprint((await getJson(`item:${item.sysId}`)) || { variables: null }) : null;
     if (before === fp) continue;
+    const old = prev ? await getJson(`result:${item.sysId}`) : null;
     await putJson(`item:${item.sysId}`, item);
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
-    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
+    const lapsed = lapsedFrom(old, plan, STARTED_OVER, new Date().toISOString());
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp, lapsed });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const entry = { ...summaryOf(item, { ...r, plan }), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
     await setValue(`sum:${item.sysId}`, entry);
@@ -415,7 +422,9 @@ export async function itemDetail(sysId) {
   // is opened (never stored), within two seconds; past that the scenario it was found on is shown.
   const until = Date.now() + 2000;
   const diffs = (result.diffs || []).map((d, i) => (i < 25 && Date.now() < until ? { ...d, example: simplestScenario(item, result.plan, d, { until }) } : d)).map((d) => ({ ...d, when: Object.entries(d.example.scenario || {}).map(([k, v]) => inWords(item)(k, v)).join(', ') }));
-  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(item, result.plan, l), words: wordsOf(l), canAccept: canAccept(l) })) };
+  const accepted = acceptedOf(result.plan).map((f) => ({ id: flagId(f), kind: f.kind, words: f.detail, by: f.acceptedBy.accountId, at: f.acceptedBy.at }));
+  const lapsed = (result.lapsed || []).map((f) => ({ kind: f.kind, words: f.detail, by: f.acceptedBy?.accountId, at: f.acceptedBy?.at, why: f.why, since: f.at }));
+  const withIds = { ...result, diffs, accepted, lapsed, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(item, result.plan, l), words: wordsOf(l), canAccept: canAccept(l) })) };
   const handover = await getValue(`handover:${sysId}`);
   return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published: published && { ...published, older: olderOnPortal(await getValue(`onportal:${sysId}`), printOf(item, result.plan)) } };
 }
@@ -641,6 +650,7 @@ export async function runRebuild(sysId, token) {
     carryAcceptances(item, record.plan, now);
     Object.assign(record, parityForItem(item, record.plan), { plan: record.plan });
   }
+  record.lapsed = lapsedFrom(now, record.plan, MADE_AGAIN, new Date().toISOString());
   if (ask) {
     record.decisions = [...(now?.decisions || []), ...r.decisions.map((d) => ({ ...d, asked: true }))];
     record.asks = [...(now?.asks || []), { text: ask, at: new Date().toISOString(), from: now?.status, to: record.status }];
@@ -845,6 +855,20 @@ export async function acceptLoss(sysId, ref, accountId) {
 // One made before the ids were kept is trusted for as many differences as it listed.
 const askedAs = (f) => `${flagId(f)}${f.reopened ? ' again' : ''}`;
 const handedOver = (prior, open) => (prior.flags ? open.every((f) => prior.flags.includes(askedAs(f))) : open.length <= prior.differences);
+
+// What was accepted waits for a person again. The form does not change, so nothing is played again, and
+// what is on the portal stays there: the page says so.
+export async function takeBack(sysId, id) {
+  if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item. Wait for it to finish first.', 'business', true);
+  if (importing(await getValue('job:import'))) throw new AppError('The catalog is being imported, so this form may be about to change. Wait for the import to finish first.', 'business', true);
+  const { item, result, at: read } = await itemAndResult(sysId);
+  if (!takeBackInPlan(result.plan, id, new Date().toISOString())) throw new AppError('That acceptance is no longer on this item. Look at the list again.', 'validation');
+  const r = afterAccepting(item, result);
+  if ((await writtenAt(sysId)) !== read) throw new AppError('The form changed meanwhile. Look at it again as it is now.', 'business', true);
+  await storeResult(sysId, r);
+  await updateIndex(sysId, summaryOf(item, r));
+  return { status: r.status, openLosses: r.losses.length };
+}
 
 // Hand an item's open differences to the person who owns it: one Jira work item under the
 // migration's, listing each difference and the proposed fix. It asks for the decision; accepting

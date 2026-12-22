@@ -57,22 +57,29 @@ const PHRASINGS = [
   // differently with no named cause, fixed rules with the agent's own tools leave 8, and the agent leaves 1"
   { re: /Of (\d+) items from real public ServiceNow catalogs, a literal translation leaves (\d+) behaving differently with no named cause, fixed rules with the agent's own tools leave (\d+), and the agent leaves (\d+)/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained literal', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
-  // The write-up's result, with the rest of the forms beside it: "38 forms from public ServiceNow
-  // catalogs", "Copied field for field, simple policies included, 16 of them behave differently and nothing
-  // says why. Fixed rules using the agent's own tools leave 7. The agent leaves none, apart from one form
-  // that depends on ServiceNow's server, which Twinform marks unproven." Then "Of the 38, 35 need one, each with
-  // the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules
-  // or use the agent" (what the copy and the rules leave unproven is in the README's table and on the slide).
+  // The write-up's result: "38 forms from public ServiceNow catalogs", "Copied field for field, simple
+  // policies included, 16 of them come out wrong: 12 behave differently, and 4 have a section Jira can't build".
   { re: /(\d+) forms from public ServiceNow catalogs/g, facts: (m) => [['corpus current items', +m[1]]] },
-  { re: /[Cc]opied field for field,(?: simple policies included,)? (\d+) of (?:them|the (\d+)) behave differently and nothing says why\. Fixed rules using the agent's own tools leave (\d+)\. The agent leaves (\d+|none), apart from (\d+|one) forms? that depends? on ServiceNow's server/g,
-    facts: (m) => [['corpus current unexplained literal', +m[1]], ...(m[2] ? [['corpus current items', +m[2]]] : []), ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', num(m[4])], ['corpus current unproven agent', num(m[5])]] },
+  { re: /[Cc]opied field for field,(?: simple policies included,)? (\d+) of (?:them|the (\d+)) come out wrong: (\d+) behave differently,? and (\d+) have a section Jira (?:can't|cannot) build/g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ...(m[2] ? [['corpus current items', +m[2]]] : []), ['corpus copies that behave differently', +m[3]], ['corpus copies Jira cannot build', +m[4]]] },
+  { re: /Of the copy's (\d+), (\d+) behave differently with the same answers and (\d+) have a section Jira cannot build/g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus copies that behave differently', +m[2]], ['corpus copies Jira cannot build', +m[3]]] },
+  // "Twinform names every one of those differences. The one form it can't settle depends on ServiceNow's
+  // server": true while the agent leaves none unnamed and one unproven.
+  { re: /Twinform names every one of those differences/g, facts: () => [['corpus current unexplained agent', 0]] },
+  { re: /The one form it can't settle/g, facts: () => [['corpus current unproven agent', 1]] },
+  // Naming a difference needs no model: "fixed rules with the agent's own tools leave none unnamed either".
+  { re: /[Ff]ixed rules with the agent's own tools leave none unnamed either/g, facts: () => [['corpus current unexplained rules', 0], ['corpus current unproven rules', 0]] },
+  { re: /on (\d+) of the (\d+) forms no question then differs, against (\d+) for the agent/g,
+    facts: (m) => [['corpus no question differs rules', +m[1]], ['corpus items', +m[2]], ['corpus no question differs agent', +m[3]]] },
+  { re: /up to ([\d,]+) on one form/g, facts: (m) => [['corpus most changes tried by the rules', +m[1].replace(/,/g, '')]] },
   { re: /(\d+) need a person's decision, each with the change named, and (\d+|one) calls? ServiceNow's server and stays? unproven/g,
     facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', num(m[2])]] },
   { re: /(\d+) of the agent's (\d+) need a person's decision/g, facts: (m) => [['corpus current named agent', +m[1]], ['corpus current items', +m[2]]] },
   { re: /The copy's (\d+) name themselves/g, facts: (m) => [['corpus current named literal', +m[1]]] },
-  // The testing notes, on what moved since the video: "it is now 16, 7 and none".
-  { re: /reasons that were written down, and it is now (\d+), (\d+) and (\d+|none)\./g,
-    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus current unexplained rules', +m[2]], ['corpus current unexplained agent', num(m[3])]] },
+  // The testing notes, on what moved since the video: "it is now 16, none and none".
+  { re: /both are fixed, and it is now (\d+), (\d+|none) and (\d+|none)\./g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus current unexplained rules', num(m[2])], ['corpus current unexplained agent', num(m[3])]] },
   { re: /Of the (\d+), (\d+) need one, each with the change named, and only (\d+) can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current named agent', +m[2]], ['corpus current publishable literal', +m[3]], ['corpus current publishable rules', +m[3]], ['corpus current publishable agent', +m[3]]] },
   { re: /My test site holds (\d+) forms/g, facts: (m) => [['site items', +m[1]]] },
@@ -80,14 +87,9 @@ const PHRASINGS = [
   { re: /(\d+) of the (\d+) come from one of them/g, facts: (m) => [['item Developer Laptop jsm portal scenarios', +m[1]], ['jsm portal scenarios', +m[2]]] },
   // The testing notes: "more forms are published now, 38 in all, and it is 96 of 96".
   { re: /(\d+) in all, and it is (\d+) of (\d+)\./g, facts: (m) => [['jsm portal forms', +m[1]], ['jsm portal agreed', +m[2]], ['jsm portal scenarios', +m[3]]] },
-  // "where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent": true
-  // while the agent leaves no fewer open than the rules do.
-  { re: /like ServiceNow's demo catalog, fixed rules do as well as the agent/g,
-    facts: () => [['demo current open rules', FACTS['demo current open agent']], ['demo current unexplained rules', FACTS['demo current unexplained agent']]] },
-  // The Best Agents write-up: "On 38 public forms it leaves none that differ with nothing said, where
-  // fixed rules with the same tools leave 7".
-  { re: /On (\d+) public forms it leaves (\d+|none) that differ with nothing said, where fixed rules with the same tools leave (\d+)/g,
-    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', num(m[2])], ['corpus current unexplained rules', +m[3]]] },
+  // The Best Agents write-up: "On 38 public forms it leaves none that differ with nothing said."
+  { re: /On (\d+) public forms it leaves (\d+|none) that differ with nothing said/g,
+    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', num(m[2])]] },
   // The README's result table: a row per tier, the public forms split four ways, which add up to all of them.
   { re: /\| (Copied field for field|Fixed rules, the agent's tools|The agent) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|/g,
     facts: (m) => {
@@ -95,12 +97,13 @@ const PHRASINGS = [
       return [[`corpus current unexplained ${t}`, +m[2]], [`corpus current named ${t}`, +m[3]], [`corpus current unproven ${t}`, +m[4]], [`corpus current publishable ${t}`, +m[5]],
         ['corpus current items', +m[2] + +m[3] + +m[4] + +m[5]]];
     } },
-  // The live grade in plain words: "102 of 102 scenarios agree on its demo catalog and 58 of 58 on public
-  // forms. Another 49 and 145 call ServiceNow's server"; "On the JSM portal, 48 of 48 agree".
+  // The live grade in plain words: "102 of 102 scenarios agree on its demo catalog and 58 of 58 on 24 of the
+  // public forms. Another 49 and 145 call ServiceNow's server"; "On the JSM portal, 48 of 48 agree".
   { re: /JSM portal, (\d+) of (\d+) agree/g, facts: (m) => [['jsm portal agreed', +m[1]], ['jsm portal scenarios', +m[2]]] },
-  { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on public forms\. Another (\d+) and (\d+) call ServiceNow's server/g,
+  { re: /(\d+) of (\d+) scenarios agree on its demo catalog and (\d+) of (\d+) on (\d+) of the public forms\. Another (\d+) and (\d+) call ServiceNow's server/g,
     facts: (m) => [['live portal demo agreed', +m[1]], ['live portal demo scenarios', +m[2]], ['live portal corpus agreed', +m[3]], ['live portal corpus scenarios', +m[4]],
-      ['live portal demo unproven', +m[5]], ['live portal corpus unproven', +m[6]]] },
+      ['live portal corpus settled forms', +m[5]], ['live portal demo unproven', +m[6]], ['live portal corpus unproven', +m[7]]] },
+  { re: /Those scenarios are on (\d+) of the public forms/g, facts: (m) => [['live portal corpus settled forms', +m[1]]] },
   // "agent results that predate the portal corrections: demo catalog 15, public corpus 2"
   { re: /agent results that predate the portal corrections: demo catalog (\d+), public corpus (\d+)/g,
     facts: (m) => [['demo agent results to redo', +m[1]], ['corpus agent results to redo', +m[2]]] },
@@ -137,6 +140,10 @@ const PHRASINGS = [
 const RETIRED = [
   { re: /client scripts included/i, why: 'many client scripts are named for a person, not carried over' },
   { re: /approvals included/i, why: 'approval mapping is not built' },
+  // Found on 22 December 2026: the rules version was missing two steps the agent's tools allow (a section Jira
+  // cannot build, and naming what blocks a submit), and 7 forms were counted against it for that.
+  { re: /[Ff]ixed rules[^.|]{0,60} leave (?:7|9)\b/, why: 'the fixed rules were missing two steps the agent had; with them they leave none unnamed' },
+  { re: /only (?:the one deciding|who decides) changes/i, why: 'the rules had fewer steps than the agent when this was written' },
   { re: /fully automatic|no human (?:needed|involved)/i, why: 'every difference Twinform cannot remove waits for a person by design' },
 ];
 

@@ -1,0 +1,1740 @@
+{
+  "what": "What the agent (Claude on Forge LLM, inside the app) wrote on each public form: its summary, the lines that wait for a person, and why it made each change",
+  "readAt": "2026-12-22T06:44:30.373Z",
+  "forms": [
+    {
+      "name": "Amazon Linux v1",
+      "summary": "Nothing on this form behaves the same as ServiceNow yet, and Twinform will hold it back. Parity still shows 0 of 406 scenarios the same, and an unexplained difference keeps JSM from accepting the submit. Why the form blocks: five required questions open blank and can't be filled: Cloud Account, Location, Schedule Profile, Key Name and Instance Type. ServiceNow fills them in before the requester touches anything. It fetches the first three from the Cloud Management server when the form opens and sets admin-Default and t2.micro as defaults. JSM can't fetch them, and the Cloud Management tables behind the lists couldn't be read when the form was translated. So there's nothing to pick, the defaults have nothing to match, and the form can't be submitted. I left these questions required: making them optional would let incomplete provisioning requests through and would differ from ServiceNow. What I've flagged for you: all 16 client scripts, each with a proposal to accept by name. They all ask the Cloud Management server to prefill the form, check each answer as it changes, or check the whole request before it's sent. A JSM form can't do any of these, so none could be carried over. My proposal is to run those checks during provisioning, after the request is created. The list problem and the blocked submit have two flags of their own. What you need to do: Load the lists: export the choices for Cloud Account, Location, Schedule Profile, Key Name, Instance Type and the full time-zone list from Cloud Management, or from a JSM Assets schema. Once they're loaded, admin-Default and t2.micro can be set as defaults and parity re-run. Account, location and schedule profile: either give me standard defaults for these, or accept that requesters will now pick them. Hidden field: cloudTaskWorkflowInput is always hidden in ServiceNow and is left off the JSM form. ServiceNow saved it on each request, so please accept that it's gone.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the cmdb_ci_cmp_cloud_account table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_ca_assc_datacenter table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_schedule_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sys_choice table, which has more rows than the 200 copied; the JSM list is incomplete."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow these required lists are filled from Cloud Management tables (cloud accounts, datacenters, schedule profiles, key pairs, instance types, time zones), but those tables could not be read, so the JSM lists are empty or incomplete. A requester cannot pick a value, the defaults admin-Default and t2.micro have nothing to match, and the form cannot be submitted.",
+          "proposal": "Before publishing, the owner exports the choice values (cloud accounts, locations, schedule profiles, key names, instance types, and the full time-zone list) from the Cloud Management instance, or from a JSM Assets object schema, and loads them into the JSM lists. Twinform then re-runs parity and restores the defaults admin-Default and t2.micro. Requiredness stays as it is in ServiceNow."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the form opens, ServiceNow calls the Cloud Management server (sn_cmp.DynamicFormAjax) to prefill the blueprint answers, such as the cloud account, location and schedule profile. JSM opens with these questions blank, so the requester picks every value.",
+          "proposal": "Accept that the requester picks the values. If prefilling is needed, an Automation rule or the Cloud Management integration should fill them after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "On submit, ServiceNow runs the Cloud Management blueprint check (BlueprintSCClient.beforeSubmitCloudRsrcTemplate) and can block a request the cloud template would reject. JSM only checks required fields, so such a request is accepted and fails later during provisioning. This one flag covers both identical scripts named \"On submit validation\".",
+          "proposal": "Run the blueprint validation when the request is created, in the provisioning integration or an Automation rule. A failed check should send the request back to the requester instead of provisioning it."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks Additional API Parameters against the Cloud Management server while the requester types, and may update dependent fields. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen instance type against the Cloud Management server when it changes, and may update dependent fields. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen key pair against the Cloud Management server when it changes, and may update dependent fields. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the SSH location (CIDR) against the Cloud Management server when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen application against the Cloud Management server when it changes, and may update dependent fields. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen business service against the Cloud Management server when it changes, and may update dependent fields. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen cloud account against the Cloud Management server when it changes, and refreshes dependent fields such as location. JSM does neither.",
+          "proposal": "Validate it during provisioning after the request is created. If location must depend on account, list the account-to-location pairs so they can be set up as JSM sections."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen cost center against the Cloud Management server when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the lease end date against the Cloud Management server (for example, against allowed lease limits) when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen location against the Cloud Management server when it changes, and may refresh dependent fields. JSM does not.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen schedule profile against the Cloud Management server when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen schedule time zone against the Cloud Management server when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the stack name against the Cloud Management server while the requester types (for example, that the name is unique and well formed). JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the chosen user group against the Cloud Management server when it changes. JSM does not check it on the form.",
+          "proposal": "Validate it during provisioning after the request is created."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow a requester can submit without touching these five required questions, because the form prefills them (cloud account, location, schedule profile) and sets defaults (admin-Default, t2.micro). In JSM they open blank with no choices to pick from, so the whole form is blocked on submit.",
+          "proposal": "Do not publish until the choice lists are loaded from the Cloud Management data and the defaults admin-Default and t2.micro are set on them. Prefilling the account, location and schedule profile is a separate step: the owner either supplies standard defaults for them or accepts that requesters pick them. I did not make the fields optional, because that would let incomplete provisioning requests through."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Cloud Account\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"cmdb_ci_cmp_cloud_account\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Cloud Account\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Location\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_ca_assc_datacenter\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Location\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Schedule Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_schedule_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Schedule Profile\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Amazon Linux V 1 Key Name\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Amazon Linux V 1 Key Name\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Amazon Linux V 1 Instance Type\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Amazon Linux V 1 Instance Type\"."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Assets",
+      "summary": "The Assets form now passes parity for the three test scenarios, so it has no unexplained differences. But it can't publish until you accept two differences, because JSM can't read the loan case from the page link or look up the case record. Request not linked to its loan case: In ServiceNow, a script takes the case from the page link, stores it in the hidden Loan Case field and looks up whether the case has a co-borrower. JSM can't do either, so the request won't be linked to its case. I've proposed setting the case on the request when it's raised from the case, for example by an automation or integration, and then copying the co-borrower flag from it. Co-borrower assets always shown: ServiceNow hides the co-borrower assets section when the case has no co-borrower. That rule depended on the case lookup, so on the JSM form the section is shown to everyone and is optional. Requesters without a co-borrower just leave it empty. The tests couldn't check the old hiding, because the co-borrower flag isn't on the form. If you'd rather keep the hiding, I can add a visible \"Has co-borrower\" checkbox to control the section, but requesters would have to answer it themselves. Three items from the first translation are also listed for you. The hidden Loan Case and Has Co-Borrower fields are left off the form, even though ServiceNow stored them on the request. And each of the two repeating asset lists (Assets and Assets (Co-Borrower)) is now one long text question, with one asset per line.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Assets\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Assets (Co-Borrower)\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "In ServiceNow the form reads the loan case from the page URL (?case=...), stores it in the hidden Loan Case field, and looks up the case record to set Has Co-Borrower. That flag hides the co-borrower assets section when there is no co-borrower. JSM cannot read the URL or look up the case, so the request is not linked to its loan case and every requester sees the co-borrower assets question.",
+          "proposal": "Link the request to its loan case another way, for example an automation or integration that sets the case on the JSM request when it is raised from the case. After that, copy has_co_borrower from the case. Until then, requesters without a co-borrower leave the co-borrower assets question empty. If the owner prefers, a visible \"Has co-borrower\" checkbox can be added to drive the section, but the requester would have to answer it."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow, cases without a co-borrower hide the co-borrower assets section. In JSM it is always shown, because the flag that drove it can only come from the case lookup. The parity scenarios could not test this because the flag is not on the form.",
+          "proposal": "Accept that the section is always shown and optional to fill in. Alternatively, choose the visible \"Has co-borrower\" question described in the URL-parameter flag."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "assets_co_borrower_set",
+          "why": "The co-borrower flag is only filled by a URL-parameter server lookup that JSM cannot do, so the condition has no question to read; the co-borrower assets question is shown to everyone and left empty when there is no co-borrower."
+        }
+      ]
+    },
+    {
+      "name": "Barcode Scanning Test",
+      "summary": "The JSM form already behaves the same as ServiceNow in every case Twinform tested: \"Barcode content\" is always shown and always required, and parity found no differences. One item is held for you to accept: in ServiceNow, a scanner widget fills \"Barcode content\" from a scan through the \"Set Barcode Value\" script, but JSM forms have no scanner widget or live filling, so requesters will type or paste the code. A handheld scanner that types into the field like a keyboard would cover this, and once you accept the item by name it no longer holds the form back from the portal.",
+      "notes": [
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow the requester can scan a barcode with the built-in scanner widget and the scanned text is filled into \"Barcode content\" automatically; the JSM form has no scanner widget, so the requester has to type (or paste) the barcode content themselves.",
+          "proposal": "Accept typed entry for \"Barcode content\" (it stays required, as in ServiceNow). If scanning is needed, requesters can use a USB/handheld scanner that types into the field like a keyboard; no form rule can replace the widget."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Borrower",
+      "summary": "",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "has_historic_homes is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_lend_property table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Name\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().name || gs.getUserDisplayName();). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Social Security Number\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().ssn || '';). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Date of Birth\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().birthdate || '';). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Education\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().education || '';). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Marital Status\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().marital_status || '';). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Dependents\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().getLatestBorrower().dependents || 0;). On JSM it starts on \"0\" for everyone."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Has History of Current Homes\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().hasHistoricHomes();). It is not on the JSM form, so the request does not hold it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"(or) Submit New Current Home\" when the form opens, with a value it works out on its server (javascript: !(new LoanCaseHistory().hasHistoricHomes());). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "policy condition",
+          "detail": "In ServiceNow, whether \"Select Previously Submitted Current Home\" and \"(or) Submit New Current Home\" are asked or required depends on \"Has History of Current Homes\" (policy \"if no historic homes, hide home select fields\"). Requesters never see that question: ServiceNow fills it in from outside the form, which a JSM form cannot do. The two forms were only compared with it not filled in.",
+          "proposal": "Ask \"Has History of Current Homes\" on the JSM form."
+        },
+        {
+          "kind": "policy condition",
+          "detail": "In ServiceNow, whether \"ZIP Code\", \"City\", \"State\" and \"Street Address\" are asked or required depends on \"Has History of Current Homes\" (policy \"hide address fields if has historic homes and not (home selected or new home)\"). Requesters never see that question: ServiceNow fills it in from outside the form, which a JSM form cannot do. The two forms were only compared with it not filled in.",
+          "proposal": "Ask \"Has History of Current Homes\" on the JSM form."
+        },
+        {
+          "kind": "client script",
+          "detail": "onChange client script \"clear home fields for new\" was not carried over."
+        },
+        {
+          "kind": "client script",
+          "detail": "onLoad client script \"get loan case from param 'case'\" was not carried over."
+        },
+        {
+          "kind": "client script",
+          "detail": "onLoad client script \"get record from url param\" was not carried over. It asks ServiceNow's server for data, which a JSM form cannot do."
+        },
+        {
+          "kind": "client script",
+          "detail": "onChange client script \"populate home fields\" was not carried over. It asks ServiceNow's server for data, which a JSM form cannot do."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "street",
+          "why": "JSM cannot know whether the borrower has earlier homes (server lookup), so the form follows the no-history path, where ServiceNow always shows the address."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "city",
+          "why": "Same no-history path as street."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "state",
+          "why": "Same no-history path as street."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "zip",
+          "why": "Same no-history path as street."
+        },
+        {
+          "tool": "set_question",
+          "questions": "current_home",
+          "why": "Its choices come from x_snc_lend_property, which does not exist, and it is only shown to borrowers with earlier homes, which JSM cannot detect."
+        },
+        {
+          "tool": "set_question",
+          "questions": "new_current_home",
+          "why": "Only shown to borrowers with earlier homes, which JSM cannot detect; on the no-history path ServiceNow hides it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "current_home",
+          "why": "ServiceNow shows it and requires it unless 'Submit New Current Home' is ticked."
+        },
+        {
+          "tool": "set_question",
+          "questions": "new_current_home",
+          "why": "ServiceNow shows it to borrowers who have earlier homes."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "new_current_home",
+          "why": "ServiceNow shows it in every tested case; the history check that hides it needs the server and is flagged."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "current_home",
+          "why": "ServiceNow makes it optional, read-only and empty once 'Submit New Current Home' is ticked; JSM has no read-only question, so it is hidden instead, which keeps it required only while it can be answered."
+        },
+        {
+          "tool": "set_question",
+          "questions": "current_home",
+          "why": "The JSM list has no choices (the property table is missing), so requiring it would block every requester; flagged for the owner."
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "summary": "I took two fields, resourceId and operationName, off the JSM form, so a requester now sees the same thing in JSM as in ServiceNow. That carries over the \"Hide operation variables\" script, which always hid them, and parity shows no unexplained differences. The cloudTaskWorkflowInput field was already left off. Two items are held for you to accept by name: The three removed fields: cloudTaskWorkflowInput, resourceId and operationName are listed for you because ServiceNow still stored their values on the request. My flag on those fields: in ServiceNow they're filled in by the cloud operation that starts the Cleanup, not by the requester. JSM requests won't carry those values unless that system sets them through the API or an automation rule. Please check whether anything later in the process needs them.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "other",
+          "detail": "ServiceNow keeps these three hidden fields on the Cleanup request. The cloud lifecycle operation that opens the form fills them in, not the requester. The JSM form leaves them off, so a JSM request won't carry the resource ID, the operation name or the workflow input.",
+          "proposal": "The owner should confirm whether anything downstream (fulfilment or automation) needs these values. If it does, the system that starts the Cleanup should set them on the JSM request through the API or an automation rule, because the form itself can't receive them."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load; the requester never sees it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load; the requester never sees it."
+        }
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "summary": "I matched the form, and in the test Twinform ran (one scenario, no answers needed) JSM now behaves the same as ServiceNow. The requester sees no questions, just as in ServiceNow, where the \"Hide operation variables\" script and the \"Cleanup UI policy\" hide all three fields. Because ServiceNow never shows those fields, I removed `operationName` and `resourceId` from the JSM form. `cloudTaskWorkflowInput` was already left off, and both changes name the hiding script as their source. Three removed fields are held for you to accept by name: `cloudTaskWorkflowInput`, `operationName` and `resourceId`. ServiceNow saved them on the request even though requesters never saw them. Please check whether anything that starts this Cleanup request, or anything that runs after it, fills these fields in. If so, it will need another way to pass those values to JSM.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load; no condition reads it, so it comes off the JSM form."
+        },
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load; no condition reads it, so it comes off the JSM form."
+        }
+      ]
+    },
+    {
+      "name": "Co-Borrower",
+      "summary": "The Co-Borrower form isn't published yet: four items are waiting for you to accept them by name. The parity check now has no unexplained differences. All 5 test cases still differ in one way: \"Home is Owned\" is marked required in ServiceNow but optional in JSM. It has to be optional, because a required JSM checkbox would block requests that ServiceNow accepts with the box unticked. It starts ticked as in ServiceNow, and in the tests requesters could submit the same answers on both. Otherwise the questions shown and the values submitted match, and the address fields hide when \"Lives with Borrower\" is ticked. Held for you: 1. The \"Home is Owned\" required marker, as above. The question is also badly set up in ServiceNow: it's a checkbox with \"rent\"/\"own\" choices, so you may want a proper Rent/Own question later. 2. \"Property Value\" and \"Intention to Sell or Rent\" are off the form. ServiceNow never shows them, because their rule waits for a value (\"own\") that a checkbox can't have. Removing them keeps today's behaviour. If they were meant to appear for owned homes, that's a deliberate change to decide on. 3. The loan case link is lost. In ServiceNow the form reads the loan case from the page address and looks up whether the case has a co-borrower, filling two hidden fields. JSM forms can't read the page address or look up records, so those fields aren't filled. I suggest having whatever creates the request from the case set them. Requesters won't notice a difference, since both fields were always hidden. 4. One hiding rule does nothing. The \"hidden fields\" rule only hides the loan case field (already off the form) and a field this item doesn't have. The address-hiding rule also lists a field that isn't on this item. You may want to clean up both in ServiceNow.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow marks \"Home is Owned by Borrower(s)\" as mandatory but still accepts it unticked. A required JSM checkbox would refuse an unticked box, so on JSM it is optional. It starts ticked, as in ServiceNow, and requesters can submit either way on both platforms.",
+          "proposal": "Accept this. Only the required marker differs; what the requester can submit and the stored value are the same. The variable is also badly set up in ServiceNow: it is a checkbox with \"rent\"/\"own\" choices. The owner may want to make it a Rent/Own choice question later."
+        },
+        {
+          "kind": "other",
+          "detail": "ServiceNow never shows \"Property Value\" or \"Intention to Sell or Rent\". Their policy waits for owned = \"own\", but owned is a checkbox that can only be true or false, so the condition is never met. They are removed from the JSM form to match.",
+          "proposal": "Accept the removal so the form matches today's behaviour. If these questions were meant to appear for owned homes, fix that in ServiceNow or as a deliberate change: show them when owned is ticked and make Property Value required."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "In ServiceNow the form reads the loan case ID from the page URL (?case=...). It stores that ID in the hidden Loan Case field and looks up the case record (GlideRecord) to fill the hidden Has Co-Borrower flag. JSM forms cannot read the URL or query a table, so neither hidden value is filled and both fields are left off the form.",
+          "proposal": "Link the request to the loan case some other way. For example, an automation rule or integration that creates the request from the case could set the case reference and the co-borrower flag. The requester sees no difference on screen, because both fields were always hidden."
+        },
+        {
+          "kind": "not needed",
+          "detail": "The \"hidden fields\" policy only hides loan_case, which is already off the JSM form, and has_historic_homes, which is not on this item. The \"hide address fields\" policy also lists rent_or_own, which is not on this item. Nothing the requester can do changes the result.",
+          "proposal": "Nothing is needed. Consider cleaning up these stale policy references in ServiceNow."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "owned",
+          "why": "ServiceNow accepts an unticked mandatory checkbox (unticked is a value), so JSM must not block it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "property_value",
+          "why": "ServiceNow never shows it: its policy waits for owned=own, but owned is a checkbox that is only ever true or false."
+        },
+        {
+          "tool": "set_question",
+          "questions": "intention",
+          "why": "ServiceNow never shows it: its policy waits for owned=own, but owned is a checkbox that is only ever true or false."
+        },
+        {
+          "tool": "set_question",
+          "questions": "owned",
+          "why": "In ServiceNow the untouched checkbox submits as ticked (true); JSM should start the same way."
+        }
+      ]
+    },
+    {
+      "name": "Create a new badge",
+      "summary": "",
+      "notes": [],
+      "changes": []
+    },
+    {
+      "name": "Create/Update Plant",
+      "summary": "I couldn't make anything behave the same yet: parity still shows a difference in all 7 test scenarios. None of them is unexplained any more, so the item is held for you to accept two named differences rather than blocked. The create-new-plant questions, the plant question showing only for updates, and the required fields during creation match ServiceNow. The leftover \"Plant Caretaker\" difference is the one already flagged: on JSM the field starts empty and optional, and Twinform fills in the requester when the request is created. I tried making it required, but parity got worse (the form then wanted a typed person), so I put it back. The two differences held for you: The Plant field is read-only in ServiceNow. No requester can ever pick a plant there, so the twelve \"current/new value\" update questions never appear, and an \"Update Existing Plant\" request can't be submitted at all. On JSM, Plant is an editable text question. I think the read-only setting is a mistake in the ServiceNow item and propose keeping the JSM version, which works. If you want exact parity instead, Twinform can remove those questions. The \"Autopopulate Plant Record\" script looks up the plant record on the ServiceNow server to pre-fill the current and new values. A JSM form can't do that, so requesters will have to type those values. I propose filling them after creation once the plant table has a Jira equivalent, such as Assets.",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Plant Caretaker\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_snc_plant_mgmt_plants, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "read only lost",
+          "detail": "In ServiceNow \"Plant\" is read-only with no default, so a requester can never pick a plant: the current/new value pairs never appear, and an \"Update Existing Plant\" request cannot even be submitted because Plant is also mandatory. On JSM, Plant is an editable text question, so typing anything into it shows the twelve update questions.",
+          "proposal": "The ServiceNow item looks broken for updates (read-only on Plant is probably a mistake). Proposal: keep Plant editable on JSM so the update flow works as intended, and accept this difference; if the owner wants exact parity instead, Twinform can remove the twelve update questions and Plant."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow fetches the selected plant's current name, description, planting method, date, pot type and water amount from the plant table (GlideAjax getPlantData) and pre-fills both the \"current\" and \"new\" questions; JSM cannot look this up, so the requester sees them empty and must type them.",
+          "proposal": "Drop the read-only \"current value\" (_1) questions or leave them optional, and have an automation fill the current values from the plant record after creation once the plant table has a Jira counterpart (e.g. Assets)."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form when it asks this question: \"Planting Method2\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Planting Method2\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form when it asks this question: \"Pottery type2\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Pottery type2\"."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "requested_for",
+          "why": "ServiceNow makes Plant Caretaker mandatory."
+        },
+        {
+          "tool": "set_question",
+          "questions": "requested_for",
+          "why": "Making it required on JSM made the form demand a typed value; the reporter fill on creation matches ServiceNow's default better."
+        }
+      ]
+    },
+    {
+      "name": "Deprovision",
+      "summary": "The Deprovision form now behaves the same for the requester as it does in ServiceNow: no questions are shown. The parity check passes with no unexplained differences. I took resourceId and operationName off the form because the \"Hide operation variables\" script always hides them. cloudTaskWorkflowInput was already left off because the \"Deprovision UI policy\" always hides it. Before this can be published, you need to accept one item by name: those three hidden fields. ServiceNow still saved them on each request, probably filled in by the system that starts the deprovision rather than by the requester, so JSM requests won't have them. If the deprovision workflow reads them, the system that raises the request should set them through the JSM API; otherwise, accept that they are removed.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "other",
+          "detail": "The requester never sees these three fields in ServiceNow, but ServiceNow still saved them on the request, probably filled in by whatever opened the request (for example Cloud Management) and not by the requester. The JSM form leaves them out, so a JSM request will not have them.",
+          "proposal": "Check whether anything downstream (the deprovision workflow) reads these values. If it does, have the system that raises the request set them as hidden request fields through the JSM API. If not, accept that they are removed."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "The onLoad script always hides resourceId, so the requester never sees it in ServiceNow."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "The onLoad script always hides operationName, so the requester never sees it in ServiceNow."
+        }
+      ]
+    },
+    {
+      "name": "Deprovision",
+      "summary": "The Deprovision form in JSM now looks the same as in ServiceNow: the requester sees no input fields, and parity shows no unexplained differences. To get there I took `resourceId` and `operationName` off the JSM form, which carries over the \"Hide operation variables\" script. `cloudTaskWorkflowInput` was already left off because a ServiceNow policy always hides it. One item is held for you to accept: ServiceNow saved all three hidden fields on the request, and JSM requests won't have them. These values seem to come from the cloud management integration rather than the requester, but I haven't checked that. If anything after the request (such as the deprovision automation) needs them, the integration that creates the JSM request should write them in. Otherwise you can accept the item as it stands. Parity still lists `cloudTaskWorkflowInput` as hidden-and-removed on its own line, even though my held item covers it, so you may be asked to accept it separately.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "Requesters never saw these three fields in ServiceNow, and they don't see them in JSM either. But ServiceNow stored them on the request (the cloud resource ID, the operation name and the workflow input, filled by the cloud management integration rather than by the requester), and the JSM request won't carry them.",
+          "proposal": "The owner should confirm that nothing after the request reads these values. If the deprovision automation needs them, the JSM integration that starts this request should write them to hidden request fields or properties when it creates the request."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load; the requester never sees it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load; the requester never sees it."
+        }
+      ]
+    },
+    {
+      "name": "Employment",
+      "summary": "The questions a requester fills in now match ServiceNow in all 3 test runs. That covers the borrower's and co-borrower's current employment and both employment histories, with the same questions shown and required and nothing left unexplained. The co-borrower questions are always shown and required in both systems. The ServiceNow rule meant to hide them when there is no co-borrower points at field names that don't exist, so it has never worked. Some items are held for you to accept: Loan case link: ServiceNow reads the loan case from the link the form was opened with. JSM can't read the link, so the request won't be tied to its loan case. I suggest linking them with an automation or asking for the case number. \"Has co-borrower\" setting: ServiceNow looks this up from the loan case. JSM can't do that lookup, so the request won't record whether there is a co-borrower. I suggest filling it afterwards with an automation, once the case link is decided. Employment history: JSM has no repeating rows, so each history is a single text box with one job per line. Company, position and dates are no longer checked or required for each job. The broken co-borrower rule: it's held so you can decide whether to keep today's behaviour or deliberately add the hiding it was meant to do.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Employment History\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line. In ServiceNow, employment history is entered as rows with a required Company, Position, Start Date and End Date in each. JSM asks for it as one long-text box, one job per line, so the four parts of each row are not checked or required.",
+          "proposal": "Accept the long-text box and add help text such as \"Company; Position; Start date; End date, one job per line\". Or offer a fixed number of optional job sections if the answers need to be structured."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Employment History (Co-Borrower)\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line. In ServiceNow, employment history is entered as rows with a required Company, Position, Start Date and End Date in each. JSM asks for it as one long-text box, one job per line, so the four parts of each row are not checked or required.",
+          "proposal": "Accept the long-text box and add help text such as \"Company; Position; Start date; End date, one job per line\". Or offer a fixed number of optional job sections if the answers need to be structured."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "In ServiceNow, opening the form from a loan case link (?case=<id>) saves that case on the request in a hidden field. A JSM form cannot read the link, so the request is not tied to the loan case.",
+          "proposal": "Link the JSM request to the loan case another way, for example with an automation or issue link when the request is raised from the case, or by asking the requester for the case number. The migration owner should decide which."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, the form looks up the loan case on the server and copies its \"has co-borrower\" setting into a hidden field. JSM cannot do that lookup, so the request does not record whether there is a co-borrower.",
+          "proposal": "After the request is created, fill the co-borrower setting from the linked loan case with a JSM automation, once the case link (see the loan_case flag) is settled. Or ask the requester directly with a visible checkbox."
+        },
+        {
+          "kind": "other",
+          "detail": "This ServiceNow policy points at fields that do not exist (cb_curr_company, cb_curr_position, cb_curr_start_date, cb_curr_industry_start_date, employment_history_co_borrower_set). So in ServiceNow the co-borrower questions are in fact always shown and required, even when there is no co-borrower, and JSM matches that. The policy was almost certainly meant to hide them when there is no co-borrower.",
+          "proposal": "Keep today's behaviour (always shown and required) for parity. If the owner wants the intended behaviour, add a visible \"Has co-borrower\" question and show the co-borrower questions only when it is checked. That is a deliberate change from what ServiceNow does now."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Enduring Enclave",
+      "summary": "The Enduring Enclave form now shows and hides the same questions as ServiceNow in all 10 test cases. Services Selection, Preferred Region and the IOC date appear only when \"Procurement or Extension\" is set to option 1, and Select Services appears only when Services Selection is also set to option 2. Those are the three show/hide scripts, now carried over as form conditions. Two items are held for you to accept because the test cases can't check them: Preferred Region: requesters now type it as free text instead of picking from ServiceNow's supported-regions list. If you send the list of supported regions it can become a fixed choice list; otherwise you can accept free text. Select Services: the options won't update when new services are added in ServiceNow. ServiceNow reads them from its services list each time; JSM can only hold a fixed copy. Someone would need to keep that copy current, or you can confirm the list doesn't change.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_snc_disa_store_supported_regions, which has no counterpart in Jira; asked as text. In ServiceNow the requester picks a region from the supported-regions table; in JSM they type the region as free text, so typos or unsupported regions are possible.",
+          "proposal": "Owner supplies the list of supported regions so Twinform can turn this into a fixed choice list, or accepts free text."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_disa_store_user_defined_services table. In ServiceNow the services list comes live from the user-defined services table; in JSM the options are a fixed copy and won't pick up services added in ServiceNow later.",
+          "proposal": "Snapshot the current services table into the JSM choice list and have the owner keep it up to date (or confirm the list is stable)."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "services_selection",
+          "why": "Scripts show Services Selection only for Procurement (procure_extend = 1)."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "projected_ioc_date",
+          "why": "Scripts show the IOC date only for Procurement (procure_extend = 1)."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "preferred_region",
+          "why": "Scripts show Preferred Region only for Procurement (procure_extend = 1)."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "optional_selected_services",
+          "why": "Select Services is shown only when Procurement is chosen and Services Selection is set to option 2."
+        }
+      ]
+    },
+    {
+      "name": "Episodic Enclave",
+      "summary": "The form now shows and hides questions the same way ServiceNow does in all 10 test cases. Services Selection, IOC Date and Preferred Region appear only when \"Procurement or Extension\" is set to 1. \"Select Services\" appears only when that is set to 1 and Services Selection is set to 2. All three client scripts are carried over by these conditions. Two items are held until you accept them. The test cases can't detect either one, because the data itself changes: Preferred Region: in ServiceNow it's picked from the supported-regions table. In JSM requesters type it as free text, so a misspelled or unsupported region can get through. Select Services: in ServiceNow the list comes live from the user-defined services table. In JSM it's a fixed list that won't update when services change. My suggestion is to load both lists once from a ServiceNow export, or to link them to Assets. You'd need to confirm the values, and decide who keeps them up to date.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_snc_disa_store_supported_regions, which has no counterpart in Jira; asked as text. In ServiceNow the requester picks a region from the supported-regions table (x_snc_disa_store_supported_regions); in JSM they type the region as free text, so misspelled or unsupported regions can be submitted.",
+          "proposal": "Turn it into a JSM dropdown with the current supported-region values exported from ServiceNow, or connect it to an Assets object schema of regions. The owner needs to supply or confirm the list."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_disa_store_user_defined_services table. In ServiceNow the services list comes live from the x_snc_disa_store_user_defined_services table; in JSM the options are a fixed list that will not update when services are added or removed in ServiceNow.",
+          "proposal": "Fill the JSM checklist with a one-time export of the current services and have the owner keep it up to date, or back it with an Assets schema if the list changes often."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "services_selection",
+          "why": "Shown only for Procurement (procure_extend = 1), as the onLoad and onChange scripts do."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "projected_ioc_date",
+          "why": "Shown only for Procurement (procure_extend = 1), as the onLoad and onChange scripts do."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "preferred_region",
+          "why": "Shown only for Procurement (procure_extend = 1), as the onLoad and onChange scripts do."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "optional_selected_services",
+          "why": "Shown only when Procurement is chosen and Services Selection is 2; hidden otherwise, as the three scripts do together."
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "summary": "Parity now finds no unexplained differences. The Expenses and Co-Borrower Expenses questions behave the same in all three test scenarios. That's partly because I changed one thing: the Co-Borrower Expenses question is now always shown. Why I made that change: ServiceNow shows the co-borrower expenses only when the loan case has a co-borrower. It works that out from the case number in the page address, which it then looks up on the server. JSM can do neither of those things, so the condition could never work. What is held for you to accept by name: 1. \"get record from url param\": the request isn't linked to its loan case, and Co-Borrower Expenses shows even when there's no co-borrower. 2. \"get loan case from param 'case'\": also only reads the loan case from the page address, so it has the same gap as item 1. 3. Expense rows: each set of expenses is one free-text box with one row per line. So JSM doesn't apply the per-row checks: required Type and Monthly Payment, and Outstanding Balance asked only for a mortgage. What I propose: For items 1 and 2: an automation that fills in the loan case and the co-borrower flag when the request is raised from the case. For item 3: either help text giving the expected line format, or splitting the expenses into fixed questions for mortgage, property taxes and home owners insurance. Until you accept these items, Twinform won't publish the form.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Expenses\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Expenses (Co-Borrower)\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "ServiceNow reads the loan case from the page address (?case=…), looks up that case on the server to see whether it has a co-borrower, and shows the co-borrower expenses only if it does. JSM cannot read the address or look up the case, so the loan case is not stored on the request and the co-borrower expenses question is always shown.",
+          "proposal": "Link the request to the loan case some other way, e.g. raise it from the case with an automation that fills the case reference and co-borrower flag. Until then, tell requesters to leave co-borrower expenses empty when there is no co-borrower."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "ServiceNow fills the hidden Loan Case field from the page address (?case=…). JSM cannot read the address, so the request is not linked to its loan case. This script also does the same job as \"get record from url param\".",
+          "proposal": "Use the same fix as for \"get record from url param\": an automation that sets the case reference when the request is raised from the case."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow each expense row is its own small form: Type and Monthly Payment are required, and Outstanding Balance is required for mortgages and locked and cleared for other types. In JSM each set of expenses is one free-text box, one row per line, so none of these per-row checks apply.",
+          "proposal": "Accept the free-text box, and put the expected line format in its help text (type; description; monthly payment; balance only for mortgage). Or split the expenses into fixed questions (mortgage, property taxes, home owners insurance), with the balance asked only for the mortgage."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "expenses_co_borrower_set",
+          "why": "The co-borrower flag is only ever filled from the loan case named in the URL, which JSM cannot read, so the condition cannot be evaluated on the JSM form."
+        }
+      ]
+    },
+    {
+      "name": "Help Now",
+      "summary": "Help Now can't be published yet. All four client scripts and the Impact default are on hold for you, and nothing is unexplained any more. But none of the 5 test runs could be fully checked: the test stand-in can't make the server calls that the scripts and the Company default depend on. So I can't yet confirm that this form behaves the same as ServiceNow. Changed on the form: Assignment group is removed. ServiceNow always hid it, so requesters never saw it. You'll see it listed because ServiceNow stored it on the request. Opened By is filled with the requester when the request is created. This covers untouched requests, but the field starts empty while they type, and someone who clears it still gets themselves. On hold for you to accept: Impact: ServiceNow saves \"4\" when it's left alone, but 4 isn't one of the choices (1, 2, 3). JSM can't default to a value it doesn't offer, so Impact is submitted empty. You can add 4 as a choice, or let automation set it. Device Category and Affected Device: three scripts asked the ServiceNow server for the company's assignment group, its device categories and the devices in a category, and cleared both lists when Company changed. JSM forms can't call a server. These questions currently have fixed lists that never change, and no assignment group is set. I suggest JSM Assets fields filtered by company and category once the CMDB data is moved over. Company and Caller: ServiceNow locked both for customers without roles and filled Caller with the person filling in the form. JSM has no locked questions and can't check roles, so both are editable and Caller starts empty. Company also starts empty instead of the requester's company. I suggest automation fills them from the requester's JSM customer record and organisation. Old ServiceNow links: links that pre-filled Device Category and Affected Device have no JSM equivalent.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table core_company, which has no counterpart in Jira; asked as text. ServiceNow pre-fills Company with the requester's own company from their user record; on JSM the requester must type it.",
+          "proposal": "Fill Company on creation from the reporter's JSM organization once the company-to-organization mapping is confirmed."
+        },
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Opened By\" with the person filling the form. On JSM it starts empty, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would submit it empty."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmn_location, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow gives Impact a default of \"4\", which is not one of its choices (1, 2, 3), so an untouched request is stored with Impact 4; JSM cannot default a question to a value it does not offer, so Impact starts and submits empty.",
+          "proposal": "Owner to decide: either add \"4\" as an Impact choice in JSM (and default to it), or accept empty Impact and set it to 4 in the JSM automation/priority mapping."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "On load ServiceNow asks the server (rsp_ci_helper) for the company's assignment group and for the list of device categories that company owns; JSM cannot call the server, so Device Category shows a fixed list and no assignment group is set on the form.",
+          "proposal": "Set the assignment group by JSM automation from the company after creation, and replace Device Category with a JSM Assets (CMDB) object field filtered by company once the CMDB is migrated."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When a Device Category is picked, ServiceNow fetches from the server the company's devices in that category to fill Affected Device; on JSM the Affected Device list does not change with the category.",
+          "proposal": "Use a JSM Assets object field for Affected Device with an AQL filter on the chosen category and company once Assets holds the CMDB data."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the Company is changed, ServiceNow clears Device Category and Affected Device and reloads the categories for the new company from the server (PR_GetCiClassList); JSM keeps the same fixed lists.",
+          "proposal": "Covered by the same Assets-field replacement proposed for CiClassOptions and GetSubAssetList (filter on company)."
+        },
+        {
+          "kind": "read only lost",
+          "detail": "For customer users without roles, ServiceNow fills Caller with themselves and locks Company and Caller as read-only; JSM cannot check roles or make questions read-only, so Caller starts empty and Company/Caller are editable. Assignment group (always hidden) is removed from the form, and Opened By is filled with the requester on creation. The Device Category/Affected Device URL-variable prefill has no JSM equivalent.",
+          "proposal": "Fill Caller and Company from the reporter's JSM customer/organization by automation on creation (overwriting edits), and accept that they are editable on the portal."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "assignment_group",
+          "why": "OnFormLoad always hides Assignment group; the requester never sees it in ServiceNow."
+        },
+        {
+          "tool": "add_rule",
+          "questions": "caller_id, opened_by",
+          "why": "OnFormLoad fills Caller and Opened By with the person filling the form (for users without roles, i.e. customer contacts)."
+        },
+        {
+          "tool": "add_rule",
+          "questions": "opened_by",
+          "why": "Opened By defaults to the person filling the form; Caller is only filled for role-less users, which the form cannot tell, so it is left to the requester."
+        }
+      ]
+    },
+    {
+      "name": "Income",
+      "summary": "I've made your change: the form now asks \"Has Co-Borrower\" as a tick box, and the \"Income (Co-Borrower)\" section only appears when it's ticked. That section used to be shown to everyone. Nothing is left unexplained, but the form is waiting for you to accept the change by name. What still differs from ServiceNow: The tick box itself: ServiceNow hid \"Has Co-Borrower\" and filled it from the loan case. In JSM the requester sees it and answers it. This is in a new flag recording your decision. Link to the loan case: JSM can't read the loan case ID from the page link (`?case=…`), so the request still isn't linked to its loan case. I wrote a new flag for this. Income lists: both income sections are still asked as one long text box, one row per line, as before. Flags I withdrew: The \"section always shown\" flag, because it's no longer true. The old loan case link flag, because it said the co-borrower flag is never filled. The new loan case flag replaces it. What I didn't do: you still need to choose how the request gets linked to its loan case: an automation after the request is created, or a visible \"Loan Case\" question. I left that alone because your decision didn't cover it.",
+      "notes": [],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "income_co_borrower_set",
+          "why": "The co-borrower flag is filled only from the loan case via URL and a server lookup, which JSM cannot do, so the co-borrower income cannot depend on it."
+        },
+        {
+          "tool": "ask_hidden_question",
+          "questions": "case_has_co_borrower",
+          "why": "The owner decided requesters tick \"Has Co-Borrower\" themselves instead of it being looked up from the loan case."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "income_co_borrower_set",
+          "why": "Owner decided the co-borrower income section shows only when \"Has Co-Borrower\" is ticked, as the ServiceNow policy did."
+        },
+        {
+          "tool": "withdraw_flag",
+          "questions": "income_co_borrower_set",
+          "why": "The co-borrower income section is no longer always shown. It now appears only when the requester ticks \"Has Co-Borrower\", as the owner decided."
+        },
+        {
+          "tool": "withdraw_flag",
+          "questions": "loan_case, case_has_co_borrower",
+          "why": "The requester now answers the co-borrower flag, so \"never filled\" is no longer true. The remaining loan case URL gap is restated in a new url_parameter flag."
+        }
+      ]
+    },
+    {
+      "name": "Instance for Demo",
+      "summary": "\"Customer Name\" and \"Additional Details\" work the same in JSM as in ServiceNow, and this item has no UI policies or client scripts to carry over. The one difference left is on \"Requested for\", so the item is held until you accept it by name. In ServiceNow that field starts filled with the person filling in the form and can't be left empty. In JSM it starts empty and optional, and the person who raised the request is filled in when it's created. A request left as is ends up the same, but if someone clears the field, JSM records them as \"Requested for\" where ServiceNow would have stopped the form. I added my proposal to the existing flag: keep the field optional and filled on creation. Making it required in JSM would make every requester pick themselves by hand, because JSM can't pre-fill this field with the person filling it in. The parity check lists no other unexplained differences.",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Requested for\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form. In ServiceNow, \"Requested for\" is already filled with the person filling in the form and must have a value. In JSM it starts empty and is optional, and the reporter is filled in when the request is created. Requests left as they are end up the same, but a requester who clears the field gets themselves as \"Requested for\" in JSM, where ServiceNow would stop the form.",
+          "proposal": "Keep the field optional and keep filling it with the reporter on creation. Making it required in JSM would force every requester to pick themselves by hand, because JSM can't pre-fill a user question with the current user. Please accept this as is."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "KnownPlantDisease",
+      "summary": "",
+      "notes": [],
+      "changes": []
+    },
+    {
+      "name": "Liabilities",
+      "summary": "I've rebuilt the Liabilities form in JSM. The borrower and co-borrower liabilities questions ask for the same things as in ServiceNow and submit the same values: all three parity scenarios match, with nothing unexplained. One change: everyone now sees the \"Liabilities (Co-Borrower)\" question. The co-borrower flag that hides it comes from the loan case, which JSM can't look up, so I made the question always shown. Parity can't test this difference because the flag isn't on the form, so I flagged it for you. These items are held until you accept them by name: No link to the loan case: both onLoad scripts read the loan case from the page URL and the server, which JSM can't do. I've proposed linking the request to its case after it's created, through an automation or integration. Co-borrower question shown to everyone: I've proposed either keeping it as an optional question with help text, or adding a \"Has co-borrower?\" checkbox the requester answers. Removed hidden fields: \"Loan Case\" and \"Has Co-Borrower\" are off the form, though ServiceNow saved them on the request. Liabilities as long text: both liabilities lists are asked as a long-text answer with one row per line, because JSM forms have no repeating rows.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "loan_case is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Liabilities\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "multi row set",
+          "detail": "\"Liabilities (Co-Borrower)\" is a multi-row variable set; JSM forms have no repeating rows, so it is asked as one long-text question, one row per line."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "ServiceNow reads the loan case ID from the page URL (?case=...), stores it on the request, and looks up the case on the server to find out if it has a co-borrower. The JSM form can't read the URL or call ServiceNow, so the request isn't linked to its loan case and the co-borrower flag is never set.",
+          "proposal": "Link the request to its loan case after creation, for example through an automation or integration that writes the case reference and has_co_borrower from the lending system. Until then, an agent should record the case manually."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "This script also copies the 'case' URL parameter into the hidden Loan Case field. JSM forms can't read URL parameters, so the request isn't tied to a loan case.",
+          "proposal": "Handle this with the same post-creation case-linking step as \"get record from url param\". The two scripts overlap, so one integration covers both."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow, only requesters whose loan case has a co-borrower see the \"Liabilities (Co-Borrower)\" question. In JSM every requester sees it, because the co-borrower flag comes from the loan case and the form can't look that up. Parity can't show this because the flag is never on the form.",
+          "proposal": "Accept it as an optional question with help text such as \"Only fill this in if your loan has a co-borrower\". Or add a visible \"Has co-borrower?\" checkbox for the requester to answer, and show the section based on that."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_visibility",
+          "questions": "liabilities_co_borrower_set",
+          "why": "The co-borrower flag comes from the loan case via URL and server lookup, which JSM cannot read, so the co-borrower liabilities question is offered to every requester."
+        }
+      ]
+    },
+    {
+      "name": "Loan",
+      "summary": "I couldn't get this item to parity, and it stays off the portal. One difference is still unexplained: in 25 test cases ServiceNow accepts the request but JSM blocks it. Loan Type, Loan Duration and Loan Schedule get their options from ServiceNow tables (x_snc_lend_loan_product, and x_snc_lend_property for the property picker). Those options haven't been read from the instance, so the required lists are empty and I couldn't set the defaults (conventional, 30y, fixed). Once the choices are read in, the defaults can be set and parity re-run. Changed, but not confirmed by parity: Property questions: the address and price questions appear once the requester picks a past property or ticks \"Submit New Property\". The property picker hides when that box is ticked. But all 145 test cases are still graded \"unproven\" because ServiceNow's server checks can't be simulated, so none is confirmed the same yet. Loan Amount: two rules set Loan Amount to price minus down payment, using the same formula as the two ServiceNow scripts. Parity hasn't confirmed them: one test case still shows JSM producing 1000 where ServiceNow produced 250,000. Please treat that as open until it re-runs clean. Held for you to accept: No past-property check: ServiceNow checks the server for whether the requester has submitted properties before. JSM can't, so first-time requesters always see the picker and must tick \"Submit New Property\" themselves. Picker hidden, not locked: JSM can't lock a question, so when \"Submit New Property\" is ticked the picker is hidden instead. No auto-fill from a past property: ServiceNow fills the address and price from the chosen property; in JSM the requester types them. Loan Amount not live: it's worked out when the request is created, not while the requester types.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "has_properties is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_lend_property table; they are copied as fixed choices when read from the instance. The choices for Loan Type, Duration, Schedule and the property picker come from ServiceNow tables and have not been read from the instance yet. As a result, the defaults (conventional, 30y, fixed) cannot be set, and JSM blocks submission because these required lists are empty. In 25 test cases ServiceNow accepts the request but JSM blocks it. Loan Type, Duration and Schedule have no options or defaults in JSM yet (their options come from ServiceNow tables), and a past property chosen in ServiceNow has no matching option in JSM.",
+          "proposal": "Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, then set the defaults conventional / 30y / fixed and re-run parity. Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, set the defaults conventional / 30y / fixed, and re-run parity before publishing."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_lend_loan_product table; they are copied as fixed choices when read from the instance. The choices for Loan Type, Duration, Schedule and the property picker come from ServiceNow tables and have not been read from the instance yet. As a result, the defaults (conventional, 30y, fixed) cannot be set, and JSM blocks submission because these required lists are empty. In 25 test cases ServiceNow accepts the request but JSM blocks it. Loan Type, Duration and Schedule have no options or defaults in JSM yet (their options come from ServiceNow tables), and a past property chosen in ServiceNow has no matching option in JSM.",
+          "proposal": "Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, then set the defaults conventional / 30y / fixed and re-run parity. Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, set the defaults conventional / 30y / fixed, and re-run parity before publishing."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_lend_loan_product table; they are copied as fixed choices when read from the instance. The choices for Loan Type, Duration, Schedule and the property picker come from ServiceNow tables and have not been read from the instance yet. As a result, the defaults (conventional, 30y, fixed) cannot be set, and JSM blocks submission because these required lists are empty. In 25 test cases ServiceNow accepts the request but JSM blocks it. Loan Type, Duration and Schedule have no options or defaults in JSM yet (their options come from ServiceNow tables), and a past property chosen in ServiceNow has no matching option in JSM.",
+          "proposal": "Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, then set the defaults conventional / 30y / fixed and re-run parity. Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, set the defaults conventional / 30y / fixed, and re-run parity before publishing."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_lend_loan_product table; they are copied as fixed choices when read from the instance. The choices for Loan Type, Duration, Schedule and the property picker come from ServiceNow tables and have not been read from the instance yet. As a result, the defaults (conventional, 30y, fixed) cannot be set, and JSM blocks submission because these required lists are empty. In 25 test cases ServiceNow accepts the request but JSM blocks it. Loan Type, Duration and Schedule have no options or defaults in JSM yet (their options come from ServiceNow tables), and a past property chosen in ServiceNow has no matching option in JSM.",
+          "proposal": "Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, then set the defaults conventional / 30y / fixed and re-run parity. Read the choices from x_snc_lend_loan_product and x_snc_lend_property on the instance, set the defaults conventional / 30y / fixed, and re-run parity before publishing."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow asks the server (LoanCaseHistory) if the requester has submitted properties before. If not, it hides the property picker, ticks \"Submit New Property\" and shows the address straight away. JSM cannot make that check, so it always shows the picker and the \"new property\" box, and shows the address only once the requester picks a property or ticks the box.",
+          "proposal": "Accept this for go-live: first-time requesters tick \"Submit New Property\" themselves. Later, a JSM automation or a lookup of the requester's past requests could fill this in."
+        },
+        {
+          "kind": "read only lost",
+          "detail": "When \"Submit New Property\" is ticked, ServiceNow keeps the property picker on screen but empties and locks it. JSM cannot lock a question, so it hides the picker instead. The submitted value is the same (empty).",
+          "proposal": "Accept hiding instead of locking."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the requester picks a past property, ServiceNow fills in the address and purchase price from the property record (x_snc_lend_property). JSM cannot read that table, so the requester types them in.",
+          "proposal": "Accept for go-live, or add a JSM automation that copies the property details into the request after it is created, once the property data is in Jira/Assets."
+        },
+        {
+          "kind": "value after submit",
+          "detail": "ServiceNow fills in Loan Amount (price minus down payment) while the requester types. JSM works it out with the same formula only when the request is created, so the field on the form does not update live.",
+          "proposal": "Accept. The creation rules \"loan amount\" and \"loan amount (down payment)\" save the same value ServiceNow would have saved. Consider making Loan Amount optional or adding help text so requesters know it is calculated."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form when it asks this question: \"Select Previously Submitted Property\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Select Previously Submitted Property\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Loan Type\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Loan Type\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Loan Duration\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Loan Duration\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Loan Schedule\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Loan Schedule\"."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"User Has Submitted Properties\" when the form opens, with a value it works out on its server (javascript: new LoanCaseHistory().hasHistoricProperties();). It is not on the JSM form, so the request does not hold it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"(or) Submit New Property\" when the form opens, with a value it works out on its server (javascript: !(new LoanCaseHistory().hasHistoricProperties());). On JSM it starts empty and the requester answers it."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "add_rule",
+          "questions": "loan_amount",
+          "why": "ServiceNow recomputes the loan amount as purchase price minus down payment whenever either changes."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "existing_property",
+          "why": "ServiceNow clears and locks the property picker once \"Submit New Property\" is ticked; JSM hides it instead, since has_properties (a server lookup) is not on the form."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "new_property",
+          "why": "Whether the requester has past properties is a server lookup JSM cannot make, so the choice is always offered."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "street",
+          "why": "Address is asked once the requester picks a past property or ticks new property; has_properties is a server lookup and is not on the form."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "city",
+          "why": "Same rule as the address block."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "state",
+          "why": "Same rule as the address block."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "zip",
+          "why": "Same rule as the address block."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "property_value",
+          "why": "Same rule as the address block."
+        },
+        {
+          "tool": "set_visibility",
+          "questions": "down_payment",
+          "why": "Same rule as the address block."
+        },
+        {
+          "tool": "add_rule",
+          "questions": "loan_amount",
+          "why": "Changing the down payment recomputes the loan amount the same way."
+        }
+      ]
+    },
+    {
+      "name": "ModifyLease",
+      "summary": "I couldn't confirm anything as matching in testing: all 3 test scenarios came back \"unproven\" because the \"Validate LeaseEndDate\" script can't run in the comparison. There are no unexplained differences left, and the item is waiting for you to sign off on four items. What I changed: I took `operationName` and `resourceId` off the JSM form. ServiceNow's \"Hide operation variables\" script hides both as soon as the form opens, and no condition reads them. That fixed the only differences the comparison found, so requesters will see just Lease End Date, as in ServiceNow. `cloudTaskWorkflowInput` had already been left off by the first translation, because a UI policy always hides it. What needs your sign-off: 1. Lease End Date checking (Validate LeaseEndDate): In ServiceNow, Cloud Management checks the date with the server as soon as the requester changes it, and can reject it or update the form. A JSM form can't call the server, so the date is taken as typed. I propose that the fulfilment automation check it and reject the request with a comment if it's invalid. Someone should confirm which lease rules apply, for example the maximum lease length. 2. `operationName`, `resourceId` and `cloudTaskWorkflowInput`: Requesters never see these, but ServiceNow stored them on the request, so you need to accept removing them. The fulfilment side will likely need `operationName` and `resourceId` filled in another way, probably by the automation, since this is a Cloud Management lifecycle request.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, Cloud Management checks the Lease End Date with the server as soon as it is changed and can reject it or update the form. In JSM the date is accepted as typed and is not checked until later, if at all.",
+          "proposal": "Accept the date as entered in JSM, and have the fulfilment automation (or the Cloud Management API call that changes the lease) validate it and reject the request with a comment if it is invalid. A person should confirm which lease rules the blueprint enforces, such as the maximum lease length."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides operationName on load and no condition reads it, so the requester never sees it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides resourceId on load and no condition reads it, so the requester never sees it."
+        }
+      ]
+    },
+    {
+      "name": "ModifyLease",
+      "summary": "The JSM form for ModifyLease shows the same questions as ServiceNow: only Lease End Date. Parity now finds no differences, but none of the 3 test runs counts as proven. The check can't run the ServiceNow date-validation script, so I can't confirm the date behaviour matches. Held for you to accept by name: Removed hidden fields: cloudTaskWorkflowInput, operationName and resourceId are off the form because ServiceNow always hides them from requesters. ServiceNow still stored them on the request, so the fulfilment side may need to supply those values another way. Lease End Date check: In ServiceNow, a \"Validate LeaseEndDate\" script asks the server to check the chosen date against the cloud blueprint as soon as it's picked, and it can change other fields. JSM forms can't call a server, so JSM will accept any date. I've proposed doing that check in the fulfilment automation after the request is created. Someone needs to confirm which date rules the blueprint actually enforces. The item stays off the portal until you accept these items.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, picking a Lease End Date is checked right away against the Cloud Management blueprint on the server, and other fields can change as a result. JSM accepts any date without that check.",
+          "proposal": "Run the lease-date check in the fulfilment automation after the request is created (for example, by calling the Cloud Management API) and reject or comment on invalid dates. The owner should confirm which date rules the blueprint enforces."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides it on load; no condition reads it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides it on load; no condition reads it."
+        }
+      ]
+    },
+    {
+      "name": "ModifySchedule",
+      "summary": "This item can't be published yet. The JSM form now hides the same fields ServiceNow hides, but no requester can submit it: \"Schedule Profile\" is required and its list is empty. Parity still has that blocked submission as an unexplained difference, and every scenario is still marked unproven. What I fixed: I took operationName and resourceId off the JSM form, because ServiceNow always hides them when the form loads and nothing else depends on them. This carries over the \"Hide operation variables\" script, and parity no longer shows a difference for either field. cloudTaskWorkflowInput was already left off because a policy always hides it. These three fields were stored on ServiceNow requests, so they're listed for you to accept as removed. What's held for you: Schedule Profile has no options. Its options come from a table (sn_cmp_schedule_profile) that ServiceNow wouldn't let us read; it returned an error. ServiceNow accepts the request once a profile is picked. I didn't make the question optional, because ServiceNow requires it. The fix is to get read access to that table (or confirm the Cloud Management plugin is installed) and re-copy the options. Schedule Time Zone options are incomplete. Only the first 200 entries of a large shared list were copied, so it shows unrelated values and may be missing real time zones. They should be re-copied using only time zone entries, and you should check the result. Two validation scripts can't be carried over. \"Validate ScheduleProfile\" and \"Validate ScheduleTimeZone\" ask the ServiceNow server to check each answer as it's chosen and may update other fields. JSM can't call a server, and parity couldn't test them. I propose doing that check after the request is created, in the fulfilment automation.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_schedule_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. In ServiceNow the requester picks a Schedule Profile from the sn_cmp_schedule_profile table, but that table could not be read (ServiceNow answered 400), so the JSM list is empty and the required question blocks every submission. Because the Schedule Profile list on JSM has no options (the source table could not be read) and the question is required, no requester can submit the JSM form, while ServiceNow accepts the request once a profile is picked.",
+          "proposal": "Confirm the Cloud Management plugin and the sn_cmp_schedule_profile table on the source instance (or grant read access), then let Twinform re-copy the choices; until then, keep the item off the portal rather than drop the required check. Hold the item off the portal until the Schedule Profile choices are re-copied from a readable sn_cmp_schedule_profile table; do not make the question optional, since ServiceNow requires it."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sys_choice table, which has more rows than the 200 copied; the JSM list is incomplete. Schedule Time Zone choices come from sys_choice, which has more rows than the 200 copied, so the JSM list holds unrelated values and may be missing the real time zones.",
+          "proposal": "Re-copy the choices with the lookup filter (time zone choices only) used by the ServiceNow variable, and have the owner check the resulting list."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the requester changes Schedule Profile, ServiceNow calls the server (sn_cmp.BlueprintSCAjax / DynamicFormAjax) to check the value and may update other fields; JSM does no check while typing.",
+          "proposal": "Do the blueprint parameter validation in the fulfilment automation after the request is created, and reject or return the request if the profile is not valid."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the requester changes Schedule Time Zone, ServiceNow calls the server (sn_cmp.BlueprintSCAjax / DynamicFormAjax) to check the value and may update other fields; JSM does no check while typing.",
+          "proposal": "Do the blueprint parameter validation in the fulfilment automation after the request is created, and reject or return the request if the time zone is not valid."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Schedule Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_schedule_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Schedule Profile\"."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "The onLoad script always hides operationName in ServiceNow; the requester never sees it and no condition reads it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "The onLoad script always hides resourceId in ServiceNow; the requester never sees it and no condition reads it."
+        }
+      ]
+    },
+    {
+      "name": "ModifySchedule",
+      "summary": "",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_schedule_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sys_choice table, which has more rows than the 200 copied; the JSM list is incomplete."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Schedule Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_schedule_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Schedule Profile\"."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "client script",
+          "detail": "onChange client script \"Validate ScheduleProfile\" was not carried over."
+        },
+        {
+          "kind": "client script",
+          "detail": "onChange client script \"Validate ScheduleTimeZone\" was not carried over."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "The onLoad script always hides resourceId, so requesters never see it in ServiceNow; no condition reads it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "The onLoad script always hides operationName, so requesters never see it in ServiceNow; no condition reads it."
+        }
+      ]
+    },
+    {
+      "name": "Order Your Plants",
+      "summary": "Nothing on this form behaves the same as ServiceNow yet, and it can't go on the portal: parity still shows all 3 scenarios as different, and one difference has no explanation the owner can accept. Requesters can't submit the JSM form at all, because \"Choose Your Plant\" is required but has no choices. Its options come from a ServiceNow plant table this instance doesn't have, so I've kept it required rather than let requests arrive without a plant. Once you send the plant list, Twinform can load it as choices and the block should clear, but I haven't been able to check that. Three other items are waiting for you to accept by name: \"Autopopulate Divisions\" script: its code does nothing, so leaving it out changes nothing for requesters. Division: asked as free text, since the ServiceNow department list has no Jira counterpart. You could send a list of divisions to make it a choice list. \"Requested For\": starts empty and optional in JSM and is filled with the reporter when the request is created. A request left as is ends the same, but someone who clears it gets themselves instead of being stopped.",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Requested For\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form. In ServiceNow, Requested For starts filled with the person filling the form and is required. In JSM it starts empty and optional, and the reporter is filled in when the request is created. A request left as is ends the same, but a requester who clears it gets themselves instead of being stopped.",
+          "proposal": "Accept the creation-time fill with the reporter. JSM can't pre-fill a user question with the current user, and making it required would make every requester pick themselves by hand."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmn_department, which has no counterpart in Jira; asked as text. In ServiceNow, Division is picked from the department list (cmn_department). In JSM it's a free-text question, so requesters type the division name and spellings may vary.",
+          "proposal": "Accept free text for now, or give Twinform a list of divisions so it can become a choice list."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_snc_plant_mgmt_plants table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. The plant choices come from the ServiceNow table x_snc_plant_mgmt_plants, which this instance doesn't have, so the JSM list is empty. Because the question is required, no requester can submit the JSM form. ServiceNow accepts the request once a plant is picked. In JSM, \"Choose Your Plant\" is required but has no choices because the plant table is missing, so the JSM form can never be submitted.",
+          "proposal": "The owner should supply the list of plants (export it from wherever the plant catalog now lives) so Twinform can load the choices into the JSM question. Until then, keep the item off the portal rather than making the question optional. Keep the item off the portal until the owner provides the plant list and Twinform loads it as choices; the submit difference then goes away. Don't make the question optional to work around it, because requests would arrive without a plant."
+        },
+        {
+          "kind": "not needed",
+          "detail": "The \"Autopopulate Divisions\" script has no code after its early-return guard, so in ServiceNow it never fills Division or changes anything else; leaving it out of JSM changes nothing the requester sees.",
+          "proposal": "Don't carry it over. If Division was meant to fill in from the Requested For person, build that as a new feature once a department source exists in Jira."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Choose Your Plant\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"x_snc_plant_mgmt_plants\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Choose Your Plant\"."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Prototyping Request",
+      "summary": "",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Requested For\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form. ServiceNow pre-fills \"Requested For\" with the person filling in the form; JSM forms cannot pre-fill a user question, so the requester has to pick a person (it is now required, as in ServiceNow).",
+          "proposal": "Accept: the requester picks themselves or someone else. Or make it optional and let Twinform fill in the reporter on creation, but then the field is no longer enforced as required."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the x_hpmms_prototying_table table; they are copied as fixed choices when read from the instance. In ServiceNow the Region choices come live from the x_hpmms_prototying_table table; in JSM they are a fixed list copied at migration time, so later table changes will not show up.",
+          "proposal": "Confirm the copied list is complete, and name someone to keep it in step with the table (or retire the table)."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow shows a \"Please enter future date\" alert and clears From when the date is today or in the past; JSM accepts any date because its forms cannot check against today's date, and a creation rule cannot read today's date either.",
+          "proposal": "Agents check the From date when triaging, or add a JSM automation rule that comments on or rejects requests with a past From date."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow alerts \"To date should be greater than from date\" and puts To back to its previous value when it is earlier than From; JSM forms cannot compare two dates while the requester types, so a To date before From is accepted.",
+          "proposal": "Add a JSM automation rule that flags or rejects requests where To is before From. Clearing To on creation was not done because it would silently lose a required answer."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow blocks submission with an alert when \"OMS Updated?\" is No, and after a valid submit it sends the requester to the prototyping table list page; JSM cannot block a submit based on an answer or redirect, so requests with OMS = No go through.",
+          "proposal": "Add help text to the OMS question saying it must be Yes, plus a JSM automation that declines or returns requests with OMS = No. Drop the redirect, because JSM's own request view replaces the ServiceNow list."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Region\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Region\"."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "requested_for",
+          "why": "ServiceNow makes Requested For mandatory."
+        }
+      ]
+    },
+    {
+      "name": "Recognize a co-worker",
+      "summary": "I couldn't fix anything on this item, so it is held for you to accept three differences. Parity ran only one scenario and found no differences, but that's because the losses below are things it can't test. 1. Pre-filled colleague: in ServiceNow, opening the item from a person's profile link fills in \"Who do you want to recognize?\" automatically. The \"Auto Fill Profle\" script and the default value both do this, and both read the person from the web address. A JSM form can't read the web address, so requesters will always type the name. Parity also couldn't confirm that default value (\"unproven\"). 2. Choosing the colleague: in ServiceNow the requester picks from the HR profile list. In JSM it's a free-text box, so names aren't checked and can be misspelled. You could make it a JSM user picker if everyone being recognized has an Atlassian account. 3. \"Pick a Badge\": this required question uses a custom ServiceNow picker that wasn't carried over, so JSM requests currently have no badge at all. If you send me the list of badges, I can add it back as a required choice question.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table sn_hr_core_profile, which has no counterpart in Jira; asked as text. In ServiceNow the requester picks the colleague from the HR profile list (sn_hr_core_profile). In JSM it is a free-text question, so names are not checked and can be misspelled.",
+          "proposal": "Decide whether to change this to a JSM user-picker question (if everyone being recognized has an Atlassian account) or to keep free text and accept the gap."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "In ServiceNow, opening this item from a person's profile link (with user_id in the URL) fills in \"Who do you want to recognize?\" automatically, through both the default value and the onLoad script. In JSM the requester always has to type the person's name.",
+          "proposal": "Accept that requesters type the person themselves. If profile links matter, a person could change those links to open the JSM portal form, with the requester entering the colleague by hand. A JSM form rule cannot read the URL."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "ServiceNow shows a required \"Pick a Badge\" picker, a custom UI macro. It was not carried over, so JSM requests have no badge at all.",
+          "proposal": "A person should list the available badges so Twinform can add \"Pick a Badge\" as a required choice question with those options. The macro's own code was not provided, so the list cannot be taken from it."
+        },
+        {
+          "kind": "server default",
+          "detail": "ServiceNow fills in \"Who do you want to recognize?\" when the form opens, with a value it works out on its server (javascript:RP.getParameterValue(\"user_id\")). On JSM it starts empty and the requester answers it."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Recognize a co-worker",
+      "summary": "Both questions, \"Who do you want to recognize?\" and \"Pick a badge.\", work the same in JSM: both are always shown and both are required. Parity found no differences, but it only tested one scenario, and that scenario doesn't cover opening the form from a link. Three things are held until you accept them by name: Person to recognize: ServiceNow fills this in from a `user_id` in the link (the \"Auto Fill Profle\" script). JSM forms can't read the link, so requesters will always type the name. Person picker: In ServiceNow the person is picked from the HR profile list. In JSM it's free text for now. I propose switching it to a JSM user picker once you confirm that HR profiles match Atlassian accounts. Badge picker: In ServiceNow the badge is picked from the badge table. In JSM it's free text for now. I propose making it a dropdown, but that needs you to send the current list of badge names.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table sn_hr_core_profile, which has no counterpart in Jira; asked as text. In ServiceNow, \"Who do you want to recognize?\" is picked from the list of HR profiles (sn_hr_core_profile). In JSM it is a free-text answer, so a name can be misspelled or point to nobody.",
+          "proposal": "Change it to a JSM user picker (people from the Atlassian directory) once the owner confirms that HR profiles map to Atlassian accounts. Until then keep it as required text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_snc_emp_recog_badge, which has no counterpart in Jira; asked as text. In ServiceNow, \"Pick a badge.\" is chosen from the badge table (x_snc_emp_recog_badge). In JSM it is free text, so requesters can type a badge that does not exist.",
+          "proposal": "Turn it into a dropdown whose options are the current badge names exported from x_snc_emp_recog_badge (or an Assets object list), and keep it required. The owner needs to supply the badge list."
+        },
+        {
+          "kind": "url parameter",
+          "detail": "In ServiceNow, opening the form from a link that carries a user_id (for example a \"Recognize\" button on someone's HR profile) fills in \"Who do you want to recognize?\" automatically. JSM forms cannot read the link, so the requester always types the person's name.",
+          "proposal": "Accept that requesters enter the person themselves. If the prefilled link matters, point those links at the JSM portal and tell people to type the name. A creation-time rule cannot do the same job, because the value comes from the link and not from the requester or the answers."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Record Plants",
+      "summary": "I made no changes, because nothing needed fixing. This item has no UI policies and no client scripts, so every question is always shown and only \"Plant name\" is required. The parity check found no differences between ServiceNow and the JSM form, and nothing is unexplained. Three items from the automatic translation are waiting for you to accept them by name: Plant Type: in ServiceNow this is picked from the plant wiki table. Jira has no matching table, so JSM asks the requester to type it as text. Location: in ServiceNow this is picked from the location table. JSM also asks for it as text. Fertilising schedule: in ServiceNow its options come from a table. JSM can't read that table, so the options need to be confirmed or set up by hand. Once you accept these three, or replace them with Jira lists or fields, the item can be published.",
+      "notes": [
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_snc_plant_mgmt_plant_wiki, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmn_location, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the source table."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Register New Breakdown",
+      "summary": "Every question appears on the JSM form, always shown, as in ServiceNow. Nothing is unexplained in the parity check, but the item is held until you accept the flagged differences by name. Two differences remain: Practitioner: in JSM it starts empty and optional instead of being prefilled and required. It's filled with the reporter when the request is created, so a request left as is ends the same. But a requester who clears it gets themselves instead of being stopped. Process and Area: the \"Populate Process from Equipment\" script looks these up on the ServiceNow server as soon as Equipment is picked. JSM can't do that, so requesters type both. I proposed an automation rule that fills them from the Equipment once these exist as Assets objects in Jira. Also held for you: The Process, Area and Equipment lookups are asked as plain text. The Impact choices came from a ServiceNow table, so they need checking. The three widgets (equipment hierarchy, contextual search and barcode scan) have no JSM equivalent, so requesters type the equipment instead of browsing or scanning for it.",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Practitioner\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form. In ServiceNow, Practitioner is filled with the person filling the form and is required. In JSM it starts empty and optional, and the reporter is filled in when the request is created. So a request left as is ends the same, but a requester who clears the field gets themselves instead of being stopped.",
+          "proposal": "Keep it optional and fill it with the reporter on creation. Making it required would force every requester to type their own name, because JSM cannot prefill it while they type. Accept this difference."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmdb_ci_service, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_pisn_mnfct_cmdb_area, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_pisn_mnfct_cmdb_equipment, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the source table."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, picking the Equipment asks the server (CMDBAjax.getRelatedInfo) for its related Process and Area and fills them in straight away. In JSM the requester has to type Process and Area themselves.",
+          "proposal": "Accept that requesters type Process and Area for now. Once Equipment, Area and Process exist as Assets objects in Jira, add an automation rule that fills Process and Area from the chosen Equipment when the request is created."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow the form shows three custom widgets: an Equipment Hierarchy browser, Contextual Search Results, and an Equipment Barcode Scan. The JSM form has none of them, so requesters must type the equipment rather than browse for it or scan its barcode.",
+          "proposal": "Accept that the widgets are gone, or plan a Forge or Assets-based picker for Equipment. JSM's own knowledge-base suggestions partly replace Contextual Search Results."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Register New Card",
+      "summary": "I couldn't make Register New Card behave the same in JSM, and it can't be published yet. The parity check still shows one unexplained difference: in ServiceNow a requester can submit the form, but in JSM submitting is blocked. What blocks it: Impact is required, but its options come from a ServiceNow table that hasn't been moved to Jira. In JSM the requester has nothing to pick, so the form can never be submitted. I didn't make Impact optional, because that would quietly drop a requirement ServiceNow enforces. Flagging this didn't clear it either: Twinform added my note to the existing \"choices come from the source table\" flag, and parity still lists the submit block as unexplained. To fix it, please export the list of Impact values so they can be loaded as fixed options in JSM, with Impact still required. Then the check can be re-run. Held for your approval: Equipment no longer fills in Process and Area. In ServiceNow, picking the Equipment fills them in straight away with a lookup on the server. JSM forms can't call the server, so the requester has to type them. I've flagged this and proposed filling them from Jira Assets later, if the equipment records are moved there. That flag names the \"Populate Process from Equipment\" script. Practitioner starts empty in JSM. ServiceNow fills it with the person filling the form and requires it. In JSM it starts empty and optional, and the person who raised the request is filled in when it's created. Twinform's own flag says a request left as is ends up the same; a requester who clears the field gets themselves instead of being stopped. This is still on your list. Process, Area, Equipment and Failure become plain text. In ServiceNow they're picked from tables that don't exist in Jira, so in JSM requesters type them.",
+      "notes": [
+        {
+          "kind": "requester default",
+          "detail": "ServiceNow fills \"Practitioner\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmdb_ci_service, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_pisn_mnfct_cmdb_area, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_pisn_mnfct_cmdb_equipment, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the source table. In ServiceNow the requester picks one or more Impact values from a list loaded from a ServiceNow table, and must pick at least one; in JSM that list has no options to pick from, so a required Impact cannot be answered and the form cannot be submitted. The whole form cannot be submitted in JSM: Impact is required, but its options are loaded from a ServiceNow table and are not available in JSM yet, so a requester who could submit in ServiceNow is blocked in JSM.",
+          "proposal": "The owner supplies the Impact values (exported from the source table) so Twinform can load them as fixed JSM options and keep the question required; until then the item stays held. Making Impact optional would let the form submit but would drop the ServiceNow requirement, so we are not doing that without the owner's approval. The owner provides the Impact values so they can be loaded as fixed JSM options and Impact stays required. Hold the item until then."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table x_pisn_mnfctops_failure_code, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, picking the Equipment asks the server for its related records and fills in Process and Area (and any other related fields) straight away; in JSM nothing is filled in automatically, so the requester has to type Process and Area themselves.",
+          "proposal": "Keep Process and Area as questions the requester answers. If the equipment-to-process/area relationships get migrated to Jira Assets, replace this with a creation-time lookup or an automation rule that fills them from the Equipment."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Impact\" must be answered, and its list has no choices on the JSM form: in ServiceNow the requester picks from the table \"x_pisn_mnfctops_manufacturing_issue_impact_type\", and Twinform does not copy that table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Impact\"."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "Start",
+      "summary": "The JSM form now matches ServiceNow and the parity check shows no differences. As in ServiceNow, the requester sees only the confirmation \"Are you sure you want to perform this operation?\" with no questions. I took `resourceId` and `operationName` off the form, which carries over the \"Hide operation variables\" script that always hid them. `cloudTaskWorkflowInput` was already left off because a policy always hides it. Two things are held for you to accept by name: Removed fields: ServiceNow stored all three fields on the request even though the requester never saw them, so each removal is listed for you to accept. Missing operation details: I flagged that in ServiceNow these fields record which resource and operation the request is for. I'm assuming Cloud Management fills them when it starts the operation; I couldn't check that from here. A JSM request won't carry them unless the system that starts the request writes them in itself. If your fulfilment automation needs these values, that should be set up before the item goes on the portal.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "The requester never sees these three fields in either system. But in ServiceNow, Cloud Management fills them in when it starts the lifecycle operation, so they are stored on the request. The JSM form leaves them off, so a JSM request will not carry which resource and operation it is for.",
+          "proposal": "Accept the removal from the form. If the fulfilment automation needs these values, have the integration that starts the request write them as request properties, because a JSM form question cannot be pre-filled by a calling system."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "The onLoad script always hides resourceId; the requester never sees it in ServiceNow and no condition reads it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "The onLoad script always hides operationName; the requester never sees it in ServiceNow and no condition reads it."
+        }
+      ]
+    },
+    {
+      "name": "Start",
+      "summary": "I took resourceId and operationName off the JSM form because ServiceNow always hides them. Parity no longer shows any visibility difference, but it didn't prove the form behaves the same: all 3 test runs ended \"unproven\" because the Stack ID check script couldn't run in the test copy of the ServiceNow form. The item is held for you to accept four things: The Stack ID check: ServiceNow checks the Amazon Linux v1 Stack ID against its server as the requester types it. JSM can't call a server, so it accepts any value without checking. I proposed checking it after the request is created, and I'd like you to confirm the \"${Stack…}\" default value still makes sense outside ServiceNow. Three removed fields: cloudTaskWorkflowInput, resourceId and operationName are no longer on the form. ServiceNow saved them on the request (probably empty), so if a later cloud workflow needs them, that workflow will have to fill them in.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, a server call (Cloud Management BlueprintSCAjax / DynamicFormAjax) checks the Stack ID and can update the form when the requester changes it. JSM accepts any typed value and does no check while the requester is typing.",
+          "proposal": "Validate the Stack ID after the request is created, with an automation rule or the cloud provisioning integration, and reject or comment on invalid IDs. The owner should also confirm that the default placeholder \"${Stack.items[Amazon Linux v1].attributes[object_id]}\" makes sense outside ServiceNow Cloud Management."
+        },
+        {
+          "kind": "not needed",
+          "detail": "ServiceNow always hides cloudTaskWorkflowInput and never makes it required, so requesters never see it. It is left off the JSM form, but ServiceNow still stored it (usually empty) on the request.",
+          "proposal": "Accept that it is removed. If a downstream cloud workflow needs this value, fill it in from the integration instead of the form."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load; nothing reads it, so it comes off the JSM form."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load; nothing reads it, so it comes off the JSM form."
+        }
+      ]
+    },
+    {
+      "name": "Stop",
+      "summary": "I've finished, but the item can't be published yet. Parity now shows no differences, but it couldn't fully check any of its 3 test cases, because it couldn't run the Stack ID check. So none of the item's behaviour is confirmed as the same yet. What now matches: I took `operationName` and `resourceId` off the JSM form, since ServiceNow always hides them; that carries over the \"Hide operation variables\" script. `cloudTaskWorkflowInput` was already left off because \"Stop UI policy\" always hides it. All three fields are listed for you to accept, because ServiceNow saved them on the request. Only the required Stack ID field (`Amazon_Linux_v1_StackID`) stays on the form. What's held for you: the \"Validate Amazon_Linux_v1_StackID\" script needs a decision. In ServiceNow, Cloud Management checks the Stack ID with its own server as soon as it changes, and can update other fields. A JSM form can't call a server, so an invalid Stack ID would only be caught after submitting. I flagged this and proposed checking the ID after the request is created, either in the fulfilment automation or a JSM automation that calls the cloud API. One more thing to confirm: please check the Stack ID's default value, `${Stack.items[Amazon Linux v1].attributes[object_id]}`. If ServiceNow fills this in on its server, JSM will submit it as that literal text unless your integration fills it in.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, Cloud Management checks the Stack ID with the server as soon as it changes and can update other fields on the form. JSM does not check it, so an invalid Stack ID is only caught after the request is submitted.",
+          "proposal": "Check the Stack ID in the fulfilment automation (or a JSM automation calling the cloud API) after the request is created, and reject or comment on invalid IDs. The owner should also confirm that the default \"${Stack.items[Amazon Linux v1].attributes[object_id]}\" is a placeholder ServiceNow fills in on the server. If it is, JSM will submit it as literal text unless the integration fills it in."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "operationName is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        },
+        {
+          "kind": "always hidden",
+          "detail": "resourceId is not on the JSM form, so the request does not hold it. ServiceNow stored it, so anything that read it later (an approval, a fulfilment step) needs another source."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load; no condition reads it, so it comes off the JSM form."
+        },
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load; no condition reads it, so it comes off the JSM form."
+        }
+      ]
+    },
+    {
+      "name": "Stop",
+      "summary": "The JSM form for \"Stop\" now matches what requesters see in ServiceNow: no questions. The parity check reports no unexplained differences. ServiceNow hides `resourceId` and `operationName` as soon as the form opens, and a policy always hides `cloudTaskWorkflowInput`, so I took all three off the JSM form. These three are held for you to accept. ServiceNow still saved them on every request, probably filled in by the cloud integration that starts the Stop operation, so JSM requests won't have them unless something else supplies them. Please check whether the fulfilment workflow needs them. If it does, I suggest the integration sets them through the JSM API rather than putting them on the portal form.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "other",
+          "detail": "Requesters never saw these three fields in ServiceNow, and they are now off the JSM form. But ServiceNow saved them on each request, most likely filled in by the cloud management integration that starts this Stop operation, so JSM requests will not have them unless something else supplies them.",
+          "proposal": "Owner to confirm whether the fulfilment workflow needs resourceId, operationName and cloudTaskWorkflowInput. If it does, have the integration that raises the request set them as hidden request fields through the JSM API instead of putting them on the portal form."
+        }
+      ],
+      "changes": [
+        {
+          "tool": "set_question",
+          "questions": "resourceId",
+          "why": "ServiceNow always hides this field on load, so the requester never sees it."
+        },
+        {
+          "tool": "set_question",
+          "questions": "operationName",
+          "why": "ServiceNow always hides this field on load, so the requester never sees it."
+        }
+      ]
+    },
+    {
+      "name": "Submit Tissue Request",
+      "summary": "The item is held for you: nothing in parity is unexplained any more, but four differences need your sign-off before it can publish. All of them concern the 12 contact-detail fields for the Principal Investigator and the Alternate Contact. In ServiceNow, picking a person fills these fields in from their user record and locks them. In JSM they start empty and the requester has to type them, because a JSM form can't look up the user record or lock a field. For each set of six fields I've proposed either filling them automatically from the person's Atlassian profile when the request is created (once you confirm where those details live in the directory) or simply leaving them for the requester to type. The show/hide and required rules for the request types (IRB protocol, case/block fields, material details, project fields and so on) were already carried over in the starting translation. Parity found no show, hide or required differences in them, but it hasn't proven them identical either. It counted 0 of 159 test scenarios as \"same\": 86 differ only because of the locked contact fields, and 73 are unproven because the stand-in can't run the user-record lookup. So that part is clean but not confirmed.",
+      "notes": [
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, picking the Principal Investigator fills in their institution, branch, building, room, phone and email from the user record straight away. In JSM these six fields start empty and the requester has to type them.",
+          "proposal": "Once the mapping from the Atlassian directory/profile (or an Assets user object) is confirmed, fill these fields when the request is created from the selected Principal Investigator's profile, using an automation rule. Until then, accept that the requester types them in."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "In ServiceNow, picking the Alternate Contact fills in their institution, branch, building, room, phone and email from the user record straight away. In JSM these six fields start empty and the requester has to type them.",
+          "proposal": "Once the directory mapping is confirmed, fill these fields when the request is created from the selected Alternate Contact's Atlassian profile, using an automation rule. Until then, accept that the requester types them in."
+        },
+        {
+          "kind": "read only lost",
+          "detail": "In ServiceNow the Principal Investigator's contact details are locked so the requester can't edit them. JSM questions can't be locked, so the requester can type or change them.",
+          "proposal": "Option 1: remove these questions from the form and have automation fill them on the request from the PI's profile when it is created. Option 2: keep them as editable fields the requester types in. The owner should choose one."
+        },
+        {
+          "kind": "read only lost",
+          "detail": "In ServiceNow the Alternate Contact's details are locked so the requester can't edit them. JSM questions can't be locked, so the requester can type or change them.",
+          "proposal": "Option 1: remove these questions from the form and have automation fill them on the request from the Alternate Contact's profile when it is created. Option 2: keep them as editable fields the requester types in. The owner should choose one."
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "TesBP",
+      "summary": "I couldn't make this form behave the same, and it can't go on the portal yet. All 325 test runs came back \"unproven\": the checker can't run the item's scripts because their Cloud Management library isn't available. The form-submit difference is still listed as unexplained. As things stand, requesters can't submit the JSM form at all. Six required questions are dropdowns with no options: Cloud Account, Location, Schedule Profile, Compute Profile, OS Profile and SSH Key Name. Their option lists come from Cloud Management tables your ServiceNow instance doesn't have (it answered with an error). In ServiceNow these fields arrive pre-filled when the form opens, so requests go through there. I changed nothing on the form and recorded each gap for you to accept or reject. I didn't make those six questions optional, because that would let incomplete provisioning requests through. Every script on the item is now named in a recorded gap: Form-load script: it pre-fills fields from Cloud Management. JSM starts with them empty. Two submit checks: they validate the request and build a hidden payload (`cloudTaskWorkflowInput`) for the provisioning workflow. JSM does neither. 16 per-field checks: each field is checked with Cloud Management as it changes, and some refresh dependent lists, such as network narrowing the subnet options. JSM doesn't check or narrow anything while the requester types. I proposed running these checks after the request is created. To release the item, someone needs to make those Cloud Management tables readable so their options and the blueprint's default answers can be copied in. Once that's done the form can be checked again. The Schedule Time Zone list also needs its full set of options, since only 200 were copied.",
+      "notes": [
+        {
+          "kind": "always hidden",
+          "detail": "cloudTaskWorkflowInput is always hidden by a policy, so it is left off the JSM form."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the cmdb_ci_cmp_cloud_account table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_ca_assc_datacenter table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_schedule_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sys_choice table, which has more rows than the 200 copied; the JSM list is incomplete."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmdb_ci_appl, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "reference",
+          "detail": "Points at ServiceNow table cmdb_ci_service, which has no counterpart in Jira; asked as text."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_compute_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_os_profile table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the sn_cmp_ssh_credentials table, but the instance has no such table (ServiceNow answered 400); the JSM list has no choices. These six required lists take their options from Cloud Management tables that this instance does not have (it answered 400). In JSM they have no options, so a requester cannot answer them and the form can never be submitted. ServiceNow fills and accepts them.",
+          "proposal": "Hold the item until the Cloud Management tables (cmdb_ci_cmp_cloud_account, sn_cmp_ca_assc_datacenter, sn_cmp_schedule_profile, sn_cmp_compute_profile, sn_cmp_os_profile, sn_cmp_ssh_credentials) can be read and copied as fixed choices. Do not make the questions optional just to get past the block."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the cmdb_ci_network table; they are copied as fixed choices when read from the instance."
+        },
+        {
+          "kind": "table choices",
+          "detail": "Choices come from the cmdb_ci_cloud_subnet table; they are copied as fixed choices when read from the instance."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "When the form opens, ServiceNow asks the Cloud Management server (sn_cmp.DynamicFormAjax) for blueprint defaults and pre-fills the cloud account, location, profiles and network fields. In JSM the requester starts with these fields empty.",
+          "proposal": "Get the blueprint defaults from the cloud team and set them as fixed default answers once the choice lists exist. Otherwise accept that requesters pick every value themselves."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "Both onSubmit scripts with this name run Cloud Management's blueprint validation on submit and build the hidden cloudTaskWorkflowInput payload. JSM does neither: requests are not checked against the blueprint, and no workflow payload is stored.",
+          "proposal": "Have the provisioning automation in Jira (or the integration that calls Cloud Management) build the payload and run the validation after the request is created."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "Like every \"Validate <field>\" script on this item, it sends each change to the Cloud Management server, which checks the value and can refill dependent fields. In JSM, answers are not checked or cascaded while the requester types.",
+          "proposal": "Accept that answers are not checked while typing, and check them after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Business Service with the Cloud Management server and may update dependent fields; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "Picking a Cloud Account in ServiceNow makes the Cloud Management server refresh the dependent location, network and profile options; JSM does not narrow these lists.",
+          "proposal": "Check that the combination is valid after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Cost Center with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Lease End Date with the Cloud Management server (for example, that it is within lease limits); JSM accepts any date.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "Picking a Location in ServiceNow makes the Cloud Management server check it and refresh the dependent network and subnet options; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Schedule Profile with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Schedule Time Zone with the Cloud Management server; JSM does not. The JSM list is also incomplete, because only 200 sys_choice rows were copied.",
+          "proposal": "Replace the list with the real time-zone choices, and check the value after creation."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Stack Name with the Cloud Management server (for example, for uniqueness); JSM accepts any text.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the User Group with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Compute Profile with the Cloud Management server and may refresh dependent fields; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "Picking a Network in ServiceNow makes the Cloud Management server check it and narrow the Subnet options. In JSM, the network and subnet are not checked against each other and the subnet list does not narrow.",
+          "proposal": "Check the network/subnet pair after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Node Name with the Cloud Management server; JSM accepts any text.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the OS Profile with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the SSH Key Name with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "server lookup",
+          "detail": "ServiceNow checks the Subnet with the Cloud Management server; JSM does not.",
+          "proposal": "Check it after creation in the provisioning integration."
+        },
+        {
+          "kind": "platform gap",
+          "detail": "In ServiceNow these six required questions arrive pre-filled from the Cloud Management server and have real options, so the request goes through. In JSM they are empty lists with no options, so the requester cannot submit the form at all.",
+          "proposal": "Keep the item off the portal until the Cloud Management choice tables are readable and copied in, with the blueprint defaults set as default answers. Making the questions optional would let empty provisioning requests through, so it is not proposed."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Cloud Account\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"cmdb_ci_cmp_cloud_account\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Cloud Account\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Location\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_ca_assc_datacenter\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Location\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Schedule Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_schedule_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Schedule Profile\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Virtual Server Compute Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_compute_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Virtual Server Compute Profile\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Virtual Server OS Profile\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_os_profile\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Virtual Server OS Profile\"."
+        },
+        {
+          "kind": "cannot answer",
+          "detail": "Nobody could send this form: \"Virtual Server SSH Key Name\" must be answered, and its list has no choices on the JSM form: in ServiceNow it is filled from the table \"sn_cmp_ssh_credentials\", and the instance has no such table. This cannot be accepted. Decide something else for it.",
+          "proposal": "Do not require \"Virtual Server SSH Key Name\"."
+        }
+      ],
+      "changes": []
+    }
+  ]
+}

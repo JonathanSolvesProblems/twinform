@@ -3,15 +3,17 @@
 // and it may try far more changes than the model ever does: for the differences it is shown,
 // every single-check condition on every other question, every required flag, every value
 // ServiceNow showed. It keeps a change only when parity improves. What it cannot do is read a
-// client script and understand what it is for.
+// client script and understand what it is for: its flags name the questions that differ and no reason.
 //
-// So the gap between this and the agent is what the model alone added, with the tools held
-// equal (rule: an ablation that removes the model keeps every tool the model had).
+// The tools are held equal, so whatever the agent's row has and this one does not is what the model
+// alone added. An ablation that denies the rules a step the tools allow measures the missing step:
+// until 22 December 2026 this one never repaired a section JSM cannot build (publishProblems) and never
+// named the fields that block a submit, and seven forms were counted against it for that.
 
 import { agentStartPlan } from '../../agent/rebuild.js';
 import { createSession, runTool } from '../../agent/tools.js';
 import { parityForItem } from '../parity/run.js';
-import { CHOICE_TYPES } from '../jsm/forms.js';
+import { CHOICE_TYPES, buildFormDesign } from '../jsm/forms.js';
 
 const MAX_VALUES = 12;
 
@@ -85,6 +87,22 @@ export function candidatesFor(session, d) {
   return out;
 }
 
+// A section JSM cannot build (its condition reads a question that is not on the form): show it to
+// everyone, or put it under any single check on another question. Every question of the section moves
+// together, so one candidate is several calls.
+export function sectionCandidates(session, problem) {
+  const vars = buildFormDesign(session.plan).map.sections.find((x) => x.sid === problem.section)?.vars || [];
+  if (!vars.length) return [];
+  const all = (mode, when) => vars.map((variable) => ({ tool: 'set_visibility', input: { variable, mode, ...(when ? { when } : {}), reason: 'Rule-based repair (ablation, no model).' } }));
+  const out = [all('always')];
+  for (const o of session.plan.questions.filter((x) => !vars.includes(x.var))) {
+    const checks = [{ variable: o.var, op: 'notempty', values: [] }];
+    if (CHOICE_TYPES.has(o.type)) for (const c of (o.choices || []).slice(0, MAX_VALUES)) checks.push({ variable: o.var, op: 'in', values: [c.value] });
+    for (const c of checks) out.push(all('show_when', [[c]]), all('hide_when', [[c]]));
+  }
+  return out;
+}
+
 const SERVER = /GlideAjax|GlideRecord|getReference|g_scratchpad/;
 
 export function repairItem(item, { maxSteps = 40, diffsPerStep = 8, log = () => {} } = {}) {
@@ -95,24 +113,25 @@ export function repairItem(item, { maxSteps = 40, diffsPerStep = 8, log = () => 
   const start = session.parity;
   let tried = 0;
   let kept = 0;
-  for (let step = 0; step < maxSteps && session.parity.diffs.length; step++) {
+  for (let step = 0; step < maxSteps && (session.parity.diffs.length || session.parity.publishProblems.length); step++) {
     const current = scoreOf(session.parity);
     let best = null;
     let bestScore = current;
-    for (const d of session.parity.diffs.slice(0, diffsPerStep)) {
-      for (const c of candidatesFor(session, d)) {
-        const t = trialOf(session);
-        const res = runTool(t, c.tool, c.input);
-        tried++;
-        if (res.isError) continue;
-        const s = scoreOf(t.parity);
-        if (s < bestScore) { bestScore = s; best = c; }
-      }
+    const candidates = [
+      ...session.parity.publishProblems.flatMap((p) => sectionCandidates(session, p)),
+      ...session.parity.diffs.slice(0, diffsPerStep).flatMap((d) => candidatesFor(session, d).map((c) => [c])),
+    ];
+    for (const calls of candidates) {
+      const t = trialOf(session);
+      tried++;
+      if (calls.some((c) => runTool(t, c.tool, c.input).isError)) continue;
+      const s = scoreOf(t.parity);
+      if (s < bestScore) { bestScore = s; best = calls; }
     }
     if (!best) break;
-    runTool(session, best.tool, best.input);
+    for (const c of best) runTool(session, c.tool, c.input);
     kept++;
-    log(`  step ${step + 1}: ${best.tool} ${best.input.variable || best.input.name} -> ${session.parity.status} (score ${current} -> ${bestScore})`);
+    log(`  step ${step + 1}: ${best.map((c) => `${c.tool} ${c.input.variable || c.input.name}`).join(', ')} -> ${session.parity.status} (score ${current} -> ${bestScore})`);
   }
   // What is left gets flagged, by pattern: a script that calls the server, or a difference
   // the search could not remove. A flag holds the item for a person; it never publishes it.
@@ -128,7 +147,8 @@ export function repairItem(item, { maxSteps = 40, diffsPerStep = 8, log = () => 
       what_differs: `Client script "${name}" could not be reproduced on the JSM form.`, proposal: 'A person reviews the script.',
     });
   }
-  const left = [...new Set(session.parity.diffs.map((d) => d.var))].filter((v) => item.variables.some((x) => x.name === v));
+  // A form that would not submit is named by the fields that blocked it.
+  const left = [...new Set(session.parity.diffs.flatMap((d) => (d.var === '(form)' ? d.blockers || [] : [d.var])))].filter((v) => item.variables.some((x) => x.name === v));
   if (left.length) {
     runTool(session, 'flag_difference', {
       variables: left, kind: 'other', what_differs: `These fields behave differently on the JSM form: ${left.join(', ')}.`, proposal: 'A person reviews them.',

@@ -75,6 +75,7 @@ const DECISION = {
   policy_script: 'a policy script was not carried over',
   protected_script: 'a script ServiceNow hides cannot be read or rebuilt',
   script_unseen: 'part of a carried-over script does something Twinform cannot run or compare',
+  policy_condition: 'a question depends on something ServiceNow fills in from outside the form',
   person_decision: 'the owner decided the JSM form should differ here',
   requester_default: 'a field that defaults to the requester starts empty and is filled on submit',
   server_default: 'a value ServiceNow worked out on its server when the form opened is typed by the requester',

@@ -24,11 +24,11 @@ An agent (Claude on Forge LLM) works on what differs. For each rule it picks bet
 
 Here is one form, start to finish. "Income" is part of a loan application ServiceNow published as a sample app. Its co-borrower section only shows when the loan case in the page link has a co-borrower, and a JSM form can't look that up.
 
-1. Copied field for field, simple policies included, the form behaves differently and nothing says why. The rule behind that section reads a question the JSM form doesn't have.
+1. Copied field for field, simple policies included, that section can't be built: the rule behind it reads a question the JSM form doesn't have.
 2. The agent showed the section to everyone, said so, and suggested a "Has Co-Borrower" tick box instead.
 3. The person who owns the form (here, me) answers in a sentence: "Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked."
-4. The agent made that change in 22 seconds, took back the two notes that were no longer true, and left the link to the loan case alone, because nobody had decided that part.
-5. The owner checks the result, accepts what still differs in their own name, and it goes to the portal. If the form later changes on one of those questions, that acceptance is open again.
+4. The agent made that change, took back the two notes that were no longer true, and left the link to the loan case alone, because nobody had decided that part.
+5. The owner checks the result, accepts what still differs in their own name, and it goes to the portal. The page lists who accepted what and when, and they can take it back. If the form later changes on one of those questions, that acceptance is open again.
 
 Until step 5, "Publish to the portal" refuses, whatever the agent says.
 
@@ -45,7 +45,9 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those forms are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on 24 of the public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those forms are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
+
+**My own comparison flattered the agent.** I wanted to know if the model was worth it, so I gave its tools to a set of fixed rules and ran both. For a while my result said the rules missed forms that the agent caught. Then I looked at those forms and found my rules were missing two steps the agent had. I added the steps, and the gap closed. What's below is the fair version.
 
 **Jira had its own surprises.** The portal ignores a "hide" condition that the API happily saves, so Twinform writes every hide as "show when not". An app also can't put a request type in a portal group or hide Jira's Summary, so the item's page tells you those two steps and links to them.
 
@@ -53,15 +55,17 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Accomplishments that I'm proud of
 
-I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 7. The agent leaves none, apart from one form that depends on ServiceNow's server, which Twinform marks unproven.
+I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them come out wrong: 12 behave differently, and 4 have a section Jira can't build. Twinform names every one of those differences. The one form it can't settle depends on ServiceNow's server, so it stays marked unproven.
 
-Then the owner answers in a sentence, and the agent changes the form and checks it again. Fixed rules can't read that sentence.
+Naming a difference turned out not to need a model: fixed rules with the agent's own tools leave none unnamed either. But their note is always the same, "these fields behave differently, a person reviews them". The agent reads the old script, says what was lost in words the owner understands, and suggests what to do instead. On one form it found a bug in ServiceNow's own sample app: two questions that can never show, because their policy waits for "own" from a tick box that's only ever ticked or not. I checked on the real portal, and it's right.
 
-The decisions stay with people. Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. A note only counts for the exact question or script it names, and whether it's right is for the person who accepts it to judge. Where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent.
+Then the owner answers in a sentence, and the agent changes the form and checks it again. That's the part rules can't do.
+
+The decisions stay with people. Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. A note only counts for the exact question or script it names, and whether it's right is for the person who accepts it to judge.
 
 My test site holds 121 forms: those, the demo catalog and a few I wrote. One click published 34 of them in 60 seconds, each checked again on the way. Everything that's ready is live now, by link until an admin adds it to a portal group. The other 83 are held back, each with the reason written on it.
 
-A script checks these numbers against the raw result files on every push. The video has my older count, 18, 9 and 2: my check was ignoring some reasons already written on the forms, so I fixed it and counted all three again.
+A script checks these numbers against the raw result files on every push. The video has my older count, 18, 9 and 2, from before I fixed the check and the rules.
 
 ## What I learned
 

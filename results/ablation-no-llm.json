@@ -22,12 +22,11 @@
   "rules": {
     "items": 121,
     "publishable": 37,
-    "clean": 92,
+    "clean": 74,
     "byStatus": {
-      "same_except_flagged": 51,
-      "held_for_person": 26,
-      "same": 37,
-      "differs": 7
+      "same_except_flagged": 37,
+      "held_for_person": 47,
+      "same": 37
     }
   },
   "groups": {
@@ -47,11 +46,11 @@
       "rules": {
         "items": 76,
         "publishable": 32,
-        "clean": 67,
+        "clean": 51,
         "byStatus": {
-          "same_except_flagged": 35,
+          "same_except_flagged": 19,
           "same": 32,
-          "held_for_person": 9
+          "held_for_person": 25
         }
       }
     },
@@ -71,11 +70,10 @@
       "rules": {
         "items": 38,
         "publishable": 2,
-        "clean": 20,
+        "clean": 18,
         "byStatus": {
-          "held_for_person": 15,
-          "differs": 7,
-          "same_except_flagged": 14,
+          "held_for_person": 20,
+          "same_except_flagged": 16,
           "same": 2
         }
       }
@@ -122,7 +120,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -143,7 +142,94 @@
         "tried": 10,
         "kept": 0,
         "changes": 0,
-        "ms": 9111
+        "ms": 13961,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Default Form Load\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate AdditionalAPIParameters\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Amazon_Linux_v1_InstanceType\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Amazon_Linux_v1_KeyName\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Amazon_Linux_v1_SSHLocation\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Application\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate BusinessService\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate CloudAccount\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate CostCenter\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate LeaseEndDate\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Location\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleTimeZone\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate StackName\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate UserGroup\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"On submit validation\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: Amazon_Linux_v1_InstanceType, ScheduleProfile, Amazon_Linux_v1_KeyName, CloudAccount, Location.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -164,7 +250,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -185,7 +272,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -200,13 +288,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -230,7 +319,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -251,7 +341,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -266,13 +357,14 @@
         "clean": true
       },
       "rules": {
-        "status": "differs",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 3
+        "tried": 3,
+        "kept": 1,
+        "changes": 1,
+        "ms": 15,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -293,7 +385,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -316,7 +409,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -337,7 +431,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -358,7 +453,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -379,7 +475,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -402,7 +499,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -417,13 +515,20 @@
         "clean": false
       },
       "rules": {
-        "status": "differs",
+        "status": "held_for_person",
         "differences": 5,
         "clean": false,
-        "tried": 5,
-        "kept": 0,
-        "changes": 0,
-        "ms": 75
+        "tried": 248,
+        "kept": 2,
+        "changes": 6,
+        "ms": 44713,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"populate home fields\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -444,7 +549,8 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 1560
+        "ms": 4392,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -459,13 +565,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -489,7 +596,29 @@
         "tried": 56,
         "kept": 1,
         "changes": 1,
-        "ms": 1841
+        "ms": 2931,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Set Catalog Variables\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Hide Field message type & Field message\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Hide Set Value action and Set Value \" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Set Variable Name\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -504,13 +633,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -534,7 +664,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 24
+        "ms": 228,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -555,7 +686,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 18
+        "ms": 78,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -576,7 +708,8 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -591,13 +724,20 @@
         "clean": false
       },
       "rules": {
-        "status": "differs",
+        "status": "held_for_person",
         "differences": 1,
         "clean": false,
-        "tried": 224,
-        "kept": 2,
-        "changes": 2,
-        "ms": 3099
+        "tried": 447,
+        "kept": 3,
+        "changes": 4,
+        "ms": 7487,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: owned.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -618,7 +758,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -639,7 +780,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -660,7 +802,14 @@
         "tried": 27,
         "kept": 3,
         "changes": 3,
-        "ms": 239
+        "ms": 403,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Set Default File Path\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -681,7 +830,19 @@
         "tried": 42,
         "kept": 2,
         "changes": 2,
-        "ms": 391
+        "ms": 1412,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Populate the Schema ID\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: schema_id.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": [
         3
@@ -704,7 +865,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -725,7 +887,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -741,12 +904,19 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 3,
+        "differences": 5,
         "clean": false,
-        "tried": 3574,
-        "kept": 13,
-        "changes": 13,
-        "ms": 21590
+        "tried": 2513,
+        "kept": 12,
+        "changes": 12,
+        "ms": 21635,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: requested_for, plant, pottery_type_2.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": [
         2,
@@ -770,7 +940,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -791,7 +962,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -812,7 +984,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 31
+        "ms": 29,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -833,7 +1006,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 36
+        "ms": 81,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -854,7 +1028,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -875,7 +1050,8 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 1955
+        "ms": 3753,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -896,7 +1072,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -919,7 +1096,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -940,7 +1118,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 3
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -961,7 +1140,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -982,7 +1162,8 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 720
+        "ms": 2337,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1003,7 +1184,8 @@
         "tried": 240,
         "kept": 5,
         "changes": 5,
-        "ms": 682
+        "ms": 1837,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1018,13 +1200,14 @@
         "clean": true
       },
       "rules": {
-        "status": "differs",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 5
+        "tried": 3,
+        "kept": 1,
+        "changes": 1,
+        "ms": 22,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1045,7 +1228,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1066,7 +1250,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1087,7 +1272,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1102,13 +1288,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1127,12 +1314,39 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 3,
+        "differences": 4,
         "clean": false,
-        "tried": 118,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2526
+        "tried": 80,
+        "kept": 1,
+        "changes": 1,
+        "ms": 5773,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"CiClassOptions\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"OnFormLoad\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"GetSubAssetList\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"OnCompanyChanged\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: opened_by, assignment_group, impact.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": [
         2
@@ -1155,7 +1369,14 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 2,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Load Subjects\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1170,13 +1391,14 @@
         "clean": true
       },
       "rules": {
-        "status": "differs",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 2
+        "tried": 3,
+        "kept": 1,
+        "changes": 1,
+        "ms": 26,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1197,7 +1419,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -1214,13 +1437,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2
@@ -1237,13 +1461,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1267,7 +1492,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1288,7 +1514,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1304,12 +1531,13 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 0,
+        "differences": 2,
         "clean": false,
         "tried": 4,
-        "kept": 2,
-        "changes": 2,
-        "ms": 15
+        "kept": 1,
+        "changes": 1,
+        "ms": 10,
+        "notes": []
       },
       "engineChanges": [
         2
@@ -1332,7 +1560,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1347,13 +1576,14 @@
         "clean": true
       },
       "rules": {
-        "status": "differs",
+        "status": "same_except_flagged",
         "differences": 0,
         "clean": true,
-        "tried": 0,
-        "kept": 0,
-        "changes": 0,
-        "ms": 1
+        "tried": 3,
+        "kept": 1,
+        "changes": 1,
+        "ms": 15,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1368,13 +1598,25 @@
         "clean": false
       },
       "rules": {
-        "status": "differs",
+        "status": "held_for_person",
         "differences": 8,
         "clean": false,
-        "tried": 13,
-        "kept": 0,
-        "changes": 0,
-        "ms": 323
+        "tried": 90,
+        "kept": 2,
+        "changes": 8,
+        "ms": 44570,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"populate property fields\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: loan_type, loan_duration, loan_schedule, loan_amount, existing_property.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1395,7 +1637,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -1418,7 +1661,19 @@
         "tried": 635,
         "kept": 6,
         "changes": 6,
-        "ms": 3252
+        "ms": 5507,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Avoid duplicate article ownership groups\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: name, group_email, manager, group_members, description.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": [
         3
@@ -1435,13 +1690,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1465,7 +1721,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1486,7 +1743,14 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 77
+        "ms": 188,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate LeaseEndDate\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1507,7 +1771,14 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 87
+        "ms": 153,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate LeaseEndDate\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1528,7 +1799,19 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 24771
+        "ms": 34220,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleTimeZone\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1549,7 +1832,19 @@
         "tried": 102,
         "kept": 2,
         "changes": 2,
-        "ms": 24748
+        "ms": 34052,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleTimeZone\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -1564,13 +1859,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1594,7 +1890,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1615,7 +1912,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1636,7 +1934,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1657,7 +1956,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1678,7 +1978,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1694,12 +1995,13 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 2,
+        "differences": 3,
         "clean": false,
-        "tried": 8,
-        "kept": 2,
-        "changes": 2,
-        "ms": 6
+        "tried": 7,
+        "kept": 1,
+        "changes": 1,
+        "ms": 7,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1723,7 +2025,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1744,7 +2047,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1759,13 +2063,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 8
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 3,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1784,12 +2089,13 @@
       },
       "rules": {
         "status": "same_except_flagged",
-        "differences": 0,
+        "differences": 1,
         "clean": true,
         "tried": 1,
-        "kept": 1,
-        "changes": 1,
-        "ms": 4
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -1813,7 +2119,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1834,7 +2141,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1855,7 +2163,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1871,12 +2180,24 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 0,
+        "differences": 1,
         "clean": false,
         "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 141
+        "kept": 1,
+        "changes": 1,
+        "ms": 125,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"OMS Mandatory\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"To should be greater than from date\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": [
         2
@@ -1899,7 +2220,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1920,7 +2242,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1941,7 +2264,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -1962,7 +2286,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -1985,7 +2310,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2000,13 +2326,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 3
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2
@@ -2024,12 +2351,13 @@
       },
       "rules": {
         "status": "held_for_person",
-        "differences": 2,
+        "differences": 3,
         "clean": false,
-        "tried": 6,
-        "kept": 2,
-        "changes": 2,
-        "ms": 5
+        "tried": 5,
+        "kept": 1,
+        "changes": 1,
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": [
         2
@@ -2046,13 +2374,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2076,7 +2405,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -2099,7 +2429,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2114,13 +2445,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2138,13 +2470,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2168,7 +2501,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2189,7 +2523,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": [
         3
@@ -2212,7 +2547,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2233,7 +2569,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2254,7 +2591,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2275,7 +2613,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2296,7 +2635,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2311,13 +2651,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2341,7 +2682,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2356,13 +2698,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2386,7 +2729,14 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 317
+        "ms": 224,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: unit_price, total_cost.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2407,7 +2757,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2428,7 +2779,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 24
+        "ms": 59,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2449,7 +2801,14 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 97
+        "ms": 578,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Amazon_Linux_v1_StackID\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2470,7 +2829,14 @@
         "tried": 16,
         "kept": 2,
         "changes": 2,
-        "ms": 363
+        "ms": 887,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Amazon_Linux_v1_StackID\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2491,7 +2857,8 @@
         "tried": 10,
         "kept": 2,
         "changes": 2,
-        "ms": 69
+        "ms": 116,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2512,7 +2879,24 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1333
+        "ms": 1237,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Auto populate PI information\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Auto populate Contact Information\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: institution, branch, building, room, phone, email, institution1, branch1, building1, room1, phone1, email1.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2533,7 +2917,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2554,7 +2939,8 @@
         "tried": 1,
         "kept": 0,
         "changes": 0,
-        "ms": 11
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2575,7 +2961,99 @@
         "tried": 29,
         "kept": 0,
         "changes": 0,
-        "ms": 8783
+        "ms": 14319,
+        "notes": [
+          {
+            "kind": "other",
+            "detail": "Client script \"Default Form Load\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Application\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate BusinessService\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate CloudAccount\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate CostCenter\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate LeaseEndDate\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Location\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate ScheduleTimeZone\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate StackName\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate UserGroup\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_ComputeProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_Network\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_NodeName\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_OSProfile\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_SSHKeyName\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"Validate Virtual_Server_SubnetId\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "Client script \"On submit validation\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2590,13 +3068,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2620,7 +3099,19 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 2
+        "ms": 3,
+        "notes": [
+          {
+            "kind": "server_lookup",
+            "detail": "Client script \"Look up the supplier\" could not be reproduced on the JSM form.",
+            "proposal": "A person reviews the script."
+          },
+          {
+            "kind": "other",
+            "detail": "These fields behave differently on the JSM form: vendor_id.",
+            "proposal": "A person reviews them."
+          }
+        ]
       },
       "engineChanges": []
     },
@@ -2641,7 +3132,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2662,7 +3154,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 0
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2683,7 +3176,8 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 1
+        "ms": 0,
+        "notes": []
       },
       "engineChanges": []
     },
@@ -2698,13 +3192,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 1
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 1,
+        "notes": []
       },
       "engineChanges": [
         2,
@@ -2722,13 +3217,14 @@
         "clean": false
       },
       "rules": {
-        "status": "same_except_flagged",
-        "differences": 0,
-        "clean": true,
-        "tried": 3,
-        "kept": 2,
-        "changes": 2,
-        "ms": 2
+        "status": "held_for_person",
+        "differences": 2,
+        "clean": false,
+        "tried": 2,
+        "kept": 0,
+        "changes": 0,
+        "ms": 2,
+        "notes": []
       },
       "engineChanges": [
         2,

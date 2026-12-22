@@ -47,7 +47,7 @@ Each site may start 10 agent runs a day and 30 a month. Past the limit, **Rebuil
 2. The agent changes that one thing and Twinform plays both forms again. The form now differs from ServiceNow on purpose, so the change is listed under **Waiting for a person** beside the Equipment table.
 3. Press **Accept in my name** on each. It records your Atlassian account and the date, the status becomes **Accepted by a person**, and **Publish to the portal** now goes through. **Undo the last decision** puts the form back as it was, and the page then says that the portal still has the one you published.
 
-An acceptance covers what you were shown. If the form later changes on that question, by a new agent run or another decision, the difference is open again and says so.
+The page now lists what you accepted under **Accepted**, with your name and the date, and **Take back** makes a difference wait again. An acceptance covers what you were shown. If the form later changes on that question, by a new agent run or another decision, the difference is open again and says so.
 
 Twinform never accepts a difference by itself: a person does, in their own name, here or through the Rovo agent after confirming its card.
 

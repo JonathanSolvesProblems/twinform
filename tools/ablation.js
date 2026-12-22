@@ -28,7 +28,9 @@ function rowOf(item) {
   return {
     sysId: item.sysId, name: item.name, scenarios: lit.scenarios,
     literal: { status: lit.status, differences: lit.diffs.length, clean: CLEAN(lit) },
-    rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0 },
+    rules: { status: r.status, differences: r.diffs.length, clean: CLEAN(r), tried: rep?.tried || 0, kept: rep?.kept || 0, changes: rep ? rep.decisions.filter((d) => d.tool !== 'flag_difference').length : 0, ms: rep?.ms || 0,
+      // What the rules tell a person, to read beside the agent's (results/agent-notes.json).
+      notes: (rep?.plan.flags || []).filter((f) => f.by === 'agent').map((f) => ({ kind: f.kind, detail: f.detail, proposal: f.proposal })) },
     // The engine changes that touch this item (src/core/version.js): an agent result recorded on
     // an older engine is redone by the app, and tools/facts.js does not count it meanwhile.
     engineChanges: changesSince(item, 1).map((c) => c.version),
