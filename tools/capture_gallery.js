@@ -248,7 +248,7 @@ async function snowForm(name, width) {
 // the page (nothing it does is written: answers on the twin view are played, not stored, and Publish is
 // clicked only on an item the app refuses); `parts` runs in the page and returns the elements the crop
 // must hold. The crop is refused if it would show the signed-in person or the ServiceNow instance.
-async function appShot(name, { item, width = 1240, height = 1700, steps, parts, arg, must = [], pad = 18, what }) {
+async function appShot(name, { item, width = 1240, height = 1700, steps, parts, arg, must = [], pad = 18, under = pad, what }) {
   const { page, cdp } = await signedInTab();
   try {
     await page.setViewportSize({ width, height });
@@ -268,7 +268,7 @@ async function appShot(name, { item, width = 1240, height = 1700, steps, parts, 
     await hideFloaters(page);
     const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
     if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
-    const measure = () => page.evaluate(([fn, a, p]) => {
+    const measure = () => page.evaluate(([fn, a, p, u]) => {
       const heading = (t) => [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].find((e) => (t instanceof RegExp ? t.test(e.innerText.trim()) : e.innerText.trim() === t));
       const bordered = (e) => { let x = e; while (x && !(parseFloat(getComputedStyle(x).borderTopWidth) > 0 && x.getBoundingClientRect().width > 300)) x = x.parentElement; return x; };
       const holding = (e, ...texts) => { let x = e; while (x && !texts.every((t) => (x.innerText || '').includes(t))) x = x.parentElement; return x; };
@@ -279,7 +279,7 @@ async function appShot(name, { item, width = 1240, height = 1700, steps, parts, 
       const rs = els.map((e) => e.getBoundingClientRect());
       const x = Math.min(...rs.map((r) => r.left)) - p;
       const top = Math.min(...rs.map((r) => r.top)) - p;
-      const clip = { x, y: top + window.scrollY, width: Math.max(...rs.map((r) => r.right)) + p - x, height: Math.max(...rs.map((r) => r.bottom)) + p - top };
+      const clip = { x, y: top + window.scrollY, width: Math.max(...rs.map((r) => r.right)) + p - x, height: Math.max(...rs.map((r) => r.bottom)) + u - top };
       const shown = [];
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -288,7 +288,7 @@ async function appShot(name, { item, width = 1240, height = 1700, steps, parts, 
         for (const q of range.getClientRects()) if (q.right > x && q.left < x + clip.width && q.bottom > top && q.top < top + clip.height) { shown.push(n.textContent); break; }
       }
       return { clip, shown: shown.join(' '), top, win: window.innerHeight, inView: top >= 0 && top + clip.height <= window.innerHeight };
-    }, [String(parts), arg ?? null, pad]);
+    }, [String(parts), arg ?? null, pad, under]);
     await measure();
     await page.waitForTimeout(700);
     await hideFloaters(page);
@@ -326,8 +326,9 @@ const SHOTS = {
   'snow-form-narrow': () => snowForm('snow-form-narrow', NARROW.snow),
 
   // The catalog: what is ready, what waits, and the first rows.
+  // Nothing is kept under the last row: the next one would show cut in half.
   catalog: () => appShot('catalog', {
-    pad: 14, height: 1300, width: 1500, what: 'the catalog page, sorted from Z: how many forms can go on the portal now, the filters and the first rows',
+    pad: 14, under: -1, height: 1300, width: 1500, what: 'the catalog page, sorted from Z: how many forms can go on the portal now, the filters and the first rows',
     steps: async (page) => { const h = page.getByRole('button', { name: /Catalog item/ }).first(); const el = (await h.count()) ? h : page.getByText('Catalog item', { exact: true }).first(); await el.click(); await page.waitForTimeout(600); await el.click(); await page.waitForTimeout(600); },
     parts: (h) => { const c = h.heading(/forms can go on the portal now$/); const rows = [...document.querySelectorAll('table tbody tr')]; return [h.bordered(c), document.querySelector('table thead'), rows[7]]; },
     must: ['forms can go on the portal now', 'Waits for a person'],

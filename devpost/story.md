@@ -45,7 +45,7 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those are simple, and one form has 37 of them. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those forms are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
 
 **Jira had its own surprises.** The portal ignores a "hide" condition that the API happily saves, so Twinform writes every hide as "show when not". An app also can't put a request type in a portal group or hide Jira's Summary, so the item's page tells you those two steps and links to them.
 
@@ -53,15 +53,15 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Accomplishments that I'm proud of
 
-My test site holds 121 forms: ServiceNow's demo catalog, the public ones below and a few I wrote. One click put 34 forms on the portal in 60 seconds, each checked again on the way, and 83 are held back with the reason written on each.
+I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 7. The agent leaves none, apart from one form that depends on ServiceNow's server, which Twinform marks unproven.
 
-I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 7. The agent leaves none. (The video says 18, 9 and 2. My check was missing reasons that were written down, and fixing it moved all three.)
+Then the owner answers in a sentence, and the agent changes the form and checks it again. Fixed rules can't read that sentence.
 
-That doesn't mean the forms are all fixed: 35 need a person's decision, each with the change named, and one calls ServiceNow's server and stays unproven. A note only counts for the exact question or script it names, and the fixed rules can write the same notes. Whether a note is right is for the person who accepts it to judge.
+The decisions stay with people. Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. A note only counts for the exact question or script it names, and whether it's right is for the person who accepts it to judge. Where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent.
 
-What the model adds is the explanation: it names the change and suggests a fix. It doesn't publish more on its own. Only 2 of the 38 can go live without a person deciding something, whichever of the three does the work. And where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent.
+My test site holds 121 forms: those, the demo catalog and a few I wrote. One click published 34 of them in 60 seconds, each checked again on the way. Everything that's ready is live now, by link until an admin adds it to a portal group. The other 83 are held back, each with the reason written on it.
 
-A script recomputes these results from the raw files on every push.
+A script checks these numbers against the raw result files on every push. The video has my older count, 18, 9 and 2: my check was ignoring some reasons already written on the forms, so I fixed it and counted all three again.
 
 ## What I learned
 

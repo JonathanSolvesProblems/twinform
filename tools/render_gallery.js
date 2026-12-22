@@ -99,6 +99,7 @@ const CSS = `
   .hero { font-size: 150px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
   .note { margin-top: 16px; font-family: 'Segoe UI', sans-serif; font-size: 20px; line-height: 1.45; color: ${INK2}; }
   .shotrow { display: flex; gap: 44px; align-items: flex-start; margin-top: 26px; }
+  .shotrow.two > div:first-child { flex: none; width: 790px; } .shotrow.two > div > img { display: block; width: 100%; margin-bottom: 22px; }
   .slide.capture h1 { font-size: 46px; margin-top: 30px; }
   .shotrow img { flex: none; max-width: 930px; max-height: 600px; border-radius: 14px; border: 1.5px solid ${LINE}; background: ${CARD}; }
   .side { flex: 1; font-family: 'Segoe UI', sans-serif; font-size: 22px; line-height: 1.5; color: ${INK}; }
@@ -315,11 +316,11 @@ const SLIDES = [
     id: 'gate',
     layout: 'capture',
     headline: () => 'Publish refuses until someone signs for what changed',
-    body: () => `${shotRow('gate', `
+    body: () => `<div class="shotrow two"><div><img src="${capture('gate').src}" alt=""><div class="side">
       <p>This is <span class="k">Income</span> right after the decision. Five things wait: the tick box, and what was already named, such as the link to the loan case.</p>
-      <p>The app refuses, whatever the agent says. The agent that changes the form has no tool that publishes or accepts.</p>
+      <p>The app refuses, whatever the agent says. The agent that changes the form has no tool that publishes or accepts.</p></div></div><div class="side">
       <p>Once a person had accepted each one, in their own name, the form went live. On the JSM portal, ticking the box shows the section:</p>
-      <img class="inset pad" src="${capture('income-portal').src}" alt="">`)}`,
+      <img class="inset pad" src="${capture('income-portal').src}" alt=""></div></div>`,
     badge: () => `Live captures, Twinform admin page and JSM customer portal, ${capture('gate').day} · tools/capture_gallery.js gate income-portal`,
     caption: 'Nothing reaches employees until it behaves the same, or a named person has accepted each difference.',
     check: () => /Not published/.test(shownOn('gate')) && /5 decisions wait for a person/.test(shownOn('gate'))
@@ -327,7 +328,7 @@ const SLIDES = [
   },
   {
     id: 'result',
-    headline: () => `Of ${need('corpus current items')} public forms, ${need('corpus current unexplained literal')} change silently when copied. With the agent, ${need('corpus current unexplained agent') || 'none'} do.`,
+    headline: () => `Of ${need('corpus current items')} public forms, ${need('corpus current unexplained literal')} change silently when copied. With the agent, ${need('corpus current unexplained agent') || 'none'} do, and ${need('corpus current unproven agent') === 1 ? 'one stays' : `${need('corpus current unproven agent')} stay`} unproven.`,
     sub: () => `Forms from ${need('corpus repositories')} public ServiceNow catalogs on GitHub. The fixed rules get the same tools and the same starting form as the agent; only who decides changes.`,
     body: () => `<div class="card">${split([
       { name: 'Copied field for field', small: 'fields and policies, no repair', tier: 'literal' },
@@ -342,7 +343,7 @@ const SLIDES = [
   {
     id: 'catalog',
     layout: 'capture',
-    headline: () => `One click put ${need('batch published')} forms on the portal in ${need('batch seconds')} seconds. The page says why the rest wait.`,
+    headline: () => `One click published ${need('batch published')} forms in ${need('batch seconds')} seconds. The page says why the rest wait.`,
     body: () => `${shotRow('catalog', `
       <p>Every form on the ServiceNow instance I test with: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} I wrote as samples, and the ${need('corpus items')} public forms.</p>
       <p>All ${panelCounts().published} that are ready are published, each checked again on the way out. ${need('demo current publishable agent')} of them are simple demo forms.</p>
@@ -411,7 +412,7 @@ const SLIDES = [
       // blurred, as in the video.
       const drawn = (text) => blurBrands(esc(text.replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, '$1').replace(/https?:\/\/\S+\/browse\/([A-Z][A-Z0-9]+-\d+)/g, '$1'))).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       const answer = drawn(r.answer);
-      return `<div class="duo"><div><div class="head">ITO-9642: the migration. ITO-9643: a decision handed over</div><div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
+      return `<div class="duo"><div><div class="head">ITO-9642 is the work item the migration is tracked on</div><div class="term chat"><span class="you">❯ ${esc(r.question)}</span>
 
 <span class="ok">●</span> <b>Skill · catalog-cutover</b>  <span class="dim">skills/catalog-cutover/SKILL.md</span>
 ${r.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)}</b>${c.counts ? `\n  <span class="dim">⎿ ${n.items} items · ${n.canGoNow} can go now · ${n.waitForAPerson} wait for a person · ${n.notExplainedYet} not explained · ${n.published} published</span>` : ''}`).join('\n')}
@@ -463,7 +464,7 @@ ${d.calls.map((c) => `<span class="ok">●</span> <b>twinform · ${short(c.tool)
     headline: () => 'One Forge app, with no server of its own',
     sub: () => {
       const m = manifest();
-      return `Drawn from manifest.yml: ${Object.keys(m.modules).filter((k) => k !== 'function').length} kinds of Forge module. The only address outside Atlassian it may call is the customer's own ServiceNow instance (${m.permissions.external.fetch.backend.map((b) => b.address).join(', ')}).`;
+      return `Drawn from manifest.yml: ${Object.keys(m.modules).filter((k) => k !== 'function').length} kinds of Forge module, and Forge storage. The only address outside Atlassian it may call is the customer's own ServiceNow instance (${m.permissions.external.fetch.backend.map((b) => b.address).join(', ')}).`;
     },
     body: () => {
       const m = manifest();

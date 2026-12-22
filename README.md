@@ -45,7 +45,7 @@ Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Ma
 - What the model adds, against a literal copy and against fixed rules with the agent's own tools: [results/ablation-no-llm.json](results/ablation-no-llm.json), per item in [results/agent-catalog.json](results/agent-catalog.json).
 - The parity check graded by the two real portals: [results/live-snow-demo.json](results/live-snow-demo.json), [results/live-snow-corpus.json](results/live-snow-corpus.json) (ServiceNow's Service Portal) and [results/live-jsm.json](results/live-jsm.json) (the JSM portal).
 - The Rovo agent, its actions and the MCP tools: [manifest.yml](manifest.yml); the skill other agents load: [skills/catalog-cutover/SKILL.md](skills/catalog-cutover/SKILL.md).
-- Every figure in this README and the write-up is recomputed by [tools/check-claims.js](tools/check-claims.js), which CI runs on every push ([.github/workflows/check.yml](.github/workflows/check.yml)).
+- The measured figures in this README and the write-up are checked against the saved results by [tools/check-claims.js](tools/check-claims.js), which CI runs on every push ([.github/workflows/check.yml](.github/workflows/check.yml)).
 
 Five minutes, no account: run the commands below, then open `results/ablation-no-llm.json`. Under `groups`, `public corpus`, `byStatus` of `literal` and of `rules` are the first two rows of the table above (`same_except_flagged` and `held_for_person` are the named ones); the agent's result for each item is in `results/agent-catalog.json`, and `node tools/check-claims.js` prints each figure as it checks it.
 

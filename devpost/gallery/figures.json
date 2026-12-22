@@ -21,6 +21,7 @@
   "corpus current items": 38,
   "corpus current unexplained literal": 16,
   "corpus current unexplained agent": 0,
+  "corpus current unproven agent": 1,
   "corpus repositories": 10,
   "corpus current named literal": 13,
   "corpus current unproven literal": 7,
@@ -28,7 +29,6 @@
   "corpus current unproven rules": 0,
   "corpus current unexplained rules": 7,
   "corpus current named agent": 35,
-  "corpus current unproven agent": 1,
   "demo current items": 76
  },
  "06-catalog.png": {

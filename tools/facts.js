@@ -139,6 +139,10 @@ export function loadFacts() {
         [`item ${name} jsm portal scenarios`]: jm?.scenarios ?? null,
       };
     })(),
+    // Everything on the test site, as the app exported it: what is held back is what is neither the
+    // same on its own nor accepted by a person.
+    'site items': agent ? agent.rows.length : null,
+    'site held back': agent ? agent.rows.filter((r) => !ALONE.has(r.status) && r.status !== 'accepted').length : null,
     // One press of the publish button on the whole catalog, as the page reported it.
     ...(() => {
       const b = existsSync('results/publish-batch.json') ? read('results/publish-batch.json') : null;
