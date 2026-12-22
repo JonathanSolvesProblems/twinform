@@ -76,6 +76,8 @@ const DECISION = {
   script_unseen: 'part of a carried-over script does something Twinform cannot run or compare',
   person_decision: 'the owner decided the JSM form should differ here',
   requester_default: 'a field that defaults to the requester starts empty and is filled on submit',
+  server_default: 'a value ServiceNow worked out on its server when the form opened is typed by the requester',
+  cannot_answer: 'a required question has an empty list, so nobody could send the form: change it',
   // The kinds the agent's flag_difference tool records (src/agent/tools.js). "other" keeps the
   // generic wording, since the agent's own sentence on each item says what it is.
   server_lookup: 'a value ServiceNow looked up on its server while the form was filled in',

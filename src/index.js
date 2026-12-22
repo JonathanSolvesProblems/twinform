@@ -3,8 +3,8 @@
 import * as resolverPkg from '@forge/resolver';
 import * as app from './forge/app.js';
 import { serviceDesks, callerIsJiraAdmin } from './forge/jsm.js';
-import { lossesOf, shownId, wordsOf } from './core/parity/run.js';
-import { getJson, getValue, setValue } from './forge/store.js';
+import { wordsOf } from './core/parity/run.js';
+import { getValue, setValue } from './forge/store.js';
 
 // Default export of a CommonJS package: the bundler and plain Node unwrap it differently.
 const Resolver = resolverPkg.default?.default ?? resolverPkg.default;
@@ -127,6 +127,12 @@ export async function resync() {
     console.error(`resync: ${e.status || ''} ${e.message}`);
     await setValue('resync:last', { ok: false, at: new Date().toISOString(), error: String(e.message || e).slice(0, 300) });
   }
+  try {
+    const c = await app.recheckStale();
+    if (c.checked || c.left) console.log(`checked again after an update: ${c.checked} item(s), ${c.left} left for tomorrow`);
+  } catch (e) {
+    console.error(`recheck: ${e.message}`);
+  }
   const s = await app.resumeStalled();
   if (s.resumed) console.log(`resumed ${s.resumed} stalled agent run(s)`);
 }
@@ -155,12 +161,13 @@ export async function rovoItemStatus(payload) {
   const hit = await app.findItem(payload?.item);
   if (!hit) return `No catalog item called "${payload?.item}". Ask for the list of items.`;
   const { item, result, published } = await app.itemDetail(hit.sysId);
-  const full = await getJson(`item:${hit.sysId}`);
-  const open = lossesOf(full, result.plan).filter((f) => !f.acceptedBy);
+  const LISTED = 8;
   return {
     item: item.name, status: result.status, meaning: LABEL[result.status] || result.status, checkedBy: result.by, scenarios: result.scenarios, method: result.method,
-    differences: result.diffs.slice(0, 8).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
-    flagsWaitingForAPerson: open.map((f) => ({ id: shownId(result.plan, f), kind: f.kind, variables: f.variables, what: wordsOf(f), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
+    differences: result.diffs.slice(0, LISTED).map((d) => ({ variable: d.var, what: d.dim, scenarios: d.scenarios, inputs: d.example.scenario, servicenow: d.example.snow, jsm: d.example.jsm })),
+    ...(result.diffs.length > LISTED ? { differencesNotListed: result.diffs.length - LISTED } : {}),
+    ...((result.tablesShownDifferently || []).length ? { tablesShownDifferently: result.tablesShownDifferently.map((t) => ({ table: t.label, what: t.snow ? 'ServiceNow shows it and the JSM form does not' : 'ServiceNow hides it and the JSM form shows it', scenarios: t.scenarios })) } : {}),
+    flagsWaitingForAPerson: result.losses.map((f) => ({ id: f.id, kind: f.kind, variables: f.variables, what: wordsOf(f), ...(f.canAccept ? {} : { cannotBeAccepted: 'Nobody can accept this one. The form has to change first: the owner decides something else for it.' }), proposal: [f.proposal, ...(f.notes || []).map((x) => x.proposal)].filter(Boolean).join(' ') || null })),
     accepted: (result.plan.flags || []).filter((f) => f.acceptedBy).map((f) => ({ kind: f.kind, what: f.detail, by: f.acceptedBy.closedAccount ? 'a person whose Atlassian account has since closed' : f.acceptedBy.accountId, at: f.acceptedBy.at })),
     afterSubmitNotRebuilt: item.afterSubmit || null,
     agentSummary: result.summary || null, published: published ? { requestTypeId: published.requestTypeId, at: published.at } : null,

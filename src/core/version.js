@@ -42,8 +42,9 @@ export const ENGINE_CHANGES = [
   // explanation no longer covers another difference, and a script that does something no stand-in
   // can see waits for a person. The import plays every stored plan again, so no plan is redone.
   { version: 4, what: 'the comparison is stricter', affects: () => false },
-  // So does version 5: what JSM stores for a question ServiceNow hides, the values a rule names, what a
-  // carried policy script does besides, and every field that blocks a submit.
+  // So does version 5: what JSM stores for a question ServiceNow hides, a rule that replaces what the
+  // requester typed, the values a rule names, what a carried policy script does besides, every field that
+  // blocks a submit, a required question nobody can answer, and a default ServiceNow's server works out.
   { version: 5, what: 'the comparison is stricter', affects: () => false },
 ];
 

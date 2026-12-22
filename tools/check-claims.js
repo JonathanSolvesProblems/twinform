@@ -113,6 +113,8 @@ const PHRASINGS = [
   // "the published forms have 0 "hide" conditions and 2 conditions with field checks"
   { re: /the published forms have (\d+) "hide" conditions? and (\d+) conditions? with field checks/g,
     facts: (m) => [['jsm portal hide conditions', +m[1]], ['jsm portal field-check conditions', +m[2]]] },
+  // "One click put 34 forms on the JSM portal in 60 seconds"
+  { re: /One click put (\d+) (?:ready )?forms on the (?:JSM )?portal in (\d+) seconds/g, facts: (m) => [['batch published', +m[1]], ['batch seconds', +m[2]]] },
   // "3 scenarios it calls unproven are not counted", or "... unproven on its demo catalog are not counted"
   { re: /(\d+) scenarios? it calls unproven (?:on (its demo catalog|the public corpus) )?(?:are|is) not counted/g,
     facts: (m) => [[m[2] === 'its demo catalog' ? 'live portal demo unproven' : m[2] === 'the public corpus' ? 'live portal corpus unproven' : 'live portal unproven', +m[1]]] },

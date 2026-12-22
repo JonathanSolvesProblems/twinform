@@ -3,10 +3,11 @@
 // terms.md so the pages cannot drift from them.
 //   node tools/build-site.js [--support <url or mailto:>] [--out <dir>]
 // Writes index.html, judges.html (the testing guide), privacy.html and terms.html to marketplace/site (or --out, such as a clone of
-// the public twinform-docs repo that GitHub Pages serves): static, no script, no
-// tracking, no external font or image.
+// the public twinform-docs repo that GitHub Pages serves): static, no
+// tracking, no external font or image. Then try.html, the one page with a script (tools/build-try.js).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildTry, NAV } from './build-try.js';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const support = arg('--support');
@@ -65,7 +66,7 @@ footer{margin-top:48px;font-size:14px;color:#5A5F68}`;
 const page = (title, body) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><style>${CSS}</style></head>
-<body><main><nav><a href="index.html">User guide</a><a href="judges.html">Testing guide</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></nav>
+<body><main>${NAV}
 ${body}
 <footer>Twinform, a Forge app for Jira Service Management, by JonathanSolvesProblems.</footer></main></body></html>
 `;
@@ -83,3 +84,4 @@ for (const [src, file, title] of [['marketplace/docs.md', 'index.html', 'Twinfor
   writeFileSync(`${OUT}/${file}`, page(title, toHtml(md)));
   console.log(`wrote ${OUT}/${file}`);
 }
+console.log(`wrote ${OUT}/try.html, with ${buildTry(OUT)} engine modules`);

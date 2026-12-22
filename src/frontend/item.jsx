@@ -177,7 +177,7 @@ export function ItemDetail({ sysId, state, onBack, onChanged, publishing }) {
               { key: 'p', content: proposalOf(f) },
               { key: 'a', content: (
                 <Stack space="space.050">
-                  <LoadingButton spacing="compact" isDisabled={locked && busy !== `Accept ${i}`} isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, id: f.id, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton>
+                  {f.canAccept === false ? null : <LoadingButton spacing="compact" isDisabled={locked && busy !== `Accept ${i}`} isLoading={busy === `Accept ${i}`} onClick={() => act('accept', { sysId, id: f.id, index: i }, `Accept ${i}`)}>Accept in my name</LoadingButton>}
                   {proposalOf(f) ? <Button spacing="compact" appearance="subtle" isDisabled={working} onClick={() => setAsk(proposalOf(f).slice(0, 1000))}>Use this proposal</Button> : null}
                 </Stack>
               ) },

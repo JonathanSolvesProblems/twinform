@@ -1,19 +1,19 @@
 {
- "readAt": "2026-12-22T00:08:51.678Z",
+ "readAt": "2026-12-22T01:26:07.725Z",
  "site": "<Jira site>",
- "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required.",
+ "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required, or the question's label carries the asterisk; a person picker and an attachment box are left empty on both sides.",
  "maxScenariosPerItem": null,
- "published": 4,
- "graded": 4,
- "scenarios": 48,
- "agreed": 48,
- "fieldChecks": 265,
+ "published": 38,
+ "graded": 38,
+ "scenarios": 96,
+ "agreed": 96,
+ "fieldChecks": 431,
  "fieldMisses": 0,
- "changedByConditions": 22,
- "changedAgreed": 22,
+ "changedByConditions": 31,
+ "changedAgreed": 31,
  "notRun": 0,
  "conditionsCovered": {
-  "sh": 7,
+  "sh": 13,
   "hide": 0,
   "fieldChecks": 2
  },
@@ -102,6 +102,259 @@
      "scenario": {
       "is_this_a_replacement_for_a_lost_or_broken_iphone": ""
      },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Application Server (Large)",
+   "sysId": "a9d7f3790a0a0aa700f68277bf62a054",
+   "requestTypeId": "357",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Application Server (Standard)",
+   "sysId": "a9a3ae4f0a0a0aa700a24a296c2ceac4",
+   "requestTypeId": "358",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Assign Office Space",
+   "sysId": "d625b9ffc0a80165010725b451ef7e4e",
+   "requestTypeId": "359",
+   "formUpdated": null,
+   "questions": 1,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "AWS account request",
+   "sysId": "5a1efa5947520510f53d37d2846d439b",
+   "requestTypeId": "360",
+   "formUpdated": null,
+   "questions": 3,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Azure account request",
+   "sysId": "c3044f5147920510f53d37d2846d43d8",
+   "requestTypeId": "361",
+   "formUpdated": null,
+   "questions": 3,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "BeyondTrust",
+   "sysId": "6a2cba5547520510f53d37d2846d4310",
+   "requestTypeId": "362",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Create a new badge",
+   "sysId": "539797b4dba023401beaf7b51d96197e",
+   "requestTypeId": "363",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Create Incident",
+   "sysId": "3f1dd0320a0a0b99000a53f7604a2ef9",
+   "requestTypeId": "364",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Create Incident using VA",
+   "sysId": "9531047253230010fa75ddeeff7b1262",
+   "requestTypeId": "365",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Database Server & Oracle License",
+   "sysId": "a9da93400a0a0aa70030fb3e7787e7a7",
+   "requestTypeId": "366",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Desk Set Up",
+   "sysId": "962967674ff38200086eeed18110c7e7",
+   "requestTypeId": "367",
+   "formUpdated": null,
+   "questions": 1,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
      "changedFromLoad": false,
      "disagreements": []
     }
@@ -455,6 +708,75 @@
    ]
   },
   {
+   "name": "Developer Laptop (Mac)",
+   "sysId": "774906834fbb4200086eeed18110c737",
+   "requestTypeId": "368",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Development Laptop (PC)",
+   "sysId": "3cecd2350a0a0a6a013a3a35a5e41c07",
+   "requestTypeId": "369",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Galaxy Note 20",
+   "sysId": "26c5d7b29756cd1021983d1e6253af9e",
+   "requestTypeId": "370",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
    "name": "Income",
    "sysId": "47a36e95137f9b806628b90a6144b0a5",
    "requestTypeId": "356",
@@ -487,6 +809,570 @@
       "case_has_co_borrower": "false"
      },
      "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Install Software",
+   "sysId": "10d69689c611227600ffeba41c664824",
+   "requestTypeId": "371",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "iPad mini",
+   "sysId": "e8d5f2f29792cd1021983d1e6253af31",
+   "requestTypeId": "372",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "iPad pro",
+   "sysId": "c3b9cbf29716cd1021983d1e6253afad",
+   "requestTypeId": "373",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "KnownPlantDisease",
+   "sysId": "d0842ca2834112109822fdc6feaad300",
+   "requestTypeId": "374",
+   "formUpdated": null,
+   "questions": 8,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Loaner Laptop",
+   "sysId": "10f110aec611227601fbe1841e7e417c",
+   "requestTypeId": "375",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "New Email Account",
+   "sysId": "186d917a6fab7980575967ddbb3ee4f2",
+   "requestTypeId": "376",
+   "formUpdated": null,
+   "questions": 1,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "New LDAP Server",
+   "sysId": "51b5d9170a0a0b0c00b519afdeb51697",
+   "requestTypeId": "377",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "New virtual pc request",
+   "sysId": "6d3f4ed79792815021983d1e6253af67",
+   "requestTypeId": "378",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Non-standard software request",
+   "sysId": "8fd1ee7297c2019021983d1e6253af28",
+   "requestTypeId": "379",
+   "formUpdated": null,
+   "questions": 5,
+   "conditions": {
+    "sh": 1,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 5,
+   "scenarios": 5,
+   "ran": 5,
+   "agree": 5,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "windows"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "mac"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": "other"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "os_type": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Paper and Supplies",
+   "sysId": "10a2f5dfc6112276018db58138c7a1e0",
+   "requestTypeId": "380",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Password Reset Extension Script",
+   "sysId": "f3544017bf220100710071a7bf0739f8",
+   "requestTypeId": "381",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Pixel 4a",
+   "sysId": "07d8173e9756cd1021983d1e6253af1d",
+   "requestTypeId": "382",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Register a Business Application",
+   "sysId": "125ce63ce4001410f877ce457cda6b55",
+   "requestTypeId": "383",
+   "formUpdated": null,
+   "questions": 5,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Request email alias",
+   "sysId": "0317ba9d47120510f53d37d2846d43bb",
+   "requestTypeId": "384",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Request for Backup",
+   "sysId": "10d156ecc6112276003e090fdc945083",
+   "requestTypeId": "385",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Request Knowledge Base",
+   "sysId": "81c887819f203100d8f8700c267fcfb5",
+   "requestTypeId": "386",
+   "formUpdated": null,
+   "questions": 2,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Sales Laptop",
+   "sysId": "e212a942c0a80165008313c59764eea1",
+   "requestTypeId": "387",
+   "formUpdated": null,
+   "questions": 5,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Shared Mailbox",
+   "sysId": "51b314ed874d5a21020aa7aa2245753b",
+   "requestTypeId": "388",
+   "formUpdated": null,
+   "questions": 5,
+   "conditions": {
+    "sh": 3,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 5,
+   "scenarios": 5,
+   "ran": 5,
+   "agree": 5,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "team"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "project"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": "external"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "mailbox_type": ""
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "Standard Laptop",
+   "sysId": "04b7e94b4f7b4200086eeed18110c7fd",
+   "requestTypeId": "389",
+   "formUpdated": null,
+   "questions": 3,
+   "conditions": {
+    "sh": 0,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 1,
+   "scenarios": 1,
+   "ran": 1,
+   "agree": 1,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    }
+   ]
+  },
+  {
+   "name": "VPN Access",
+   "sysId": "8fe1035b5c49eba4330404a22f767fdc",
+   "requestTypeId": "390",
+   "formUpdated": null,
+   "questions": 4,
+   "conditions": {
+    "sh": 2,
+    "hide": 0,
+    "fieldChecks": 0
+   },
+   "scenariosInItem": 7,
+   "scenarios": 7,
+   "ran": 7,
+   "agree": 7,
+   "rows": [
+    {
+     "scenario": {},
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "corporate"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "engineering"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "true",
+      "vpn_profile": "finance"
+     },
+     "changedFromLoad": true,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "corporate"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "engineering"
+     },
+     "changedFromLoad": false,
+     "disagreements": []
+    },
+    {
+     "scenario": {
+      "temporary": "false",
+      "vpn_profile": "finance"
+     },
+     "changedFromLoad": true,
      "disagreements": []
     }
    ]

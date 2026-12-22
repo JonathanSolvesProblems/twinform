@@ -17,11 +17,14 @@
 //
 //   node tools/live-jsm.js                 every form Twinform published on the site
 //   node tools/live-jsm.js --max 10        at most 10 scenarios per form, spread evenly
+//   node tools/live-jsm.js --only "<name>"  one form again; the others keep their last result
 // Writes results/live-jsm.json.
 //
 // What the run does not compare, and says so in its output:
-//   - a question type this tool cannot answer the way a customer would (a user picker, an
-//     attachment, a date): a scenario that needs one is listed as not run, never as agreeing;
+//   - a scenario that turns on a question this tool cannot answer the way a customer would (picking
+//     a person, attaching a file): it is listed as not run, never as agreeing. When such a question
+//     is only one of the form's, both sides leave it empty, and whether it is shown and required is
+//     compared like any other;
 //   - a request type whose name matches no catalog item, or several.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,6 +41,7 @@ const HELP = 'Rebuilt from ServiceNow by Twinform.';
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : undefined; };
 const max = Number(opt('max')) || Infinity;
+const only = opt('only');
 const spread = (list, n) => (list.length <= n ? list : Array.from({ length: n }, (_, k) => list[Math.floor((k * list.length) / n)]));
 
 // The catalog the forms were rebuilt from: the instance's catalog as tools/ablation.js last read it,
@@ -125,7 +129,10 @@ const READ = (qid) => {
   const all = [...document.querySelectorAll('[id^="pf-"]')].filter((e) => new RegExp(`^pf-(?:[0-9a-f-]{36})?-[a-zA-Z]+-${qid}(-option-\\d+)?$`).test(e.id));
   const shown = all.filter((e) => e.checkVisibility());
   if (!shown.length) return { visible: false, mandatory: false, picked: [], text: '' };
-  const mandatory = shown.some((e) => e.required || e.getAttribute('aria-required') === 'true');
+  // An attachment box and a person picker have no input that says so: the portal marks their label
+  // with an asterisk.
+  const starred = shown.some((e) => !!document.getElementById(`${e.id}-label`)?.querySelector('[data-testid="required-asterisk"]'));
+  const mandatory = starred || shown.some((e) => e.required || e.getAttribute('aria-required') === 'true');
   const picked = shown.filter((e) => (e.type === 'radio' || e.type === 'checkbox') && e.checked).map((e) => e.id.split('-option-')[1]);
   const box = shown.find((e) => /-singleSelect-|-multiSelect-/.test(e.id));
   const datePicker = shown.find((e) => /-date-\d+$/.test(e.id));
@@ -137,7 +144,7 @@ const READ = (qid) => {
     text = wrap?.querySelector('input[type="hidden"]')?.value || '';
   } else if (box) {
     const ctl = box.closest('[class*="control"]') || box.parentElement;
-    text = ctl ? ctl.innerText.trim() : '';
+    text = ctl && !ctl.querySelector('[data-testid$="--placeholder"]') ? ctl.innerText.trim() : '';
   } else {
     const field = shown.find((e) => e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !['radio', 'checkbox'].includes(e.type)));
     text = field ? field.value : '';
@@ -282,7 +289,7 @@ function disagreements(map, predicted, live) {
 const report = [];
 const skipped = [];
 try {
-  for (const rt of published) {
+  for (const rt of published.filter((x) => !only || x.name === only)) {
     const hits = catalog.filter((i) => i.name.slice(0, 60) === rt.name);
     const ids = [...new Set(hits.map((i) => i.sysId))];
     if (ids.length !== 1) { skipped.push({ name: rt.name, requestTypeId: rt.requestTypeId, why: ids.length ? `${ids.length} catalog items have this name` : 'no catalog item has this name' }); continue; }
@@ -297,7 +304,7 @@ try {
     const design = apiShape(form.design);
     const map = mapFor(design, item);
     const pub = { design, map, rules: [] };
-    const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type) && map.vars[v.name]);
+    const inputs = item.variables.filter((v) => INPUT_TYPES.has(v.type) && map.vars[v.name] && !NOT_SETTABLE.has(map.vars[v.name].type));
     const { scenarios } = scenariosFor(item);
     const atLoad = createJsmForm(pub).observe();
     const rows = [];
@@ -306,6 +313,8 @@ try {
       const changedFromLoad = Object.keys(map.vars).some((n) => ['visible', 'mandatory'].some((k) => predicted[n][k] !== atLoad[n][k]));
       let live;
       try {
+        const asks = Object.keys(sc.values).find((n) => sc.values[n] !== '' && NOT_SETTABLE.has(map.vars[n]?.type));
+        if (asks) throw Object.assign(new Error(`a ${map.vars[asks].type} question (${asks}) cannot be answered by this tool`), { notSettable: true });
         live = await playLive(rt, design, map, item, sc, inputs);
       } catch (e) {
         rows.push({ scenario: sc.values, error: String(e.message || e).split('\n')[0], notSettable: !!e.notSettable });
@@ -329,6 +338,12 @@ try {
   await page.close();
 }
 
+// One form again: the others as they were graded last, in the same order.
+if (only && report.length) {
+  const last = JSON.parse(readFileSync('results/live-jsm.json', 'utf8'));
+  const again = new Map(report.map((r) => [r.requestTypeId, r]));
+  report.splice(0, report.length, ...last.items.map((r) => again.get(r.requestTypeId) || r));
+}
 const sum = (fn) => report.reduce((n, r) => n + fn(r), 0);
 const ranRows = (fn) => sum((r) => r.rows.filter((x) => !x.error && fn(x)).length);
 const total = sum((r) => r.ran);
@@ -349,7 +364,7 @@ mkdirSync('results', { recursive: true });
 writeFileSync('results/live-jsm.json', `${JSON.stringify({
   readAt: new Date().toISOString(),
   site: '<Jira site>',
-  method: 'JSM customer portal, the form design read from the portal\'s own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question\'s input is displayed; required = the input is marked required.',
+  method: 'JSM customer portal, the form design read from the portal\'s own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question\'s input is displayed; required = the input is marked required, or the question\'s label carries the asterisk; a person picker and an attachment box are left empty on both sides.',
   maxScenariosPerItem: Number.isFinite(max) ? max : null,
   published: published.length, graded: report.length,
   scenarios: total, agreed, fieldChecks, fieldMisses, changedByConditions, changedAgreed, notRun, conditionsCovered: covered,

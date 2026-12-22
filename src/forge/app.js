@@ -7,7 +7,7 @@ import { getAppContext, privacy } from '@forge/api';
 import { baselinePlan } from '../core/convert/baseline.js';
 import { buildFormDesign, answerFor } from '../core/jsm/forms.js';
 import { withPrices, itemPriceLine, pricesSummary } from '../core/convert/prices.js';
-import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, wordsOf } from '../core/parity/run.js';
+import { parityForItem, PUBLISHABLE, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, wordsOf, canAccept, afterAccepting } from '../core/parity/run.js';
 import { twinState, controlsOf, simplestScenario, firstDifferentAnswers, inWords } from '../core/parity/twin.js';
 import { progressComment, countsOf, sameCounts, whatIsLeft, firstDifferenceOf, lastReportOn, afterSubmitText } from '../core/report.js';
 import { runRules } from '../core/rules/engine.js';
@@ -139,6 +139,36 @@ function summaryOf(item, r) {
 const dropEmpty = (k, v) => (v === '' || v === false || v == null ? undefined : v);
 const fingerprint = (item) => createHash('sha256').update(JSON.stringify({ v: item.variables, p: item.policies, s: item.clientScripts, sets: item.sets }, dropEmpty)).digest('hex').slice(0, 16);
 
+// Every result says which version of the check it comes from (checkedOn), and which ServiceNow form its
+// plan was made for (form: the item's fingerprint). An import or a nightly check that was cut off
+// between storing the form and its result is seen by the second.
+const storeResult = (sysId, r) => putJson(`result:${sysId}`, { ...r, checkedOn: ENGINE });
+
+// The stored form checked again with the check this app has now. What a person accepted is open again
+// where the newer check sees a difference the older one missed.
+function recheck(item, old) {
+  reopenChanged(item, old.plan, { plan: old.plan, diffs: old.diffs });
+  return { ...old, ...parityForItem(item, old.plan), plan: old.plan };
+}
+
+// An item's form and its result, for anyone about to read it, accept on it or publish it. A result an
+// older version of Twinform checked is checked again first, so an update of the app does not wait for
+// the next import. While the agent works on the item only the reader gets the new check: the run
+// writes its own result when it ends.
+async function itemAndResult(sysId) {
+  const item = await getJson(`item:${sysId}`);
+  const stored = await getJson(`result:${sysId}`);
+  if (!item || !stored?.plan) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  if (stored.checkedOn === ENGINE && (!stored.form || stored.form === fingerprint(item))) return { item, result: stored };
+  const result = recheck(item, stored);
+  if (!isLive(await getValue(`job:${sysId}`)) && !importing(await getValue('job:import'))) {
+    await storeResult(sysId, result);
+    await updateIndex(sysId, summaryOf(item, result));
+  }
+  return { item, result };
+}
+const importing = (job) => !!job && ['queued', 'running'].includes(job.state) && Date.now() - Date.parse(job.at) < 16 * 60 * 1000;
+
 // Every write that changes what an item's row shows (an import, a run, an acceptance, a
 // publish, a resync that found a change) stamps this key, so the hourly report check reads
 // one small value instead of the catalog. Storage reads are billed by the byte.
@@ -168,14 +198,14 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     // So does a literal form on which a person has accepted something.
     const prevItem = prev && (prev.by === 'agent' || prev.status === 'accepted' || prev.accepted) ? await getJson(`item:${item.sysId}`) : null;
     await putJson(`item:${item.sysId}`, item);
-    if (prevItem && fingerprint(prevItem) === fp) {
-      const old = await getJson(`result:${item.sysId}`);
+    const stored = prevItem ? await getJson(`result:${item.sysId}`) : null;
+    if (prevItem && (stored?.form || fingerprint(prevItem)) === fp) {
+      const old = stored;
       const since = old?.plan?.by === 'agent' ? changesSince(item, old.engine) : [];
       if (since.length) redo.push({ name: item.name, why: since.map((c) => c.what).join('; ') });
       else if (old?.plan) {
-        reopenChanged(item, old.plan, { plan: old.plan, diffs: old.diffs });
-        const r = parityForItem(item, old.plan);
-        await putJson(`result:${item.sysId}`, { ...old, ...r, plan: old.plan });
+        const r = recheck(item, old);
+        await storeResult(item.sysId, { ...r, form: fp });
         // No change since the run touches this item, so the agent's work is current on this engine.
         const sum = { ...summaryOf(item, r), fingerprint: fp, currentOn: ENGINE };
         await setValue(`sum:${item.sysId}`, sum);
@@ -185,7 +215,7 @@ export async function importCatalog({ source = 'sample', itemQuery } = {}) {
     }
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
-    await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const sum = { ...summaryOf(item, r), fingerprint: fingerprint(item) };
     await setValue(`sum:${item.sysId}`, sum);
@@ -220,6 +250,7 @@ export async function runImport(itemQuery) {
 export async function resync() {
   const idx = await getJson('index');
   if (!idx || idx.kind !== 'servicenow') return { skipped: 'no ServiceNow catalog imported' };
+  if (importing(await getValue('job:import'))) return { skipped: 'an import is reading the catalog now' };
   const catalog = await readCatalog({ itemQuery: idx.itemQuery || undefined });
   const known = new Map(idx.items.map((i) => [i.sysId, i]));
   const changed = [];
@@ -234,7 +265,7 @@ export async function resync() {
     await putJson(`item:${item.sysId}`, item);
     const plan = baselinePlan(item);
     const r = parityForItem(item, plan);
-    await putJson(`result:${item.sysId}`, { ...r, plan, decisions: [], trace: [], summary: '' });
+    await storeResult(item.sysId, { ...r, plan, decisions: [], trace: [], summary: '', form: fp });
     await delJson(`before:${item.sysId}`); // nothing to undo on a form that starts over
     const entry = { ...summaryOf(item, r), fingerprint: fp, changedInServiceNow: new Date().toISOString() };
     await setValue(`sum:${item.sysId}`, entry);
@@ -261,6 +292,23 @@ export async function resync() {
   for (const item of waiting) await setValue(`job:${item.sysId}`, { state: 'waiting', at });
   if (waiting.length) await setValue('waiting:any', true);
   return { changed: changed.map((i) => i.name), queued, waiting: waiting.map((i) => i.name) };
+}
+
+// Nightly, on every site: what an older version of Twinform checked is checked again, so the counts on
+// the catalog page and the cutover panel follow an update of the app too. No agent run is used.
+export async function recheckStale({ budgetMs = 5 * 60 * 1000 } = {}) {
+  const until = Date.now() + budgetMs;
+  const { items } = (await getJson('index')) || { items: [] };
+  let checked = 0;
+  let left = 0;
+  for (const i of items) {
+    const stored = await getJson(`result:${i.sysId}`);
+    if (!stored?.plan || stored.checkedOn === ENGINE) continue;
+    if (Date.now() > until) { left++; continue; }
+    await itemAndResult(i.sysId);
+    checked++;
+  }
+  return { checked, left };
 }
 
 export async function findItem(nameOrId) {
@@ -325,15 +373,13 @@ export async function exportResults() {
 }
 
 export async function itemDetail(sysId) {
-  const item = await getJson(`item:${sysId}`);
-  const result = await getJson(`result:${sysId}`);
-  if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  const { item, result } = await itemAndResult(sysId);
   const published = await getJson(`published:${sysId}`);
   // Each difference is shown with the fewest answers that still cause it, worked out when the page
   // is opened (never stored), within two seconds; past that the scenario it was found on is shown.
   const until = Date.now() + 2000;
   const diffs = (result.diffs || []).map((d, i) => (i < 25 && Date.now() < until ? { ...d, example: simplestScenario(item, result.plan, d, { until }) } : d)).map((d) => ({ ...d, when: Object.entries(d.example.scenario || {}).map(([k, v]) => inWords(item)(k, v)).join(', ') }));
-  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(result.plan, l), words: wordsOf(l) })) };
+  const withIds = { ...result, diffs, losses: (result.losses || []).map((l) => ({ ...l, id: shownId(item, result.plan, l), words: wordsOf(l), canAccept: canAccept(l) })) };
   const handover = await getValue(`handover:${sysId}`);
   return { handover: handover ? { ...handover, covers: handedOver(handover, result.losses || []) } : null, canUndo: !!(result.asks || []).length && !!(await getValue(`before:${sysId}`)), item: { afterSubmit: afterSubmitText(item.afterSubmit), sysId: item.sysId, name: item.name, shortDescription: item.shortDescription, variables: item.variables.length, policies: item.policies.length, scripts: item.clientScripts.length, prices: pricesSummary(item) }, result: withIds, published };
 }
@@ -521,7 +567,7 @@ export async function runRebuild(sysId, token) {
   await setValue(`job:${sysId}`, { state: 'running', at: new Date().toISOString(), token, ...(ask ? { ask } : {}) });
   const settings = await getSettings();
   const model = await pickModel(settings.model);
-  const before = ask ? await getJson(`result:${sysId}`) : null;
+  const before = ask ? (await itemAndResult(sysId)).result : null;
   const limits = { maxTurns: 30, budgetMs: 11 * 60 * 1000 };
   // The consumer is stopped at 15 minutes; stop starting model turns at 11, so the run is
   // always recorded and its lane always continues.
@@ -549,11 +595,12 @@ export async function runRebuild(sysId, token) {
     // Half a decision is not what the owner asked for: the item stays as it was.
     throw new AppError(`The agent stopped before it finished (${r.outcome.replace(/_/g, ' ')}), so nothing was changed on this item. Ask again, perhaps in two smaller steps.`, 'transient', true);
   }
-  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE };
+  const record = { ...r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, outcome: r.outcome, model, usage: r.usage, ms: r.ms, engine: ENGINE, form: fingerprint(item) };
   // What a person accepted, before or while the agent worked, stays accepted wherever the same
   // difference is still there in the same words. A difference the agent worded anew is asked again,
   // and so is one whose question the form now also changes in another way.
-  const now = await getJson(`result:${sysId}`);
+  let now = await getJson(`result:${sysId}`);
+  if (now?.plan && now.checkedOn !== ENGINE) now = recheck(item, now);
   if ((now?.plan?.flags || []).some((f) => f.acceptedBy)) {
     carryAcceptances(item, record.plan, now);
     Object.assign(record, parityForItem(item, record.plan), { plan: record.plan });
@@ -565,7 +612,7 @@ export async function runRebuild(sysId, token) {
   } else {
     await delJson(`before:${sysId}`);
   }
-  await putJson(`result:${sysId}`, record);
+  await storeResult(sysId, record);
   await updateIndex(sysId, { ...summaryOf(item, record), currentOn: ENGINE });
   await setValue(`job:${sysId}`, { state: 'done', at: new Date().toISOString(), outcome: r.outcome, status: record.status, token });
   return record;
@@ -579,7 +626,7 @@ export async function undoDecision(sysId) {
   if (!item || !before?.plan) throw new AppError('There is no earlier form to go back to on this item.', 'validation');
   reopenChanged(item, before.plan, { plan: structuredClone(before.plan), diffs: before.diffs });
   const r = parityForItem(item, before.plan);
-  await putJson(`result:${sysId}`, { ...before, ...r, plan: before.plan });
+  await storeResult(sysId, { ...before, ...r, plan: before.plan });
   await delJson(`before:${sysId}`);
   await updateIndex(sysId, summaryOf(item, r));
   return { status: r.status };
@@ -702,9 +749,7 @@ export function heldBackMessage(name, result, why) {
 export async function publishItem(sysId) {
   const settings = await getSettings();
   if (!settings.projectKey) throw new AppError('Choose the JSM service space on the Settings tab first.', 'validation');
-  const item = await getJson(`item:${sysId}`);
-  const stored = await getJson(`result:${sysId}`);
-  if (!item || !stored) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  const { item, result: stored } = await itemAndResult(sysId);
   // The gate is decided again here, on the form as stored now and the plan that will be
   // published, not on the stored status alone, which an older write could have left behind.
   const result = { ...stored, ...parityForItem(item, stored.plan), plan: stored.plan };
@@ -738,20 +783,20 @@ export async function acceptLoss(sysId, ref, accountId) {
   if (!accountId || accountId === 'unknown') throw new AppError('Twinform could not tell who you are, so it cannot record the acceptance in your name.', 'permission');
   // Asked first: a run that ends between the two would otherwise be overwritten by the older form.
   if (isLive(await getValue(`job:${sysId}`))) throw new AppError('The agent is working on this item, so what you are accepting may be about to change. Wait for it to finish first.', 'business', true);
-  const item = await getJson(`item:${sysId}`);
-  const result = await getJson(`result:${sysId}`);
-  if (!item || !result) throw new AppError('Unknown item; import the catalog first.', 'validation');
+  if (importing(await getValue('job:import'))) throw new AppError('The catalog is being imported, so this form may be about to change. Wait for the import to finish first.', 'business', true);
+  const { item, result } = await itemAndResult(sysId);
   const at = new Date().toISOString();
   if (typeof ref === 'string' && ref.includes('-')) {
     const [flag] = ref.split('-');
     const now = lossesOf(item, result.plan).find((f) => !f.acceptedBy && flagId(f) === flag);
-    if (now && shownId(result.plan, now) !== ref) throw new AppError('The form changed since you were shown this difference. Look at it again as it is now, then accept it.', 'business', true);
+    if (now && !canAccept(now)) throw new AppError(`${wordsOf(now)} For example: ${now.proposal}`, 'business');
+    if (now && shownId(item, result.plan, now) !== ref) throw new AppError('The form changed since you were shown this difference. Look at it again as it is now, then accept it.', 'business', true);
     ref = flag;
   }
   const target = acceptLossInPlan(item, result.plan, ref, { accountId, at });
   if (!target) throw new AppError(typeof ref === 'string' ? `There is no open difference with id ${ref} on this item (it may be accepted already). Ask for the item's flags again.` : `There is no open difference number ${ref + 1}.`, 'validation');
-  const r = parityForItem(item, result.plan);
-  await putJson(`result:${sysId}`, { ...result, ...r, plan: result.plan });
+  const r = afterAccepting(item, result);
+  await storeResult(sysId, r);
   await updateIndex(sysId, summaryOf(item, r));
   await setValue(PRIVACY_KEY, remember((await getValue(PRIVACY_KEY)) || {}, accountId, at));
   return { status: r.status, openLosses: r.losses.length };

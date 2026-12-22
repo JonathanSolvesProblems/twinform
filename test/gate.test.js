@@ -7,10 +7,13 @@ import { SAMPLE_CATALOG } from '../src/sample/catalog.js';
 import { agentStartPlan } from '../src/agent/rebuild.js';
 import { baselinePlan } from '../src/core/convert/baseline.js';
 import { createSession, runTool } from '../src/agent/tools.js';
-import { parityForItem, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, PUBLISHABLE } from '../src/core/parity/run.js';
+import { parityForItem, afterAccepting, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, PUBLISHABLE } from '../src/core/parity/run.js';
 import { scenariosFor } from '../src/core/parity/scenarios.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
-import { acceptLoss, undoDecision } from '../src/forge/app.js';
+import { acceptLoss, undoDecision, itemDetail, publishItem, recheckStale } from '../src/forge/app.js';
+import { rovoItemStatus } from '../src/index.js';
+import { runDecisionTool } from '../src/agent/decision.js';
+import { ENGINE } from '../src/core/version.js';
 
 const item = (n) => structuredClone(SAMPLE_CATALOG.items.find((i) => i.name === n));
 const me = { accountId: 'a', at: '2026-12-21T12:00:00.000Z' };
@@ -149,7 +152,7 @@ test('a question the owner asked for may be required: what depends on it is comp
 function storage(entries) {
   const db = new Map();
   const put = (k, o) => { db.set(k, { chunks: 1 }); db.set(`${k}#0`, JSON.stringify(o)); };
-  for (const [k, o] of Object.entries(entries)) if (k.startsWith('job:') || k.startsWith('sum:')) db.set(k, o); else put(k, o);
+  for (const [k, o] of Object.entries(entries)) if (k === 'settings' || k.startsWith('job:') || k.startsWith('sum:')) db.set(k, o); else put(k, o);
   Object.assign(kvs, { get: async (k) => structuredClone(db.get(k)), set: async (k, o) => { db.set(k, structuredClone(o)); }, delete: async (k) => { db.delete(k); } });
   return { read: (k) => JSON.parse(db.get(`${k}#0`)), put };
 }
@@ -161,7 +164,7 @@ test('an acceptance given on a page opened before the form changed is refused', 
   plan.flags.push(agentFlag(vars, 'Filled in by hand in JSM.'));
   const db = storage({ 'item:x': it, 'result:x': { plan, ...parityForItem(it, plan), } });
   const flag = lossesOf(it, plan).find((f) => f.detail === 'Filled in by hand in JSM.');
-  const id = shownId(plan, flag);
+  const id = shownId(it, plan, flag);
   const other = plan.questions.find((q) => !vars.includes(q.var));
   const changed = structuredClone(plan);
   changed.questions.find((q) => q.var === (other || plan.questions[0]).var).required = !(other || plan.questions[0]).required;
@@ -173,7 +176,7 @@ test('an acceptance given on a page opened before the form changed is refused', 
   assert.equal(r.openLosses, lossesOf(it, plan).filter((f) => !f.acceptedBy).length - 1);
   // The next one on the same page still goes through: accepting does not change the form.
   const next = lossesOf(it, db.read('result:x').plan).find((f) => !f.acceptedBy);
-  if (next) await acceptLoss('x', shownId(db.read('result:x').plan, next), 'me');
+  if (next) await acceptLoss('x', shownId(it, db.read('result:x').plan, next), 'me');
 });
 
 test('a run that is going on is noticed before the form is read', async () => {
@@ -200,4 +203,126 @@ test('undo asks again about a difference the check did not know when it was acce
   const r = await undoDecision('x');
   assert.ok(!PUBLISHABLE.has(r.status), r.status);
   assert.ok(db.read('result:x').plan.flags.some((f) => f.reopened));
+});
+
+const script = (name, type, variable, code, extra = {}) => ({ sysId: `s_${name}_${code.length}`, name, type, variable, uiType: '10', order: 1, appliesTo: 'item', script: code, ...extra });
+
+test('a form whose required question has an empty list can be neither accepted nor published, and says what to do', async () => {
+  const it = { ...made([v('region', 'select', { label: 'Region', mandatory: true }), v('why', 'single_line')]), sysId: 'x' };
+  const plan = agentStartPlan(it);
+  assert.equal(plan.questions.find((q) => q.var === 'region').choices.length, 0);
+  const stuck = lossesOf(it, plan).find((f) => f.kind === 'cannot_answer');
+  assert.match(stuck.detail, /Nobody could send this form: "Region" must be answered/);
+  assert.equal(acceptLossInPlan(it, plan, flagId(stuck), me), null);
+  for (const f of lossesOf(it, plan).filter((x) => x !== stuck && x.kind !== 'cannot_answer')) acceptLossInPlan(it, plan, flagId(f), me);
+  assert.ok(!PUBLISHABLE.has(status(it, plan)), status(it, plan));
+  storage({ settings: { projectKey: 'ITS' }, index: { items: [{ sysId: 'x', name: it.name }] }, 'item:x': it, 'result:x': { ...parityForItem(it, plan), plan } });
+  const shown = (await itemDetail('x')).result.losses.find((l) => l.kind === 'cannot_answer');
+  assert.equal(shown.canAccept, false);
+  await assert.rejects(acceptLoss('x', shown.id, 'me'), /Do not require "Region"/);
+  await assert.rejects(publishItem('x'), /Held back/);
+  const told = (await rovoItemStatus({ item: it.name })).flagsWaitingForAPerson.find((f) => f.kind === 'cannot_answer');
+  assert.match(told.cannotBeAccepted, /form has to change first/);
+  // Not required any more: the form can be sent, and the difference from ServiceNow is what waits.
+  const s = createSession(it, plan);
+  runDecisionTool(s, 'set_question', { variable: 'region', required: false, reason: 'the list is empty' });
+  assert.ok(!lossesOf(it, s.plan).some((f) => f.kind === 'cannot_answer'));
+});
+
+test('a result an older version checked is checked again when it is read, and the difference it missed is open', async () => {
+  const it = { ...made([v('name', 'single_line'), v('case_no', 'single_line')], [policy('hide', '', [{ variable: 'case_no', visible: 'false' }])], [script('Tidy', 'onLoad', '', 'function onLoad() { }')]), sysId: 'x' };
+  const plan = agentStartPlan(it);
+  const s = createSession(it, plan);
+  runDecisionTool(s, 'ask_hidden_question', { variable: 'case_no', reason: 'owner' });
+  runDecisionTool(s, 'add_rule', { name: 'case', source: 'Tidy', set: [{ variable: 'case_no', expression: "'CASE-0'" }], reason: 'r' });
+  runDecisionTool(s, 'flag_difference', { variables: ['case_no'], kind: 'person_decision', what_differs: 'The requester types the case number.', proposal: 'keep' });
+  acceptAll(it, plan);
+  const now = parityForItem(it, plan);
+  assert.ok(now.diffs.some((d) => d.var === 'case_no' && d.dim === 'value_submitted' && d.example.jsm === 'CASE-0'), 'a rule that replaces what the requester typed is a difference');
+  const old = { ...now, plan, status: 'accepted', diffs: now.diffs.filter((d) => d.dim !== 'value_submitted') };
+  const entries = { settings: { projectKey: 'ITS' }, index: { items: [{ sysId: 'x', name: it.name }] }, 'item:x': it, 'result:x': old };
+  let db = storage(entries);
+  await assert.rejects(publishItem('x'), /Held back/, 'publish');
+  db = storage(entries);
+  const r = (await itemDetail('x')).result;
+  assert.ok(r.losses.some((l) => /open again because the form changed since/.test(l.words)), JSON.stringify(r.losses));
+  assert.equal(db.read('result:x').checkedOn, ENGINE);
+  storage(entries);
+  assert.deepEqual(await recheckStale(), { checked: 1, left: 0 });
+  assert.deepEqual(await recheckStale(), { checked: 0, left: 0 });
+});
+
+test('a policy script that calls the server can be published once a person accepted the flag that names it', () => {
+  const p = { ...policy('Lookup cost', 'kind=a', [{ variable: 'cost', visible: 'true' }]), runScripts: true, uiType: '10', scriptTrue: "function onCondition(){ var g = new GlideAjax('X'); g.getXMLAnswer(function(r){ g_form.setValue('cost', r); }); }" };
+  const it = made([v('kind', 'single_line'), v('cost', 'single_line')], [p]);
+  const plan = agentStartPlan(it);
+  const s = createSession(it, plan);
+  assert.ok(!PUBLISHABLE.has(status(it, plan)));
+  runTool(s, 'flag_difference', { variables: ['kind', 'cost'], script: 'policy:Lookup cost', kind: 'server_lookup', what_differs: 'ServiceNow looks the cost up on its server.', proposal: 'Fill it by hand.' });
+  assert.ok(!PUBLISHABLE.has(status(it, plan)));
+  acceptAll(it, plan);
+  assert.equal(status(it, plan), 'accepted', JSON.stringify(parityForItem(it, plan).unexplained));
+});
+
+test('an acceptance is tied to the ServiceNow form too', () => {
+  const it = made([v('name', 'single_line'), v('case_no', 'single_line')]);
+  const plan = agentStartPlan(it);
+  const f = agentFlag(['name'], 'x');
+  const changed = structuredClone(it);
+  changed.variables[1].mandatory = true;
+  assert.equal(shownId(it, plan, f), shownId(structuredClone(it), plan, f));
+  assert.notEqual(shownId(it, plan, f), shownId(changed, plan, f));
+});
+
+test('a default ServiceNow works out on its server is named for a person, on a question asked as text too', () => {
+  const it = made([v('company', 'reference', { label: 'Company', reference: 'core_company', defaultValue: 'javascript:gs.getUser().getCompanyID();' }), v('who', 'reference', { reference: 'sys_user', defaultValue: 'javascript:gs.getUserID()' })]);
+  const plan = agentStartPlan(it);
+  const named = lossesOf(it, plan).filter((f) => f.kind === 'server_default');
+  assert.deepEqual(named.map((f) => f.variables), [['company']]);
+  assert.match(named[0].detail, /fills in "Company" when the form opens.*getCompanyID/);
+  acceptAll(it, plan);
+  assert.ok(!lossesOf(it, plan).some((f) => !f.acceptedBy), 'accepted once, not asked again');
+  assert.equal(status(it, plan), 'accepted', JSON.stringify(parityForItem(it, plan).unexplained));
+});
+
+test('two different scripts with one name are not settled by one flag', () => {
+  const twice = [script('Check', 'onSubmit', '', 'function onSubmit(){ return g_form.getValue("a") != "1"; }'), script('Check', 'onSubmit', '', 'function onSubmit(){ return g_form.getValue("b") != "2"; }')];
+  const it = made([v('a', 'single_line'), v('b', 'single_line')], [], twice);
+  const plan = agentStartPlan(it);
+  plan.flags.push({ ...agentFlag([], 'The check on A is not carried over.'), script: 'Check' });
+  const open = lossesOf(it, plan).filter((f) => f.kind === 'client_script');
+  assert.match(open[0]?.detail || '', /2 different client scripts on this form are called "Check", and only 1 of them is accounted for/);
+  acceptAll(it, plan);
+  assert.equal(lossesOf(it, plan).filter((f) => !f.acceptedBy).length, 0);
+  // The same code listed twice is one script.
+  assert.ok(!lossesOf(made([v('a', 'single_line')], [], [twice[0], { ...twice[0] }]), { questions: [], flags: [{ ...agentFlag([], 'x'), script: 'Check' }] }).some((f) => f.kind === 'client_script'));
+});
+
+test('Rovo says how many differences it did not list, and which tables only one form shows', async () => {
+  const set = { sysId: 't1', name: 'laptops', title: 'Laptops', type: 'one_to_many', linkOrder: 5 };
+  const many = Array.from({ length: 10 }, (_, k) => v(`q${k}`, 'single_line'));
+  const it = { ...made([v('kind', 'single_line'), ...many, v('row', 'mrvs_column', { variableSet: 't1', columnType: 'single_line' })]), sets: [set], sysId: 'x' };
+  const plan = agentStartPlan(it);
+  for (const q of plan.questions.filter((x) => /^q\d/.test(x.var))) q.required = true;
+  plan.questions = plan.questions.filter((q) => q.var !== 'laptops');
+  storage({ index: { items: [{ sysId: 'x', name: it.name }] }, 'item:x': it, 'result:x': { ...parityForItem(it, plan), plan } });
+  const r = await rovoItemStatus({ item: it.name });
+  assert.equal(r.differences.length, 8);
+  assert.ok(r.differencesNotListed >= 2);
+  assert.deepEqual(r.tablesShownDifferently?.map((t) => t.table), ['Laptops']);
+  assert.ok(r.flagsWaitingForAPerson.some((f) => /table "Laptops" is not on the JSM form/.test(f.what)), JSON.stringify(r.flagsWaitingForAPerson));
+});
+
+test('what is worked out after an acceptance is what playing every scenario again gives', () => {
+  for (const it of SAMPLE_CATALOG.items.map((i) => structuredClone(i))) for (const make of [baselinePlan, agentStartPlan]) {
+    const plan = make(it);
+    let result = { ...parityForItem(it, plan), plan };
+    for (;;) {
+      const next = lossesOf(it, plan).find((f) => !f.acceptedBy);
+      if (!next) break;
+      assert.ok(acceptLossInPlan(it, plan, flagId(next), me));
+      result = afterAccepting(it, result);
+      assert.deepEqual(JSON.parse(JSON.stringify(result)), JSON.parse(JSON.stringify({ ...parityForItem(it, plan), plan })), it.name);
+    }
+  }
 });

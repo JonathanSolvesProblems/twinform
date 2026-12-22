@@ -21,7 +21,8 @@ const WHY = {
   value_live: (r) => (r.snow.value ? `ServiceNow shows "${r.snow.value}" here.` : 'ServiceNow leaves this empty.'),
 };
 
-const EXPLAINED = (e) => (e.accepted ? 'Accepted by a person.' : e.decided ? 'The owner of the form decided this.' : 'Explained below. It waits for a person.');
+// before: the field-for-field copy of an item the agent has since rebuilt. Nothing waits on that copy.
+const EXPLAINED = (e, before) => (before ? 'Known to be lost in a copy.' : e.accepted ? 'Accepted by a person.' : e.decided ? 'The owner of the form decided this.' : 'Explained below. It waits for a person.');
 
 function Question({ label, side, wrong, explained, why }) {
   const marked = wrong ? (explained ? MEANT : WRONG) : null;
@@ -133,7 +134,7 @@ export function TwinView({ sysId, byAgent, jump, version, waiting }) {
         {data.differ
           ? <Lozenge appearance={data.open ? 'removed' : 'moved'} isBold>{data.differ === 1 ? '1 question differs' : `${data.differ} questions differ`}</Lozenge>
           : <Lozenge appearance="success" isBold>Same questions</Lozenge>}
-        <Text>{data.differ ? (data.open ? 'With these answers, a requester would notice.' : 'Every difference here is explained: a person decided it, or it waits for one.') : 'With these answers, both forms ask, require and show the same.'}</Text>
+        <Text>{data.differ ? (data.open ? 'With these answers, a requester would notice.' : literal && byAgent ? 'Copying a form field by field is known to lose these.' : 'Every difference here is explained: a person decided it, or it waits for one.') : 'With these answers, both forms ask, require and show the same.'}</Text>
         {busy ? <Spinner size="small" label="Playing both forms" /> : null}
       </Inline>
       {data.unproven.length ? <Text size="small">{`This ServiceNow form also calls its server (${data.unproven.slice(0, 3).join(', ')}), which Twinform cannot run, so the left side may be missing what the server would fill in.`}</Text> : null}
@@ -145,7 +146,7 @@ export function TwinView({ sysId, byAgent, jump, version, waiting }) {
         {data.rows.map((r) => (
           <Inline key={r.var} space="space.150" alignBlock="stretch">
             <Box xcss={half}><Question label={r.label} side={r.snow} why={[]} /></Box>
-            <Box xcss={half}><Question label={r.jsmLabel} side={r.jsm} wrong={r.differs.length > 0} explained={r.explained} why={r.rowsNotCompared ? ['A table asked as text, one row per line: what is typed in it is not compared.'] : [...r.differs.map((d) => WHY[d](r)), ...(r.explained ? [EXPLAINED(r.explained)] : [])]} /></Box>
+            <Box xcss={half}><Question label={r.jsmLabel} side={r.jsm} wrong={r.differs.length > 0} explained={r.explained} why={r.rowsNotCompared ? ['A table asked as text, one row per line: what is typed in it is not compared.'] : [...r.differs.map((d) => WHY[d](r)), ...(r.explained ? [EXPLAINED(r.explained, literal && byAgent)] : [])]} /></Box>
           </Inline>
         ))}
       </Stack>

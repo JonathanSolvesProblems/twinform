@@ -165,7 +165,7 @@ export function Catalog({ state, onOpen, refresh, view, setView, batch, setBatch
       <DynamicTable
         rowsPerPage={25}
         emptyView={<Text>No item matches.</Text>}
-        head={{ cells: [{ key: 'n', content: 'Catalog item', isSortable: true, width: 28 }, { key: 's', content: 'Status', isSortable: true, width: 18 }, { key: 'd', content: 'Differences', isSortable: true, width: 13 }, { key: 'l', content: 'To decide', isSortable: true, width: 9 }, { key: 'c', content: 'Scenarios', isSortable: true, width: 12 }, { key: 'b', content: 'Checked by', isSortable: true, width: 11 }, { key: 'p', content: 'Portal', isSortable: true, width: 9 }] }}
+        head={{ cells: [{ key: 'n', content: 'Catalog item', isSortable: true, width: 28 }, { key: 's', content: 'Status', isSortable: true, width: 18 }, { key: 'd', content: 'Differ', isSortable: true, width: 10 }, { key: 'l', content: 'To decide', isSortable: true, width: 10 }, { key: 'c', content: 'Scenarios', isSortable: true, width: 13 }, { key: 'b', content: 'Checked by', isSortable: true, width: 12 }, { key: 'p', content: 'Portal', isSortable: true, width: 9 }] }}
         rows={shown.map((i) => ({ key: i.sysId, cells: [
           { key: i.name.toLowerCase(), content: <Button appearance="link" spacing="none" onClick={() => onOpen(i.sysId)}>{i.name}</Button> },
           { key: RANK[groupOf(i.status)] + 0.1, content: <Status s={i.status} /> },

@@ -139,6 +139,11 @@ export function loadFacts() {
         [`item ${name} jsm portal scenarios`]: jm?.scenarios ?? null,
       };
     })(),
+    // One press of the publish button on the whole catalog, as the page reported it.
+    ...(() => {
+      const b = existsSync('results/publish-batch.json') ? read('results/publish-batch.json') : null;
+      return { 'batch published': b?.published ?? null, 'batch refused': b?.refused ?? null, 'batch seconds': b?.seconds ?? null };
+    })(),
     // The JSM stand-in graded against the customer portal (tools/live-jsm.js).
     ...(() => {
       const j = existsSync('results/live-jsm.json') ? read('results/live-jsm.json') : null;

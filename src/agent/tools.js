@@ -5,7 +5,7 @@
 import { CHECK_OPS, CHOICE_TYPES } from '../core/jsm/forms.js';
 import { dnfKey } from '../core/convert/translate.js';
 import { validateRule } from '../core/rules/engine.js';
-import { parityForItem, STRUCTURAL_KINDS } from '../core/parity/run.js';
+import { parityForItem, STRUCTURAL_KINDS, canAccept } from '../core/parity/run.js';
 
 const checkSchema = {
   type: 'object',
@@ -155,7 +155,7 @@ export function paritySummary(result, limit = 8) {
     more_differences: Math.max(0, result.diffs.length - limit),
     unproven: result.unproven.slice(0, 6),
     unexplained: result.unexplained.slice(0, 12),
-    open_losses: result.losses.map((l) => `${l.kind}: ${l.script || (l.variables || []).join(', ')}`).slice(0, 12),
+    open_losses: result.losses.map((l) => `${l.kind}: ${l.script || (l.variables || []).join(', ')}${canAccept(l) ? '' : ` (${l.detail})`}`).slice(0, 12),
   };
 }
 
