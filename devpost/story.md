@@ -18,7 +18,7 @@ Partners who do these moves already map each catalog item to a request type. I l
 
 ## What it does
 
-Twinform is a Forge app for the team doing the move. It reads a ServiceNow catalog (it never writes to it), rebuilds each item as a JSM request type with its own form, then fills in both forms with the same answers and compares what each one shows, requires and submits. It does that in simulators, which I graded on the two real portals. You can also do it yourself on any item: pick an answer, and both forms react side by side with the differences marked. [Try that in your browser](https://jonathansolvesproblems.github.io/twinform-docs/try.html), with nothing to install.
+Twinform is a Forge app for the IT team doing the move, and for the people in HR, finance or facilities who own the forms. I tried it on 38 public ServiceNow forms: copied field for field, 15 of them come out wrong. Twinform reads a ServiceNow catalog (it never writes to it), rebuilds each item as a JSM request type with its own form, then fills in both forms with the same answers and compares what each one shows, requires and submits. It does that in simulators, which I graded on the two real portals. You can also do it yourself on any item: pick an answer, and both forms react side by side with the differences marked. [Try that in your browser](https://jonathansolvesproblems.github.io/twinform-docs/try.html), with nothing to install.
 
 An agent (Claude on Forge LLM) works on what differs. For each rule it picks between a condition on the form, a rule that runs when the request is created, or telling a person that JSM can't do it. After every change, both forms are filled in again and it sees what still differs. That same page plays its recorded runs one step at a time.
 
@@ -45,7 +45,7 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong ten times, half of them on deadline day: a required tick box really does have to be ticked there, for example. Each one is fixed and tested. Now 123 of 123 scenarios agree on its demo catalog and 58 of 58 on 24 of the public forms. Another 55 and 151 use code only ServiceNow can run (a server call, or one of its script libraries), so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published there: mostly ServiceNow's demo forms, and 3 of the public ones. Most of them are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong ten times: a required tick box really does have to be ticked there, for example. Each one is fixed and tested. Now 123 of 123 scenarios agree on its demo catalog, 58 of 58 on 24 of the public forms, and 96 of 96 on the JSM portal, over the 38 forms I've published there (mostly ServiceNow's simple demo forms, and 3 of the public ones). Another 55 and 151 use code only ServiceNow can run, so I don't count them either way. The script never submits, so what happens after Submit isn't graded.
 
 **My own comparison flattered the agent.** I wanted to know if the model was worth it, so I gave its tools to a set of fixed rules and ran both. For a while my result said the rules missed forms that the agent caught. Then I looked at those forms and found my rules were missing two steps the agent had. I added the steps, and the gap closed. What's below is the fair version.
 
@@ -61,7 +61,7 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 **People keep the decisions.** Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. On 8 of the 35 nobody can just accept: a required list is empty, on 7 of them because its choices didn't come with the public files, so the owner has to change something first.
 
-A script checks these numbers against the raw result files on every push. The video has my older count, 18, 9 and 2, from before I fixed the check and the rules.
+A script checks these numbers against the raw result files on every push.
 
 ## What I learned
 

@@ -2,7 +2,7 @@
   "name": "twinform",
   "version": "0.1.0",
   "private": true,
-  "description": "Rebuilds a ServiceNow service catalog in Jira Service Management and proves each item behaves the same.",
+  "description": "Rebuilds a ServiceNow service catalog in Jira Service Management and checks that each item behaves the same.",
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",

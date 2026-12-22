@@ -36,8 +36,7 @@ Status: entered in Codegeist 2026, and submitted for listing on the Atlassian Ma
 
 ## Video and write-up
 
-- [Demo video](https://www.youtube.com/watch?v=TOnZjrhbwEc) (3:36): one catalog item from ServiceNow to the JSM portal, the agent run in real time on the production build, then the cutover panel, Rovo and MCP.
-- [Short](https://www.youtube.com/shorts/XjQ6BbE2IfI) (0:53): the result on one form, in under a minute.
+- [Demo video](https://www.youtube.com/watch?v=68T05pryU50) (3:57): one catalog item from ServiceNow to the JSM portal, the agent run in real time on the production build, then the cutover panel, Rovo and MCP.
 - [Blog post](https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/): the longer write-up of how I built and measured it.
 
 ## For the judges
@@ -84,7 +83,7 @@ npm test
 node tools/check-claims.js
 ```
 
-`npm test` runs the parity engine, the agent tools (with scripted tool calls, no model) and the sample catalog checks. `check-claims.js` reads every figure this README and the write-up state, computes it again from the files in `results/` and the code, and fails if one no longer matches or if a claim retired as untrue comes back.
+`npm test` runs the parity engine, the agent tools (with scripted tool calls, no model) and the sample catalog checks. `check-claims.js` reads the measured figures this README and the write-up state, computes them again from the files in `results/` and the code, and fails if one no longer matches or if a claim retired as untrue comes back.
 
 ### Parity check of the sample catalog, no account needed
 
@@ -101,7 +100,7 @@ sh tools/fetch-fixtures.sh
 node tools/parity.js data/fixtures/CBIIT_Tissue-Resource-Request data/fixtures/platform-experience_sample-app-loan-process
 ```
 
-The script downloads the public ServiceNow update sets the measurement uses, from ten GitHub repositories at pinned commits (they carry no license, so they are fetched rather than copied into this repository); the command above checks two of them. It needs `sh` and `git`. On Windows, run it in Git Bash with long paths turned on (`git config --global core.longpaths true`), or some file names in the repositories are too long to check out.
+The script downloads the public ServiceNow update sets the measurement uses, from ten GitHub repositories at pinned commits (they carry no license, so they are fetched rather than copied into this repository); the command above checks two of them. To recompute the first two rows of the table above on all 38 forms (about two minutes, no account), run `node tools/ablation.js data/fixtures/*`: it writes `results/ablation-no-llm-fixtures.json`. It needs `sh` and `git`. On Windows, run it in Git Bash with long paths turned on (`git config --global core.longpaths true`), or some file names in the repositories are too long to check out.
 
 ### The agent, outside Forge
 

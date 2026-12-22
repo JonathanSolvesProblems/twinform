@@ -69,7 +69,7 @@ forge, forge-llm, ui-kit, rovo, mcp, jira-service-management, jira, claude, java
 ## Video demo link
 
 ```
-https://www.youtube.com/watch?v=TOnZjrhbwEc
+https://www.youtube.com/watch?v=68T05pryU50
 ```
 
 ## Try it out links
@@ -109,9 +109,9 @@ Then the app itself. The full guide, about 20 minutes: https://jonathansolvespro
 8. Optional: a work item key on the Settings tab (press "Save the work item") adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
 9. Optional, MCP: on admin.atlassian.com open Apps, Sites, your site, Connected apps, Twinform, and turn on its tools. In an MCP client such as Claude Code, add the server with: claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999 . Run /mcp, sign in with your site's Atlassian account, and ask "What is left before we switch ServiceNow off?".
 
-The demo video was recorded on 13 December. Since then the app gained "Fill in both forms" and "Decide something else", and its check became stricter, so the page looks a little different and the sample shows three forms that differ. The video says 45 of 45 scenarios agree on the JSM portal; more forms are published now, 38 in all, and it is 96 of 96. It also says a copy leaves 18 public forms unexplained, fixed rules 9 and the agent 2. My check was missing reasons that were written down, and my fixed rules were missing two steps the agent had: both are fixed, and it is now 15, none and none.
+The app footage in the demo video was recorded between 8 and 22 December, the main agent run on 17 December. Since that run the app gained "Fill in both forms" and its check became stricter, so some pages look a little different now and the sample shows three forms that differ.
 
-What it writes to your site: a request type with its form for each item you publish, comments on the one work item you name, and a work item under it if you press "Hand over in Jira". It never writes to ServiceNow.
+What it writes to your site: a request type with its form for each item you publish, comments on the one work item you name, and a work item under it if you press "Hand over in Jira". When someone sends a request on a form it rebuilt, it fills in the values ServiceNow would have computed and says so in an internal comment. It never writes to ServiceNow.
 ```
 
 ## How it meets the main technology requirement
