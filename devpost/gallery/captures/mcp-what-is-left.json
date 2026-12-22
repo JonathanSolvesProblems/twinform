@@ -1,5 +1,5 @@
 {
-  "askedAt": "2026-12-22T02:44:39.177Z",
+  "askedAt": "2026-12-22T11:11:10.666Z",
   "client": "Claude Code 2.1.354, claude -p",
   "model": "claude-opus-5-6",
   "question": "What is left before we switch ServiceNow off? Use the twinform tools, and answer in under 70 words.",
@@ -9,14 +9,14 @@
       "input": {},
       "isError": false,
       "counts": {
-        "readAt": "2026-12-22T02:31:18.446Z",
+        "readAt": "2026-12-22T11:05:35.417Z",
         "items": 121,
-        "canGoNow": 38,
+        "canGoNow": 37,
         "published": 38,
-        "waitForAPerson": 82,
+        "waitForAPerson": 83,
         "notExplainedYet": 1
       }
     }
   ],
-  "answer": "Not ready yet: 38 of 121 catalog items match and are published. Still left:\n\n- **Decisions:** 82 items need a person's decision. The most common is ServiceNow tables with no Jira counterpart (34 items).\n- **Unexplained:** Borrower needs a live check.\n- **After submit:** Twinform doesn't compare approvals, routing or fulfilment. Set up those 7 processes in Jira Service Management first.\n\nFull report: [ITO-9642](https://one-atlas-jnew.atlassian.net/browse/ITO-9642)"
+  "answer": "Not ready yet. Of 121 catalog items, 37 are clear to go. What's left:\n\n- **83 items need a person's decision.** Start with the 13 whose required question has an empty list, because nobody could submit those forms.\n- **1 item is unproven:** Borrower needs a live check.\n- **7 approval and fulfilment processes** must be set up in Jira, as Twinform doesn't compare or rebuild them.\n\nFull report: [ITO-9642](https://one-atlas-jnew.atlassian.net/browse/ITO-9642)"
 }

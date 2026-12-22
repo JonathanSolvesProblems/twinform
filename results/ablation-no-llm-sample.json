@@ -72,7 +72,7 @@
         "tried": 174,
         "kept": 4,
         "changes": 4,
-        "ms": 5287,
+        "ms": 1563,
         "notes": []
       },
       "engineChanges": []
@@ -95,7 +95,7 @@
         "tried": 26,
         "kept": 1,
         "changes": 1,
-        "ms": 6872,
+        "ms": 1389,
         "notes": []
       },
       "engineChanges": []
@@ -118,7 +118,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 9,
+        "ms": 11,
         "notes": []
       },
       "engineChanges": []
@@ -164,7 +164,7 @@
         "tried": 40,
         "kept": 3,
         "changes": 3,
-        "ms": 1423,
+        "ms": 332,
         "notes": [
           {
             "kind": "other",
@@ -193,7 +193,7 @@
         "tried": 0,
         "kept": 0,
         "changes": 0,
-        "ms": 37,
+        "ms": 8,
         "notes": [
           {
             "kind": "server_lookup",

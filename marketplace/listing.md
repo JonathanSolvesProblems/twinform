@@ -98,5 +98,5 @@ Each scope is the one Atlassian's REST documentation lists for the calls in `src
 - Data storage: Forge hosted storage only. No data leaves Atlassian except the read-only requests
   to the customer's ServiceNow instance.
 - Logging: errors go to Forge app logs, readable by the developer only when a site admin allows it.
-- AI: Forge LLM (Claude), on catalog definitions only, when a person asks for an agent run; the
-  runs are capped per site at 10 a day and 30 a month.
+- AI: Forge LLM (Claude), on catalog definitions and the decisions typed for them only, when a person
+  asks for an agent run or the nightly check finds an item new or changed in ServiceNow; the runs are capped per site at 10 a day and 30 a month.

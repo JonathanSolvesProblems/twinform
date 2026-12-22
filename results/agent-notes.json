@@ -1,6 +1,6 @@
 {
   "what": "What the agent (Claude on Forge LLM, inside the app) wrote on each public form: its summary, the lines that wait for a person, and why it made each change",
-  "readAt": "2026-12-22T07:33:59.925Z",
+  "readAt": "2026-12-22T11:12:33.317Z",
   "forms": [
     {
       "name": "Amazon Linux v1",
@@ -391,7 +391,7 @@
     },
     {
       "name": "Co-Borrower",
-      "summary": "The Co-Borrower form isn't published yet: four items are waiting for you to accept them by name. The parity check now has no unexplained differences. All 5 test cases still differ in one way: \"Home is Owned\" is marked required in ServiceNow but optional in JSM. It has to be optional, because a required JSM checkbox would block requests that ServiceNow accepts with the box unticked. It starts ticked as in ServiceNow, and in the tests requesters could submit the same answers on both. Otherwise the questions shown and the values submitted match, and the address fields hide when \"Lives with Borrower\" is ticked. Held for you: 1. The \"Home is Owned\" required marker, as above. The question is also badly set up in ServiceNow: it's a checkbox with \"rent\"/\"own\" choices, so you may want a proper Rent/Own question later. 2. \"Property Value\" and \"Intention to Sell or Rent\" are off the form. ServiceNow never shows them, because their rule waits for a value (\"own\") that a checkbox can't have. Removing them keeps today's behaviour. If they were meant to appear for owned homes, that's a deliberate change to decide on. 3. The loan case link is lost. In ServiceNow the form reads the loan case from the page address and looks up whether the case has a co-borrower, filling two hidden fields. JSM forms can't read the page address or look up records, so those fields aren't filled. I suggest having whatever creates the request from the case set them. Requesters won't notice a difference, since both fields were always hidden. 4. One hiding rule does nothing. The \"hidden fields\" rule only hides the loan case field (already off the form) and a field this item doesn't have. The address-hiding rule also lists a field that isn't on this item. You may want to clean up both in ServiceNow. Written on 2026-12-06, when it last worked on this form. Everything below is worked out again each time the form is checked.",
+      "summary": "The JSM form now behaves the same as ServiceNow in all 5 test scenarios, with no unexplained differences left. The personal details, the shared-address checkbox that hides and un-requires the street, city, state and ZIP questions, and the \"Home is Owned\" question all match. Three items are held until you accept them by name, so the item won't go to the portal until then. Property Value and Intention questions: ServiceNow never shows these. Its rule waits for \"Home is Owned\" to equal \"own\", but that question is a tick box (just yes or no), so the condition can never be met. That looks like a ServiceNow setup bug. To match ServiceNow, I took both questions off the JSM form. If you'd rather have them appear when the box is ticked, that's a small fix, but JSM would then behave differently from ServiceNow. Loan case link: In ServiceNow, the loan case is read from the link that opens the form and saved on the request, along with the case's \"has co-borrower\" flag. JSM forms can't read the link or look up a case, so requests raised in JSM won't be linked to their loan case. I suggest adding that link after the request is created, for example with a JSM automation. Hidden fields left off: The loan case and \"has co-borrower\" fields were always hidden, so they're not on the JSM form. ServiceNow did store them on the request, which is why Twinform lists them for you. Parity still shows the Property Value rule as never seen in effect. That's expected, because it can never fire in ServiceNow either. Two ServiceNow rules also mention fields that don't exist on this item (\"rent_or_own\" and \"has_historic_homes\"), so those parts do nothing on either platform. Written on 2026-12-22, when it last worked on this form. Everything below is worked out again each time the form is checked.",
       "notes": [
         {
           "kind": "not on the form",
@@ -402,46 +402,30 @@
           "detail": "case_has_co_borrower is always hidden by a policy, so it is left off the JSM form."
         },
         {
-          "kind": "not possible in Jira",
-          "detail": "ServiceNow marks \"Home is Owned by Borrower(s)\" as mandatory but still accepts it unticked. A required JSM checkbox would refuse an unticked box, so on JSM it is optional. It starts ticked, as in ServiceNow, and requesters can submit either way on both platforms.",
-          "proposal": "Accept this. Only the required marker differs; what the requester can submit and the stored value are the same. The variable is also badly set up in ServiceNow: it is a checkbox with \"rent\"/\"own\" choices. The owner may want to make it a Rent/Own choice question later."
-        },
-        {
           "kind": "other",
-          "detail": "ServiceNow never shows \"Property Value\" or \"Intention to Sell or Rent\". Their policy waits for owned = \"own\", but owned is a checkbox that can only be true or false, so the condition is never met. They are removed from the JSM form to match.",
-          "proposal": "Accept the removal so the form matches today's behaviour. If these questions were meant to appear for owned homes, fix that in ServiceNow or as a deliberate change: show them when owned is ticked and make Property Value required."
+          "detail": "In ServiceNow this policy only fires when \"Home is Owned\" equals \"own\", but that question is a checkbox (true/false), so Property Value and Intention never appear. To match, they were left off the JSM form, and requesters cannot enter them on either platform.",
+          "proposal": "This looks like a ServiceNow configuration bug. If the owner wants them shown when the box is ticked, restore both fields with \"show when owned in [true]\", make property_value required, and accept that this changes behaviour from ServiceNow. Otherwise accept the removal as it is."
         },
         {
           "kind": "from the page link",
-          "detail": "In ServiceNow the form reads the loan case ID from the page URL (?case=...). It stores that ID in the hidden Loan Case field and looks up the case record (GlideRecord) to fill the hidden Has Co-Borrower flag. JSM forms cannot read the URL or query a table, so neither hidden value is filled and both fields are left off the form.",
-          "proposal": "Link the request to the loan case some other way. For example, an automation rule or integration that creates the request from the case could set the case reference and the co-borrower flag. The requester sees no difference on screen, because both fields were always hidden."
+          "detail": "In ServiceNow, opening the form with ?case=<id> saves the loan case on the request in a hidden field, and a GlideRecord lookup also fills the case's \"has co-borrower\" flag. JSM forms cannot read the URL or query a table, so requests raised in JSM will not be linked to their loan case.",
+          "proposal": "Link the case after the request is created, for example with a JSM automation or by passing the case through the portal link that launches the request. The case's co-borrower flag can then be looked up on the server side. Until then, the owner accepts that these two hidden fields are not stored."
         },
         {
-          "kind": "no effect",
-          "detail": "The \"hidden fields\" policy only hides loan_case, which is already off the JSM form, and has_historic_homes, which is not on this item. The \"hide address fields\" policy also lists rent_or_own, which is not on this item. Nothing the requester can do changes the result.",
-          "proposal": "Nothing is needed. Consider cleaning up these stale policy references in ServiceNow."
+          "kind": "policy to check",
+          "detail": "No answer Twinform tried makes the condition of policy \"show value and intention if home owned\" true, so the two forms were never compared with it in effect. It acts on \"Property Value in USD $\" and \"Intention to Sell or Rent Out Current Home upon Purchase of New Property?\". Check by hand when it applies."
         }
       ],
       "changes": [
         {
           "tool": "set_question",
-          "questions": "owned",
-          "why": "ServiceNow accepts an unticked mandatory checkbox (unticked is a value), so JSM must not block it."
-        },
-        {
-          "tool": "set_question",
           "questions": "property_value",
-          "why": "ServiceNow never shows it: its policy waits for owned=own, but owned is a checkbox that is only ever true or false."
+          "why": "The policy condition owned=own can never be true because owned is a checkbox (true/false), so ServiceNow never shows this field."
         },
         {
           "tool": "set_question",
           "questions": "intention",
-          "why": "ServiceNow never shows it: its policy waits for owned=own, but owned is a checkbox that is only ever true or false."
-        },
-        {
-          "tool": "set_question",
-          "questions": "owned",
-          "why": "In ServiceNow the untouched checkbox submits as ticked (true); JSM should start the same way."
+          "why": "The policy condition owned=own can never be true because owned is a checkbox (true/false), so ServiceNow never shows this field."
         }
       ]
     },
@@ -453,47 +437,43 @@
     },
     {
       "name": "Create/Update Plant",
-      "summary": "I couldn't make anything behave the same yet: parity still shows a difference in all 7 test scenarios. None of them is unexplained any more, so the item is held for you to accept two named differences rather than blocked. The create-new-plant questions, the plant question showing only for updates, and the required fields during creation match ServiceNow. The leftover \"Plant Caretaker\" difference is the one already flagged: on JSM the field starts empty and optional, and Twinform fills in the requester when the request is created. I tried making it required, but parity got worse (the form then wanted a typed person), so I put it back. The two differences held for you: The Plant field is read-only in ServiceNow. No requester can ever pick a plant there, so the twelve \"current/new value\" update questions never appear, and an \"Update Existing Plant\" request can't be submitted at all. On JSM, Plant is an editable text question. I think the read-only setting is a mistake in the ServiceNow item and propose keeping the JSM version, which works. If you want exact parity instead, Twinform can remove those questions. The \"Autopopulate Plant Record\" script looks up the plant record on the ServiceNow server to pre-fill the current and new values. A JSM form can't do that, so requesters will have to type those values. I propose filling them after creation once the plant table has a Jira equivalent, such as Assets. Written on 2026-12-10, when it last worked on this form. Everything below is worked out again each time the form is checked.",
+      "summary": "This item isn't ready to publish yet. The parity check shows no unexplained differences, but it's held until you accept five flagged differences by name. Showing and hiding questions now matches ServiceNow: the create questions appear only for \"Create New Plant\", \"Plant\" appears only for \"Update Existing Plant\", and the current/new value pairs appear once a plant is entered. Requiring matches too, except for the two lists below. What's held for you: Plant details aren't filled in automatically. In ServiceNow, picking a plant fetched its current details from the server and filled in both the current and new values. JSM can't make that server call. Also, \"Plant\" is plain text in JSM, because the plant table has no counterpart in Jira. So requesters type everything themselves. I suggest an automation that fills the current values after the request is created, once a plant register exists in Jira. Fields that were read-only can be edited. JSM questions can't be read-only, so requesters can change \"Plant\" and the current-value fields. Two lists are now optional. \"Planting Method2\" and \"Pottery type2\" have no choices in the ServiceNow definition; their values only ever came from the server lookup. Left required, nobody could send an update request, so I made them optional. Once you add the same choices the main lists have, they can be required again. \"Plant Caretaker\" behaves slightly differently. It starts empty in JSM and is filled with the reporter when the request is created. So a requester who clears it becomes the caretaker instead of being stopped, as ServiceNow would do. Written on 2026-12-22, when it last worked on this form. Everything below is worked out again each time the form is checked.",
       "notes": [
         {
           "kind": "starts empty",
-          "detail": "ServiceNow fills \"Plant Caretaker\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form."
+          "detail": "ServiceNow fills \"Plant Caretaker\" with the person filling the form and requires it. On JSM it starts empty and optional, and Twinform fills it with the reporter when the request is created, so a request left as is ends the same. A requester who clears it gets themselves on JSM, where ServiceNow would stop the form. ServiceNow prefills \"Plant Caretaker\" with the requester and requires it. JSM starts it empty and fills in the reporter when the request is created. So a requester who leaves it blank becomes the caretaker instead of being stopped.",
+          "proposal": "Accept: if the field is left as is, both platforms end with the same value."
         },
         {
           "kind": "looked up in a table",
           "detail": "Points at ServiceNow table x_snc_plant_mgmt_plants, which has no counterpart in Jira; asked as text."
         },
         {
-          "kind": "can be changed",
-          "detail": "In ServiceNow \"Plant\" is read-only with no default, so a requester can never pick a plant: the current/new value pairs never appear, and an \"Update Existing Plant\" request cannot even be submitted because Plant is also mandatory. On JSM, Plant is an editable text question, so typing anything into it shows the twelve update questions.",
-          "proposal": "The ServiceNow item looks broken for updates (read-only on Plant is probably a mistake). Proposal: keep Plant editable on JSM so the update flow works as intended, and accept this difference; if the owner wants exact parity instead, Twinform can remove the twelve update questions and Plant."
-        },
-        {
           "kind": "looked up on the server",
-          "detail": "ServiceNow fetches the selected plant's current name, description, planting method, date, pot type and water amount from the plant table (GlideAjax getPlantData) and pre-fills both the \"current\" and \"new\" questions; JSM cannot look this up, so the requester sees them empty and must type them.",
-          "proposal": "Drop the read-only \"current value\" (_1) questions or leave them optional, and have an automation fill the current values from the plant record after creation once the plant table has a Jira counterpart (e.g. Assets)."
+          "detail": "In ServiceNow, picking a plant looks up its record on the server and fills in the current values (the \"1\" fields) and the proposed new values (the \"2\" fields). In JSM the plant is typed as text and all these fields start empty, so the requester has to type both the current and the new values.",
+          "proposal": "Fill the \"1\" fields after the request is created with an automation that looks up the plant in the plant register, once that register exists in Jira (Assets or an external lookup). Until then, consider dropping the \"1\" fields from the form and asking only for the new values."
         },
         {
-          "kind": "cannot be answered",
-          "detail": "Nobody could send this form when it asks this question: \"Planting Method2\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
-          "proposal": "Do not require \"Planting Method2\"."
+          "kind": "can be changed",
+          "detail": "In ServiceNow the selected plant and its current values are shown as read-only. In JSM the requester can edit them.",
+          "proposal": "Accept this, and have agents treat the \"1\" fields as informational only. Better still, fill them from the plant register after the request is created (see the server lookup flag)."
         },
         {
-          "kind": "cannot be answered",
-          "detail": "Nobody could send this form when it asks this question: \"Pottery type2\" must be answered, and its list has no choices on the JSM form: Twinform found none in ServiceNow. This cannot be accepted. Decide something else for it.",
-          "proposal": "Do not require \"Pottery type2\"."
+          "kind": "not possible in Jira",
+          "detail": "The ServiceNow definition has no choices for \"Planting Method1/2\" and \"Pottery type1/2\". Their values only ever came from the server lookup. On JSM the lists would be empty, so I made \"Planting Method2\" and \"Pottery type2\" optional: otherwise nobody could send an update request. ServiceNow requires them when a plant is chosen.",
+          "proposal": "Give these lists the same choices as \"Planting Method\" (seed, propogation, tissue_culture) and \"Pottery type\" (clay, ceramic, plastic, fiber_glass, biodegradable_pot). Once the owner confirms the choices, make the \"2\" fields required again."
         }
       ],
       "changes": [
         {
           "tool": "set_question",
-          "questions": "requested_for",
-          "why": "ServiceNow makes Plant Caretaker mandatory."
+          "questions": "planting_method_2",
+          "why": "The list has no choices on JSM, so keeping it required would stop every update request from being sent."
         },
         {
           "tool": "set_question",
-          "questions": "requested_for",
-          "why": "Making it required on JSM made the form demand a typed value; the reporter fill on creation matches ServiceNow's default better."
+          "questions": "pottery_type_2",
+          "why": "The list has no choices on JSM, so keeping it required would stop every update request from being sent."
         }
       ]
     },
@@ -941,6 +921,14 @@
         {
           "kind": "filled in by ServiceNow",
           "detail": "ServiceNow fills in \"(or) Submit New Property\" when the form opens, with a value it works out on its server (javascript: !(new LoanCaseHistory().hasHistoricProperties());). On JSM it starts empty and the requester answers it."
+        },
+        {
+          "kind": "policy to check",
+          "detail": "No answer Twinform tried makes the condition of policy \"if historic properties and not (selected or new) hide address fields\" true, so the two forms were never compared with it in effect. It acts on \"Street Address\", \"Property\", \"Down Payment in USD $\", \"City\" and \"Property Purchase Price in USD $\". Check by hand when it applies."
+        },
+        {
+          "kind": "policy to check",
+          "detail": "No answer Twinform tried makes the condition of policy \"if no historic properties hide property select\" true, so the two forms were never compared with it in effect. It acts on \"Select Previously Submitted Property\" and \"(or) Submit New Property\". Check by hand when it applies."
         },
         {
           "kind": "script to check",
@@ -1394,6 +1382,10 @@
           "kind": "cannot be answered",
           "detail": "Nobody could send this form: \"Impact\" must be answered, and its list has no choices on the JSM form: in ServiceNow the requester picks from the table \"x_pisn_mnfctops_manufacturing_issue_impact_type\", and Twinform does not copy that table. This cannot be accepted. Decide something else for it.",
           "proposal": "Do not require \"Impact\"."
+        },
+        {
+          "kind": "part of the form",
+          "detail": "\"Equipment Hierarchy\", \"Contextual Search Results\" and \"Equipment Barcode Scan\" are parts of the form that ServiceNow draws with its own code. A JSM form has nothing like them, so they are not on the form. Twinform cannot run or compare them: check by hand what a requester does there."
         }
       ],
       "changes": []
@@ -1550,6 +1542,14 @@
           "kind": "can be changed",
           "detail": "In ServiceNow the Alternate Contact's details are locked so the requester can't edit them. JSM questions can't be locked, so the requester can type or change them.",
           "proposal": "Option 1: remove these questions from the form and have automation fill them on the request from the Alternate Contact's profile when it is created. Option 2: keep them as editable fields the requester types in. The owner should choose one."
+        },
+        {
+          "kind": "part of the form",
+          "detail": "\"Help\", \"If there are more than 5 blocks, use attachment\", \"Provide IRB Exemption\", \"If more than 5 case numbers, use attached Excel\", \"If more then 5 case / tissue type, use attached Excel\", \"If more than 5 Case / Tissue Type, use attached Excel\", \"If more than 5 patients, use attached Excel\" and \"If more than 5 Tissue Type, use attached Excel\" are parts of the form that ServiceNow draws with its own code. A JSM form has nothing like them, so they are not on the form. Twinform cannot run or compare them: check by hand what a requester does there."
+        },
+        {
+          "kind": "note for some answers",
+          "detail": "ServiceNow shows the notes \"Clinic Archives Note\", \"Laboratory Validation Note\", \"Surgical Pathology or Cytology Case #(s)\" and \"Surgical Pathology or Cytology Case #(s)\" and 4 more only for some answers (policies \"Archive Control\", \"Laboratory Validation Control\", \"Type - Clinical Archives linked to protocol\", \"Type - Clinical Archives unlinked\", \"Type - Facilitated fresh tissue\", \"Type - FFPE & Snap Frozen tumor\", \"Type - Formalin\" and \"Type - Fresh Post-Mortem Collection\"). Twinform compares questions, not the notes between them: a JSM form shows a note with the question it stands before."
         }
       ],
       "changes": []

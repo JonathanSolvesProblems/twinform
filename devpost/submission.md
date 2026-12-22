@@ -141,9 +141,9 @@ Its skill file, catalog-cutover/SKILL.md, is open source (MIT) and is the same f
 ## Best Marketplace published app write-up
 
 ```
-Twinform is submitted for listing on the Atlassian Marketplace as a free app and is waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (listing: https://marketplace.atlassian.com/apps/3819631770).
+Twinform is submitted for listing on the Atlassian Marketplace as a free app and is waiting for Atlassian's review: https://ecosystem.atlassian.net/browse/ECOHELP-197031 (that ticket needs an Atlassian login). The listing page opens once it is approved.
 
-The listing is a second registration of the same app (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It holds the version sent for review; what I added since goes in the next version. I pay for its agent runs, so each site can start 10 a month there, against 30 on the judging copy. That cap is one setting: my test catalog of 121 items took 86 runs, so a real move would need it raised. Everything else, the import, the comparison, the decisions and publishing, has no limit.
+The listing is a second registration of the same app (app ID ace1639b-b055-4097-b27c-4ed8c124d1aa), because an app submitted for listing can no longer be shared by installation link, and judging needs one. It holds the version sent for review; what I added since goes in the next version. I pay for its agent runs, so each site can start 10 a month there, against 30 on the judging copy. That cap is one setting: 86 of the 121 items in my test catalog needed the agent, so a real move would need it raised. One import reads up to 500 items. The comparison, the decisions and publishing have no limit.
 ```
 
 ## Forge feedback

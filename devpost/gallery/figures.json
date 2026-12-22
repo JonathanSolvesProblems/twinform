@@ -18,14 +18,14 @@
   "corpus current publishable rules": 2,
   "corpus current unexplained rules": 0,
   "corpus current unexplained agent": 0,
-  "corpus current unexplained literal": 14,
-  "corpus current items": 36,
+  "corpus current unexplained literal": 15,
+  "corpus current items": 38,
   "corpus repositories": 10,
-  "corpus current named literal": 13,
+  "corpus current named literal": 14,
   "corpus current unproven literal": 7,
-  "corpus current named rules": 34,
+  "corpus current named rules": 36,
   "corpus current unproven rules": 0,
-  "corpus current named agent": 33,
+  "corpus current named agent": 35,
   "corpus current unproven agent": 1
  },
  "06-catalog.png": {
@@ -35,7 +35,7 @@
   "demo items with variables": 76,
   "sample items on the instance": 7,
   "corpus items": 38,
-  "demo current publishable agent": 32
+  "demo current publishable agent": 31
  },
  "07-cutover-panel.png": {
   "demo items with variables": 76,
@@ -57,7 +57,8 @@
   "jsm portal forms": 38,
   "item Developer Laptop jsm portal scenarios": 37,
   "jsm portal agreed": 96,
-  "jsm portal scenarios": 96
+  "jsm portal scenarios": 96,
+  "corrections from the ServiceNow portal": 10
  },
  "11-built-on-forge.png": {},
  "12-left-for-you.png": {}

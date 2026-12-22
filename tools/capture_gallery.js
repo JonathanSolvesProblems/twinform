@@ -14,7 +14,7 @@
 // the publish shot clicks Publish on an item parity holds back, which the app refuses before it
 // writes anything (src/forge/app.js publishItem).
 
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, unlinkSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { snowConn } from './env.js';
 import { brandPattern } from './brands.js';
@@ -530,9 +530,18 @@ const SHOTS = {
         if (s) s.scrollTop += c.getBoundingClientRect().top - s.getBoundingClientRect().top - 200;
         document.activeElement?.blur();
       });
-      await page.waitForTimeout(800);
       const me = await page.evaluate(async () => { const r = await fetch('/rest/api/3/myself', { headers: { Accept: 'application/json' } }); return r.ok ? r.json() : null; });
       if (!me?.displayName) throw new Error('could not read who is signed in, so the crop cannot be checked for their name');
+      // The activity list keeps loading and pushes the comment down: wait until it has held still for 2 s.
+      const where = () => page.evaluate(() => { const r = document.querySelector('[data-tf-capture="comment"]')?.getBoundingClientRect(); return r ? `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.height)}` : ''; });
+      for (let still = 0, last = '', k = 0; still < 4; k++) {
+        if (k > 60) throw new Error('the comment never stopped moving');
+        const now = await where();
+        still = now && now === last ? still + 1 : 0;
+        last = now;
+        await page.waitForTimeout(500);
+      }
+      const before = await where();
       const box = await page.evaluate(() => {
         const c = document.querySelector('[data-tf-capture="comment"]');
         const r = c.getBoundingClientRect();
@@ -568,6 +577,8 @@ const SHOTS = {
       const m = said.match(/(\d+) of (\d+) catalog items can go on the portal now(?: \([^)]*\))?\. (\d+) wait for a person.*?(\d+) (?:is|are) not explained yet/s);
       if (!m) throw new Error('the comment does not read as a Twinform update');
       await shot(cdp, `${OUT}/progress-comment.png`, clip);
+      // A picture of a page that moved shows something the checks above never saw.
+      if (await where() !== before) { unlinkSync(`${OUT}/progress-comment.png`); throw new Error('the page moved while the picture was taken: run it again'); }
       writeFileSync(`${OUT}/progress-comment.json`, `${JSON.stringify({ canGoNow: +m[1], items: +m[2], waitForAPerson: +m[3], notExplainedYet: +m[4] }, null, 2)}\n`);
       log('progress-comment', 'Jira work item ITO-9642, activity', "Twinform's newest progress comment, posted as the app; the crop is checked for the signed-in person's name and the instance address");
     } finally { await page.close(); }

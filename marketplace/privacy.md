@@ -32,14 +32,15 @@ Everything below is kept in Forge hosted storage for your site, on Atlassian's p
   Table API requests (GET) for the catalog tables, using the credentials entered. It never writes
   to ServiceNow. This is the only address outside Atlassian it calls (`*.service-now.com`,
   `*.servicenow.com`).
-- **Forge LLM**: when a person asks the agent to rebuild an item, the item's definition, the
-  parity results and any decision typed for that item are sent to Forge LLM, Atlassian's hosted model service (Claude models), under
-  Atlassian's terms for Forge LLM. Requests raised on the portal and requesters' answers are not
+- **Forge LLM**: when a person asks the agent to rebuild an item, and when the nightly check finds
+  an item that is new or changed in ServiceNow, the item's
+  definition, the parity results and any decision typed for that item are sent to Forge LLM,
+  Atlassian's hosted model service (Claude models), under Atlassian's terms for Forge LLM. Requests raised on the portal and requesters' answers are not
   sent to it.
 - **Rovo and MCP clients**: when a person on your site asks the Twinform Rovo agent, or an MCP
   client they connected through Atlassian's MCP server (for example Claude Code), what is left in
   the migration or how one item stands, Twinform answers with the catalog items' names, statuses
-  and differences, and for a difference already accepted, the Atlassian account ID of the person
+  and differences, the address of the ServiceNow instance they were read from and the link of the migration work item, and for a difference already accepted, the Atlassian account ID of the person
   who accepted it and the date. It sends that answer only to the agent or client that asked, under
   Atlassian's terms for Rovo and for its MCP server. Anyone on your site who can use the Twinform agent or
   connect an MCP client can ask these questions. Starting an agent run or accepting a difference

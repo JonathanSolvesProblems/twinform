@@ -27,12 +27,12 @@
   <div class="step ask on"><span class="p">&gt;</span> <span id="q"></span><span class="cursor" id="cur"></span></div>
   <div class="step skill" data-wait="700">skill <b>catalog-cutover</b> chosen from the question</div>
   <div class="step call" data-wait="900"><span class="dot"></span>twinform · <b>what-is-left</b></div>
-  <div class="step result" data-wait="1100">↳ 121 items · 38 can go now · 82 wait for a person · 1 not explained yet</div>
+  <div class="step result" data-wait="1100">↳ 121 items · 37 can go now · 83 wait for a person · 1 not explained yet</div>
   <div class="step answer" data-wait="500" id="ans"></div>
 </div>
 <script>
 const Q = "What is left before we switch ServiceNow off? Answer in under 70 words.";
-const P = ["Not yet: 38 of 121 forms are ready.","• <b>82 await their item owners' decisions</b>, e.g. ServiceNow table fields becoming text (34 items). Barcode Scanning Test is in <u>ITO-9643</u>.","• <b>Borrower is unproven</b>: it needs a live check.","• <b>All 38 published forms</b> still need adding to a portal group.","• <b>Approvals, routing and fulfilment</b> weren't compared: 7 processes to set up, starting with &quot;Service Catalog item request&quot; (33 forms).","<u>ITO-9642</u>"];
+const P = ["<b>Not ready yet:</b> 37 of 121 items can go on the portal now.","• <b>83 items</b> need their owners' decisions, e.g. ServiceNow tables asked as text (Create/Update Plant). Barcode Scanning Test's is on <u>ITO-9643</u>.","• <b>Borrower</b> is unproven and needs a live check.","• <b>Approvals, routing and fulfilment</b> aren't compared: set up 7 processes, including Service Catalog item request (33 forms).","• <b>38 published forms</b> need adding to portal groups.","<u>ITO-9642</u>"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   await sleep(1200);

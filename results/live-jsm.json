@@ -1,5 +1,5 @@
 {
- "readAt": "2026-12-22T01:26:07.725Z",
+ "readAt": "2026-12-22T11:05:11.013Z",
  "site": "<Jira site>",
  "method": "JSM customer portal, the form design read from the portal's own request-create model; answers given as a customer gives them (a click on a radio button or checkbox, a pick from a dropdown menu, typing) in form order, then a filler in each empty required question (three passes), each answer read back; nothing submitted; on the form = the question's input is displayed; required = the input is marked required, or the question's label carries the asterisk; a person picker and an attachment box are left empty on both sides.",
  "maxScenariosPerItem": null,

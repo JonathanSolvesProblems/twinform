@@ -36,29 +36,29 @@ Source: results/ablation-no-llm.json, agent-catalog.json, agent-notes.json · no
 
 Filter by what is ready, what waits for a person, what nobody has explained and what is published.
 
-Source: Live capture, Twinform admin page, 2026-12-21, other companies' product names blurred · results/publish-batch.json
+Source: Live capture, Twinform admin page, 2026-12-22, other companies' product names blurred · results/publish-batch.json
 
 ## 07-cutover-panel.png
 
 The status sits where the team already looks, and the counts move as forms are fixed or signed off.
 
-Source: Live captures, Jira work item, 2026-12-21, other companies' product names blurred · tools/capture_gallery.js cutover-panel progress-comment
+Source: Live captures, Jira work item, 2026-12-22, other companies' product names blurred · tools/capture_gallery.js cutover-panel progress-comment
 
 ## 08-rovo-answer.png
 
 The migration owner asks in plain words where the work already is, and the answer is the panel's counts.
 
-Source: Live capture, Rovo chat in Jira, 2026-12-21 · tools/capture_gallery.js rovo-answer
+Source: Live capture, Rovo chat in Jira, 2026-12-22 · tools/capture_gallery.js rovo-answer
 
 ## 09-mcp-answer.png
 
 Claude Code can ask, and can pass on a decision. A person still accepts what differs.
 
-Source: devpost/gallery/captures/mcp-skill.json, mcp-decide.json, 2026-12-21, Claude Code 2.1.354, claude -p · node tools/ask_mcp.js --skill, --decide
+Source: devpost/gallery/captures/mcp-skill.json, mcp-decide.json, 2026-12-22, Claude Code 2.1.354, claude -p · node tools/ask_mcp.js --skill, --decide
 
 ## 10-graded-live.png
 
-A scenario that calls ServiceNow's server is marked unproven and never counted as agreeing.
+A scenario that needs code only ServiceNow can run is marked unproven and never counted as agreeing.
 
 Source: results/live-snow-sample.json, -demo.json, -corpus.json, live-jsm.json · node tools/live-snow.js, live-jsm.js
 

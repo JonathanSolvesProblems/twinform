@@ -1,5 +1,5 @@
 {
- "readAt": "2026-12-22T08:53:20.047Z",
+ "readAt": "2026-12-22T10:55:43.400Z",
  "instance": "<personal developer instance>",
  "method": "Service Portal, answers set with the portal g_form.setValue in form order (a choice only among the options the portal offers), then a filler in each empty mandatory field (three passes), nothing submitted; the required questions still unanswered (what stops Submit) are read from the portal's own list; visible = the variable form group is displayed; the signed-in user is compared as the person filling the form; an attachment variable is compared on visible, mandatory and read-only only (a file upload cannot be made with setValue).",
  "source": "sample items",

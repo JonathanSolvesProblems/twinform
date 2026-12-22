@@ -374,12 +374,12 @@ const SLIDES = [
     headline: () => `One click published ${need('batch published')} forms in ${need('batch seconds')} seconds. The page says why the rest wait.`,
     body: () => `${shotRow('catalog', `
       <p>Every form on the ServiceNow instance I test with: ${need('demo items with variables')} from ServiceNow's demo catalog, ${need('sample items on the instance')} I wrote as samples, and the ${need('corpus items')} public forms.</p>
-      <p>All ${panelCounts().published} that are ready are published, each checked again on the way out. ${need('demo current publishable agent')} of them are simple demo forms.</p>
-      <p>The other ${panelCounts().items - panelCounts().ready} are held back. A form can match in every scenario and still wait, when it has a script nobody could carry over or a table asked as text. The page says which.</p>
+      <p>All ${panelCounts().ready} that are ready are published, each checked again on the way out. ${need('demo current publishable agent')} of them are simple demo forms.${panelCounts().published === panelCounts().ready + 1 ? ' One more went out before Twinform could name the widgets on it, and now waits too.' : ''}</p>
+      <p>The other ${panelCounts().items - panelCounts().published} are held back. A form can match in every scenario and still wait, for a script nobody could carry over or a table asked as text.</p>
       <p>Each night Twinform reads ServiceNow again and checks what changed.</p>`)}`,
     badge: () => `Live capture, Twinform admin page, ${capture('catalog').day}, other companies' product names blurred · results/publish-batch.json`,
     caption: 'Filter by what is ready, what waits for a person, what nobody has explained and what is published.',
-    check: () => { const m = shownOn('catalog').match(/(\d+) of (\d+) forms can go on the portal now/); const c = panelCounts(); return !!m && +m[1] === c.ready && +m[2] === c.items && c.published === c.ready && !/Publish \d+ ready form/.test(shownOn('catalog')) && need('batch refused') === 0; },
+    check: () => { const m = shownOn('catalog').match(/(\d+) of (\d+) forms can go on the portal now/); const c = panelCounts(); return !!m && +m[1] === c.ready && +m[2] === c.items && (c.published === c.ready || c.published === c.ready + 1) && !/Publish \d+ ready form/.test(shownOn('catalog')) && need('batch refused') === 0; },
   },
   {
     id: 'cutover-panel',

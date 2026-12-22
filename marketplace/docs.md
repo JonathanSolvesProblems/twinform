@@ -15,7 +15,7 @@ On the **Settings** tab:
 
 1. Choose the service space rebuilt items are published to. Team-managed spaces are not offered: Jira does not let an app add request types to one.
 2. Enter the ServiceNow instance (for example `dev12345.service-now.com`), the user and the password, and press **Connect and test**. The password is kept in Forge secret storage.
-3. Optionally narrow the items with an encoded query on `sc_cat_item` (the default is `active=true`), and press **Import from ServiceNow**. A large catalog takes a minute or two; the page follows the import.
+3. Optionally narrow the items with an encoded query on `sc_cat_item` (the default is `active=true`), and press **Import from ServiceNow**. A large catalog takes a few minutes; the page follows the import. One import reads up to 500 items, the first by name, and says so when there are more: narrow the query to read the others.
 
 Every night Twinform reads the catalog again. An item whose form changed in ServiceNow is checked again and sent back to the agent. If it was already published, the page, the panel on the work item and the Twinform agent say that the portal still has the older form, until you publish the new one. An item deleted or deactivated in ServiceNow stays in the list until you press **Import from ServiceNow** again.
 
@@ -30,7 +30,7 @@ The **Catalog** tab lists every item with its status:
 | Accepted by a person | It differed, and a person accepted each named difference in their own name. |
 | Waits for a person | It behaves the same, but something was lost on the way (for example a read-only field) and a person must accept it. |
 | Held for a person | It behaves differently, but every difference is named; a person must accept each one before it can be published. |
-| Unproven | The ServiceNow form calls the server (GlideAjax, GlideRecord), which Twinform cannot run, so it cannot prove the item is the same. |
+| Unproven | The ServiceNow form uses code Twinform cannot run (a server call such as GlideAjax or GlideRecord, or a ServiceNow script library), so it cannot prove the item is the same. |
 | Differs | It behaves differently and nobody has explained why yet. |
 
 The catalog can be filtered (ready, waits for a person, not explained yet, published), searched and sorted.
@@ -69,9 +69,11 @@ Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off
 - **Changed minds**: each scenario fills the form in once, from top to bottom. A requester who picks an answer and then changes it back is not played.
 - **Hidden answers**: ServiceNow can store an answer for a question it hides. The JSM request leaves it empty, and the item's page lists which.
 - **Tables with several rows**: asked as one text question, one row per line. What is typed in it is not compared, so a form with one always waits for a person.
-- **Server calls**: a script that calls the ServiceNow server is not run; the item is held for a person.
+- **Server calls and script libraries**: a script that calls the ServiceNow server, or uses one of its script libraries, is not run; the item is held for a person.
+- **Widgets**: a barcode scanner, a list of search results or anything else ServiceNow draws with its own code is named, not rebuilt, and the item waits for a person.
+- **Notes between questions**: a note ServiceNow shows for some answers only is shown on JSM with the question it stands before. Twinform compares questions, not notes, and names each one.
 - **Prices**: each priced choice shows its price, as in ServiceNow, and the form opens with the item's price; JSM keeps no order total and no price on the request.
-- **Approvals and routing**: approval rules, workflows and fulfilment groups are named, not rebuilt.
+- **Workflows, routing and approvals**: the workflow or flow and the fulfilment group behind an item are named, not rebuilt. Approval rules are neither read nor rebuilt.
 
 ## Data and privacy
 

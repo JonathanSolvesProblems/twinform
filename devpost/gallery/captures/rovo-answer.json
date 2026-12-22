@@ -1,12 +1,12 @@
 {
-  "askedAt": "2026-12-22T02:45:54.271Z",
+  "askedAt": "2026-12-22T11:18:12.715Z",
   "agent": "Twinform (Rovo agent, Jira)",
   "question": "What is left before we switch ServiceNow off?",
-  "answer": "Currently, 38 items can go on the portal now out of 121.\n\nHere is what is left before you can switch ServiceNow off:\n\n82 items are waiting for a person to accept differences. For example, the item owner for Add/Remove users from group needs to decide on a ServiceNow table with no Jira counterpart being asked as text.\n\n1 item is not explained yet: Borrower is unproven because its form calls the ServiceNow server; only a live check can decide if the difference in the \"Select Previously Submitted Current Home\" field is acceptable.\n\n38 published forms (like AWS account request and Developer Laptop) are not in any portal group yet, so customers can only reach them by link until they are added in Jira.\n\nApprovals, routing, and fulfilment are not compared or rebuilt by Twinform. You still need to set up the 7 ServiceNow processes behind these forms in JSM, such as the Service Catalog item request flow (used by 33 items) and Service Catalog Request Price Approval (7 items).\n\nThe decision for Barcode Scanning Test is being made on \nITO-9643: Decide before cutover: Barcode Scanning Test (1 difference from ServiceNow)\nOpen\n. You can track the full state on the \nITO-9642: Move the ServiceNow service catalog to the IT Support portal\nOpen\n work item.",
+  "answer": "Currently, 37 out of 121 items are ready for the portal.\n\nHere is what remains before you can switch ServiceNow off:\n\n83 items are waiting for a person to accept differences. For example, on items like Add/Remove users from group and Big Data Analysis, a ServiceNow table with no Jira counterpart is being asked as text. These decisions must be made by the respective item owners.\n\n1 item is not explained yet: Borrower is marked as Unproven because its form uses code that only ServiceNow can run. A live check is needed to decide if the difference (e.g., \"Select Previously Submitted Current Home\" being required in ServiceNow but not in JSM) is acceptable.\n\nApprovals, routing, and fulfilment are not compared or rebuilt by Twinform. You still need to set up the underlying processes in Jira Service Management, such as the Service Catalog item request flow (used by 33 items) and the Service Catalog Request Price Approval flow.\n\n38 published forms (including AWS account request and Developer Laptop) are not yet in any portal group, so customers can only reach them via direct link until they are added in Jira.\n\nOne item, Barcode Scanning Test, has been handed over and is being tracked on \nITO-9643: Decide before cutover: Barcode Scanning Test (1 difference from ServiceNow)\nOpen\n.\n\nYou can track the full status on the \nITO-9642: Move the ServiceNow service catalog to the IT Support portal\nOpen\n.",
   "counts": {
-    "canGoNow": 38,
+    "canGoNow": 37,
     "items": 121,
-    "waitForAPerson": 82,
+    "waitForAPerson": 83,
     "notExplainedYet": 1
   }
 }

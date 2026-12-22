@@ -14,7 +14,7 @@ The request catalog is where the whole company asks for things: a laptop, a new 
 
 These moves can be big and rushed. One car parts maker took over 200 request types across "as is", because [its ServiceNow license was about to expire](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/). And the Marketplace app that moves ServiceNow tickets into JSM lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration).
 
-I wanted to know what changed before the switch, so I built the check.
+Partners who do these moves already map each catalog item to a request type. I looked for one that fills in both forms and shows what changed, and didn't find it. So I built the check.
 
 ## What it does
 
@@ -45,13 +45,13 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong seven times. The last two came on deadline day: a required tick box really does have to be ticked there. Each one is fixed and tested. Now 123 of 123 scenarios agree on its demo catalog and 58 of 58 on 24 of the public forms. Another 55 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those forms are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong ten times, half of them on deadline day: a required tick box really does have to be ticked there, for example. Each one is fixed and tested. Now 123 of 123 scenarios agree on its demo catalog and 58 of 58 on 24 of the public forms. Another 55 and 151 use code only ServiceNow can run (a server call, or one of its script libraries), so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published there: mostly ServiceNow's demo forms, and 3 of the public ones. Most of them are simple, and 37 of the 96 come from one of them. The script never submits, so what happens after Submit isn't graded.
 
 **My own comparison flattered the agent.** I wanted to know if the model was worth it, so I gave its tools to a set of fixed rules and ran both. For a while my result said the rules missed forms that the agent caught. Then I looked at those forms and found my rules were missing two steps the agent had. I added the steps, and the gap closed. What's below is the fair version.
 
 **Jira had its own surprises.** The portal ignores a "hide" condition that the API happily saves, so Twinform writes every hide as "show when not". An app also can't put a request type in a portal group or hide Jira's Summary, so the item's page tells you those two steps and links to them.
 
-**What it can't do.** It can't run server calls, so a form that makes one while it's being filled in never counts as the same: a person has to try that part. (Income isn't one of those: its server call only runs when it's opened from a loan case.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. Approvals and workflows are named, not rebuilt.
+**What it can't do.** It can't run ServiceNow's server calls or script libraries, so a form that needs one while it's being filled in never counts as the same: a person has to try that part. (Income isn't one of those: its server call only runs when it's opened from a loan case.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. A widget, like a barcode scanner, is named and not rebuilt, and so are the workflow and the group behind each form. Approvals are neither read nor rebuilt.
 
 ## Accomplishments that I'm proud of
 
@@ -59,7 +59,7 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 **The model does the part rules can't.** Naming a difference turned out not to need a model: fixed rules with the agent's own tools name them all. But they only write two notes, "these fields behave differently" and "this script could not be reproduced", and someone still has to work out why. The agent reads the old script, says what was lost in words the owner understands, and suggests what to do instead. On one form it found a bug in ServiceNow's own sample app: two questions that can never show, because their policy waits for "own" from a tick box that's only ever ticked or not. I checked on the real portal, and it's right. Then the owner answers in a sentence, and the agent changes the form and checks it again.
 
-**People keep the decisions.** Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. On 9 of the 35 nobody can just accept: a required list is empty, because its choices didn't come with the public files, so the owner has to change something first.
+**People keep the decisions.** Of the 38, 35 need one, each with the change named, and only 2 can go live without anyone deciding, whether I copy the forms, use fixed rules or use the agent. On 8 of the 35 nobody can just accept: a required list is empty, on 7 of them because its choices didn't come with the public files, so the owner has to change something first.
 
 A script checks these numbers against the raw result files on every push. The video has my older count, 18, 9 and 2, from before I fixed the check and the rules.
 
