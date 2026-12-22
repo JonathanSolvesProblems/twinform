@@ -6,7 +6,7 @@ Rebuilds ServiceNow request forms in Jira Service Management, then tries the sam
 
 **[Try both forms in your browser](https://jonathansolvesproblems.github.io/twinform-docs/try.html)**, with nothing to install: answer a ServiceNow form and watch its JSM copy react, then play the agent's recorded run on that form step by step and accept what is left. It runs the app's own check on seven sample forms.
 
-Twinform is a Forge app for Jira Service Management (JSM). Moving a catalog there from ServiceNow means rebuilding what each form does by hand: the Marketplace app that moves the tickets lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration), and one car parts maker moved [over 200 request types](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/) "as is" to make its license date.
+Twinform is a Forge app for Jira Service Management (JSM). Moving a catalog there from ServiceNow means rebuilding what each form does by hand: one Marketplace app that moves the tickets lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration), and one car parts maker moved [over 200 request types](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/) "as is" to make its license date.
 
 1. **It rebuilds each form.** It reads a ServiceNow service catalog, without ever writing to it, and makes each item a JSM request type with its own form.
 2. **It fills in both forms with the same answers:** every combination of answers that changes what the form does, or all pairs of them when there are too many. It compares what each form shows, requires and submits. You can do the same by hand on any item and watch both forms react.
@@ -73,7 +73,7 @@ All 12 slides, each with its source, are in [devpost/gallery/](devpost/gallery/)
 
 ## How to run it
 
-Requirements: Node.js 22 or later, npm.
+Requirements: Node.js 22 or later, npm. (The Forge CLI, only needed to install your own copy, runs on Node 22.23.4, 24.22.1 or 26.12.1 and later.)
 
 ```sh
 git clone https://github.com/JonathanSolvesProblems/twinform
@@ -100,7 +100,7 @@ sh tools/fetch-fixtures.sh
 node tools/parity.js data/fixtures/CBIIT_Tissue-Resource-Request data/fixtures/platform-experience_sample-app-loan-process
 ```
 
-The script downloads the public ServiceNow update sets the measurement uses, from ten GitHub repositories at pinned commits (they carry no license, so they are fetched rather than copied into this repository); the command above checks two of them. To recompute the first two rows of the table above on all 38 forms (about two minutes, no account), run `node tools/ablation.js data/fixtures/*`: it writes `results/ablation-no-llm-fixtures.json`. It needs `sh` and `git`. On Windows, run it in Git Bash with long paths turned on (`git config --global core.longpaths true`), or some file names in the repositories are too long to check out.
+The script downloads the public ServiceNow update sets the measurement uses, from ten GitHub repositories at pinned commits (they carry no license, so they are fetched rather than copied into this repository); the command above checks two of them. To recompute the first two rows of the table above on all 38 forms (about two minutes, no account), run `node tools/ablation.js data/fixtures/*`: it writes `results/ablation-no-llm-fixtures.json`. It needs `sh` and `git`. On Windows, run it in Git Bash with long paths turned on (`git config --global core.longpaths true`), or some file names in the repositories are too long to check out. If it already failed that way once, delete `data/fixtures` before running it again.
 
 ### The agent, outside Forge
 

@@ -2,7 +2,7 @@
 
 These steps take a fresh Jira Service Management site from nothing to a rebuilt catalog item on the portal, in about 20 minutes (sections 1 to 4). No ServiceNow instance is needed: Twinform bundles a sample catalog of seven items. Agent runs are paid by the developer, not by you.
 
-Nothing to install yet? [Try both forms in the browser](try.html) plays the same seven sample items with the app's own code: pick an answer, step through what the agent did in a recorded run, accept what is left.
+Nothing to install yet? [Try both forms in the browser](https://jonathansolvesproblems.github.io/twinform-docs/try.html) plays the same seven sample items with the app's own code: pick an answer, step through what the agent did in a recorded run, accept what is left.
 
 What it writes to your site: a request type with its form in the space you choose, each time you publish an item, and comments on the one work item you name in section 6. **Hand over in Jira**, if you press it on an item, adds a work item under that one. When someone sends a request on a form it rebuilt, it fills in the values ServiceNow would have computed and says so in an internal comment. It never writes to ServiceNow.
 
@@ -22,14 +22,14 @@ What it writes to your site: a request type with its form in the space you choos
 2. On Twinform's **Settings** tab, choose your service space under **Service space**.
 3. On the **Catalog** tab, press **Load the sample catalog**.
 
-Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result (the [user guide](index.html) explains each status). You should see two items **Same** (Shared Mailbox, VPN Access), two that **wait for a person** (New Starter Kit, Vendor Account) and three that **differ** (Developer Laptop, Building Access Badge, Software Purchase).
+Twinform checks each item by playing the same requester answers through the ServiceNow form and the JSM form it built, and lists the result (the [user guide](https://jonathansolvesproblems.github.io/twinform-docs/index.html) explains each status). You should see two items **Same** (Shared Mailbox, VPN Access), two that **wait for a person** (New Starter Kit, Vendor Account) and three that **differ** (Developer Laptop, Building Access Badge, Software Purchase).
 
 To see the gate, open **New Starter Kit** and press **Publish to the portal**: it behaves the same in every scenario, but one decision waits for a person (its multi-row "Equipment" set becomes one long-text question), so Twinform refuses, says why, and writes nothing. No agent run is needed.
 
 ## 3. Let the agent rework an item
 
 1. Open **Developer Laptop**. Under **Fill in both forms** it opens on the answer that goes wrong: Linux. ServiceNow hides the docking station question, and the field-for-field copy still asks it. Pick another operating system and watch both forms react.
-2. Press **Rebuild with the agent**. The agent runs on Forge LLM. In testing, runs on this item took 14 to 21 seconds; allow up to three minutes. The page says the agent is working and refreshes on its own: there is no need to press the button again.
+2. Press **Rebuild with the agent**. The agent runs on Forge LLM. In testing, runs on this item took 9 to 22 seconds; allow up to three minutes. The page says the agent is working and refreshes on its own: there is no need to press the button again.
 3. The item should now be **Same**. Its page lists what the agent changed and why (here, the script became a condition on the form), and **Fill in both forms** now matches for Linux too.
 4. Nothing in Twinform is written for Developer Laptop alone: **Building Access Badge** differs too, for another reason (a field ServiceNow hides and saves on every request). Rebuild it the same way; the agent works it out from that item's own form and names what it cannot carry over for a person to accept.
 
@@ -74,7 +74,7 @@ The skill file the Rovo agent uses, [catalog-cutover/SKILL.md](https://github.co
 
 ## 9. Your own ServiceNow catalog (optional)
 
-On the **Settings** tab, enter an instance (for example `dev12345.service-now.com`; a free personal developer instance from [developer.servicenow.com](https://developer.servicenow.com) works), a user and its password, press **Connect and test**, then **Import from ServiceNow**. Twinform only reads, through the Table API; the tables it needs are in the [user guide](index.html). The password is kept in Forge secret storage.
+On the **Settings** tab, enter an instance (for example `dev12345.service-now.com`; a free personal developer instance from [developer.servicenow.com](https://developer.servicenow.com) works), a user and its password, press **Connect and test**, then **Import from ServiceNow**. Twinform only reads, through the Table API; the tables it needs are in the [user guide](https://jonathansolvesproblems.github.io/twinform-docs/index.html). The password is kept in Forge secret storage.
 
 ## The source
 

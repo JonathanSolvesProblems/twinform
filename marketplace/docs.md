@@ -28,8 +28,7 @@ The **Catalog** tab lists every item with its status:
 | Same | Every scenario shows, requires and submits the same in both forms. It can go on the portal. |
 | Same on submit | The forms differ while being filled in, but the request created is the same (Twinform computes a value when the request is created). |
 | Accepted by a person | It differed, and a person accepted each named difference in their own name. |
-| Waits for a person | It behaves the same, but something was lost on the way (for example a read-only field) and a person must accept it. |
-| Held for a person | It behaves differently, but every difference is named; a person must accept each one before it can be published. |
+| Waits for a person | Everything that changed is named: something was lost on the way (for example a read-only field), or the form behaves differently and the page says why. A person must accept each one before it can be published. |
 | Unproven | The ServiceNow form uses code Twinform cannot run (a server call such as GlideAjax or GlideRecord, or a ServiceNow script library), so it cannot prove the item is the same. |
 | Differs | It behaves differently and nobody has explained why yet. |
 
@@ -69,7 +68,7 @@ Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off
 - **Changed minds**: each scenario fills the form in once, from top to bottom. A requester who picks an answer and then changes it back is not played.
 - **Hidden answers**: ServiceNow can store an answer for a question it hides. The JSM request leaves it empty, and the item's page lists which.
 - **Tables with several rows**: asked as one text question, one row per line. What is typed in it is not compared, so a form with one always waits for a person.
-- **Server calls and script libraries**: a script that calls the ServiceNow server, or uses one of its script libraries, is not run; the item is held for a person.
+- **Server calls and script libraries**: a script that calls the ServiceNow server, or uses one of its script libraries, is not run; the item waits for a person.
 - **Widgets**: a barcode scanner, a list of search results or anything else ServiceNow draws with its own code is named, not rebuilt, and the item waits for a person.
 - **Notes between questions**: a note ServiceNow shows for some answers only is shown on JSM with the question it stands before. Twinform compares questions, not notes, and names each one.
 - **Prices**: each priced choice shows its price, as in ServiceNow, and the form opens with the item's price; JSM keeps no order total and no price on the request.
@@ -77,7 +76,7 @@ Ask the **Twinform** agent in Rovo "What is left before we switch ServiceNow off
 
 ## Data and privacy
 
-See the [privacy policy](privacy.html). Twinform keeps the imported catalog, its results and settings in Forge hosted storage on your site, and the Atlassian account ID of a person who accepts a difference.
+See the [privacy policy](https://jonathansolvesproblems.github.io/twinform-docs/privacy.html). Twinform keeps the imported catalog, its results and settings in Forge hosted storage on your site, and the Atlassian account ID of a person who accepts a difference.
 
 ## Support
 

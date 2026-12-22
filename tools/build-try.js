@@ -18,7 +18,7 @@ const ABOUT = {
   'Building Access Badge': 'Policies read a hidden field that a script fills in. On the copy that field is in plain view, and the lab questions never appear by themselves.',
   'Software Purchase': 'A script works out the price and the total while the requester types. A JSM form cannot calculate, so a person has to decide what the form should do instead.',
   'Vendor Account': 'A script asks ServiceNow\'s server whether the supplier already exists. Nothing outside ServiceNow can run that, and Twinform says so instead of guessing.',
-  'New Starter Kit': 'A table with several rows becomes one text question. Both forms match in every scenario, and publishing still waits for a person to accept the change.',
+  'New Starter Kit': 'A table with several rows becomes one text question. The copy matches in every scenario, and publishing still waits for a person to accept the change.',
   'Shared Mailbox': 'Plain UI policies on one select box. The copy already behaves the same.',
   'VPN Access': 'A checkbox that makes an end date required. The copy already behaves the same.',
 };
@@ -32,11 +32,11 @@ p{margin:0 0 12px;max-width:72ch}button{font:inherit;cursor:pointer}button:focus
 .pick button:hover{border-color:var(--soft)}.pick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;justify-content:space-between}.bar .pick{margin:4px 0}
 #verdict,#gate{font-weight:600;margin:10px 0}#gate:focus{outline:none}.bad{color:var(--red)}.waits{color:var(--amber)}.good{color:var(--green)}.bad::before{content:'\\2715\\00a0\\00a0'}.waits::before{content:'\\25CB\\00a0\\00a0'}.good::before{content:'\\2713\\00a0\\00a0'}
-#twin{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:stretch}
+#twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;align-items:stretch}
 .q{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.q p{margin:0}.q .name{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 .gone{background:none;border-style:dashed;color:var(--soft);font-size:15px}.wrong{border:2px solid var(--red);background:var(--redbg)}.named{border:2px solid #C98A00;background:var(--amberbg)}.named .why{color:var(--amber)!important}.q .why{color:var(--red);font-size:14px;margin-top:6px}
 .star{color:var(--red)}.note{font-weight:400;color:var(--soft);font-size:13px}.table{color:var(--soft)}
-select,input[type=text],input[type=date],textarea{font:inherit;color:inherit;width:100%;border:1px solid #B9B5AB;border-radius:4px;padding:6px 8px;background:#fff}select:disabled,input:disabled,textarea:disabled{background:#EFEDE7}
+select,input[type=text],input[type=date],textarea{font:inherit;color:inherit;width:100%;min-width:0;border:1px solid #B9B5AB;border-radius:4px;padding:6px 8px;background:#fff}select:disabled,input:disabled,textarea:disabled{background:#EFEDE7}
 .tick{display:inline-flex;align-items:center;gap:6px}.tick input{width:18px;height:18px}
 .link{background:none;border:0;padding:0;color:var(--green);text-decoration:underline}li{margin-bottom:6px;max-width:80ch}.small{font-size:14px;color:var(--soft)}
 #run{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}#run h2{margin:0 0 6px}#ask{font-size:18px;margin:4px 0 12px}#steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}#steps li{max-width:none;margin:0}

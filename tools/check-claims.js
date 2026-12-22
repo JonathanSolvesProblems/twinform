@@ -91,7 +91,7 @@ const PHRASINGS = [
   { re: /on (\d+) of the (\d+) forms no question then differs, against (\d+) for the agent/g,
     facts: (m) => [['corpus no question differs rules', +m[1]], ['corpus items', +m[2]], ['corpus no question differs agent', +m[3]]] },
   { re: /up to ([\d,]+) on one form/g, facts: (m) => [['corpus most changes tried by the rules', +m[1].replace(/,/g, '')]] },
-  { re: /(\d+) need a person's decision, each with the change named, and (\d+|one) calls? ServiceNow's server and stays? unproven/g,
+  { re: /(\d+) need a person's decision, each with the change named, and (\d+|one) stays? unproven/g,
     facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', num(m[2])]] },
   { re: /(\d+) of the agent's (\d+) need a person's decision/g, facts: (m) => [['corpus current named agent', +m[1]], ['corpus current items', +m[2]]] },
   { re: /The copy's (\d+) name themselves/g, facts: (m) => [['corpus current named literal', +m[1]]] },
@@ -105,9 +105,9 @@ const PHRASINGS = [
   { re: /(\d+) of the (\d+) come from one of them/g, facts: (m) => [['item Developer Laptop jsm portal scenarios', +m[1]], ['jsm portal scenarios', +m[2]]] },
   // The testing notes: "more forms are published now, 38 in all, and it is 96 of 96".
   { re: /(\d+) in all, and it is (\d+) of (\d+)\./g, facts: (m) => [['jsm portal forms', +m[1]], ['jsm portal agreed', +m[2]], ['jsm portal scenarios', +m[3]]] },
-  // The Best Agents write-up: "On 38 public forms it leaves none that differ with nothing said."
-  { re: /On (\d+) public forms it leaves (\d+|none) that differ with nothing said/g,
-    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', num(m[2])]] },
+  // The Best Agents write-up: "none of the 38 public forms differs with nothing said."
+  { re: /(\d+|none) of the (\d+) public forms differs? with nothing said/g,
+    facts: (m) => [['corpus current items', +m[2]], ['corpus current unexplained agent', num(m[1])]] },
   // The README's result table: a row per tier, the public forms split four ways, which add up to all of them.
   { re: /\| (Copied field for field|Fixed rules, the agent's tools|The agent) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|/g,
     facts: (m) => {

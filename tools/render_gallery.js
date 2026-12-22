@@ -164,7 +164,7 @@ function split(rows) {
   const PARTS = [
     { key: 'publishable', text: 'Can go live, nobody has to decide', style: `background:${ACCENT};color:#fff` },
     { key: 'named', text: "Change named, needs a person's decision", style: `background:#BFE3D3;color:${INK}` },
-    { key: 'unproven', text: "Uses code only ServiceNow can run", style: `background:${stripes};color:${INK}` },
+    { key: 'unproven', text: 'ServiceNow-only code, and no note explains it', style: `background:${stripes};color:${INK}` },
     { key: 'unexplained', text: 'Comes out wrong, and no note names it', style: `background:${RED};color:#fff` },
   ];
   return `<div class="legend four">${PARTS.map((p) => `<span><i style="${p.style}"></i>${p.text}</span>`).join('')}</div>
@@ -358,7 +358,7 @@ const SLIDES = [
       { name: 'Fixed rules', small: "the agent's tools, no model", tier: 'rules' },
       { name: 'The agent', small: 'Claude on Forge LLM', tier: 'agent' },
     ])}</div>
-    <div class="said"><p>What each wrote about the same script, "${SCRIPT.name}" on "${SCRIPT.form}":</p>
+    <div class="said"><p>What each wrote about the same script, "${SCRIPT.name}", on a form that asks for a cloud server:</p>
       <div><b>Fixed rules</b><q>${words(rules.detail)}</q><q class="to">${words(rules.proposal)}</q></div>
       <div class="on"><b>The agent</b><q>${words(agent.detail)}</q><q class="to">${words(agent.proposal)}</q></div>
     </div>`;

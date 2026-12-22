@@ -12,9 +12,9 @@ I've built ServiceNow catalogs for a living, two years at Cirque du Soleil and t
 
 The request catalog is where the whole company asks for things: a laptop, a new hire's setup, a software purchase, a door badge. When those forms move from ServiceNow to Jira Service Management (JSM), copying the fields is the easy part. What the form does while you fill it in lives in UI policies and client scripts that nobody has opened in years. Hide the docking station if they pick Linux. Ask for a supervisor only for the server room. The copied form looks right, then it quietly behaves differently, and someone in IT, HR or finance ends up chasing the answer it never asked for.
 
-These moves can be big and rushed. One car parts maker took over 200 request types across "as is", because [its ServiceNow license was about to expire](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/). And the Marketplace app that moves ServiceNow tickets into JSM lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration).
+These moves can be big and rushed. One car parts maker took over 200 request types across "as is", because [its ServiceNow license was about to expire](https://partners.sngular.com/atlassian/en/success-story-migration-from-servicenow-to-jira-service-management/). And one Marketplace app that moves ServiceNow tickets into JSM lists scripts under ["Rebuild manually in JSM"](https://marketplace.atlassian.com/apps/1222255/servicenow-to-jsm-migration-by-help-desk-migration).
 
-Partners who do these moves already map each catalog item to a request type. I looked for one that fills in both forms and shows what changed, and didn't find it. So I built the check.
+I looked for a tool that fills in both forms and shows what changed, and didn't find one. So I built it.
 
 ## What it does
 
@@ -26,7 +26,7 @@ Here is one form, start to finish. "Income" is part of a loan application Servic
 
 1. Copied field for field, simple policies included, that section can't be built: the rule behind it reads a question the JSM form doesn't have.
 2. The agent showed the section to everyone, said so, and suggested a "Has Co-Borrower" tick box instead.
-3. The person who owns the form (here, me) answers in a sentence: "Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked."
+3. The person who owns the form (here, me) answers in a sentence: "Ask 'Has Co-Borrower' as a tick box, and show the co-borrower income section only when it is ticked."
 4. The agent made that change, took back the two notes that were no longer true, and left the link to the loan case alone, because nobody had decided that part.
 5. The owner checks the result, accepts what still differs in their own name, and it goes to the portal. The page lists who accepted what and when, and they can take it back. If the form later changes on one of those questions, that acceptance is open again.
 
