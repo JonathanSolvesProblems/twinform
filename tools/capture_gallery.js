@@ -689,7 +689,7 @@ const SHOTS = {
         // "38 of 121 items", "38 out of 121", or "38 items can go on the portal now, out of 121".
         canGoNow: num(/(\d+)(?: items? can go on the portal now,?)? (?:out )?of (\d+)/), items: num(/(\d+)(?: items? can go on the portal now,?)? (?:out )?of (\d+)/, 2),
         waitForAPerson: either(/waiting for a person \((\d+) items?\)/i, /(\d+) items? (?:are )?waiting for a person/i),
-        notExplainedYet: either(/not (?:yet )?explained(?: yet)? \((\d+) items?\)/i, /(\d+) items? (?:have differences that )?(?:are )?not (?:yet )?explained/i),
+        notExplainedYet: either(/not (?:yet )?explained(?: yet)? \((\d+) items?\)/i, /(\d+) items? (?:ha(?:ve|s) (?:a )?differences? that )?(?:are |is )?not (?:yet )?explained/i),
       };
       await shot(cdp, `${OUT}/rovo-answer.png`, clip);
       writeFileSync(`${OUT}/rovo-answer.json`, `${JSON.stringify({ askedAt: new Date().toISOString(), agent: 'Twinform (Rovo agent, Jira)', question: QUESTION, answer, counts }, null, 2)}\n`);

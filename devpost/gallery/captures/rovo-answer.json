@@ -1,12 +1,12 @@
 {
-  "askedAt": "2026-12-22T00:16:57.581Z",
+  "askedAt": "2026-12-22T02:45:54.271Z",
   "agent": "Twinform (Rovo agent, Jira)",
   "question": "What is left before we switch ServiceNow off?",
-  "answer": "Currently, 38 out of 121 items are ready for the portal.\n\nItems waiting for a person (70 items)\n\nThe owners of these items need to accept specific differences. For example:\n\nA ServiceNow table with no Jira counterpart is asked as text: (29 items, e.g., Add/Remove users from group, Big Data Analysis)\n\nA field that defaults to the requester starts empty and is filled on submit: (23 items, e.g., Apple USB-C charge cable, Camtasia)\n\nSomething a JSM form cannot do: (21 items, e.g., Assets, Barcode Scanning Test)\n\nItems not explained yet (13 items)\n\nThese items have differences that haven't been reviewed or require a live check:\n\nUnproven (8 items): These require a live check because the form calls the ServiceNow server. For example, on Amazon Linux v1, ServiceNow accepts the form while JSM stops it because fields like CloudAccount and Location are blocked.\n\nDiffers (5 items): For example, on Clone group membership, ServiceNow accepts the form but JSM stops it because select_group_which_needs_to_be_cloned is blocked.\n\nProcess and Portal Setup\n\nApprovals, routing, and fulfillment are not compared or rebuilt, so they must be set up in Jira Service Management before switching ServiceNow off. This includes flows like Service Catalog item request (33 items) and Service Catalog Request Price Approval (7 items), and delivery plans like IT Service - General (3 items).\n\nAdditionally, 4 published forms (e.g., Apple iPhone 13, Developer Laptop) are not yet in a portal group; customers can only reach them via a direct link until they are added in Jira.\n\nYou can track the full state on the \nITO-9642: Move the ServiceNow service catalog to the IT Support portal\nOpen\n.",
+  "answer": "Currently, 38 items can go on the portal now out of 121.\n\nHere is what is left before you can switch ServiceNow off:\n\n82 items are waiting for a person to accept differences. For example, the item owner for Add/Remove users from group needs to decide on a ServiceNow table with no Jira counterpart being asked as text.\n\n1 item is not explained yet: Borrower is unproven because its form calls the ServiceNow server; only a live check can decide if the difference in the \"Select Previously Submitted Current Home\" field is acceptable.\n\n38 published forms (like AWS account request and Developer Laptop) are not in any portal group yet, so customers can only reach them by link until they are added in Jira.\n\nApprovals, routing, and fulfilment are not compared or rebuilt by Twinform. You still need to set up the 7 ServiceNow processes behind these forms in JSM, such as the Service Catalog item request flow (used by 33 items) and Service Catalog Request Price Approval (7 items).\n\nThe decision for Barcode Scanning Test is being made on \nITO-9643: Decide before cutover: Barcode Scanning Test (1 difference from ServiceNow)\nOpen\n. You can track the full state on the \nITO-9642: Move the ServiceNow service catalog to the IT Support portal\nOpen\n work item.",
   "counts": {
     "canGoNow": 38,
     "items": 121,
-    "waitForAPerson": 70,
-    "notExplainedYet": 13
+    "waitForAPerson": 82,
+    "notExplainedYet": 1
   }
 }

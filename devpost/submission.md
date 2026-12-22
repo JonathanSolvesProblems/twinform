@@ -75,8 +75,8 @@ https://www.youtube.com/watch?v=TOnZjrhbwEc
 ## Try it out links
 
 ```
+https://jonathansolvesproblems.github.io/twinform-docs/try.html
 https://jonathansolvesproblems.github.io/twinform-docs/judges.html
-https://jonathansolvesproblems.github.io/twinform-docs/
 https://github.com/JonathanSolvesProblems/twinform
 https://jonathansolvesproblems.com/blog/twinform-servicenow-catalog-jira-service-management-parity/
 ```
@@ -95,7 +95,9 @@ devpost/story.md, from "## Inspiration" to the end (the HTML comment, the title 
 ## Testing instructions
 
 ```
-The full guide, about 20 minutes: https://jonathansolvesproblems.github.io/twinform-docs/judges.html
+First, with nothing to install: https://jonathansolvesproblems.github.io/twinform-docs/try.html runs the app's own check on seven sample forms in your browser. Press "See what the agent did with this form", then "Play the run", to follow one of its recorded runs step by step, and accept what is left (no model runs there).
+
+Then the app itself. The full guide, about 20 minutes: https://jonathansolvesproblems.github.io/twinform-docs/judges.html
 
 1. You need a Jira Service Management Cloud site where you are a site administrator, and one service space. Your Codegeist development site (forge site provision) is the best fit: it has Rovo and service spaces already. On a new site, "Welcome to Service Collection" has a Create space button; otherwise Spaces, Create space. Choose Service management, the "Basic IT service management" template, Use template, any name, Create space.
 2. Open the installation link and install Twinform on that site.
@@ -103,11 +105,11 @@ The full guide, about 20 minutes: https://jonathansolvesproblems.github.io/twinf
 4. Open Developer Laptop. Under "Fill in both forms" it opens on Linux: ServiceNow hides the docking station question, and the field-for-field copy still asks it. Pick other answers and watch both forms react.
 5. Press "Rebuild with the agent". In testing, runs on this item took 14 to 21 seconds; allow up to three minutes. It then reads Same, and the page lists what the agent changed and why. Agent runs are paid by me, not you, and capped at 10 a day and 30 a month per site; past the cap, the button says so and when it resets.
 6. Press "Publish to the portal", then "Open it on the portal", and choose Linux: the docking station question disappears, as it does in ServiceNow. The item's page also lists two steps Jira gives apps no way to do, each with its link.
-7. Open New Starter Kit and press "Publish to the portal": Twinform refuses, because one decision waits for a person. Under "Decide something else", type: Always ask where the equipment should be shipped, even when they do not work remotely. Press "Send to the agent". The agent changes that one thing and both forms are played again. Press "Accept in my name" on each line, and Publish now goes through. An acceptance covers what you saw: if the form later changes on that question, it is open again. "Undo the last decision" puts the form back.
+7. Open New Starter Kit and press "Publish to the portal": Twinform refuses, because one decision waits for a person. Under "Decide something else", type: Always ask where the equipment should be shipped, even when they do not work remotely. Press "Send to the agent". The agent changes that one thing and both forms are played again. Press "Accept in my name" on each line, and Publish now goes through. An acceptance covers what you saw: if the form later changes on that question, it is open again. "Undo the last decision" puts the form back, and the page then says the portal still has the one you published.
 8. Optional: a work item key on the Settings tab (press "Save the work item") adds the Twinform cutover panel to that work item. If your site has Rovo, the Twinform agent answers "What is left before we switch ServiceNow off?".
 9. Optional, MCP: on admin.atlassian.com open Apps, Sites, your site, Connected apps, Twinform, and turn on its tools. In an MCP client such as Claude Code, add the server with: claude mcp add --transport http twinform https://mcp.atlassian.com/forge/b91f5e41-25d9-40b0-8b90-a57824ddb999 . Run /mcp, sign in with your site's Atlassian account, and ask "What is left before we switch ServiceNow off?".
 
-The demo video was recorded on 13 December. Since then the app gained "Fill in both forms" and "Decide something else", and its check became stricter, so the page looks a little different and the sample shows three forms that differ. The video says 45 of 45 scenarios agree on the JSM portal; I have published a fourth form since, and it is now 48 of 48.
+The demo video was recorded on 13 December. Since then the app gained "Fill in both forms" and "Decide something else", and its check became stricter, so the page looks a little different and the sample shows three forms that differ. The video says 45 of 45 scenarios agree on the JSM portal; I have published 38 forms since, and it is now 96 of 96. It also says a copy leaves 18 public forms unexplained, fixed rules 9 and the agent 2: on 21 December I fixed the check, which had missed reasons that were written down, and it is now 16, 7 and none.
 
 What it writes to your site: a request type with its form for each item you publish, comments on the one work item you name, and a work item under it if you press "Hand over in Jira". It never writes to ServiceNow.
 ```
@@ -123,7 +125,7 @@ Twinform is a Forge app for Jira and Jira Service Management, built and run enti
 ```
 Two agents share the work. Neither can publish, or accept anything without a person confirming.
 
-The first runs inside the app on Forge LLM (Claude). It gets one form, the scenarios where the two products behave differently, and five tools: set_visibility, set_question, add_rule, flag_difference and inspect_parity. For each rule it chooses between a condition on the form, a rule that runs when the request is created, or telling a person that JSM cannot do it. After every change both forms are played again and it reads what still fails. When the owner of a form answers in a sentence ("Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked"), the agent changes that one thing, takes back its notes that are no longer true, and leaves the rest alone. On 38 public forms it leaves 2 that differ with nothing said, where fixed rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4.
+The first runs inside the app on Forge LLM (Claude). It gets one form, the scenarios where the two products behave differently, and five tools: set_visibility, set_question, add_rule, flag_difference and inspect_parity. For each rule it chooses between a condition on the form, a rule that runs when the request is created, or telling a person that JSM cannot do it. After every change both forms are played again and it reads what still fails. When the owner of a form answers in a sentence ("Ask Has Co-Borrower as a tick box, and show the co-borrower income section only when it is ticked"), the agent changes that one thing, takes back its notes that are no longer true, and leaves the rest alone. On 38 public forms it leaves none that differ with nothing said, where fixed rules with the same tools leave 7. That is not 38 forms fixed: 35 need a person's decision, each with the change named, and one calls ServiceNow's server and stays unproven.
 
 The second is the Twinform agent in Rovo, with five actions (what-is-left, list-items, item-status, rebuild-item, accept-difference) and a skill, catalog-cutover. It answers "What is left before we switch ServiceNow off?" where the team already works, and carries a decision to the first agent. Starting a paid run or accepting a difference shows a card to confirm, and needs a Jira administrator, checked as the person asking.
 ```

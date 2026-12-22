@@ -18,9 +18,9 @@ I wanted to know what changed before the switch, so I built the check.
 
 ## What it does
 
-Twinform is a Forge app for the team doing the move. It reads a ServiceNow catalog (it never writes to it), rebuilds each item as a JSM request type with its own form, then fills in both forms with the same answers and compares what each one shows, requires and submits. It does that in simulators, which I graded on the two real portals. You can also do it yourself on any item: pick an answer, and both forms react side by side with the differences marked.
+Twinform is a Forge app for the team doing the move. It reads a ServiceNow catalog (it never writes to it), rebuilds each item as a JSM request type with its own form, then fills in both forms with the same answers and compares what each one shows, requires and submits. It does that in simulators, which I graded on the two real portals. You can also do it yourself on any item: pick an answer, and both forms react side by side with the differences marked. [Try that in your browser](https://jonathansolvesproblems.github.io/twinform-docs/try.html), with nothing to install.
 
-An agent (Claude on Forge LLM) works on what differs. For each rule it picks between a condition on the form, a rule that runs when the request is created, or telling a person that JSM can't do it. After every change, both forms are filled in again and it sees what still differs.
+An agent (Claude on Forge LLM) works on what differs. For each rule it picks between a condition on the form, a rule that runs when the request is created, or telling a person that JSM can't do it. After every change, both forms are filled in again and it sees what still differs. That same page plays its recorded runs one step at a time.
 
 Here is one form, start to finish. "Income" is part of a loan application ServiceNow published as a sample app. Its co-borrower section only shows when the loan case in the page link has a co-borrower, and a JSM form can't look that up.
 
@@ -32,7 +32,7 @@ Here is one form, start to finish. "Income" is part of a loan application Servic
 
 Until step 5, "Publish to the portal" refuses, whatever the agent says.
 
-The rest happens where the team already works. The Jira work item for the migration gets a panel with what is ready, what waits for a decision and why, and which ServiceNow workflows are still to set up in Jira. The Twinform agent in Rovo answers "What is left before we switch ServiceNow off?", and so does Claude Code over MCP. Every night Twinform reads ServiceNow again and checks what changed.
+The rest happens where the team already works. The Jira work item for the migration gets a panel with what is ready, what waits for a decision and why, and which ServiceNow workflows are still to set up in Jira. The Twinform agent in Rovo answers "What is left before we switch ServiceNow off?", and so does Claude Code over MCP. Every night Twinform reads ServiceNow again, checks what changed, and says which forms on the portal are now out of date.
 
 ## How I built it
 
@@ -45,17 +45,19 @@ The longer version is [on my blog](https://jonathansolvesproblems.com/blog/twinf
 
 ## Challenges I ran into
 
-**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 48 of 48 agree, over the four forms I had published, 37 of them on one form. The script never submits, so what happens after Submit isn't graded.
+**Trusting my own check.** Both forms are played in simulators I wrote, so I graded them on the real portals, with a script that fills in the same forms on ServiceNow's Service Portal and the JSM customer portal. ServiceNow's proved me wrong five times, and each one is fixed and tested. Now 102 of 102 scenarios agree on its demo catalog and 58 of 58 on public forms. Another 49 and 151 call ServiceNow's server, so I don't count them either way. On the JSM portal, 96 of 96 agree, over the 38 forms I've published. Most of those are simple, and one form has 37 of them. The script never submits, so what happens after Submit isn't graded.
 
 **Jira had its own surprises.** The portal ignores a "hide" condition that the API happily saves, so Twinform writes every hide as "show when not". An app also can't put a request type in a portal group or hide Jira's Summary, so the item's page tells you those two steps and links to them.
 
-**What it can't do.** It can't run server calls, so a form that makes one while it's being filled in is marked unproven, never the same. (Income isn't one of those: its server call only runs when it's opened from a loan case.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. Approvals and workflows are named, not rebuilt.
+**What it can't do.** It can't run server calls, so a form that makes one while it's being filled in never counts as the same: a person has to try that part. (Income isn't one of those: its server call only runs when it's opened from a loan case.) It fills each form in once, from top to bottom, so someone who changes an answer back isn't covered. A table with several rows becomes one text question. Approvals and workflows are named, not rebuilt.
 
 ## Accomplishments that I'm proud of
 
-I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 18 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 9. The agent leaves 2.
+My test site holds 121 forms: ServiceNow's demo catalog, the public ones below and a few I wrote. One click put 34 forms on the portal in 60 seconds, each checked again on the way, and 83 are held back with the reason written on each.
 
-Of the agent's other forms, 28 wait for a person, each with the change named, and 6 call ServiceNow's server and stay unproven. A note only counts for the exact question or script it names, and the fixed rules can write the same notes. Whether a note is right is for the person who accepts it to judge.
+I ran it on 38 forms from public ServiceNow catalogs on GitHub, none of them mine. Copied field for field, simple policies included, 16 of them behave differently and nothing says why. Fixed rules using the agent's own tools leave 7. The agent leaves none. (The video says 18, 9 and 2. My check was missing reasons that were written down, and fixing it moved all three.)
+
+That doesn't mean the forms are all fixed: 35 need a person's decision, each with the change named, and one calls ServiceNow's server and stays unproven. A note only counts for the exact question or script it names, and the fixed rules can write the same notes. Whether a note is right is for the person who accepts it to judge.
 
 What the model adds is the explanation: it names the change and suggests a fix. It doesn't publish more on its own. Only 2 of the 38 can go live without a person deciding something, whichever of the three does the work. And where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent.
 

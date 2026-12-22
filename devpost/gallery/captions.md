@@ -36,7 +36,7 @@ Source: results/ablation-no-llm.json, results/agent-catalog.json · node tools/a
 
 Filter by what is ready, what waits for a person, what nobody has explained and what is published.
 
-Source: Live capture, Twinform admin page, 2026-12-21, other companies' product names blurred · tools/capture_gallery.js catalog
+Source: Live capture, Twinform admin page, 2026-12-21, other companies' product names blurred · results/publish-batch.json
 
 ## 07-cutover-panel.png
 
@@ -58,7 +58,7 @@ Source: devpost/gallery/captures/mcp-skill.json, mcp-decide.json, 2026-12-21, Cl
 
 ## 10-graded-live.png
 
-A form that calls ServiceNow's server is marked unproven, never the same: the simulator cannot run that call.
+A scenario that calls ServiceNow's server is marked unproven and never counted as agreeing.
 
 Source: results/live-snow-sample.json, -demo.json, -corpus.json, live-jsm.json · node tools/live-snow.js, live-jsm.js
 

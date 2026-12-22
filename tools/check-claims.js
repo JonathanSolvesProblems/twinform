@@ -17,6 +17,8 @@ import { previewChecks } from './preview.js';
 const FACTS = loadFacts();
 
 // ---- Phrasings: a pattern, and the facts its captures must equal ---------------------------
+// A small number may be written as a word: "The agent leaves none", "one calls ServiceNow's server".
+const num = (s) => (/^none$/i.test(s) ? 0 : /^one$/i.test(s) ? 1 : +s);
 const PHRASINGS = [
   { re: /\(A1 to A(\d+)\)/g, facts: (m) => [['assumptions on the ServiceNow side', `A1 to A${m[1]}`]] },
   { re: /\(J1 to J(\d+)\)/g, facts: (m) => [['assumptions on the JSM side', `J1 to J${m[1]}`]] },
@@ -56,25 +58,30 @@ const PHRASINGS = [
   { re: /Of (\d+) items from real public ServiceNow catalogs, a literal translation leaves (\d+) behaving differently with no named cause, fixed rules with the agent's own tools leave (\d+), and the agent leaves (\d+)/g,
     facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained literal', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
   // The write-up's result, with the rest of the forms beside it: "38 forms from public ServiceNow
-  // catalogs", "Copied field for field, simple policies included, 18 of them behave differently and nothing
-  // says why. Fixed rules using the agent's own tools leave 9. The agent leaves 2." Then "Of the agent's
-  // other forms, 28 wait for a person, each with the change named, and 6 call ServiceNow's server and stay
-  // unproven" (what the copy and the rules leave unproven is in the README's table and on the slide).
+  // catalogs", "Copied field for field, simple policies included, 16 of them behave differently and nothing
+  // says why. Fixed rules using the agent's own tools leave 7. The agent leaves none." Then "35 need a
+  // person's decision, each with the change named, and one calls ServiceNow's server and stays unproven" (what the
+  // copy and the rules leave unproven is in the README's table and on the slide).
   { re: /(\d+) forms from public ServiceNow catalogs/g, facts: (m) => [['corpus current items', +m[1]]] },
-  { re: /[Cc]opied field for field,(?: simple policies included,)? (\d+) of (?:them|the (\d+)) behave differently and nothing says why\. Fixed rules using the agent's own tools leave (\d+)\. The agent leaves (\d+)\./g,
-    facts: (m) => [['corpus current unexplained literal', +m[1]], ...(m[2] ? [['corpus current items', +m[2]]] : []), ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', +m[4]]] },
-  { re: /(\d+) wait for a person, each with the change named, and (\d+) call ServiceNow's server and stay unproven/g,
-    facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', +m[2]]] },
+  { re: /[Cc]opied field for field,(?: simple policies included,)? (\d+) of (?:them|the (\d+)) behave differently and nothing says why\. Fixed rules using the agent's own tools leave (\d+)\. The agent leaves (\d+|none)\./g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ...(m[2] ? [['corpus current items', +m[2]]] : []), ['corpus current unexplained rules', +m[3]], ['corpus current unexplained agent', num(m[4])]] },
+  { re: /(\d+) need a person's decision, each with the change named, and (\d+|one) calls? ServiceNow's server and stays? unproven/g,
+    facts: (m) => [['corpus current named agent', +m[1]], ['corpus current unproven agent', num(m[2])]] },
+  { re: /(\d+) of the agent's (\d+) need a person's decision/g, facts: (m) => [['corpus current named agent', +m[1]], ['corpus current items', +m[2]]] },
+  { re: /The copy's (\d+) name themselves/g, facts: (m) => [['corpus current named literal', +m[1]]] },
+  // The testing notes, on what moved since the video: "it is now 16, 7 and none".
+  { re: /reasons that were written down, and it is now (\d+), (\d+) and (\d+|none)\./g,
+    facts: (m) => [['corpus current unexplained literal', +m[1]], ['corpus current unexplained rules', +m[2]], ['corpus current unexplained agent', num(m[3])]] },
   { re: /[Oo]nly (\d+) of the (\d+) can go live without a person deciding something, whichever of the three does the work/g,
     facts: (m) => [['corpus current publishable literal', +m[1]], ['corpus current publishable rules', +m[1]], ['corpus current publishable agent', +m[1]], ['corpus current items', +m[2]]] },
   // "where the forms are simple, like ServiceNow's demo catalog, fixed rules do as well as the agent": true
   // while the agent leaves no fewer open than the rules do.
   { re: /like ServiceNow's demo catalog, fixed rules do as well as the agent/g,
     facts: () => [['demo current open rules', FACTS['demo current open agent']], ['demo current unexplained rules', FACTS['demo current unexplained agent']]] },
-  // The Best Agents write-up: "On 38 public forms it leaves 2 that differ with nothing said, where fixed
-  // rules with the same tools leave 9; another 6 call ServiceNow's server and stay unproven, against 4".
-  { re: /On (\d+) public forms it leaves (\d+) that differ with nothing said, where fixed rules with the same tools leave (\d+); another (\d+) call ServiceNow's server and stay unproven, against (\d+)/g,
-    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', +m[2]], ['corpus current unexplained rules', +m[3]], ['corpus current unproven agent', +m[4]], ['corpus current unproven rules', +m[5]]] },
+  // The Best Agents write-up: "On 38 public forms it leaves none that differ with nothing said, where
+  // fixed rules with the same tools leave 7".
+  { re: /On (\d+) public forms it leaves (\d+|none) that differ with nothing said, where fixed rules with the same tools leave (\d+)/g,
+    facts: (m) => [['corpus current items', +m[1]], ['corpus current unexplained agent', num(m[2])], ['corpus current unexplained rules', +m[3]]] },
   // The README's result table: a row per tier, the public forms split four ways, which add up to all of them.
   { re: /\| (Copied field for field|Fixed rules, the agent's tools|The agent) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|/g,
     facts: (m) => {
@@ -129,7 +136,9 @@ const RETIRED = [
 
 // The docs a reader sees: the README, the skill, the agent prompt and every write-up file in devpost/.
 const DOCS = ['README.md', 'skills/catalog-cutover/SKILL.md', 'prompts/agent-prompt.md',
-  ...(existsSync('devpost') ? readdirSync('devpost').filter((f) => f.endsWith('.md')).map((f) => join('devpost', f)) : [])];
+  // The demo script is not one of them: it is what the video says, and the video keeps what it said the
+  // day it was recorded (the testing notes in submission.md say what moved since).
+  ...(existsSync('devpost') ? readdirSync('devpost').filter((f) => f.endsWith('.md') && f !== 'demo-script.md').map((f) => join('devpost', f)) : [])];
 
 const checks = [];
 for (const doc of DOCS.filter(existsSync)) {
