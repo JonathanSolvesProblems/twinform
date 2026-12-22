@@ -25,7 +25,7 @@ admin accepts them for that site.
   they answer); starting an agent run or accepting a difference through them needs a Jira
   administrator.
 - **Who starts agent runs.** The agent runs on Forge LLM, capped at 10 runs a day and 30 a month
-  on each site. Past the limit, a run asked for on one item is refused with the time the limit
+  on each site (10 a month on the Marketplace version). Past the limit, a run asked for on one item is refused with the time the limit
   resets; items picked by the catalog button wait instead, and start on their own when it resets.
 
 ## Limits of liability

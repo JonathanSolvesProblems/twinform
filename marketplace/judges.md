@@ -4,7 +4,7 @@ These steps take a fresh Jira Service Management site from nothing to a rebuilt 
 
 Nothing to install yet? [Try both forms in the browser](try.html) plays the same seven sample items with the app's own code: pick an answer, step through what the agent did in a recorded run, accept what is left.
 
-What it writes to your site: a request type with its form in the space you choose, each time you publish an item, and comments on the one work item you name in section 6. **Hand over in Jira**, if you press it on an item, adds a work item under that one. Nothing else, and it never writes to ServiceNow.
+What it writes to your site: a request type with its form in the space you choose, each time you publish an item, and comments on the one work item you name in section 6. **Hand over in Jira**, if you press it on an item, adds a work item under that one. When someone sends a request on a form it rebuilt, it fills in the values ServiceNow would have computed and says so in an internal comment. It never writes to ServiceNow.
 
 ## What you need
 
@@ -78,7 +78,7 @@ On the **Settings** tab, enter an instance (for example `dev12345.service-now.co
 
 ## The source
 
-The code, the tests and the script that recomputes every figure in the write-up are at [github.com/JonathanSolvesProblems/twinform](https://github.com/JonathanSolvesProblems/twinform). `npm install`, `npm test` and `node tools/check-claims.js` run without an account.
+The code, the tests and the script that checks the measured figures in the write-up are at [github.com/JonathanSolvesProblems/twinform](https://github.com/JonathanSolvesProblems/twinform). `npm install`, `npm test` and `node tools/check-claims.js` run without an account.
 
 ## If something does not work
 

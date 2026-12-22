@@ -117,7 +117,12 @@ export async function saveFormTemplate(projectKey, design, requestTypeId, existi
     },
   };
   if (existingFormId) {
-    return call(route`/forms/project/${projectKey}/form/${existingFormId}`, { method: 'PUT', body });
+    try {
+      return await call(route`/forms/project/${projectKey}/form/${existingFormId}`, { method: 'PUT', body });
+    } catch (e) {
+      // Someone deleted the form in Jira: make it again instead of refusing every later publish.
+      if (e.status !== 404) throw e;
+    }
   }
   return call(route`/forms/project/${projectKey}/form`, { method: 'POST', body });
 }

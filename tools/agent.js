@@ -31,6 +31,7 @@ for (const f of folders) {
     spent += cost;
     const c = r.parity.counts;
     console.log(`   ${r.outcome} -> ${r.parity.status}  same ${c.same} / submit-only ${c.same_on_submit} / differs ${c.differs} / unproven ${c.unproven}  tools ${r.trace.length}  $${cost.toFixed(3)}  ${(r.ms / 1000).toFixed(0)}s`);
+    if (r.outcome === 'model_error') { console.log(`   the model could not be reached: ${r.trace.at(-1)?.error}`); process.exitCode = 1; }
     if (r.parity.unexplained.length) console.log(`   unexplained: ${r.parity.unexplained.slice(0, 6).join('; ')}`);
     console.log(`   ${r.summary.replace(/\s+/g, ' ').slice(0, 400)}`);
     results.push({ source: path.basename(f), item: r.parity.item, outcome: r.outcome, status: r.parity.status, parity: r.parity, plan: r.plan, decisions: r.decisions, trace: r.trace, summary: r.summary, usage: r.usage, cost, model: r.model, effort, ms: r.ms });

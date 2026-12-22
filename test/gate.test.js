@@ -8,7 +8,7 @@ import { agentStartPlan } from '../src/agent/rebuild.js';
 import { baselinePlan } from '../src/core/convert/baseline.js';
 import { createSession, runTool } from '../src/agent/tools.js';
 import { parityForItem, afterAccepting, acceptLossInPlan, carryAcceptances, reopenChanged, lossesOf, flagId, shownId, PUBLISHABLE } from '../src/core/parity/run.js';
-import { scenariosFor } from '../src/core/parity/scenarios.js';
+import { scenariosFor, triggerVariables } from '../src/core/parity/scenarios.js';
 import { parseQuery, termsOf } from '../src/core/snow/query.js';
 import { registerHooks } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -115,6 +115,39 @@ test('a value a rule compares with is one of the answers tried', () => {
   plan.rules = [{ id: 'r1', name: 'x', source: 'x', when: null, set: [{ var: 'mailbox_address', expr: "if(lower(mailbox_address) == 'sales', 'support', mailbox_address)" }] }];
   assert.ok(scenariosFor(it, { plan }).scenarios.some((s) => s.values.mailbox_address === 'sales'));
   assert.ok(parityForItem(it, plan).diffs.some((d) => d.var === 'mailbox_address' && d.dim === 'value_submitted'));
+});
+
+test('a question that only a policy script reads is varied, however the script names it', () => {
+  const list = (...values) => values.map((value, order) => ({ value, label: value, order }));
+  for (const read of ["g_form.getValue('region')", "g_form.getValue('variables.region')", 'g_form.getValue(f)']) {
+    const it = made([v('region', 'select', { choices: list('CA', 'US') }), v('kind', 'select', { choices: list('Standard', 'Rush') }), v('approver', 'single_line')], [
+      { ...policy('approver for a rush', 'kind=Rush', []), runScripts: true, scriptTrue: `function onCondition() { var f = 'region'; g_form.setValue('approver', ${read} == 'US' ? 'us-team' : 'ca-team'); }` },
+    ]);
+    assert.ok(['kind', 'region'].every((n) => triggerVariables(it).some((x) => x.name === n)), read);
+    // A rule that forgets the region is caught, so the form cannot be published.
+    const session = createSession(it, agentStartPlan(it));
+    runTool(session, 'add_rule', { name: 'r', source: 'policy:approver for a rush', when: [[{ variable: 'kind', op: 'in', values: ['Rush'] }]], set: [{ variable: 'approver', expression: "'ca-team'" }], reason: 'x' });
+    assert.equal(session.plan.rules.length, 1, read);
+    const r = parityForItem(it, session.plan);
+    assert.ok(r.diffs.some((d) => d.var === 'approver'), `${read}: ${r.status}`);
+    assert.ok(!PUBLISHABLE.has(r.status), read);
+  }
+});
+
+test('a form deleted in Jira is made again on the next publish, and any other refusal is passed on', async () => {
+  const { saveFormTemplate } = await import('../src/forge/jsm.js');
+  const before = global.__forge_fetch__;
+  const calls = [];
+  const reply = (status, body) => ({ ok: status < 400, status, headers: new Map(), text: async () => JSON.stringify(body), json: async () => body });
+  let put = 404;
+  global.__forge_fetch__ = async (what, path, init) => { calls.push(init.method); return init.method === 'PUT' ? reply(put, { errorMessages: ['no'] }) : reply(200, { id: 'form-2' }); };
+  try {
+    assert.equal((await saveFormTemplate('ITS', {}, '7', 'form-1')).id, 'form-2');
+    assert.deepEqual(calls, ['PUT', 'POST']);
+    put = 400;
+    await assert.rejects(saveFormTemplate('ITS', {}, '7', 'form-1'), /400/);
+    assert.deepEqual(calls, ['PUT', 'POST', 'PUT']);
+  } finally { global.__forge_fetch__ = before; }
 });
 
 test('a submit blocked by different questions in different scenarios is explained when each is named, and only then', () => {

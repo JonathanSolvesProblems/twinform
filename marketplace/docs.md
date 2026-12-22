@@ -46,7 +46,7 @@ Open an item to see:
 
 **Rebuild with the agent** on an item, or **Rebuild N items with the agent** on the catalog, starts an agent on Forge LLM. It changes the form (conditions, questions, rules that run when a request is created) or names a difference for a person, and Twinform checks the result again after every change. Its decisions and reasons are kept on the item.
 
-Agent runs are limited to 10 a day and 30 a month on each site. Past the limit, **Rebuild with the agent** says so and when the limit resets; items picked by the catalog button wait instead, and start on their own when it resets.
+Agent runs are limited to 10 a day and 30 a month on each site (10 a month on the Marketplace version). Past the limit, **Rebuild with the agent** says so and when the limit resets; items picked by the catalog button wait instead, and start on their own when it resets.
 
 ## 4. Decide and publish
 

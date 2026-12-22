@@ -30,7 +30,8 @@ for (const f of folders) {
     results.push(r);
     const c = r.counts;
     console.log(`${r.status.padEnd(15)} ${String(r.scenarios).padStart(5)} sc  same ${c.same} / submit-only ${c.same_on_submit} / differs ${c.differs} / unproven ${c.unproven}  ${r.source} :: ${item.name}`);
-    for (const d of r.diffs.slice(0, 6)) console.log(`      ${d.dim.padEnd(15)} ${d.var}  (${d.scenarios} sc)  snow=${JSON.stringify(d.example.snow)} jsm=${JSON.stringify(d.example.jsm)}`);
+    for (const d of r.diffs.slice(0, 6)) console.log(`      ${d.dim.padEnd(15)} ${d.var}  (${d.scenarios} sc)  snow=${JSON.stringify(d.example.snow)} jsm=${JSON.stringify(d.example.jsm)}  when ${Object.entries(d.example.scenario).filter(([, x]) => x !== '').slice(0, 6).map(([k, x]) => `${k}=${x}`).join(', ') || 'nothing is filled in'}`);
+    for (const p of r.publishProblems.slice(0, 3)) console.log(`      cannot be built on JSM: ${p.error}`);
     for (const u of r.unproven.slice(0, 3)) console.log(`      unproven: ${u.what} in ${u.in} ${u.detail}`);
   }
 }
