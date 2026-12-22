@@ -23,8 +23,11 @@ test('the page checks every sample item as the app does', async () => {
   const run = await load('engine/core/parity/run.js');
   const twin = await load('engine/core/parity/twin.js');
   assert.equal(ITEMS.length, 7);
-  for (const { item, literal, rebuilt } of ITEMS) {
-    for (const plan of [literal, rebuilt]) {
+  assert.equal(ITEMS.filter((x) => x.run).length, 5);
+  for (const { item, literal, plans, run: recorded } of ITEMS) {
+    // Each step of a recorded run ends with the status the app gave it then.
+    if (recorded) assert.deepEqual(plans.slice(1).map((p) => parityForItem(item, p).status), recorded.steps.map((s) => s.status), item.name);
+    for (const plan of [literal, ...plans]) {
       assert.deepEqual(run.parityForItem(item, plan), parityForItem(item, plan), item.name);
       for (const sc of scenariosFor(item, { plan }).scenarios.slice(0, 12)) assert.deepEqual(twin.twinState(item, plan, sc.values), twinState(item, plan, sc.values), item.name);
     }

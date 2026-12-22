@@ -1,0 +1,305 @@
+{
+ "what": "Recorded runs of the agent (Claude on Forge LLM, inside the app) on the sample forms, as steps that play again to exactly the form the app stored",
+ "source": "the item pages of the app on the test site",
+ "readAt": "2026-12-22",
+ "runs": [
+  {
+   "item": "Building Access Badge",
+   "model": "claude-opus-5-5",
+   "at": "2026-12-06",
+   "ms": 15093,
+   "steps": [
+    {
+     "turn": 1,
+     "ms": 6334,
+     "tool": "set_visibility",
+     "status": "differs",
+     "input": {
+      "variable": "safety_training",
+      "mode": "show_when",
+      "when": [
+       [
+        {
+         "variable": "access_level",
+         "op": "in",
+         "values": [
+          "lab"
+         ]
+        }
+       ]
+      ],
+      "source": "Flag restricted areas",
+      "reason": "The restricted flag is set only when Lab access is chosen, so training is asked exactly when access is Lab."
+     }
+    },
+    {
+     "turn": 1,
+     "ms": 6415,
+     "tool": "set_visibility",
+     "status": "differs",
+     "input": {
+      "variable": "lab_supervisor",
+      "mode": "show_when",
+      "when": [
+       [
+        {
+         "variable": "access_level",
+         "op": "in",
+         "values": [
+          "lab"
+         ]
+        }
+       ]
+      ],
+      "source": "Flag restricted areas",
+      "reason": "The restricted flag is set only when Lab access is chosen, so the supervisor is asked exactly when access is Lab."
+     }
+    },
+    {
+     "turn": 2,
+     "ms": 10636,
+     "tool": "set_question",
+     "status": "same_except_flagged",
+     "input": {
+      "variable": "restricted_area",
+      "remove": true,
+      "source": "Hide the restricted flag",
+      "reason": "ServiceNow always hides this control flag; no JSM condition reads it any more."
+     }
+    }
+   ],
+   "summary": "All 9 test scenarios now behave the same in JSM as in ServiceNow. The training date and lab supervisor questions appear, and are required, only when someone picks Lab access, which is when ServiceNow's hidden \"restricted area\" flag gets set. The after-hours reason still appears and is required for After hours or Lab access.\n\nOne item is held for you to accept: I removed the \"Restricted area\" checkbox from the JSM form. ServiceNow always hid it from requesters and only used it to show the lab questions, so nobody filling in the form will notice. But ServiceNow saved it on each request, and JSM requests won't have it, so anything downstream that reads it, such as reports or approval flows, should check the access level for \"Lab\" instead."
+  },
+  {
+   "item": "Developer Laptop",
+   "model": "claude-opus-5-5",
+   "at": "2026-12-05",
+   "ms": 8778,
+   "steps": [
+    {
+     "turn": 1,
+     "ms": 5777,
+     "tool": "set_visibility",
+     "status": "same",
+     "input": {
+      "variable": "docking_station",
+      "mode": "hide_when",
+      "when": [
+       [
+        {
+         "variable": "operating_system",
+         "op": "in",
+         "values": [
+          "linux"
+         ]
+        }
+       ]
+      ],
+      "source": "Linux ships without a dock",
+      "reason": "Linux laptops ship without a dock, so the dock question is hidden for Linux."
+     }
+    },
+    {
+     "turn": 1,
+     "ms": 5916,
+     "tool": "add_rule",
+     "status": "same",
+     "input": {
+      "name": "No dock for Linux",
+      "source": "Linux ships without a dock",
+      "when": [
+       [
+        {
+         "variable": "operating_system",
+         "op": "in",
+         "values": [
+          "linux"
+         ]
+        }
+       ]
+      ],
+      "set": [
+       {
+        "variable": "docking_station",
+        "expression": "'false'",
+        "only_if_empty": false
+       }
+      ],
+      "reason": "The script unticks the docking station when Linux is chosen, so a Linux request never asks for a dock."
+     }
+    }
+   ],
+   "summary": "The Developer Laptop form now behaves the same in JSM as in ServiceNow in all 37 test cases. The one script, \"Linux ships without a dock\", is carried over in two parts. The docking station question is hidden when Linux is chosen. A rule that runs when the request is created also unticks the docking station for Linux, so a Linux request is never submitted with a dock. Nothing is held for you: there are no unexplained differences and no open losses, so this item can be published."
+  },
+  {
+   "item": "New Starter Kit",
+   "model": "claude-opus-5-5",
+   "at": "2026-12-22",
+   "ms": 17882,
+   "ask": "always ask where the equipment should be shipped, even when they do not work remotely",
+   "steps": [
+    {
+     "turn": 1,
+     "ms": 6496,
+     "tool": "set_visibility",
+     "status": "differs",
+     "input": {
+      "variable": "shipping_address",
+      "mode": "always",
+      "reason": "Owner decided the shipping address is always asked, whether or not the starter works remotely."
+     }
+    },
+    {
+     "turn": 2,
+     "ms": 13768,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "shipping_address"
+      ],
+      "script": "policy:Remote starters get it shipped",
+      "kind": "person_decision",
+      "what_differs": "The owner decided the form always asks where the equipment should be shipped. In ServiceNow the question only appears when \"Will they work remotely?\" is Yes. In JSM it also appears for on-site starters, and it is still required, so the requester has to fill it in for them too.",
+      "proposal": "Accept as decided. If on-site starters should be able to leave it blank, the owner can say so and the question can be made optional. JSM cannot make it required only for remote starters while showing it to everyone."
+     }
+    }
+   ],
+   "summary": "I made your change: the JSM form now asks \"Where should the equipment be shipped?\" for every new starter, not just remote ones. It is still required, so requesters must fill it in for on-site starters too. In ServiceNow the question only appears, and is only required, when \"Will they work remotely?\" is Yes. The parity check shows this as the only difference (in the 2 test cases where the answer is No), and I've flagged it as your decision for you to accept by name.\n\nNothing else changed. The earlier flag about the Equipment list still stands: JSM has no repeating rows, so it is asked as one long-text question with one item per line. If you'd rather on-site starters could leave the shipping question blank, tell me and I'll make it optional; JSM can't show it to everyone but require it only for remote starters."
+  },
+  {
+   "item": "Software Purchase",
+   "model": "claude-opus-5-5",
+   "at": "2026-12-06",
+   "ms": 33518,
+   "steps": [
+    {
+     "turn": 1,
+     "ms": 18983,
+     "tool": "add_rule",
+     "status": "differs",
+     "input": {
+      "name": "unit price from product",
+      "source": "Price per seat",
+      "set": [
+       {
+        "variable": "unit_price",
+        "expression": "if(product == 'figma', '180', if(product == 'jetbrains', '299', if(product == 'acrobat', '240', '')))",
+        "only_if_empty": false
+       },
+       {
+        "variable": "total_cost",
+        "expression": "if(if(product == 'figma', 180, if(product == 'jetbrains', 299, if(product == 'acrobat', 240, 0))) != 0, str(if(product == 'figma', 180, if(product == 'jetbrains', 299, if(product == 'acrobat', 240, 0))) * if(num(seats) >= 0, round(num(seats) - 0.5, 0), if(num(seats) < 0, 0 - round(0 - num(seats) - 0.5, 0), 0))), '')",
+        "only_if_empty": false
+       }
+      ],
+      "reason": "The script sets the per-seat price from the chosen application and the yearly total from price times whole seats."
+     }
+    },
+    {
+     "turn": 1,
+     "ms": 19359,
+     "tool": "add_rule",
+     "status": "differs",
+     "input": {
+      "name": "total from seats",
+      "source": "Total for the seats",
+      "set": [
+       {
+        "variable": "total_cost",
+        "expression": "if(if(product == 'figma', 180, if(product == 'jetbrains', 299, if(product == 'acrobat', 240, 0))) != 0, str(if(product == 'figma', 180, if(product == 'jetbrains', 299, if(product == 'acrobat', 240, 0))) * if(num(seats) >= 0, round(num(seats) - 0.5, 0), if(num(seats) < 0, 0 - round(0 - num(seats) - 0.5, 0), 0))), '')",
+        "only_if_empty": false
+       }
+      ],
+      "reason": "The script recomputes the yearly total whenever the number of seats changes."
+     }
+    },
+    {
+     "turn": 2,
+     "ms": 28301,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "unit_price",
+       "total_cost"
+      ],
+      "kind": "read_only_lost",
+      "what_differs": "In ServiceNow the requester cannot edit the price per seat or the yearly total. In JSM both are ordinary text boxes they can type into, but whatever they type is replaced with the calculated price when the request is created.",
+      "proposal": "Accept this. Add help text to both questions saying \"Calculated automatically after you submit; leave blank\". You could also take both questions off the portal form and keep them as request fields that only the rules fill in."
+     }
+    },
+    {
+     "turn": 2,
+     "ms": 28538,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "unit_price",
+       "total_cost"
+      ],
+      "script": "Price per seat",
+      "kind": "value_after_submit",
+      "what_differs": "ServiceNow shows the price per seat and the yearly total while the requester picks the application and the number of seats. JSM works them out from the same prices (Figma 180, JetBrains 299, Acrobat 240; blank for Other) only when the request is created, so the requester sees them after submitting.",
+      "proposal": "Accept this: the stored values match ServiceNow. You could add the price list to the form description so requesters can see the cost before they submit."
+     }
+    },
+    {
+     "turn": 2,
+     "ms": 28725,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "total_cost"
+      ],
+      "script": "Total for the seats",
+      "kind": "value_after_submit",
+      "what_differs": "ServiceNow updates the yearly total as soon as the number of seats changes. JSM works out the total (price × whole number of seats) when the request is created.",
+      "proposal": "Accept this: the stored total matches ServiceNow."
+     }
+    }
+   ],
+   "summary": "I've rebuilt both pricing scripts as rules that run when a request is created. Parity across 46 test cases now shows no difference in the submitted price per seat or yearly total (Figma 180, JetBrains 299, Acrobat 240, blank for Other, times whole seats). The \"Other\" application question already showed and was required only when Other is picked.\n\nThree items are held until you accept them by name, so the item won't publish until you do:\n- **Fields can be edited:** in ServiceNow the requester can't change the price and total. JSM questions can't be locked, so requesters can type in them, though whatever they type is replaced with the calculated value when the request is created.\n- **Price shown after submitting:** ServiceNow shows the price per seat as soon as the application is picked. JSM fills it in only after the requester submits.\n- **Total shown after submitting:** ServiceNow updates the yearly total as soon as the number of seats changes. JSM fills it in only after the requester submits.\n\nTo soften the first two, you could add \"calculated automatically\" help text to both fields and put the price list in the form description."
+  },
+  {
+   "item": "Vendor Account",
+   "model": "claude-opus-5-5",
+   "at": "2026-12-06",
+   "ms": 12728,
+   "steps": [
+    {
+     "turn": 1,
+     "ms": 7219,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "vendor_id"
+      ],
+      "script": "Look up the supplier",
+      "kind": "server_lookup",
+      "what_differs": "In ServiceNow, typing the tax number checks the supplier list on the server, fills in the existing supplier number, and shows a message that the supplier already exists. JSM forms cannot ask the server while the requester types, so the number is not filled in and no message appears.",
+      "proposal": "After the request is created, have a JSM automation (or the agent) look up the tax number in the supplier master and write the supplier number into the request. That catches duplicates at triage rather than on the form. Until then, agents check for duplicates by hand."
+     }
+    },
+    {
+     "turn": 1,
+     "ms": 7224,
+     "tool": "flag_difference",
+     "status": "held_for_person",
+     "input": {
+      "variables": [
+       "vendor_id"
+      ],
+      "kind": "read_only_lost",
+      "what_differs": "In ServiceNow the existing supplier number is read-only, so requesters cannot change it. In JSM the requester can type anything into it, or leave it blank.",
+      "proposal": "Option 1: keep the question but relabel it \"Existing supplier number, if known\" and treat what is typed as a hint for agents to check. Option 2: take it off the request form and fill it on the request after creation through the lookup automation. Option 2 shows as a visibility difference that the owner would need to accept."
+     }
+    }
+   ],
+   "summary": "The Vendor Account form isn't published yet: it's held until you accept two flagged differences, both about the supplier number. The parity check found nothing else unexplained. But in 3 of its 4 test runs it couldn't confirm the result, because it can't run ServiceNow's supplier lookup, so I can't say the form behaves the same.\n\nThe questions are the same on both platforms, and so is which ones are required: supplier name, tax number, payment terms and the bank letter. I didn't make any changes to the form. JSM can't do either thing below, so I recorded them as differences instead:\n\n1. **Supplier lookup:** In ServiceNow, typing the tax number checks the supplier list, fills in the existing supplier number and says the supplier already exists. JSM can't check while the requester types, so duplicates won't be caught on the form. I propose an automation that runs the lookup after the request is created. Until it exists, agents check for duplicates by hand.\n2. **Read-only supplier number:** In JSM requesters can type anything in that box, or leave it blank. You'll need to choose:\n   - **Keep it:** relabel it \"Existing supplier number, if known\" and treat what's typed as a hint for agents.\n   - **Remove it:** take it off the form and let the lookup automation fill it in. This would show up as one more difference for you to accept."
+  }
+ ]
+}
